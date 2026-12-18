@@ -53,7 +53,7 @@ jobs:
           getent ahostsv4 security.debian.org || true
           echo "=== Host TLS diagnostics ==="
           date -u
-          curl -4vfsSI --connect-timeout 15 --max-time 30 https://deb.debian.org/debian-security/ 2>&1 || true
+          curl -4vfsSI --connect-timeout 15 --max-time 30 http://deb.debian.org/debian-security/ 2>&1 || true
           timeout 20 openssl s_client -connect deb.debian.org:443 -servername deb.debian.org -showcerts </dev/null 2>&1 | head -n 80 || true
 
           sudo debootstrap \
@@ -85,7 +85,7 @@ jobs:
             echo "=== Chroot TLS diagnostics ==="
             date -u
             openssl version
-            curl -4vfsSI --connect-timeout 15 --max-time 30 https://deb.debian.org/debian-security/ 2>&1 || true
+            curl -4vfsSI --connect-timeout 15 --max-time 30 http://deb.debian.org/debian-security/ 2>&1 || true
             timeout 20 openssl s_client -connect deb.debian.org:443 -servername deb.debian.org -showcerts </dev/null 2>&1 | head -n 80 || true
             echo "=== APT update with retries and IPv4 ==="
             apt-get \
