@@ -37,7 +37,7 @@ lb config noauto --ignore-system-defaults \
   --apt-secure true \
   --apt-source-archives true \
   --security true \
-  --mirror-chroot-security "https://security.debian.org/debian-security/" \
+  --mirror-chroot-security "https://deb.debian.org/debian-security/" \
   --mirror-binary-security "https://security.debian.org/debian-security/" \
   --checksums sha256 \
   --firmware-chroot true \
