@@ -137,3 +137,103 @@ jobs:
             build-output/live-build-config.txt
           if-no-files-found: warn
           retention-days: 7
+
+
+  validate-vm:
+    name: Inspect ISO and boot-test BIOS/UEFI with QEMU
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Download ISO artifact from build job
+        uses: actions/download-artifact@v4
+        with:
+          name: blackstar-linux-base-amd64-experimental
+          path: build-output
+
+      - name: Install ISO inspection and virtualization tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \\
+            qemu-system-x86 \\
+            ovmf \\
+            xorriso \\
+            squashfs-tools
+
+      - name: Verify checksum and inspect ISO contents
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ISO="build-output/blackstar-linux-base-amd64-experimental.iso"
+          test -s "$ISO"
+          cd build-output
+          sha256sum --check SHA256SUMS
+          cd ..
+          mkdir -p build-output/inspection
+          xorriso -indev "$ISO" -report_el_torito plain 2>&1 | tee build-output/inspection/el-torito.txt
+          xorriso -indev "$ISO" -find / -name filesystem.squashfs -print 2>&1 | tee build-output/inspection/squashfs-location.txt
+          xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs build-output/inspection/filesystem.squashfs
+          unsquashfs -s build-output/inspection/filesystem.squashfs | tee build-output/inspection/squashfs-info.txt
+          unsquashfs -cat build-output/inspection/filesystem.squashfs etc/os-release | tee build-output/inspection/os-release.txt
+          grep -q '^ID=debian$' build-output/inspection/os-release.txt
+          grep -q '^VERSION_ID="13"$' build-output/inspection/os-release.txt
+
+      - name: Boot-test BIOS and UEFI in QEMU
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ISO="$GITHUB_WORKSPACE/build-output/blackstar-linux-base-amd64-experimental.iso"
+          mkdir -p "$GITHUB_WORKSPACE/build-output/vm-logs"
+
+          boot_test() {
+            local mode="$1"
+            shift
+            local log="$GITHUB_WORKSPACE/build-output/vm-logs/qemu-${mode}.serial.log"
+            echo "Starting ${mode} live-ISO boot test..."
+            set +e
+            timeout --signal=TERM --kill-after=15s 240s \\
+              qemu-system-x86_64 \\
+                -machine accel=tcg,thread=multi \\
+                -cpu max -m 2048 -smp 2 \\
+                -cdrom "$ISO" -boot order=d \\
+                -display none -serial "file:$log" -monitor none \\
+                -no-reboot "$@"
+            local rc=$?
+            set -e
+            if [[ "$rc" -ne 0 && "$rc" -ne 124 && "$rc" -ne 137 ]]; then
+              echo "QEMU ${mode} exited unexpectedly: $rc" >&2
+              cat "$log" || true
+              return 1
+            fi
+            if ! grep -Eqi 'Debian GNU/Linux|login:' "$log"; then
+              echo "No Debian userspace/login marker found during ${mode} boot." >&2
+              cat "$log" || true
+              return 1
+            fi
+            echo "${mode} reached the Debian userspace/login marker."
+          }
+
+          boot_test bios
+
+          OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_CODE*.fd' ! -iname '*secboot*' | sort | head -n 1)"
+          OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_VARS*.fd' ! -iname '*ms*' | sort | head -n 1)"
+          if [[ -z "$OVMF_CODE" || -z "$OVMF_VARS" ]]; then
+            echo "OVMF firmware files not found; UEFI validation cannot run." >&2
+            exit 1
+          fi
+          cp "$OVMF_VARS" "$GITHUB_WORKSPACE/build-output/vm-logs/OVMF_VARS.fd"
+          boot_test uefi \\
+            -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \\
+            -drive "if=pflash,format=raw,file=$GITHUB_WORKSPACE/build-output/vm-logs/OVMF_VARS.fd"
+
+      - name: Upload VM validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackstar-linux-iso-vm-validation
+          path: |
+            build-output/SHA256SUMS
+            build-output/inspection/
+            build-output/vm-logs/
+          if-no-files-found: warn
+          retention-days: 14

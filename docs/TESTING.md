@@ -22,7 +22,7 @@ Cada resultado deve ter evidência verificável. Um arquivo de configuração pr
 - [ ] Workflow `Build base ISO (experimental)` concluído.
 - [ ] Log de build revisado.
 - [ ] ISO e SHA256SUMS publicados como artefato.
-- [ ] SHA-256 conferido após download.
+- [ ] SHA-256 conferido após download.\n- [ ] Inspeção da estrutura ISO e filesystem SquashFS concluída no workflow.\n- [ ] Boot BIOS e UEFI smoke-test em QEMU concluído com marcador de userspace/login.
 - [ ] Boot UEFI em VM concluído.
 - [ ] Boot BIOS testado ou suporte explicitamente delimitado.
 - [ ] Rede e armazenamento validados.

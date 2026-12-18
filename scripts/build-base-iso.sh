@@ -43,7 +43,7 @@ lb config noauto --ignore-system-defaults \
   --firmware-chroot true \
   --iso-application "BLACKSTAR LINUX" \
   --iso-volume "BLACKSTAR_LINUX_BASE" \
-  --bootappend-live "boot=live components quiet"
+  --bootappend-live "boot=live components console=ttyS0,115200n8"
 
 mkdir -p config/package-lists
 cp "$ROOT/build/packages/base-live.list.chroot" config/package-lists/blackstar-base.list.chroot
