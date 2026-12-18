@@ -51,9 +51,104 @@ jobs:
           echo "=== Host DNS resolution ==="
           getent ahostsv4 deb.debian.org || true
           getent ahostsv4 security.debian.org || true
-          echo "=== Host HTTPS probe (IPv4) ==="
-          curl -4fsSI --connect-timeout 15 --max-time 30 \
-            https://deb.debian.org/debian-security/ || true
+          echo "=== Host TLS / CA diagnostics ==="
+          date -u
+          printf 'CA bundle: '; readlink -f /etc/ssl/certs/ca-certificates.crt || true
+          dpkg-query -W -f='${Version}\\n' ca-certificates 2>/dev/null || true
+          env | cut -d= -f1 | grep -iE '(^|_)(https?_proxy|no_proxy)
+          sudo debootstrap \
+            --arch=amd64 \
+            --variant=minbase \
+            --include=ca-certificates,gnupg,curl \
+            --keyring=/usr/share/keyrings/debian-archive-keyring.gpg \
+            trixie "$CHROOT" https://deb.debian.org/debian
+
+          sudo mount --bind /dev "$CHROOT/dev"
+          sudo mount --bind /dev/pts "$CHROOT/dev/pts"
+          sudo mount -t proc proc "$CHROOT/proc"
+          sudo mount -t sysfs sysfs "$CHROOT/sys"
+          sudo mkdir -p "$CHROOT/work/blackstar"
+          sudo mount --bind "$GITHUB_WORKSPACE" "$CHROOT/work/blackstar"
+
+          sudo chroot "$CHROOT" /bin/bash -lc '
+            set -Eeuo pipefail
+            export DEBIAN_FRONTEND=noninteractive
+            echo "=== Chroot clock and CA store ==="
+            date -u
+            update-ca-certificates --fresh
+            ls -l /etc/ssl/certs/ca-certificates.crt
+            echo "=== Chroot resolver ==="
+            cat /etc/resolv.conf
+            echo "=== Chroot DNS resolution ==="
+            getent ahostsv4 deb.debian.org || true
+            getent ahostsv4 security.debian.org || true
+            echo "=== Chroot TLS / CA diagnostics ==="
+            date -u
+            dpkg-query -W -f='${Version}\\n' ca-certificates openssl 2>/dev/null || true
+            openssl version -a | head -n 5
+            ls -l /etc/ssl/certs/ca-certificates.crt
+            curl -4vfsSI --connect-timeout 15 --max-time 30 \
+              https://deb.debian.org/debian-security/ 2>&1 || true
+            timeout 20 openssl s_client -connect deb.debian.org:443 \
+              -servername deb.debian.org -verify_return_error -showcerts </dev/null 2>&1 | \
+              sed -n '1,100p' || true
+            echo "=== APT update with retries and IPv4 ==="
+            apt-get \
+              -o Acquire::Retries=5 \
+              -o Acquire::https::Timeout=30 \
+              -o Acquire::http::Timeout=30 \
+              -o Acquire::ForceIPv4=true \
+              -o APT::Update::Error-Mode=any \
+              update
+            apt-get install -y --no-install-recommends \
+              live-build \
+              debootstrap \
+              xorriso \
+              squashfs-tools \
+              syslinux-utils \
+              syslinux-common \
+              isolinux
+            echo "Toolchain Debian Trixie:"
+            lb --version
+            debootstrap --version
+            xorriso -version | head -n 2
+            df -h
+            cd /work/blackstar
+            bash scripts/build-base-iso.sh
+          '
+
+      - name: Upload verified ISO, checksums, configuration and logs
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackstar-linux-base-amd64-experimental
+          path: |
+            build-output/blackstar-linux-base-amd64-experimental.iso
+            build-output/SHA256SUMS
+            build-output/build-base.log
+            build-output/bootstrap-and-build.log
+            build-output/live-build-config.txt
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload diagnostic logs after failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackstar-linux-base-build-diagnostics
+          path: |
+            build-output/bootstrap-and-build.log
+            build-output/build-base.log
+            build-output/live-build-config.txt
+          if-no-files-found: warn
+          retention-days: 7
+ || true
+          echo "=== Host HTTPS response and certificate ==="
+          curl -4vfsSI --connect-timeout 15 --max-time 30 \
+            https://deb.debian.org/debian-security/ 2>&1 || true
+          timeout 20 openssl s_client -connect deb.debian.org:443 \
+            -servername deb.debian.org -verify_return_error -showcerts </dev/null 2>&1 | \
+            sed -n '1,100p' || true
 
           sudo debootstrap \
             --arch=amd64 \
