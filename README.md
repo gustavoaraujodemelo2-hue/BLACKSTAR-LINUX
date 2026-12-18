@@ -1,33 +1,46 @@
 # BLACKSTAR LINUX
 
-Distribuição Linux comunitária baseada em Debian, com foco em desempenho mensurável, segurança, compatibilidade e automação.
+Distribuição Linux comunitária em desenvolvimento, com foco em desempenho mensurável, segurança, compatibilidade e manutenção sustentável.
 
-> **Estado:** planejamento e scaffold inicial; ainda não é uma ISO de produção.
-> **Repositório:** blackjack-os. **Produto proposto:** BLACKSTAR LINUX.
+> **Estado:** protótipo experimental. Ainda não é uma ISO de produção.
+> **Base provisória:** Debian 13 (Trixie), amd64. A escolha permanece sujeita aos critérios de validação.
 
 ## Objetivos
-- ISO live x86-64 baseada inicialmente em Debian 13 (Trixie).
-- Perfis Universal e Performance.
-- KDE Plasma e stack gráfico AMD após validação.
-- Builds e testes automatizados no GitHub Actions.
-- Otimizações documentadas com baseline e comparação.
+- Construir uma ISO live x86-64 baseada inicialmente em Debian 13.
+- Manter uma única base e oferecer perfis Universal e Performance.
+- Integrar KDE Plasma e stack gráfica AMD após validação.
+- Automatizar builds, testes e publicação pelo GitHub Actions.
+- Documentar otimizações com baseline, resultados e procedimento de reversão.
+- Manter atualizações seguras e rastreáveis.
 
-## Estado
-- [x] Plano mestre e estrutura documental inicial.
+## Estado real
+- [x] Scaffold inicial de documentação e automação.
 - [x] Configuração inicial de Debian Live Build.
-- [x] Workflows de validação e build experimental.
-- [ ] ISO construída e inicializada com sucesso.
-- [ ] KDE, instalador e perfis validados.
-- [ ] Release estável.
+- [ ] Build da ISO validado e artefato verificado.
+- [ ] Boot UEFI/BIOS validado em máquinas virtuais.
+- [ ] Desktop KDE e instalador validados.
+- [ ] Drivers, jogos e perfis testados em hardware físico.
+- [ ] Primeira release estável.
 
-Consulte [ROADMAP.md](ROADMAP.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/BUILDING.md](docs/BUILDING.md).
+Criar um workflow ou arquivo não equivale a concluir a validação. Consulte [ROADMAP.md](ROADMAP.md).
+
+## Arquitetura
+A arquitetura provisória e os critérios de decisão estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/decisions/0003-provisional-base-and-architecture.md](docs/decisions/0003-provisional-base-and-architecture.md).
 
 ## Perfis
-- **Universal:** compatibilidade ampla amd64; sem instruções específicas da máquina.
-- **Performance:** ajustes opcionais, reversíveis e medidos.
+- **Universal:** configuração genérica amd64, compatibilidade ampla e defaults conservadores.
+- **Performance:** conjunto opcional de ajustes testados, reversíveis e documentados. Não é uma segunda distribuição independente.
 
 ## Hardware de referência
-Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Este hardware orienta testes, não limita a variante Universal.
+Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Esse hardware orienta benchmarks, mas não limita a compatibilidade da edição Universal.
+
+## Documentação
+- [Comparação de bases](docs/BASE-COMPARISON.md)
+- [Matriz de validação](docs/VALIDATION-MATRIX.md)
+- [Construção da ISO](docs/BUILDING-ISO.md)
+- [Segurança](docs/SECURITY.md)
+- [Otimização](docs/OPTIMIZATION.md)
+- [Roadmap](ROADMAP.md)
 
 ## Licença
-A licença será escolhida e documentada antes da primeira distribuição pública. Componentes de terceiros mantêm suas próprias licenças.
+A licença do projeto e a política de marcas ainda precisam ser definidas antes da primeira distribuição pública. Componentes de terceiros mantêm suas próprias licenças.

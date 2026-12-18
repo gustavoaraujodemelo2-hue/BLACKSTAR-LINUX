@@ -1,33 +1,38 @@
 # Primeira ISO experimental
 
 ## Escopo
-A primeira imagem é uma ISO live base amd64 baseada em Debian 13 Trixie. Ela valida o pipeline de build e boot; ainda não é a edição final com KDE Plasma ou instalador gráfico.
+A primeira imagem é uma ISO live base amd64 baseada em Debian 13 Trixie. Ela valida a cadeia de construção e ainda não é a edição final com KDE Plasma ou instalador gráfico.
 
 ## Build pelo GitHub Actions
 1. Abra Actions.
 2. Selecione **Build base ISO (experimental)**.
-3. Clique em **Run workflow** na branch main.
+3. Clique em **Run workflow** na branch principal.
 4. Aguarde a conclusão.
-5. Baixe o artefato `blackstar-linux-base-amd64-experimental`.
-6. Confira o SHA-256 com `SHA256SUMS`.
+5. Baixe o artefato blackstar-linux-base-amd64-experimental.
+6. Confira o SHA-256 com SHA256SUMS.
 
 ## Conteúdo previsto
 Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmware AMD e componentes Mesa/RADV para iniciar a validação da RX 6600.
+
+## Segurança
+O repositório de segurança Debian deve permanecer habilitado. A configuração de live-build precisa gerar a suite de segurança correta para Trixie (trixie-security). A ISO não pode ser promovida a produção enquanto a configuração e os logs APT não forem verificados. A existência de um checksum não prova que a imagem seja segura nem inicializável.
 
 ## Ainda não incluído
 KDE Plasma, instalador gráfico, perfil Performance ou ajustes de kernel específicos.
 
 ## Critérios de aceite
 - [ ] Workflow termina com sucesso.
+- [ ] Atualização dos índices Debian e repositório de segurança funciona.
 - [ ] ISO e SHA256SUMS são publicados.
 - [ ] Hash confere após download.
 - [ ] ISO inicia em VM UEFI.
+- [ ] Boot BIOS legado é testado ou explicitamente declarado não suportado.
 - [ ] Rede e armazenamento são detectados.
 - [ ] Logs são revisados antes da próxima etapa.
 
 ## Build manual
 Instale live-build, debootstrap, xorriso e squashfs-tools em Debian compatível e execute:
 
-```bash
-sudo bash scripts/build-base-iso.sh
-```
+    sudo bash scripts/build-base-iso.sh
+
+A imagem é experimental até passar por todos os testes aplicáveis da matriz de validação (docs/VALIDATION-MATRIX.md).

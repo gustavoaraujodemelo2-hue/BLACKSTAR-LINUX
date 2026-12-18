@@ -1,85 +1,88 @@
 # Roadmap BLACKSTAR LINUX
 
-Marcar uma tarefa como concluída exige implementação, teste e documentação; não basta criar o arquivo.
+Marcar uma tarefa como concluída exige implementação, teste e documentação. Criar arquivo ou workflow não equivale a validar funcionalidade.
 
 ## 01 — Fundação
-- [ ] Confirmar nome, identidade e escopo.
-- [ ] Escolher licença e revisar licenças de terceiros.
-- [ ] Definir versionamento e convenção de commits.
-- [ ] Finalizar README, arquitetura, contribuição e segurança.
-- [ ] Criar templates de Issues e Pull Requests.
-- [ ] Definir política de suporte.
+- [x] Estrutura documental e scaffold inicial.
+- [ ] Confirmar nome, identidade, licença e política de marcas.
+- [ ] Definir versionamento e política de suporte.
+- [ ] Revisar contribuição, segurança e templates.
 
 ## 02 — Arquitetura
-- [ ] Fixar Debian 13 (Trixie) como base inicial.
-- [ ] Definir amd64 como arquitetura inicial.
-- [ ] Documentar boot UEFI/BIOS e limitações.
-- [ ] Definir perfis Universal e Performance.
-- [ ] Registrar decisões em docs/decisions.
+- [x] Registrar Debian 13 amd64 como base provisória.
+- [x] Definir perfis Universal e Performance sobre uma base comum.
+- [x] Documentar critérios de comparação Debian, Ubuntu LTS e Fedora.
+- [ ] Aprovar base definitiva após protótipos e validação.
+- [ ] Definir política de kernel, Mesa, firmware e repositórios.
+- [ ] Definir UEFI e eventual suporte BIOS legado.
 
 ## 03 — Sistema-base
-- [ ] Validar configuração live-build.
+- [x] Criar configuração inicial live-build.
+- [ ] Corrigir e validar repositório de segurança Trixie.
 - [ ] Construir ISO experimental no Actions.
 - [ ] Verificar artefato, checksum e logs.
-- [ ] Inicializar em VM UEFI e BIOS, quando suportado.
-- [ ] Testar rede e sessão live.
+- [ ] Inicializar em VM UEFI e, se suportado, BIOS.
+- [ ] Testar rede, armazenamento e sessão live.
 
-## 04 — Kernel e CPU
+## 04 — Protótipos comparativos
+- [ ] Construir protótipo Ubuntu LTS com escopo equivalente.
+- [ ] Construir protótipo Fedora KDE com escopo equivalente.
+- [ ] Comparar build, boot, instalação, atualização e manutenção.
+- [ ] Comparar desempenho em hardware físico sob condições controladas.
+- [ ] Registrar decisão final em ADR.
+
+## 05 — Kernel e CPU
 - [ ] Medir baseline do kernel Debian.
 - [ ] Validar microcode Intel e SMT.
 - [ ] Medir escalonamento e governor.
 - [ ] Avaliar flags sem quebrar portabilidade.
 - [ ] Considerar kernel próprio apenas com benefício demonstrado.
 
-## 05 — Memória e armazenamento
+## 06 — Memória e armazenamento
 - [ ] Medir RAM em idle e sob carga.
 - [ ] Avaliar zRAM e swap.
 - [ ] Validar TRIM e parâmetros de armazenamento.
 - [ ] Medir I/O em SSD, NVMe e SATA.
 - [ ] Documentar reversão.
 
-## 06 — GPU e multimídia
+## 07 — GPU e multimídia
 - [ ] Validar firmware AMD, AMDGPU, Mesa e RADV.
 - [ ] Testar OpenGL, Vulkan e aceleração de vídeo.
 - [ ] Validar PipeWire.
 - [ ] Testar RX 6600 e uma GPU alternativa.
+- [ ] Testar suspensão e retomada.
 
-## 07 — Desktop
+## 08 — Desktop e instalador
 - [ ] Escolher versão KDE disponível e compatível.
-- [ ] Definir sessão Wayland/X11 conforme suporte.
-- [ ] Criar tema, ícones, wallpaper e defaults.
+- [ ] Definir Wayland/X11 conforme suporte.
 - [ ] Medir consumo e responsividade.
+- [ ] Avaliar Calamares e alternativas.
+- [ ] Validar instalação em disco virtual descartável.
 
-## 08 — Aplicativos
+## 09 — Aplicativos
 - [ ] Definir conjunto mínimo.
 - [ ] Avaliar Flatpak/Flathub e política de remotes.
+- [ ] Validar Steam/Proton e bibliotecas 32-bit.
 - [ ] Evitar duplicação de bibliotecas.
 - [ ] Medir tamanho da ISO.
 
-## 09 — Segurança
+## 10 — Segurança
 - [ ] Definir atualizações e repositórios confiáveis.
-- [ ] Validar AppArmor e firewall.
+- [ ] Validar AppArmor, firewall e Secure Boot.
 - [ ] Revisar serviços e permissões.
 - [ ] Verificar proveniência e checksums.
-- [ ] Publicar processo de reporte de vulnerabilidades.
-
-## 10 — Instalador
-- [ ] Avaliar Calamares no Debian Live.
-- [ ] Configurar módulos e particionamento.
-- [ ] Validar UEFI, GRUB e recuperação.
-- [ ] Testar em disco virtual descartável.
-- [ ] Nunca testar inicialmente em disco com dados pessoais.
+- [ ] Definir assinatura de artefatos e reporte de vulnerabilidades.
 
 ## 11 — CI/CD
 - [ ] Validar YAML e scripts em PRs.
+- [ ] Fixar actions por SHA nos workflows de release.
 - [ ] Construir ISO sob demanda e em tags.
 - [ ] Guardar logs e artefatos.
 - [ ] Gerar SHA-256.
-- [ ] Publicar release após aprovação manual.
+- [ ] Publicar release após aprovação.
 
 ## 12 — Testes e benchmarks
-- [ ] Criar matriz VM/hardware.
-- [ ] Testar boot, rede, áudio, vídeo, GPU e instalação.
+- [ ] Aplicar a matriz em docs/VALIDATION-MATRIX.md.
 - [ ] Comparar baseline Debian e BLACKSTAR.
 - [ ] Registrar versões, comandos e resultados.
 - [ ] Bloquear regressões críticas.
@@ -88,7 +91,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação;
 - [ ] Congelar escopo.
 - [ ] Validar ISO candidata.
 - [ ] Revisar licenças e documentação.
-- [ ] Gerar checksum e notas.
+- [ ] Gerar checksums, assinatura e notas.
 - [ ] Publicar release e problemas conhecidos.
 
 ## 14 — Manutenção
