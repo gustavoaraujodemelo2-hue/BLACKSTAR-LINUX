@@ -38,7 +38,7 @@ lb config noauto --ignore-system-defaults \
   --apt-source-archives true \
   --security true \
   --mirror-chroot-security "https://deb.debian.org/debian-security/" \
-  --mirror-binary-security "https://security.debian.org/debian-security/" \
+  --mirror-binary-security "https://deb.debian.org/debian-security/" \
   --checksums sha256 \
   --firmware-chroot true \
   --iso-application "BLACKSTAR LINUX" \
@@ -57,11 +57,11 @@ grep -Eq '^LB_APT_SECURE="true"$' config/common || {
   echo "ERRO: verificação de assinaturas APT não está habilitada." >&2
   exit 1
 }
-grep -Fq 'LB_MIRROR_CHROOT_SECURITY="https://security.debian.org/debian-security/"' config/bootstrap || {
+grep -Fq 'LB_MIRROR_CHROOT_SECURITY="https://deb.debian.org/debian-security/"' config/bootstrap || {
   echo "ERRO: mirror de segurança do chroot não corresponde ao Debian Trixie." >&2
   exit 1
 }
-grep -Fq 'LB_MIRROR_BINARY_SECURITY="https://security.debian.org/debian-security/"' config/bootstrap || {
+grep -Fq 'LB_MIRROR_BINARY_SECURITY="https://deb.debian.org/debian-security/"' config/bootstrap || {
   echo "ERRO: mirror de segurança da imagem final não corresponde ao Debian Trixie." >&2
   exit 1
 }
