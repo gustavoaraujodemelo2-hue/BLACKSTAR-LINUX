@@ -194,7 +194,7 @@ jobs:
             set +e
             timeout --signal=TERM --kill-after=15s 240s \
               qemu-system-x86_64 \
-                -machine accel=tcg,thread=multi \
+                -machine accel=tcg \
                 -cpu max -m 2048 -smp 2 \
                 -cdrom "$ISO" -boot order=d \
                 -display none -serial "file:$log" -monitor none \
