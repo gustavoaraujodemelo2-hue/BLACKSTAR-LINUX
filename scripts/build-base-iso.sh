@@ -26,6 +26,7 @@ lb config noauto \
   --debian-installer false \
   --archive-areas "main contrib non-free non-free-firmware" \
   --apt-recommends true \
+  --security false \
   --iso-application "BLACKSTAR LINUX" \
   --iso-volume "BLACKSTAR_LINUX_BASE" \
   --bootappend-live "boot=live components quiet"
