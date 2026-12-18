@@ -154,10 +154,10 @@ jobs:
       - name: Install ISO inspection and virtualization tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \\
-            qemu-system-x86 \\
-            ovmf \\
-            xorriso \\
+          sudo apt-get install -y --no-install-recommends \
+            qemu-system-x86 \
+            ovmf \
+            xorriso \
             squashfs-tools
 
       - name: Verify checksum and inspect ISO contents
@@ -191,12 +191,12 @@ jobs:
             local log="$GITHUB_WORKSPACE/build-output/vm-logs/qemu-${mode}.serial.log"
             echo "Starting ${mode} live-ISO boot test..."
             set +e
-            timeout --signal=TERM --kill-after=15s 240s \\
-              qemu-system-x86_64 \\
-                -machine accel=tcg,thread=multi \\
-                -cpu max -m 2048 -smp 2 \\
-                -cdrom "$ISO" -boot order=d \\
-                -display none -serial "file:$log" -monitor none \\
+            timeout --signal=TERM --kill-after=15s 240s \
+              qemu-system-x86_64 \
+                -machine accel=tcg,thread=multi \
+                -cpu max -m 2048 -smp 2 \
+                -cdrom "$ISO" -boot order=d \
+                -display none -serial "file:$log" -monitor none \
                 -no-reboot "$@"
             local rc=$?
             set -e
@@ -222,8 +222,8 @@ jobs:
             exit 1
           fi
           cp "$OVMF_VARS" "$GITHUB_WORKSPACE/build-output/vm-logs/OVMF_VARS.fd"
-          boot_test uefi \\
-            -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \\
+          boot_test uefi \
+            -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
             -drive "if=pflash,format=raw,file=$GITHUB_WORKSPACE/build-output/vm-logs/OVMF_VARS.fd"
 
       - name: Upload VM validation evidence
