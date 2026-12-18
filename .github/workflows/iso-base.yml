@@ -19,40 +19,67 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    container:
-      image: debian:trixie
     timeout-minutes: 180
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Install Debian Trixie live-build toolchain
-        shell: bash
+      - name: Install host chroot tooling
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends \
-            ca-certificates \
-            live-build \
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
             debootstrap \
-            xorriso \
-            squashfs-tools \
-            syslinux-utils \
-            syslinux-common \
-            isolinux
+            debian-archive-keyring
 
-      - name: Record toolchain versions and disk space
+      - name: Bootstrap Debian Trixie and build ISO
         shell: bash
         run: |
-          lb --version
-          debootstrap --version
-          xorriso -version | head -n 2
-          df -h
+          set -Eeuo pipefail
+          CHROOT="${RUNNER_TEMP}/blackstar-debian-trixie"
 
-      - name: Build and verify base live ISO
-        shell: bash
-        run: bash scripts/build-base-iso.sh
+          cleanup() {
+            if [[ -d "$CHROOT" ]]; then
+              sudo umount -R "$CHROOT" 2>/dev/null || true
+            fi
+          }
+          trap cleanup EXIT
 
-      - name: Upload ISO, checksums, configuration and logs
+          sudo debootstrap \
+            --arch=amd64 \
+            --variant=minbase \
+            --include=ca-certificates,gnupg \
+            --keyring=/usr/share/keyrings/debian-archive-keyring.gpg \
+            trixie "$CHROOT" https://deb.debian.org/debian
+
+          sudo mount --bind /dev "$CHROOT/dev"
+          sudo mount --bind /dev/pts "$CHROOT/dev/pts"
+          sudo mount -t proc proc "$CHROOT/proc"
+          sudo mount -t sysfs sysfs "$CHROOT/sys"
+          sudo mkdir -p "$CHROOT/work/blackstar"
+          sudo mount --bind "$GITHUB_WORKSPACE" "$CHROOT/work/blackstar"
+
+          sudo chroot "$CHROOT" /bin/bash -lc '
+            set -Eeuo pipefail
+            apt-get update
+            apt-get install -y --no-install-recommends \
+              live-build \
+              debootstrap \
+              xorriso \
+              squashfs-tools \
+              syslinux-utils \
+              syslinux-common \
+              isolinux
+            echo "Toolchain Debian Trixie:"
+            lb --version
+            debootstrap --version
+            xorriso -version | head -n 2
+            df -h
+            cd /work/blackstar
+            bash scripts/build-base-iso.sh
+          '
+
+      - name: Upload verified ISO, checksums, configuration and logs
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: blackstar-linux-base-amd64-experimental
@@ -62,4 +89,15 @@ jobs:
             build-output/build-base.log
             build-output/live-build-config.txt
           if-no-files-found: error
+          retention-days: 7
+
+      - name: Upload diagnostic logs after failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackstar-linux-base-build-diagnostics
+          path: |
+            build-output/build-base.log
+            build-output/live-build-config.txt
+          if-no-files-found: warn
           retention-days: 7
