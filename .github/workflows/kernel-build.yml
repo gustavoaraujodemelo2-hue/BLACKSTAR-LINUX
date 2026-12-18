@@ -40,10 +40,9 @@ jobs:
 
       - name: Fetch official Motorola kernel source (pinned commit)
         run: |
-          git clone --depth=1 --single-branch https://github.com/MotorolaMobilityLLC/kernel-mtk.git kernel
+          git clone --depth=1 --single-branch --branch Q-10-release-QOD https://github.com/MotorolaMobilityLLC/kernel-mtk.git kernel
           cd kernel
-          git fetch --depth=1 origin 0a2deb970a96b48bea8f985f2eea5c1775613612
-          git checkout --detach 0a2deb970a96b48bea8f985f2eea5c1775613612
+          test "$(git rev-parse HEAD)" = "0a2deb970a96b48bea8f985f2eea5c1775613612"
           test -f arch/arm64/configs/blackjack_64_defconfig
           grep -q '^VERSION = 4$' Makefile
           grep -q '^PATCHLEVEL = 9$' Makefile
