@@ -4,7 +4,7 @@ validate:
 	bash scripts/validate.sh
 
 build:
-	sudo bash scripts/build-iso.sh
+	sudo bash scripts/build-base-iso.sh
 
 clean:
-	rm -rf .build-work build-output
+	rm -rf .build-base-work build-output

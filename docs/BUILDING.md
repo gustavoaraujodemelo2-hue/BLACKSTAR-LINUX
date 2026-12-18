@@ -2,7 +2,7 @@
 
 ## Estado atual
 
-O único fluxo de construção tratado como referência para a ISO-base experimental é `.github/workflows/iso-base.yml`, que executa `scripts/build-base-iso.sh`. O workflow legado `.github/workflows/build-iso.yml` chama `scripts/build-iso.sh` e não deve ser usado como evidência de que a ISO-base atual foi construída ou validada.
+O único fluxo de construção tratado como referência para a ISO-base experimental é `.github/workflows/iso-base.yml`, que executa `scripts/build-base-iso.sh`. O fluxo legado foi removido para evitar builds concorrentes com opções diferentes. Use somente o workflow `.github/workflows/iso-base.yml`.
 
 A configuração atual do script-base ainda contém uma opção que desabilita a configuração do repositório de segurança. **Não considerar a imagem apta para distribuição** até essa configuração ser corrigida, a suite `trixie-security` ser confirmada nos sources gerados e o build ser executado com atualização e verificação APT bem-sucedidas.
 
