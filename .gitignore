@@ -1,0 +1,32 @@
+# Build outputs
+out/
+out_*/
+build/
+dist/
+*.img
+*.bin
+*.zip
+*.tar
+*.tar.gz
+*.7z
+
+# Android / IDE
+.gradle/
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# Local configuration and secrets
+.env
+.env.*
+*.keystore
+*.jks
+*.pem
+*.p12
+*.key
+
+# Logs and temporary files
+*.log
+*.tmp
+*.swp
