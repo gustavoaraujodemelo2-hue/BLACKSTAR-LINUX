@@ -16,7 +16,7 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 ## Estado real
 - [x] Scaffold inicial de documentação e automação.
 - [x] Configuração inicial de Debian Live Build.
-- [ ] Build da ISO validado e artefato verificado.
+- [ ] Build da ISO validado e artefato verificado (script agora valida a presença de trixie-security).
 - [ ] Boot UEFI/BIOS validado em máquinas virtuais.
 - [ ] Desktop KDE e instalador validados.
 - [ ] Drivers, jogos e perfis testados em hardware físico.

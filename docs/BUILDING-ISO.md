@@ -15,7 +15,7 @@ A primeira imagem é uma ISO live base amd64 baseada em Debian 13 Trixie. Ela va
 Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmware AMD e componentes Mesa/RADV para iniciar a validação da RX 6600.
 
 ## Segurança
-O repositório de segurança Debian deve permanecer habilitado. A configuração de live-build precisa gerar a suite de segurança correta para Trixie (trixie-security). A ISO não pode ser promovida a produção enquanto a configuração e os logs APT não forem verificados. A existência de um checksum não prova que a imagem seja segura nem inicializável.
+O repositório de segurança Debian permanece habilitado por `--security true`, com verificação de assinaturas APT. O script confere a configuração gerada e procura `trixie-security` tanto no chroot quanto nas fontes APT extraídas do filesystem live. Se a suite estiver ausente, o build falha e nenhum artefato ISO é publicado. A validação real depende do resultado do workflow. A existência de um checksum não prova que a imagem seja segura nem inicializável.
 
 ## Ainda não incluído
 KDE Plasma, instalador gráfico, perfil Performance ou ajustes de kernel específicos.

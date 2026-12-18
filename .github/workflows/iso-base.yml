@@ -19,20 +19,40 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
     timeout-minutes: 180
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-      - name: Show runner disk space
-        run: df -h
-      - name: Install live-build tools
+
+      - name: Install Debian Trixie live-build toolchain
+        shell: bash
         run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            live-build debootstrap xorriso squashfs-tools syslinux-utils isolinux
-      - name: Build base live ISO
-        run: sudo bash scripts/build-base-iso.sh
-      - name: Upload ISO, checksum and build log
+          apt-get update
+          apt-get install -y --no-install-recommends \
+            ca-certificates \
+            live-build \
+            debootstrap \
+            xorriso \
+            squashfs-tools \
+            syslinux-utils \
+            syslinux-common \
+            isolinux
+
+      - name: Record toolchain versions and disk space
+        shell: bash
+        run: |
+          lb --version
+          debootstrap --version
+          xorriso -version | head -n 2
+          df -h
+
+      - name: Build and verify base live ISO
+        shell: bash
+        run: bash scripts/build-base-iso.sh
+
+      - name: Upload ISO, checksums, configuration and logs
         uses: actions/upload-artifact@v4
         with:
           name: blackstar-linux-base-amd64-experimental
@@ -40,5 +60,6 @@ jobs:
             build-output/blackstar-linux-base-amd64-experimental.iso
             build-output/SHA256SUMS
             build-output/build-base.log
+            build-output/live-build-config.txt
           if-no-files-found: error
           retention-days: 7

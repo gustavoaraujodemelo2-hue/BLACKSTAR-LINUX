@@ -22,7 +22,7 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 
 ## B. ISO-base
 
-- [ ] Remover configuração que desabilita segurança no script de build.
+- [x] Remover configuração que desabilitava segurança no script de build.
 - [ ] Confirmar `trixie-security` nos sources realmente gerados.
 - [ ] Confirmar atualização APT e validação de assinaturas.
 - [ ] Executar workflow de ISO-base.
@@ -32,7 +32,7 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [ ] Validar BIOS legado ou declarar não suportado.
 - [ ] Validar rede e armazenamento.
 
-**Bloqueio atual:** o script `scripts/build-base-iso.sh` ainda contém `--security false`. Não promover a ISO enquanto isso não for corrigido e validado. A documentação não substitui a correção do script.
+**Estado atual:** o script agora solicita `--security true`, mantém a verificação APT habilitada e falha se `trixie-security` não aparecer nas fontes do chroot e do filesystem live. A validação real depende da execução do workflow; não promover a ISO até o job passar e o artefato ser testado em VM.
 
 ## C. Desktop e instalação
 

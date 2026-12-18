@@ -18,7 +18,8 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 
 ## 03 — Sistema-base
 - [x] Criar configuração inicial live-build.
-- [ ] Corrigir e validar repositório de segurança Trixie.
+- [x] Corrigir o script para habilitar segurança e exigir APT seguro.
+- [ ] Validar a suite trixie-security no build real e na imagem gerada.
 - [ ] Construir ISO experimental no Actions.
 - [ ] Verificar artefato, checksum e logs.
 - [ ] Inicializar em VM UEFI e, se suportado, BIOS.

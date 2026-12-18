@@ -11,7 +11,10 @@
 
 ## Repositórios e atualizações
 - Não publicar uma imagem de produção com o repositório de segurança desabilitado.
-- A suite de segurança Debian deve corresponder à versão/codename suportada (por exemplo, trixie-security para Trixie); validar a configuração gerada por live-build em vez de presumir que o endereço está correto.
+- O script live-build usa `--security true`, `--apt-secure true` e o mirror `https://security.debian.org/debian-security/`.
+- O build deve falhar se `trixie-security` não aparecer nas fontes APT do chroot e do filesystem live extraído.
+- O workflow usa a toolchain do container Debian Trixie para evitar depender da versão live-build do Ubuntu runner.
+- A validação automatizada não substitui inspeção dos logs e teste de boot.
 - Backports e repositórios externos devem ser seletivos, documentados e testados.
 - Não misturar suites Debian indiscriminadamente.
 - O processo de build deve falhar se a atualização de índices ou verificação de assinaturas falhar.
