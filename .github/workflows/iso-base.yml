@@ -171,7 +171,8 @@ jobs:
           cd ..
           mkdir -p build-output/inspection
           xorriso -indev "$ISO" -report_el_torito plain 2>&1 | tee build-output/inspection/el-torito.txt
-          xorriso -indev "$ISO" -find / -name filesystem.squashfs -print 2>&1 | tee build-output/inspection/squashfs-location.txt
+          xorriso -indev "$ISO" -ls /live 2>&1 | tee build-output/inspection/squashfs-location.txt
+          grep -q "filesystem.squashfs" build-output/inspection/squashfs-location.txt
           xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs build-output/inspection/filesystem.squashfs
           unsquashfs -s build-output/inspection/filesystem.squashfs | tee build-output/inspection/squashfs-info.txt
           unsquashfs -cat build-output/inspection/filesystem.squashfs etc/os-release | tee build-output/inspection/os-release.txt
