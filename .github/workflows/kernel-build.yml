@@ -1,6 +1,9 @@
 name: BLACKJACK OS - Kernel Build (Android 10)
 
 on:
+  push:
+    paths:
+      - '.github/workflows/kernel-build.yml'
   workflow_dispatch:
     inputs:
       build_modules:
