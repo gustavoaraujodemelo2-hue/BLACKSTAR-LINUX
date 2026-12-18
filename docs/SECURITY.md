@@ -13,7 +13,9 @@
 - Não publicar uma imagem de produção com o repositório de segurança desabilitado.
 - O script live-build usa `--security true`, `--apt-secure true` e o mirror `https://security.debian.org/debian-security/`.
 - O build deve falhar se `trixie-security` não aparecer nas fontes APT do chroot e do filesystem live extraído.
-- O workflow usa a toolchain do container Debian Trixie para evitar depender da versão live-build do Ubuntu runner.
+- O workflow constrói em um chroot Debian Trixie sobre runner Ubuntu, para usar a toolchain Debian sem depender da versão live-build do host.
+- O workflow registra resolução DNS, teste HTTPS e atualização APT com tentativas adicionais e IPv4 forçado, para facilitar o diagnóstico de falhas de rede.
+- A presença da suite nos arquivos de configuração não comprova, sozinha, que os índices foram baixados ou que os pacotes foram obtidos com assinaturas válidas.
 - A validação automatizada não substitui inspeção dos logs e teste de boot.
 - Backports e repositórios externos devem ser seletivos, documentados e testados.
 - Não misturar suites Debian indiscriminadamente.

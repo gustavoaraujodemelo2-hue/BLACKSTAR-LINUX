@@ -31,10 +31,12 @@ jobs:
             debootstrap \
             debian-archive-keyring
 
-      - name: Bootstrap Debian Trixie and build ISO
+      - name: Diagnose host network and bootstrap Debian Trixie
         shell: bash
         run: |
           set -Eeuo pipefail
+          mkdir -p build-output
+          exec > >(tee -a "$GITHUB_WORKSPACE/build-output/bootstrap-and-build.log") 2>&1
           CHROOT="${RUNNER_TEMP}/blackstar-debian-trixie"
 
           cleanup() {
@@ -44,10 +46,19 @@ jobs:
           }
           trap cleanup EXIT
 
+          echo "=== Host resolver ==="
+          cat /etc/resolv.conf
+          echo "=== Host DNS resolution ==="
+          getent ahostsv4 deb.debian.org || true
+          getent ahostsv4 security.debian.org || true
+          echo "=== Host HTTPS probe (IPv4) ==="
+          curl -4fsSI --connect-timeout 15 --max-time 30 \
+            https://security.debian.org/debian-security/ || true
+
           sudo debootstrap \
             --arch=amd64 \
             --variant=minbase \
-            --include=ca-certificates,gnupg \
+            --include=ca-certificates,gnupg,curl \
             --keyring=/usr/share/keyrings/debian-archive-keyring.gpg \
             trixie "$CHROOT" https://deb.debian.org/debian
 
@@ -60,7 +71,21 @@ jobs:
 
           sudo chroot "$CHROOT" /bin/bash -lc '
             set -Eeuo pipefail
-            apt-get update
+            export DEBIAN_FRONTEND=noninteractive
+            echo "=== Chroot resolver ==="
+            cat /etc/resolv.conf
+            echo "=== Chroot DNS resolution ==="
+            getent ahostsv4 deb.debian.org || true
+            getent ahostsv4 security.debian.org || true
+            echo "=== Chroot HTTPS probe (IPv4) ==="
+            curl -4fsSI --connect-timeout 15 --max-time 30 \
+              https://security.debian.org/debian-security/ || true
+            echo "=== APT update with retries and IPv4 ==="
+            apt-get update \
+              -o Acquire::Retries=5 \
+              -o Acquire::https::Timeout=30 \
+              -o Acquire::http::Timeout=30 \
+              -o Acquire::ForceIPv4=true
             apt-get install -y --no-install-recommends \
               live-build \
               debootstrap \
@@ -87,6 +112,7 @@ jobs:
             build-output/blackstar-linux-base-amd64-experimental.iso
             build-output/SHA256SUMS
             build-output/build-base.log
+            build-output/bootstrap-and-build.log
             build-output/live-build-config.txt
           if-no-files-found: error
           retention-days: 7
@@ -97,6 +123,7 @@ jobs:
         with:
           name: blackstar-linux-base-build-diagnostics
           path: |
+            build-output/bootstrap-and-build.log
             build-output/build-base.log
             build-output/live-build-config.txt
           if-no-files-found: warn

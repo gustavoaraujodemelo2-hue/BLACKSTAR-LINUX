@@ -11,6 +11,11 @@ A primeira imagem é uma ISO live base amd64 baseada em Debian 13 Trixie. Ela va
 5. Baixe o artefato blackstar-linux-base-amd64-experimental.
 6. Confira o SHA-256 com SHA256SUMS.
 
+## Diagnóstico de rede e APT
+O workflow registra a configuração DNS do runner e do chroot, tenta resolver os hosts Debian e executa uma sondagem HTTPS. A atualização APT usa tentativas adicionais, timeout explícito e IPv4 forçado para reduzir falhas transitórias de conectividade. Em caso de falha, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
+
+Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite a verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
+
 ## Conteúdo previsto
 Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmware AMD e componentes Mesa/RADV para iniciar a validação da RX 6600.
 
