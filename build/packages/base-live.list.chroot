@@ -1,0 +1,15 @@
+# Debian Live base for the first experimental ISO
+live-boot
+live-config
+systemd-sysv
+network-manager
+sudo
+ca-certificates
+curl
+wget
+nano
+less
+bash-completion
+firmware-amd-graphics
+libgl1-mesa-dri
+mesa-vulkan-drivers

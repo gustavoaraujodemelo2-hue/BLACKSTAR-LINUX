@@ -1,0 +1,44 @@
+name: Build base ISO (experimental)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build-base-iso.sh"
+      - "build/packages/base-live.list.chroot"
+      - ".github/workflows/iso-base.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blackstar-base-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Show runner disk space
+        run: df -h
+      - name: Install live-build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            live-build debootstrap xorriso squashfs-tools syslinux-utils isolinux
+      - name: Build base live ISO
+        run: sudo bash scripts/build-base-iso.sh
+      - name: Upload ISO, checksum and build log
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackstar-linux-base-amd64-experimental
+          path: |
+            build-output/blackstar-linux-base-amd64-experimental.iso
+            build-output/SHA256SUMS
+            build-output/build-base.log
+          if-no-files-found: error
+          retention-days: 7
