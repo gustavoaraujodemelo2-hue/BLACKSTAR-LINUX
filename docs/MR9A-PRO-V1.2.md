@@ -22,7 +22,7 @@ The report includes:
 - PCI chipset, graphics and NVMe controller inventory;
 - hwmon chip names, device paths and bound drivers, including NCT-family hints;
 - ACPI table availability, IOMMU group count and matching kernel journal messages;
-- PCIe link capability/status for detected graphics and NVMe endpoints;
+- PCIe topology tree, upstream bridge link capability/status, endpoint link capability/status and sysfs ancestry for graphics and NVMe devices;
 - SMBIOS DIMM information and EDAC counters when exposed. Detailed `dmidecode` memory data is collected only when the audit is run as root; the KDE launcher runs unprivileged by default. To include it, use `sudo blackstar-mr9a-audit /tmp/mr9a-audit.txt`, then transfer ownership with `sudo chown "$USER":"$(id -gn)" /tmp/mr9a-audit.txt` so your normal account can read it. The report is created with mode `0600`.
 
 The audit is read-only. It does not run `sensors-detect`, force `nct6775`/ `it87`, or write to Super I/O registers. An hwmon name such as `nct6779` is not enough to identify the exact Nuvoton silicon revision. Sensor voltage values on inexpensive boards can be mis-scaled or unconnected; they must not be used as calibrated electrical measurements without independent verification.
