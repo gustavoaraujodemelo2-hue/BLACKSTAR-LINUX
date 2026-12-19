@@ -16,7 +16,7 @@ O projeto precisa equilibrar desempenho, compatibilidade, segurança, automaçã
 4. Construir protótipos Ubuntu LTS e Fedora KDE para comparação, sem criar duas linhas de produção.
 5. Tratar openSUSE Tumbleweed e Fedora Atomic/Bazzite como referências técnicas.
 6. Manter uma base comum para Universal e Performance.
-7. Adiar KDE, Calamares e tuning agressivo até que a ISO mínima passe pelos portões de build, checksum e boot.
+7. Após a ISO mínima passar pelos portões de build, checksum e boot em BIOS/UEFI, avançar com KDE Plasma em um manifesto de pacotes separado.
 8. Não declarar desempenho superior sem benchmarks reproduzíveis.
 
 ## Motivos

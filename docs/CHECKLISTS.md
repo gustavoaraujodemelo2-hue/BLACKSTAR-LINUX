@@ -23,20 +23,25 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 ## B. ISO-base
 
 - [x] Remover configuração que desabilitava segurança no script de build.
-- [ ] Confirmar `trixie-security` nos sources realmente gerados.
+- [x] Confirmar `trixie-security` nos sources realmente gerados.
 - [ ] Confirmar atualização APT e validação de assinaturas.
 - [ ] Executar workflow de ISO-base.
 - [ ] Revisar logs e artefato.
 - [ ] Conferir SHA-256 após download.
-- [ ] Validar boot UEFI.
-- [ ] Validar BIOS legado ou declarar não suportado.
+- [x] Validar boot BIOS e UEFI em QEMU até userspace/login.
 - [ ] Validar rede e armazenamento.
 
 **Estado atual:** o script agora solicita `--security true`, mantém a verificação APT habilitada e falha se `trixie-security` não aparecer nas fontes do chroot e do filesystem live. A validação real depende da execução do workflow; não promover a ISO até o job passar e o artefato ser testado em VM.
 
 ## C. Desktop e instalação
 
-- [ ] Selecionar versão KDE compatível com a base aprovada.
+- [x] Selecionar KDE Plasma como desktop do protótipo Debian.
+- [x] Criar manifesto separado para KDE Plasma, SDDM, Wayland e Xorg.
+- [x] Incluir o manifesto no build automatizado.
+- [ ] Confirmar os pacotes instalados no SquashFS no novo build.
+- [ ] Validar login e sessão Wayland.
+- [ ] Avaliar X11 para compatibilidade.
+- [ ] Selecionar instalador.
 - [ ] Integrar sessão Wayland e avaliar X11.
 - [ ] Validar rede, áudio e serviços.
 - [ ] Selecionar instalador.

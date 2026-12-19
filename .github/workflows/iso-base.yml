@@ -7,6 +7,7 @@ on:
     paths:
       - "scripts/build-base-iso.sh"
       - "build/packages/base-live.list.chroot"
+      - "build/packages/desktop.list.chroot"
       - ".github/workflows/iso-base.yml"
 
 permissions:
@@ -179,7 +180,14 @@ jobs:
           unsquashfs -cat build-output/inspection/filesystem.squashfs etc/os-release | tee build-output/inspection/os-release.txt
           grep -q '^ID=debian$' build-output/inspection/os-release.txt
           grep -q '^VERSION_ID="13"$' build-output/inspection/os-release.txt
-
+          unsquashfs -cat build-output/inspection/filesystem.squashfs var/lib/dpkg/status > build-output/inspection/dpkg-status.txt
+          for package in task-kde-desktop sddm plasma-workspace plasma-desktop; do
+            if ! awk -v package="$package" 'BEGIN { RS = "" } $0 ~ ("Package: " package) && $0 ~ /Status: install ok installed/ { found = 1 } END { exit !found }' build-output/inspection/dpkg-status.txt; then
+              echo "KDE package verification failed; missing: $package" >&2
+              exit 1
+            fi
+          done
+          echo "KDE package manifest verified."
       - name: Boot-test BIOS and UEFI in QEMU
         shell: bash
         run: |

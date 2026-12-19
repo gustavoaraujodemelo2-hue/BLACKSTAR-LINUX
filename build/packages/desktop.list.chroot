@@ -1,1 +1,7 @@
+# KDE Plasma desktop for the experimental live image
 task-kde-desktop
+sddm
+plasma-workspace
+plasma-desktop
+kwin-wayland
+xserver-xorg

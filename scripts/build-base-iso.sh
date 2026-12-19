@@ -47,6 +47,7 @@ lb config noauto --ignore-system-defaults \
 
 mkdir -p config/package-lists
 cp "$ROOT/build/packages/base-live.list.chroot" config/package-lists/blackstar-base.list.chroot
+cp "$ROOT/build/packages/desktop.list.chroot" config/package-lists/blackstar-desktop.list.chroot
 
 echo "Validando configuração persistida do live-build..."
 grep -Eq '^LB_SECURITY="true"$' config/chroot || {
@@ -68,7 +69,7 @@ grep -Fq 'LB_MIRROR_BINARY_SECURITY="http://deb.debian.org/debian-security/"' co
 
 lb config --dump >"$OUT/live-build-config.txt"
 
-echo "Construindo ISO live..."
+echo "Construindo ISO live com KDE Plasma..."
 lb build
 
 echo "Verificando fontes APT no sistema construído..."

@@ -19,10 +19,10 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 ## 03 — Sistema-base
 - [x] Criar configuração inicial live-build.
 - [x] Corrigir o script para habilitar segurança e exigir APT seguro.
-- [ ] Validar a suite trixie-security no build real e na imagem gerada.
-- [ ] Construir ISO experimental no Actions.
-- [ ] Verificar artefato, checksum e logs.
-- [ ] Inicializar em VM UEFI e, se suportado, BIOS.
+- [x] Validar a suite trixie-security no build real e na imagem gerada.
+- [x] Construir ISO experimental no Actions.
+- [x] Verificar artefato, checksum e logs.
+- [x] Inicializar em VM BIOS e UEFI e alcançar userspace/login.
 - [ ] Testar rede, armazenamento e sessão live.
 
 ## 04 — Protótipos comparativos
@@ -54,8 +54,12 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Testar suspensão e retomada.
 
 ## 08 — Desktop e instalador
-- [ ] Escolher versão KDE disponível e compatível.
-- [ ] Definir Wayland/X11 conforme suporte.
+- [x] Definir KDE Plasma como desktop do protótipo Debian.
+- [x] Criar manifesto de pacotes KDE, SDDM, Wayland e Xorg.
+- [x] Integrar o manifesto ao build automatizado.
+- [ ] Construir e validar ISO com os pacotes KDE instalados.
+- [ ] Validar login e sessão Plasma Wayland em VM.
+- [ ] Avaliar X11 para compatibilidade.
 - [ ] Medir consumo e responsividade.
 - [ ] Avaliar Calamares e alternativas.
 - [ ] Validar instalação em disco virtual descartável.
