@@ -45,7 +45,8 @@ redact_sensitive() {
     sed -E \
         -e 's/[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}/[UUID-REDACTED]/g' \
         -e 's/([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}/[MAC-REDACTED]/g' \
-        -e 's/([0-9]{1,3}\.){3}[0-9]{1,3}/[IP-REDACTED]/g'
+        -e 's/([0-9]{1,3}\.){3}[0-9]{1,3}/[IP-REDACTED]/g' \
+        -e 's#/(home/[^/[:space:]]+|root)(/[^[:space:]]*)?#[HOME-REDACTED]#g'
 }
 
 REPORT_DISPLAY="$REPORT"
