@@ -19,6 +19,8 @@ required = [
     "docs/SECURITY.md",
     "docs/CHECKLISTS.md",
     "docs/HARDWARE-OPTIMIZATION.md",
+    "scripts/blackstar-test.sh",
+    "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
     ".github/workflows/iso-base.yml",
@@ -43,6 +45,7 @@ if missing_desktop:
 base = packages("build/packages/base-live.list.chroot")
 expected_hardware = {
     "intel-microcode", "zram-tools", "power-profiles-daemon",
+    "alsa-utils", "pulseaudio-utils", "usbutils", "iputils-ping",
     "pciutils", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
     "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers",
 }
@@ -54,11 +57,15 @@ for path in (
     "scripts/blackstar-hw-audit.sh",
     "scripts/blackstar-apply-profile.sh",
     "scripts/blackstar-benchmark.sh",
+    "scripts/blackstar-test.sh",
 ):
     if not Path(path).is_file():
         raise SystemExit(f"Script de hardware ausente: {path}")
 
-print("Validação estrutural, KDE e camada de hardware aprovadas.")
+desktop_entry = Path("build/includes.chroot/usr/share/applications/blackstar-test.desktop").read_text()
+if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
+    raise SystemExit("Launcher gráfico do teste automático inválido.")
+print("Validação estrutural, KDE e suíte automática de hardware aprovadas.")
 PY
 
 bash scripts/blackstar-apply-profile.sh universal

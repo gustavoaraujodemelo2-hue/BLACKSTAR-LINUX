@@ -21,3 +21,7 @@ mesa-utils
 vulkan-tools
 lm-sensors
 sysbench
+alsa-utils
+pulseaudio-utils
+usbutils
+iputils-ping

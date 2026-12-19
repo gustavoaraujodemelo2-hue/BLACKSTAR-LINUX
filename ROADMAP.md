@@ -33,7 +33,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Registrar decisão final em ADR.
 
 ## 05 — Kernel e CPU
-- [ ] Medir baseline do kernel Debian.\n- [x] Criar auditoria automatizada de hardware e scripts de perfil Universal/Performance.\n- [x] Adicionar ferramenta reproduzível de benchmark de CPU e memória.\n- [ ] Executar baseline e perfil Performance no Xeon/RX 6600 físico.
+- [ ] Medir baseline do kernel Debian.\n- [x] Criar auditoria automatizada de hardware e scripts de perfil Universal/Performance.\n- [x] Integrar suíte automática de testes rápidos de hardware e relatório à ISO live.\n- [x] Adicionar ferramenta reproduzível de benchmark de CPU e memória.\n- [ ] Executar baseline e perfil Performance no Xeon/RX 6600 físico.
 - [ ] Validar microcode Intel e SMT.
 - [ ] Medir escalonamento e governor.
 - [ ] Avaliar flags sem quebrar portabilidade.

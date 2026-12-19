@@ -49,6 +49,10 @@ mkdir -p config/package-lists
 cp "$ROOT/build/packages/base-live.list.chroot" config/package-lists/blackstar-base.list.chroot
 cp "$ROOT/build/packages/desktop.list.chroot" config/package-lists/blackstar-desktop.list.chroot
 
+mkdir -p config/includes.chroot/usr/local/bin config/includes.chroot/usr/share/applications
+install -m 0755 "$ROOT/scripts/blackstar-test.sh" config/includes.chroot/usr/local/bin/blackstar-test
+install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-test.desktop" config/includes.chroot/usr/share/applications/blackstar-test.desktop
+
 echo "Validando configuração persistida do live-build..."
 grep -Eq '^LB_SECURITY="true"$' config/chroot || {
     echo "ERRO: LB_SECURITY não está habilitado em config/chroot." >&2
