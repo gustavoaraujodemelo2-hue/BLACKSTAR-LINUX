@@ -190,6 +190,8 @@ jobs:
             local mode="$1"
             shift
             local log="$GITHUB_WORKSPACE/build-output/vm-logs/qemu-${mode}.serial.log"
+            local debug_log="$GITHUB_WORKSPACE/build-output/vm-logs/qemu-${mode}.debug.log"
+            local rc=0
             echo "Starting ${mode} live-ISO boot test..."
             set +e
             timeout --signal=TERM --kill-after=15s 240s \
@@ -198,34 +200,51 @@ jobs:
                 -cpu max -m 2048 -smp 2 \
                 -cdrom "$ISO" -boot order=d \
                 -display none -serial "file:$log" -monitor none \
-                -no-reboot "$@"
-            local rc=$?
+                -no-reboot -d guest_errors,cpu_reset -D "$debug_log" "$@"
+            rc=$?
             set -e
+            echo "QEMU ${mode} exit code: $rc"
             if [[ "$rc" -ne 0 && "$rc" -ne 124 && "$rc" -ne 137 ]]; then
               echo "QEMU ${mode} exited unexpectedly: $rc" >&2
-              cat "$log" || true
-              return 1
             fi
-            if ! grep -Eqi 'Debian GNU/Linux|login:' "$log"; then
-              echo "No Debian userspace/login marker found during ${mode} boot." >&2
-              cat "$log" || true
-              return 1
+            if grep -Eqi 'Debian GNU/Linux|login:' "$log"; then
+              echo "${mode} reached the Debian userspace/login marker."
+              return 0
             fi
-            echo "${mode} reached the Debian userspace/login marker."
+            echo "No Debian userspace/login marker found during ${mode} boot." >&2
+            echo "--- ${mode} serial output (last 200 lines) ---"
+            tail -n 200 "$log" 2>/dev/null || true
+            echo "--- ${mode} QEMU diagnostics (last 120 lines) ---"
+            tail -n 120 "$debug_log" 2>/dev/null || true
+            return 1
           }
 
-          boot_test bios
+          failures=0
+          if ! boot_test bios; then
+            echo "BIOS boot validation failed; continuing to UEFI test."
+            failures=$((failures + 1))
+          fi
 
           OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_CODE*.fd' ! -iname '*secboot*' | sort | head -n 1)"
           OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_VARS*.fd' ! -iname '*ms*' | sort | head -n 1)"
           if [[ -z "$OVMF_CODE" || -z "$OVMF_VARS" ]]; then
             echo "OVMF firmware files not found; UEFI validation cannot run." >&2
+            failures=$((failures + 1))
+          else
+            cp "$OVMF_VARS" "$GITHUB_WORKSPACE/build-output/vm-logs/OVMF_VARS.fd"
+            if ! boot_test uefi \
+              -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
+              -drive "if=pflash,format=raw,file=$GITHUB_WORKSPACE/build-output/vm-logs/OVMF_VARS.fd"; then
+              echo "UEFI boot validation failed."
+              failures=$((failures + 1))
+            fi
+          fi
+
+          if [[ "$failures" -gt 0 ]]; then
+            echo "$failures VM boot validation mode(s) failed."
             exit 1
           fi
-          cp "$OVMF_VARS" "$GITHUB_WORKSPACE/build-output/vm-logs/OVMF_VARS.fd"
-          boot_test uefi \
-            -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
-            -drive "if=pflash,format=raw,file=$GITHUB_WORKSPACE/build-output/vm-logs/OVMF_VARS.fd"
+          echo "BIOS and UEFI both reached the Debian userspace/login marker."
 
       - name: Upload VM validation evidence
         if: always()
