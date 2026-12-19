@@ -187,7 +187,7 @@ jobs:
 
           status_text = Path(sys.argv[1]).read_text()
           installed = set()
-          for paragraph in status_text.split("\\n\\n"):
+          for paragraph in status_text.split("\n\n"):
               fields = {}
               for line in paragraph.splitlines():
                   if ": " in line and not line.startswith(" "):
