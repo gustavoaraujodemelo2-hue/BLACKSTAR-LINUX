@@ -1,0 +1,68 @@
+# Machinist MR9A PRO V1.2 compatibility profile
+
+## Scope and safety
+
+This profile targets the **MACHINIST E5-MR9A PRO V1.2** as identified by the physical PCB marking and, when available, SMBIOS/DMI. The board's chipset must be read from the actual PCI inventory; the commercial "X99" label is not sufficient evidence that every revision uses an Intel X99 PCH.
+
+The first implementation is diagnostic-only. It does not flash or modify firmware, change CMOS, write MSRs, load kernel modules, change fan curves, alter CPU power policy, or add kernel boot parameters. A DMI match is a hint, not proof of PCB identity. Confirm the silkscreen revision before using any firmware-specific material.
+
+## Run the audit
+
+From the live desktop, open **BLACKSTAR MR9A PRO Audit**, or run:
+
+    blackstar-mr9a-audit
+
+A report is written to the user's home directory. A custom destination is accepted:
+
+    blackstar-mr9a-audit /path/to/mr9a-audit.txt
+
+The report includes:
+- DMI board and BIOS identity, with an explicit warning when revision 1.2 is not confirmed;
+- CPU model, cpufreq driver/governor, exposed idle states and current kernel command line;
+- PCI chipset, graphics and NVMe controller inventory;
+- hwmon chip names, device paths and bound drivers, including NCT-family hints;
+- ACPI table availability, IOMMU group count and matching kernel journal messages;
+- PCIe link capability/status for detected graphics and NVMe endpoints;
+- SMBIOS DIMM information and EDAC counters when exposed.
+
+The audit is read-only. It does not run `sensors-detect`, force `nct6775`/ `it87`, or write to Super I/O registers. An hwmon name such as `nct6779` is not enough to identify the exact Nuvoton silicon revision. Sensor voltage values on inexpensive boards can be mis-scaled or unconnected; they must not be used as calibrated electrical measurements without independent verification.
+
+## NCT5532D / NCT6775-family notes
+
+The Nuvoton NCT5532D belongs to a family for which Linux hwmon support may be exposed through the `nct6775` driver (the hwmon chip name can differ from the physical silicon marking). Support depends on kernel version, device ID and board wiring. The audit only reports what the running kernel already exposes.
+
+Do not force module parameters or enable Super I/O access solely because the board is marketed as MR9A PRO. If the chip is not exposed, collect the audit and kernel version first. Any future module-loading support must be a separate opt-in action with a model/device-ID allowlist and a recovery path.
+
+## Tuning policy
+
+No generic X99 tweak bundle is enabled. In particular, the profile does not apply:
+- `intel_idle.max_cstate=0`, `idle=poll`, or forced C-state limits;
+- `pcie_aspm=off`, `intel_pstate=disable`, or `nmi_watchdog=0`;
+- forced `performance` governor or disabling `irqbalance`;
+- IOMMU changes, ReBAR firmware changes, undervolting, overclocking or memory timing changes.
+
+These changes can increase idle power/temperature, reduce PCIe power savings, affect virtualization/security, or destabilize the machine. Any future tuning proposal must identify the observed fault, record a baseline, change one variable at a time, include a reversible configuration and compare repeated measurements.
+
+## Hardware-specific validation still required
+
+CI can validate shell syntax, formatting, package inclusion and ISO contents. QEMU cannot validate this motherboard's Super I/O, fan headers, DIMM training, physical PCIe topology, ACPI implementation, suspend/resume, or actual thermal behavior.
+
+On the physical MR9A PRO V1.2, review the report and then separately test:
+1. cold boot and warm reboot;
+2. memory stability using a bootable memory test and a separate in-OS test;
+3. CPU idle/load frequency, temperature and throttling;
+4. fan RPM and physical fan stop/restart behavior;
+5. RX 6600 PCIe link, AMDGPU, OpenGL and Vulkan;
+6. NVMe link, SMART and composite temperature;
+7. suspend/resume and extended stability.
+
+Do not mark the board profile hardware-validated until these tests have recorded results on the exact board, BIOS, CPU, DIMM population and GPU configuration.
+
+## Upstream research references
+
+- [MR9A PRO V1.2 firmware analysis](https://github.com/juliopolycarpo/firmware_mr9a-pro-rev1.2)
+- [MR9A community repository](https://github.com/0x8008/mr9a)
+- [Linux hwmon NCT6775 driver documentation](https://docs.kernel.org/hwmon/nct6775.html)
+- [Nuvoton NCT5532D datasheet mirror](https://datasheet.lcsc.com/lcsc/2204151000_Nuvoton-Tech-NCT5532D_C249430.pdf)
+
+Upstream firmware projects are research references, not approved firmware images for BLACKSTAR. No external BIOS binary is bundled or flashed by this project.
