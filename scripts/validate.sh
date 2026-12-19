@@ -102,7 +102,7 @@ redaction_match = re.search(
 if not redaction_match:
     raise SystemExit("Função de anonimização MR9A não encontrada.")
 redaction_test = redaction_match.group(0) + """
-printf '%s\\n' 'uuid=123e4567-e89b-12d3-a456-426614174000 mac=00:11:22:33:44:55 ip=192.0.2.10' | redact_sensitive
+printf '%s\\n' 'uuid=123e4567-e89b-12d3-a456-426614174000 mac=00:11:22:33:44:55 ip=192.0.2.10 path=/home/alice/private.txt root=/root/.ssh/id' | redact_sensitive
 """
 redaction_result = subprocess.run(
     ["bash", "-c", redaction_test],
@@ -110,13 +110,15 @@ redaction_result = subprocess.run(
     capture_output=True,
     text=True,
 ).stdout
-for expected in ("[UUID-REDACTED]", "[MAC-REDACTED]", "[IP-REDACTED]"):
+for expected in ("[UUID-REDACTED]", "[MAC-REDACTED]", "[IP-REDACTED]", "[HOME-REDACTED]"):
     if expected not in redaction_result:
         raise SystemExit(f"Anonimização MR9A não produziu {expected}.")
 for original in (
     "123e4567-e89b-12d3-a456-426614174000",
     "00:11:22:33:44:55",
     "192.0.2.10",
+    "/home/alice/private.txt",
+    "/root/.ssh/id",
 ):
     if original in redaction_result:
         raise SystemExit(f"Anonimização MR9A deixou identificador exposto: {original}.")
