@@ -139,7 +139,9 @@ for diagnostic in (
     "ACPI TABLE INVENTORY",
     "umask 077",
     'set -o noclobber',
-    'mktemp -p /tmp',
+    'mktemp -d -p /tmp',
+    'REPORT_DIR',
+    'REPORT_FALLBACK',
     'tee /dev/fd/3',
     "OPERATING SYSTEM AND KERNEL",
     'value="$(dmidecode -s "$key" 2>/dev/null || true)"',
@@ -177,6 +179,8 @@ mode="$(stat -c '%a' "$created")"
 [[ "$mode" == "600" ]] || { echo "private report mode is $mode, expected 600" >&2; exit 1; }
 """
 subprocess.run(["bash", "-c", report_safety_test], check=True)
+if 'exec 3>>"$REPORT"' in mr9a_script:
+    raise SystemExit("Fallback MR9A reabre o caminho do relatório e permite condição de corrida.")
 
 mr9a_desktop = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
 if "Exec=konsole -e /usr/local/bin/blackstar-mr9a-audit" not in mr9a_desktop:
