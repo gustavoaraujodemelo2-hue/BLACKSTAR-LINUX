@@ -52,6 +52,8 @@ cp "$ROOT/build/packages/desktop.list.chroot" config/package-lists/blackstar-des
 mkdir -p config/includes.chroot/usr/local/bin config/includes.chroot/usr/share/applications
 install -m 0755 "$ROOT/scripts/blackstar-test.sh" config/includes.chroot/usr/local/bin/blackstar-test
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-test.desktop" config/includes.chroot/usr/share/applications/blackstar-test.desktop
+install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/usr/local/bin/blackstar-mr9a-audit
+install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop" config/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop
 
 echo "Validando configuração persistida do live-build..."
 grep -Eq '^LB_SECURITY="true"$' config/chroot || {
