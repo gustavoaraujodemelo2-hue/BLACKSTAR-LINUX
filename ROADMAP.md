@@ -33,21 +33,21 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Registrar decisão final em ADR.
 
 ## 05 — Kernel e CPU
-- [ ] Medir baseline do kernel Debian.
+- [ ] Medir baseline do kernel Debian.\n- [x] Criar auditoria automatizada de hardware e scripts de perfil Universal/Performance.\n- [x] Adicionar ferramenta reproduzível de benchmark de CPU e memória.\n- [ ] Executar baseline e perfil Performance no Xeon/RX 6600 físico.
 - [ ] Validar microcode Intel e SMT.
 - [ ] Medir escalonamento e governor.
 - [ ] Avaliar flags sem quebrar portabilidade.
 - [ ] Considerar kernel próprio apenas com benefício demonstrado.
 
 ## 06 — Memória e armazenamento
-- [ ] Medir RAM em idle e sob carga.
+- [ ] Medir RAM em idle e sob carga.\n- [ ] Comparar zRAM ligada/desligada com workloads reais.
 - [ ] Avaliar zRAM e swap.
 - [ ] Validar TRIM e parâmetros de armazenamento.
 - [ ] Medir I/O em SSD, NVMe e SATA.
 - [ ] Documentar reversão.
 
 ## 07 — GPU e multimídia
-- [ ] Validar firmware AMD, AMDGPU, Mesa e RADV.
+- [x] Incluir firmware AMD, Mesa/RADV e ferramentas de diagnóstico no manifesto base.\n- [ ] Validar firmware AMD, AMDGPU, Mesa e RADV no hardware físico.
 - [ ] Testar OpenGL, Vulkan e aceleração de vídeo.
 - [ ] Validar PipeWire.
 - [ ] Testar RX 6600 e uma GPU alternativa.
