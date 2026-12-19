@@ -65,9 +65,14 @@ The dedicated benchmark script reports CPU and memory throughput only. It is not
 - No performance claim is approved until baseline and tuned measurements exist.
 
 
-## Diagnóstico detalhado (suíte 1.1)
+## Diagnóstico detalhado (suíte 1.2)
 A versão 1.1 apresenta até 30 entradas de erro do journal do boot atual, mascarando endereços MAC, IPv4, UUIDs e nomes de usuário em caminhos /home. Entradas adicionais são contabilizadas, mas omitidas do relatório.
 
 A seção NVMe consulta sensores hwmon identificados como NVMe, mostra rótulos e temperaturas e emite aviso a partir de 70°C (aviso elevado) ou 80°C (muito alto). Quando nvme-cli ou smartmontools já estiverem instalados, consulta também campos SMART selecionados, sem exibir números de série. Essas verificações são somente leitura; a ausência das ferramentas SMART não instala pacotes nem altera o sistema.
 
 Os limites térmicos são alertas conservadores de triagem, não diagnóstico de defeito. Compare os valores com as especificações do fabricante e considere a carga do dispositivo. O relatório deve ser revisado antes de compartilhado, pois a redação automática não garante anonimização de todo conteúdo de logs.
+
+
+Na suíte 1.2, cada conjunto hwmon NVMe tenta ser associado ao controlador, modelo e namespaces correspondentes por meio de sysfs; números de série não são exibidos. A temperatura Composite é tratada como indicador principal: avisos a partir de 70°C e aviso elevado a partir de 80°C. Sensores auxiliares são exibidos separadamente e não geram aviso até 85°C, pois seu significado e limites variam entre fabricantes. Isso evita classificar automaticamente um sensor auxiliar isolado como superaquecimento do SSD.
+
+No journal, mensagens conhecidas de integração opcional do PowerDevil/DDC-I²C e OBEX/Evolution são contabilizadas como informação separada. Elas não geram aviso de saúde do sistema quando são as únicas entradas; quaisquer outros erros continuam sendo exibidos e classificados como WARN. A filtragem é limitada a padrões específicos e não desativa serviços nem altera permissões.
