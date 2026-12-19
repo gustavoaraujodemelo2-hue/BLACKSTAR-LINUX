@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-VERSION="1.1"
+VERSION="1.2"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.txt}"
 REPORT_DIR="$(dirname "$REPORT")"
@@ -225,6 +225,23 @@ for hwmon in /sys/class/hwmon/hwmon*; do
     [[ -r "$hwmon/name" ]] || continue
     CHIP_NAME="$(<"$hwmon/name")"
     [[ "$CHIP_NAME" == nvme* ]] || continue
+
+    # Resolve the hwmon device to its NVMe controller and model. Never print serials.
+    DEVICE_PATH="$(readlink -f "$hwmon/device" 2>/dev/null || true)"
+    CONTROLLER="$(grep -oE 'nvme[0-9]+' <<<"$DEVICE_PATH" | tail -n 1 || true)"
+    MODEL="modelo não identificado"
+    if [[ -n "$CONTROLLER" && -r "/sys/class/nvme/$CONTROLLER/model" ]]; then
+        MODEL="$(tr -s ' ' < "/sys/class/nvme/$CONTROLLER/model" | sed 's/[[:space:]]*$//')"
+    fi
+    BLOCKS=""
+    if [[ -n "$CONTROLLER" ]]; then
+        for ns in /sys/block/"$CONTROLLER"n*; do
+            [[ -e "$ns" ]] || continue
+            BLOCKS+="$(basename "$ns") "
+        done
+    fi
+    printf 'Controlador: %s | Modelo: %s | Namespace(s): %s\n' "${CONTROLLER:-desconhecido}" "$MODEL" "${BLOCKS:-não identificado}"
+
     for temp_file in "$hwmon"/temp*_input; do
         [[ -r "$temp_file" ]] || continue
         TEMP_RAW="$(<"$temp_file")"
@@ -232,17 +249,24 @@ for hwmon in /sys/class/hwmon/hwmon*; do
         TEMP_C="$(awk -v value="$TEMP_RAW" 'BEGIN {printf "%.1f", value / 1000}')"
         LABEL_FILE="${temp_file%_input}_label"
         SENSOR_LABEL="$(cat "$LABEL_FILE" 2>/dev/null || basename "$temp_file" _input)"
-        printf '%s / %s: %s°C\n' "$CHIP_NAME" "$SENSOR_LABEL" "$TEMP_C"
+        printf '  %s: %s°C\n' "$SENSOR_LABEL" "$TEMP_C"
         NVME_SENSOR_FOUND=1
-        if awk -v value="$TEMP_C" 'BEGIN {exit !(value >= 80)}'; then
-            warn "Temperatura NVMe muito alta (>= 80°C): $CHIP_NAME / $SENSOR_LABEL."
-        elif awk -v value="$TEMP_C" 'BEGIN {exit !(value >= 70)}'; then
-            warn "Temperatura NVMe elevada (>= 70°C): $CHIP_NAME / $SENSOR_LABEL."
+
+        # The controller Composite reading is the primary drive-temperature indicator.
+        # Auxiliary sensors are informational; their meaning/limits vary by SSD vendor.
+        if [[ "$SENSOR_LABEL" =~ [Cc]omposite ]] || [[ "$(basename "$temp_file")" == temp1_input ]]; then
+            if awk -v value="$TEMP_C" 'BEGIN {exit !(value >= 80)}'; then
+                warn "Temperatura Composite NVMe muito alta (>= 80°C): ${CONTROLLER:-desconhecido} / $TEMP_C°C."
+            elif awk -v value="$TEMP_C" 'BEGIN {exit !(value >= 70)}'; then
+                warn "Temperatura Composite NVMe elevada (>= 70°C): ${CONTROLLER:-desconhecido} / $TEMP_C°C."
+            fi
+        elif awk -v value="$TEMP_C" 'BEGIN {exit !(value >= 85)}'; then
+            warn "Sensor auxiliar NVMe >= 85°C; confirme o significado no fabricante: ${CONTROLLER:-desconhecido} / $SENSOR_LABEL."
         fi
     done
 done
 if ((NVME_SENSOR_FOUND > 0)); then
-    pass "Sensores térmicos NVMe consultados."
+    pass "Sensores térmicos NVMe consultados e associados aos controladores quando possível."
 else
     warn "Nenhum sensor térmico NVMe encontrado via hwmon; leitura específica indisponível."
 fi
@@ -263,7 +287,6 @@ elif has smartctl; then
 else
     printf 'nvme-cli/smartmontools não instalados; SMART detalhado ignorado.\n'
 fi
-
 section "SYSTEM HEALTH"
 if has systemctl; then
     FAILED_UNITS="$(systemctl --failed --no-legend --plain 2>/dev/null | wc -l)"
@@ -277,20 +300,32 @@ if has systemctl; then
 fi
 if has journalctl; then
     JOURNAL_ERRORS="$(journalctl -b -p err -o short-iso --no-pager 2>/dev/null || true)"
-    ERROR_COUNT="$(printf '%s\n' "$JOURNAL_ERRORS" | grep -c . || true)"
-    printf 'Quantidade de entradas de erro no journal deste boot: %s\n' "$ERROR_COUNT"
-    if [[ "$ERROR_COUNT" -eq 0 ]]; then
-        pass "Journal sem erros de prioridade err neste boot."
+    ERROR_COUNT="$(printf '%s\\n' "$JOURNAL_ERRORS" | grep -c . || true)"
+
+    # Known optional desktop integrations: report as INFO, not system-health warnings.
+    OPTIONAL_ERRORS="$(printf '%s\\n' "$JOURNAL_ERRORS" | grep -Ei \
+        'PowerDevil.*(Error\\(s\\) opening ddc devices|/dev/i2c-[0-9]+)|obexd.*(Evolution Data Server|evolution-source-registry)' || true)"
+    FILTERED_ERRORS="$(printf '%s\\n' "$JOURNAL_ERRORS" | grep -Eiv \
+        'PowerDevil.*(Error\\(s\\) opening ddc devices|/dev/i2c-[0-9]+)|obexd.*(Evolution Data Server|evolution-source-registry)' || true)"
+    OPTIONAL_COUNT="$(printf '%s\\n' "$OPTIONAL_ERRORS" | grep -c . || true)"
+    REMAINING_COUNT="$(printf '%s\\n' "$FILTERED_ERRORS" | grep -c . || true)"
+
+    printf 'Entradas err no journal: %s\\n' "$ERROR_COUNT"
+    if [[ "$OPTIONAL_COUNT" -gt 0 ]]; then
+        printf '[INFO] %s entrada(s) de integrações opcionais (DDC/I²C do PowerDevil ou OBEX/Evolution) foram classificadas separadamente.\\n' "$OPTIONAL_COUNT"
+    fi
+    if [[ "$REMAINING_COUNT" -eq 0 ]]; then
+        pass "Nenhum erro não classificado no journal deste boot."
     else
-        warn "Journal contém erros; exibindo até 30 entradas com dados identificáveis mascarados."
-        printf '%s\n' "$JOURNAL_ERRORS" | sed -E \
+        warn "Journal contém $REMAINING_COUNT erro(s) não classificados; exibindo até 30 entradas com dados identificáveis mascarados."
+        printf '%s\\n' "$FILTERED_ERRORS" | sed -E \
             -e 's/([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}/[MAC-REDACTED]/gI' \
             -e 's/[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}/[UUID-REDACTED]/gI' \
-            -e 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/[IP-REDACTED]/g' \
+            -e 's/[0-9]{1,3}(\\.[0-9]{1,3}){3}/[IP-REDACTED]/g' \
             -e 's#/home/[^/[:space:]]+#/home/[USER]#g' |
             awk 'NR <= 30'
-        if [[ "$ERROR_COUNT" -gt 30 ]]; then
-            printf '... %s entradas adicionais omitidas.\n' "$((ERROR_COUNT - 30))"
+        if [[ "$REMAINING_COUNT" -gt 30 ]]; then
+            printf '... %s entradas adicionais omitidas.\\n' "$((REMAINING_COUNT - 30))"
         fi
     fi
 else
