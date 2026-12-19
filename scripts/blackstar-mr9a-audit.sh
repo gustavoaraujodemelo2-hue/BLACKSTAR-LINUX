@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+umask 077
 STAMP="$(date +%Y%m%d-%H%M%S)"
 REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-MR9A-audit-${STAMP}.txt}"
 if ! mkdir -p "$(dirname "$REPORT")" 2>/dev/null || ! touch "$REPORT" 2>/dev/null; then
@@ -38,6 +39,16 @@ printf 'Version: 1.0\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
+section "OPERATING SYSTEM AND KERNEL"
+if [[ -r /etc/os-release ]]; then
+    . /etc/os-release
+    printf 'Distribution: %s %s\\n' "${PRETTY_NAME:-unknown}" "${VERSION_CODENAME:-}"
+fi
+printf 'Kernel: '
+uname -srmo 2>/dev/null || echo 'unknown'
+printf 'Architecture: '
+dpkg --print-architecture 2>/dev/null || uname -m
+
 section "BOARD AND FIRMWARE IDENTIFICATION"
 BOARD_VENDOR="$(read_dmi baseboard-manufacturer)"
 BOARD_NAME="$(read_dmi baseboard-product-name)"
@@ -69,9 +80,6 @@ if [[ -r /sys/devices/system/cpu/intel_pstate/status ]]; then
     cat /sys/devices/system/cpu/intel_pstate/status
 else
     echo 'not exposed'
-fi
-if command -v lscpu >/dev/null 2>&1; then
-    lscpu | grep -E '^(Model name|CPU\(s\)|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|CPU max MHz|CPU min MHz):' || true
 fi
 printf 'cpufreq driver: '
 cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver 2>/dev/null || echo 'not exposed'
