@@ -10,7 +10,10 @@ Um item só passa com evidência anexada ou identificada (log, resultado de test
 |---|---|---|---|---|
 | Build | Construir ISO e gerar SHA-256 | GitHub Actions | Log, artefato e checksum | Pendente |
 | Integridade | Recalcular checksum após download | GitHub Actions | Saída sha256sum --check | Pendente até o novo workflow passar |\n| Inspeção ISO | El Torito, SquashFS e os-release | GitHub Actions | Relatórios xorriso/unsquashfs | Pendente até o novo workflow passar |\n| Boot BIOS/UEFI | Inicializar live ISO e alcançar marcador serial de userspace/login | QEMU/TCG no GitHub Actions | Logs seriais BIOS e UEFI | Pendente até o novo workflow passar |
-| Boot UEFI | Iniciar live ISO | VM UEFI | Log e resultado visual | Pendente |
+| Boot UEFI | Iniciar live ISO | VM UEFI | Log e resultado visual | Aprovado na ISO-base sem KDE; rebuild KDE pendente |
+| Pacotes KDE | Verificar task-kde-desktop, SDDM e Plasma no dpkg status do SquashFS | GitHub Actions | Log do verificador de manifesto | Pendente |
+| Sessão Plasma | Abrir e usar sessão Wayland | VM e hardware | Screenshot, journal e checklist funcional | Pendente |
+| Sessão X11 | Avaliar sessão X11 | VM e hardware | Screenshot e checklist funcional | Pendente |
 | Boot BIOS | Iniciar live ISO | VM BIOS, se suportado | Log e resultado visual | Pendente |
 | Rede | DHCP e conectividade | VM e hardware | Relatório | Pendente |
 | Armazenamento | Detectar discos e montar filesystem | VM | Relatório | Pendente |
