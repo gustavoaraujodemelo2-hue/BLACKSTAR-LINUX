@@ -13,3 +13,11 @@ bash-completion
 firmware-amd-graphics
 libgl1-mesa-dri
 mesa-vulkan-drivers
+intel-microcode
+zram-tools
+power-profiles-daemon
+pciutils
+mesa-utils
+vulkan-tools
+lm-sensors
+sysbench
