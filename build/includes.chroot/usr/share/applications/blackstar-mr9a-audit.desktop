@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=BLACKSTAR MR9A PRO Audit
+Comment=Read-only diagnostics for Machinist MR9A PRO V1.2
+Exec=konsole -e /usr/local/bin/blackstar-mr9a-audit
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;
