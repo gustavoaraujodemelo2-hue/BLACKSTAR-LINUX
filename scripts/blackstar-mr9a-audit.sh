@@ -12,7 +12,7 @@ if ! mkdir -p "$(dirname "$REPORT")" 2>/dev/null; then
 fi
 if [[ -n "$REPORT" ]]; then
     set -o noclobber
-    if ! { exec 3> "$REPORT"; } 2>/dev/null; then
+    if ! { exec 3>"$REPORT"; } 2>/dev/null; then
         REPORT=""
     fi
     set +o noclobber
@@ -22,7 +22,7 @@ if [[ -z "$REPORT" ]]; then
         echo "ERRO: não foi possível criar um relatório privado no destino solicitado nem em /tmp." >&2
         exit 1
     }
-    exec 3>> "$REPORT"
+    exec 3>>"$REPORT"
 fi
 # Keep the already-open, mode-0600 file descriptor; tee must not reopen REPORT.
 exec > >(tee /dev/fd/3) 2>&1
