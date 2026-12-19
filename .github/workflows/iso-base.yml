@@ -179,7 +179,29 @@ jobs:
           unsquashfs -s build-output/inspection/filesystem.squashfs | tee build-output/inspection/squashfs-info.txt
           unsquashfs -cat build-output/inspection/filesystem.squashfs etc/os-release | tee build-output/inspection/os-release.txt
           grep -q '^ID=debian$' build-output/inspection/os-release.txt
-          grep -q '^VERSION_ID="13"
+          grep -q '^VERSION_ID="13"$' build-output/inspection/os-release.txt
+          unsquashfs -cat build-output/inspection/filesystem.squashfs var/lib/dpkg/status > build-output/inspection/dpkg-status.txt
+          python3 - build-output/inspection/dpkg-status.txt <<'PY'
+          import sys
+          from pathlib import Path
+
+          status_text = Path(sys.argv[1]).read_text()
+          installed = set()
+          for paragraph in status_text.split("\\n\\n"):
+              fields = {}
+              for line in paragraph.splitlines():
+                  if ": " in line and not line.startswith(" "):
+                      key, value = line.split(": ", 1)
+                      fields[key] = value
+              if fields.get("Status") == "install ok installed" and "Package" in fields:
+                  installed.add(fields["Package"])
+
+          required = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop"}
+          missing = sorted(required - installed)
+          if missing:
+              raise SystemExit("KDE package verification failed; missing: " + ", ".join(missing))
+          print("KDE package manifest verified:", ", ".join(sorted(required)))
+          PY
       - name: Boot-test BIOS and UEFI in QEMU
         shell: bash
         run: |
