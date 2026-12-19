@@ -213,6 +213,17 @@ jobs:
               -no-reboot -d guest_errors -D "$debug_log" "$@" &
             pid=$!
 
+            # GRUB is interactive in this live image; select the default entry.
+            for i in $(seq 1 15); do
+              [[ -S "$monitor" ]] && break
+              sleep 1
+            done
+            if [[ -S "$monitor" ]]; then
+              printf 'sendkey ret\\n' | nc -U -w 2 "$monitor" >/dev/null 2>&1 || true
+            else
+              echo "QEMU monitor socket did not appear for ${mode}."
+            fi
+
             for i in $(seq 1 18); do
               sleep 10
               if grep -Eqi 'Debian GNU/Linux|login:' "$serial_log" 2>/dev/null; then
