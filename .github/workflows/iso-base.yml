@@ -213,13 +213,15 @@ jobs:
               -no-reboot -d guest_errors -D "$debug_log" "$@" &
             pid=$!
 
-            # GRUB is interactive in this live image; select the default entry.
-            for i in $(seq 1 15); do
+            # Wait until firmware has reached GRUB before injecting the selection key.
+            for i in $(seq 1 20); do
               [[ -S "$monitor" ]] && break
               sleep 1
             done
             if [[ -S "$monitor" ]]; then
-              printf 'sendkey ret\\n' | nc -U -w 2 "$monitor" >/dev/null 2>&1 || true
+              sleep 12
+              # QEMU HMP needs a real newline; otherwise GRUB can remain at its menu.
+              printf 'sendkey ret\n' | nc -U -w 2 "$monitor" > "$LOGDIR/qemu-${mode}.monitor.log" 2>&1 || true
             else
               echo "QEMU monitor socket did not appear for ${mode}."
             fi
