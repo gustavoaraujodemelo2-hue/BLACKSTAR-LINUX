@@ -3,9 +3,12 @@ set -Eeuo pipefail
 
 STAMP="$(date +%Y%m%d-%H%M%S)"
 REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-MR9A-audit-${STAMP}.txt}"
-mkdir -p "$(dirname "$REPORT")"
-if ! touch "$REPORT" 2>/dev/null; then
+if ! mkdir -p "$(dirname "$REPORT")" 2>/dev/null || ! touch "$REPORT" 2>/dev/null; then
     REPORT="/tmp/BLACKSTAR-MR9A-audit-${STAMP}.txt"
+    if ! touch "$REPORT" 2>/dev/null; then
+        echo "ERRO: não foi possível criar o relatório no destino solicitado nem em /tmp." >&2
+        exit 1
+    fi
 fi
 exec > >(tee "$REPORT") 2>&1
 
@@ -181,7 +184,7 @@ fi
 
 section "ACPI TABLE INVENTORY"
 if [[ -d /sys/firmware/acpi/tables ]]; then
-    find /sys/firmware/acpi/tables -maxdepth 1 -type f -printf '%f\\n' 2>/dev/null | sort
+    find /sys/firmware/acpi/tables -maxdepth 1 -type f -print 2>/dev/null | sed 's#.*/##' | sort
 else
     echo 'ACPI tables unavailable in this boot.'
 fi
