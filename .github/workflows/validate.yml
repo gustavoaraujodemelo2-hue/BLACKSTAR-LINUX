@@ -23,5 +23,5 @@ jobs:
         run: shfmt -d -i 4 scripts/*.sh
       - name: Check GitHub Actions YAML formatting
         run: npx --yes prettier@3.5.3 --check ".github/workflows/*.yml"
-      - name: Validate shell syntax and project structure
+      - name: Validate shell syntax, profiles and project structure
         run: bash scripts/validate.sh
