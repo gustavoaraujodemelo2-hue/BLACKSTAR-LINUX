@@ -12,9 +12,26 @@ Universal is the default and preserves kernel, scheduler, firmware and memory de
 The Xeon and RX 6600 remain supported by the generic amd64 build. Never compile distribution binaries with -march=native.
 
 ## Included tools
-Intel microcode, AMD graphics firmware, Mesa/Vulkan diagnostics, PCI and sensor tools, zram-tools, power-profiles-daemon and sysbench. Intel microcode is loaded only on matching Intel CPUs. Debian package verification remains enabled.
+Intel microcode, AMD graphics firmware, Mesa/Vulkan diagnostics, PCI and sensor tools, zram-tools, power-profiles-daemon, sysbench and the automatic hardware test suite. Intel microcode is loaded only on matching Intel CPUs. Debian package verification remains enabled.
 
-## Commands
+## Automatic hardware test
+The live ISO installs the command `blackstar-test` and a KDE application-menu entry named **BLACKSTAR Hardware Test**.
+
+Run it from a terminal:
+
+    blackstar-test
+
+Or open the application menu and select **BLACKSTAR Hardware Test**. The suite writes a timestamped text report in the user's home directory. A different destination can be supplied:
+
+    blackstar-test /path/to/report.txt
+
+The non-destructive quick suite checks boot mode, OS/kernel, CPU, RAM, PCI/GPU driver, OpenGL/Vulkan availability, ALSA/PipeWire visibility, NetworkManager and basic network/DNS connectivity, USB, storage, sensors, systemd failed units, journal error count, and short CPU/memory sysbench runs.
+
+It does not change system settings, write to storage devices, run prolonged stress tests, or automatically suspend/reboot the machine. It cannot prove audio output quality, physical GPU performance, game performance, long-term stability, or suspend/resume. Some checks are reported as warnings when hardware, a graphical session, sensors, or network access is unavailable; warnings are not automatically hardware failures.
+
+The report avoids collecting MAC addresses, disk serial numbers and machine IDs. Review it before sharing.
+
+## Other commands
 Hardware inventory:
     sudo bash scripts/blackstar-hw-audit.sh hardware-audit.txt
 
@@ -39,7 +56,7 @@ CPU and memory tests:
 6. Record temperatures, clock behavior, throttling and power mode.
 7. Revert if temperature, stability, noise or responsiveness regress.
 
-The script reports CPU and memory throughput only. It is not a GPU/game benchmark. GPU validation requires glxinfo -B and vulkaninfo --summary in a real graphical session.
+The dedicated benchmark script reports CPU and memory throughput only. It is not a GPU/game benchmark. GPU validation requires glxinfo -B and vulkaninfo --summary in a real graphical session.
 
 ## Limitations
 - GitHub-hosted runners do not represent the target Xeon/RX 6600.
