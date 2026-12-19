@@ -24,7 +24,7 @@ Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmw
 ## Segurança
 O repositório de segurança Debian permanece habilitado por `--security true`, com verificação de assinaturas APT. O script confere a configuração gerada e procura `trixie-security` tanto no chroot quanto nas fontes APT extraídas do filesystem live. Se a suite estiver ausente, o build falha e nenhum artefato ISO é publicado. A validação real depende do resultado do workflow. A existência de um checksum não prova que a imagem seja segura nem inicializável.
 
-## Ainda não incluído ou não validado
+## Perfis e auditoria de hardware\nConsulte `docs/HARDWARE-OPTIMIZATION.md` para auditar CPU/GPU/RAM e executar os perfis Universal ou Performance. O perfil Performance é opt-in e não força overclock, undervolt ou parâmetros de kernel. Os benchmarks precisam ser executados no hardware de referência; runners GitHub não representam o Xeon/RX 6600.\n\n## Ainda não incluído ou não validado
 Instalador gráfico, sessão Plasma interativa, autologin live, testes físicos de GPU/áudio/suspensão e perfil Performance.
 
 ## Critérios de aceite
