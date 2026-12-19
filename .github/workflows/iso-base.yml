@@ -158,7 +158,9 @@ jobs:
             qemu-system-x86 \
             ovmf \
             xorriso \
-            squashfs-tools
+            squashfs-tools \
+            netcat-openbsd \
+            tesseract-ocr
 
       - name: Verify checksum and inspect ISO contents
         shell: bash
@@ -184,37 +186,70 @@ jobs:
         run: |
           set -Eeuo pipefail
           ISO="$GITHUB_WORKSPACE/build-output/blackstar-linux-base-amd64-experimental.iso"
-          mkdir -p "$GITHUB_WORKSPACE/build-output/vm-logs"
+          LOGDIR="$GITHUB_WORKSPACE/build-output/vm-logs"
+          mkdir -p "$LOGDIR"
 
           boot_test() {
             local mode="$1"
             shift
-            local log="$GITHUB_WORKSPACE/build-output/vm-logs/qemu-${mode}.serial.log"
-            local debug_log="$GITHUB_WORKSPACE/build-output/vm-logs/qemu-${mode}.debug.log"
-            local rc=0
-            echo "Starting ${mode} live-ISO boot test..."
-            set +e
-            timeout --signal=TERM --kill-after=15s 240s \
-              qemu-system-x86_64 \
-                -machine accel=tcg \
-                -cpu max -m 2048 -smp 2 \
-                -cdrom "$ISO" -boot order=d \
-                -display none -serial "file:$log" -monitor none \
-                -no-reboot -d guest_errors,cpu_reset -D "$debug_log" "$@"
-            rc=$?
-            set -e
-            echo "QEMU ${mode} exit code: $rc"
-            if [[ "$rc" -ne 0 && "$rc" -ne 124 && "$rc" -ne 137 ]]; then
-              echo "QEMU ${mode} exited unexpectedly: $rc" >&2
+            local serial_log="$LOGDIR/qemu-${mode}.serial.log"
+            local debug_log="$LOGDIR/qemu-${mode}.debug.log"
+            local screenshot="$LOGDIR/qemu-${mode}.screen.ppm"
+            local ocr_log="$LOGDIR/qemu-${mode}.screen.txt"
+            local monitor="$LOGDIR/qemu-${mode}.monitor"
+            local pid=""
+            local i=0
+
+            rm -f "$serial_log" "$debug_log" "$screenshot" "$ocr_log" "$monitor"
+            echo "Starting ${mode} live-ISO boot test with serial and VGA capture..."
+
+            qemu-system-x86_64 \
+              -machine accel=tcg \
+              -cpu max -m 2048 -smp 2 \
+              -cdrom "$ISO" -boot order=d \
+              -vnc 127.0.0.1:1 \
+              -serial "file:$serial_log" \
+              -monitor "unix:$monitor,server,nowait" \
+              -no-reboot -d guest_errors -D "$debug_log" "$@" &
+            pid=$!
+
+            for i in $(seq 1 18); do
+              sleep 10
+              if grep -Eqi 'Debian GNU/Linux|login:' "$serial_log" 2>/dev/null; then
+                echo "${mode} reached the Debian userspace/login marker on serial."
+                kill "$pid" 2>/dev/null || true
+                wait "$pid" 2>/dev/null || true
+                return 0
+              fi
+              if ! kill -0 "$pid" 2>/dev/null; then
+                echo "QEMU ${mode} exited before the serial marker."
+                break
+              fi
+            done
+
+            if kill -0 "$pid" 2>/dev/null && [[ -S "$monitor" ]]; then
+              printf 'screendump %s\n' "$screenshot" | nc -U -w 3 "$monitor" || true
+              sleep 2
             fi
-            if grep -Eqi 'Debian GNU/Linux|login:' "$log"; then
-              echo "${mode} reached the Debian userspace/login marker."
-              return 0
+
+            if [[ -s "$screenshot" ]]; then
+              tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
+              if grep -Eqi 'Debian GNU/Linux|login:' "$ocr_log"; then
+                echo "${mode} reached the Debian userspace/login marker on VGA."
+                kill "$pid" 2>/dev/null || true
+                wait "$pid" 2>/dev/null || true
+                return 0
+              fi
             fi
+
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
             echo "No Debian userspace/login marker found during ${mode} boot." >&2
-            echo "--- ${mode} serial output (last 200 lines) ---"
-            tail -n 200 "$log" 2>/dev/null || true
-            echo "--- ${mode} QEMU diagnostics (last 120 lines) ---"
+            echo "--- ${mode} serial output ---"
+            tail -n 200 "$serial_log" 2>/dev/null || true
+            echo "--- ${mode} VGA OCR ---"
+            cat "$ocr_log" 2>/dev/null || true
+            echo "--- ${mode} QEMU diagnostics ---"
             tail -n 120 "$debug_log" 2>/dev/null || true
             return 1
           }
@@ -231,10 +266,10 @@ jobs:
             echo "OVMF firmware files not found; UEFI validation cannot run." >&2
             failures=$((failures + 1))
           else
-            cp "$OVMF_VARS" "$GITHUB_WORKSPACE/build-output/vm-logs/OVMF_VARS.fd"
+            cp "$OVMF_VARS" "$LOGDIR/OVMF_VARS.fd"
             if ! boot_test uefi \
               -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
-              -drive "if=pflash,format=raw,file=$GITHUB_WORKSPACE/build-output/vm-logs/OVMF_VARS.fd"; then
+              -drive "if=pflash,format=raw,file=$LOGDIR/OVMF_VARS.fd"; then
               echo "UEFI boot validation failed."
               failures=$((failures + 1))
             fi
@@ -245,7 +280,7 @@ jobs:
             exit 1
           fi
           echo "BIOS and UEFI both reached the Debian userspace/login marker."
-
+          
       - name: Upload VM validation evidence
         if: always()
         uses: actions/upload-artifact@v4
