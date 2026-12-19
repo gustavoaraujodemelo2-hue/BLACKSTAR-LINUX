@@ -138,7 +138,6 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
-
   validate-vm:
     name: Inspect ISO and boot-test BIOS/UEFI with QEMU
     needs: build
