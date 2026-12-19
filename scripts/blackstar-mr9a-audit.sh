@@ -19,13 +19,13 @@ read_dmi() {
         dmidecode -s "$key" 2>/dev/null | head -n 1
     else
         case "$key" in
-            baseboard-manufacturer) cat /sys/class/dmi/id/board_vendor 2>/dev/null || true ;;
-            baseboard-product-name) cat /sys/class/dmi/id/board_name 2>/dev/null || true ;;
-            baseboard-version) cat /sys/class/dmi/id/board_version 2>/dev/null || true ;;
-            bios-vendor) cat /sys/class/dmi/id/bios_vendor 2>/dev/null || true ;;
-            bios-version) cat /sys/class/dmi/id/bios_version 2>/dev/null || true ;;
-            bios-release-date) cat /sys/class/dmi/id/bios_date 2>/dev/null || true ;;
-            system-product-name) cat /sys/class/dmi/id/product_name 2>/dev/null || true ;;
+        baseboard-manufacturer) cat /sys/class/dmi/id/board_vendor 2>/dev/null || true ;;
+        baseboard-product-name) cat /sys/class/dmi/id/board_name 2>/dev/null || true ;;
+        baseboard-version) cat /sys/class/dmi/id/board_version 2>/dev/null || true ;;
+        bios-vendor) cat /sys/class/dmi/id/bios_vendor 2>/dev/null || true ;;
+        bios-version) cat /sys/class/dmi/id/bios_version 2>/dev/null || true ;;
+        bios-release-date) cat /sys/class/dmi/id/bios_date 2>/dev/null || true ;;
+        system-product-name) cat /sys/class/dmi/id/product_name 2>/dev/null || true ;;
         esac
     fi
 }
