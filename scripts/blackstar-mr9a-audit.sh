@@ -4,10 +4,15 @@ set -Eeuo pipefail
 umask 077
 STAMP="$(date +%Y%m%d-%H%M%S)"
 REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-MR9A-audit-${STAMP}.txt}"
-if ! mkdir -p "$(dirname "$REPORT")" 2>/dev/null || ! touch "$REPORT" 2>/dev/null; then
+if [[ -L "$REPORT" || ( -e "$REPORT" && ! -f "$REPORT" ) ]]; then
+    echo "ERRO: o destino do relatório é um link simbólico ou não é um arquivo regular." >&2
+    exit 1
+fi
+if ! mkdir -p "$(dirname "$REPORT")" 2>/dev/null || ! touch "$REPORT" 2>/dev/null || ! chmod 600 "$REPORT" 2>/dev/null; then
     REPORT="/tmp/BLACKSTAR-MR9A-audit-${STAMP}.txt"
-    if ! touch "$REPORT" 2>/dev/null; then
-        echo "ERRO: não foi possível criar o relatório no destino solicitado nem em /tmp." >&2
+    if [[ -L "$REPORT" || ( -e "$REPORT" && ! -f "$REPORT" ) ]] ||
+        ! touch "$REPORT" 2>/dev/null || ! chmod 600 "$REPORT" 2>/dev/null; then
+        echo "ERRO: não foi possível criar um relatório privado no destino solicitado nem em /tmp." >&2
         exit 1
     fi
 fi
@@ -24,6 +29,8 @@ redact_sensitive() {
 REPORT_DISPLAY="$REPORT"
 if [[ -n "${HOME:-}" && "$REPORT" == "$HOME/"* ]]; then
     REPORT_DISPLAY="[HOME]/${REPORT#"$HOME"/}"
+elif [[ "$REPORT" =~ ^/(home/[^/]+|root)(/.*)?$ ]]; then
+    REPORT_DISPLAY="[HOME]${BASH_REMATCH[2]:-/}"
 fi
 
 section() {
