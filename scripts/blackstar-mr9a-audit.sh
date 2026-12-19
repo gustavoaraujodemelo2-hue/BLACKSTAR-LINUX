@@ -13,6 +13,19 @@ if ! mkdir -p "$(dirname "$REPORT")" 2>/dev/null || ! touch "$REPORT" 2>/dev/nul
 fi
 exec > >(tee "$REPORT") 2>&1
 
+# Redact common host/network identifiers before displaying or saving diagnostics.
+redact_sensitive() {
+    sed -E \
+        -e 's/[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}/[UUID-REDACTED]/g' \
+        -e 's/([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}/[MAC-REDACTED]/g' \
+        -e 's/([0-9]{1,3}\.){3}[0-9]{1,3}/[IP-REDACTED]/g'
+}
+
+REPORT_DISPLAY="$REPORT"
+if [[ -n "${HOME:-}" && "$REPORT" == "$HOME/"* ]]; then
+    REPORT_DISPLAY="[HOME]/${REPORT#"$HOME"/}"
+fi
+
 section() {
     printf '\n===== %s =====\n' "$1"
 }
@@ -42,7 +55,7 @@ read_dmi() {
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
 printf 'Version: 1.0\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
-printf 'Report: %s\n' "$REPORT"
+printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
 section "OPERATING SYSTEM AND KERNEL"
@@ -97,7 +110,7 @@ for cpu in /sys/devices/system/cpu/cpu0/cpuidle/state*; do
     cat "$cpu/name" 2>/dev/null || echo unknown
 done
 printf 'Kernel command line: '
-cat /proc/cmdline 2>/dev/null || true
+cat /proc/cmdline 2>/dev/null | redact_sensitive || true
 
 section "SECURE BOOT AND UEFI STATE"
 if [[ -d /sys/firmware/efi ]]; then
@@ -184,9 +197,9 @@ else
 fi
 printf 'PCIe AER/ACPI/kernel warnings (last boot, up to 50 lines):\n'
 if command -v journalctl >/dev/null 2>&1; then
-    journalctl -k -b --no-pager 2>/dev/null | grep -Ei 'ACPI BIOS Error|ACPI Error|AER:|PCIe Bus Error|DMAR|IOMMU|MCE|Machine check' | tail -n 50 || true
+    journalctl -k -b --no-pager 2>/dev/null | grep -Ei 'ACPI BIOS Error|ACPI Error|AER:|PCIe Bus Error|DMAR|IOMMU|MCE|Machine check' | tail -n 50 | redact_sensitive || true
 else
-    dmesg 2>/dev/null | grep -Ei 'ACPI BIOS Error|ACPI Error|AER:|PCIe Bus Error|DMAR|IOMMU|MCE|Machine check' | tail -n 50 || true
+    dmesg 2>/dev/null | grep -Ei 'ACPI BIOS Error|ACPI Error|AER:|PCIe Bus Error|DMAR|IOMMU|MCE|Machine check' | tail -n 50 | redact_sensitive || true
 fi
 echo 'PCIe link capability/status for graphics and NVMe endpoints:'
 if command -v lspci >/dev/null 2>&1; then
