@@ -159,8 +159,8 @@ report_safety_test = r"""
 set -euo pipefail
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-printf 'keep-me\\n' > "$tmp/existing"
-printf 'target-data\\n' > "$tmp/target"
+printf 'keep-me\n' > "$tmp/existing"
+printf 'target-data\n' > "$tmp/target"
 ln -s "$tmp/target" "$tmp/link"
 for path in "$tmp/existing" "$tmp/link"; do
     if (set -o noclobber; : > "$path") 2>/dev/null; then
