@@ -4,19 +4,28 @@ set -Eeuo pipefail
 umask 077
 STAMP="$(date +%Y%m%d-%H%M%S)"
 REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-MR9A-audit-${STAMP}.txt}"
-if [[ -L "$REPORT" || (-e "$REPORT" && ! -f "$REPORT") ]]; then
-    echo "ERRO: o destino do relatório é um link simbólico ou não é um arquivo regular." >&2
-    exit 1
+
+# Open the destination atomically with noclobber: never follow a pre-existing
+# symlink, truncate an existing report, or let tee reopen a path after checks.
+if ! mkdir -p "$(dirname "$REPORT")" 2>/dev/null; then
+    REPORT=""
 fi
-if ! mkdir -p "$(dirname "$REPORT")" 2>/dev/null || ! touch "$REPORT" 2>/dev/null || ! chmod 600 "$REPORT" 2>/dev/null; then
-    REPORT="/tmp/BLACKSTAR-MR9A-audit-${STAMP}.txt"
-    if [[ -L "$REPORT" || (-e "$REPORT" && ! -f "$REPORT") ]] ||
-        ! touch "$REPORT" 2>/dev/null || ! chmod 600 "$REPORT" 2>/dev/null; then
+if [[ -n "$REPORT" ]]; then
+    set -o noclobber
+    if ! { exec 3> "$REPORT"; } 2>/dev/null; then
+        REPORT=""
+    fi
+    set +o noclobber
+fi
+if [[ -z "$REPORT" ]]; then
+    REPORT="$(mktemp -p /tmp "BLACKSTAR-MR9A-audit-${STAMP}.XXXXXX")" || {
         echo "ERRO: não foi possível criar um relatório privado no destino solicitado nem em /tmp." >&2
         exit 1
-    fi
+    }
+    exec 3>> "$REPORT"
 fi
-exec > >(tee "$REPORT") 2>&1
+# Keep the already-open, mode-0600 file descriptor; tee must not reopen REPORT.
+exec > >(tee /dev/fd/3) 2>&1
 
 # Redact common host/network identifiers before displaying or saving diagnostics.
 redact_sensitive() {
