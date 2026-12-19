@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-VERSION="1.0"
+VERSION="1.1"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.txt}"
 REPORT_DIR="$(dirname "$REPORT")"
@@ -219,6 +219,51 @@ if has swapon; then
     swapon --show 2>&1 || true
 fi
 
+section "NVME TEMPERATURES"
+NVME_SENSOR_FOUND=0
+for hwmon in /sys/class/hwmon/hwmon*; do
+    [[ -r "$hwmon/name" ]] || continue
+    CHIP_NAME="$(<"$hwmon/name")"
+    [[ "$CHIP_NAME" == nvme* ]] || continue
+    for temp_file in "$hwmon"/temp*_input; do
+        [[ -r "$temp_file" ]] || continue
+        TEMP_RAW="$(<"$temp_file")"
+        [[ "$TEMP_RAW" =~ ^[0-9]+$ ]] || continue
+        TEMP_C="$(awk -v value="$TEMP_RAW" 'BEGIN {printf "%.1f", value / 1000}')"
+        LABEL_FILE="${temp_file%_input}_label"
+        SENSOR_LABEL="$(cat "$LABEL_FILE" 2>/dev/null || basename "$temp_file" _input)"
+        printf '%s / %s: %s°C\n' "$CHIP_NAME" "$SENSOR_LABEL" "$TEMP_C"
+        NVME_SENSOR_FOUND=1
+        if awk -v value="$TEMP_C" 'BEGIN {exit !(value >= 80)}'; then
+            warn "Temperatura NVMe muito alta (>= 80°C): $CHIP_NAME / $SENSOR_LABEL."
+        elif awk -v value="$TEMP_C" 'BEGIN {exit !(value >= 70)}'; then
+            warn "Temperatura NVMe elevada (>= 70°C): $CHIP_NAME / $SENSOR_LABEL."
+        fi
+    done
+done
+if ((NVME_SENSOR_FOUND > 0)); then
+    pass "Sensores térmicos NVMe consultados."
+else
+    warn "Nenhum sensor térmico NVMe encontrado via hwmon; leitura específica indisponível."
+fi
+if has nvme; then
+    for device in /dev/nvme[0-9]; do
+        [[ -e "$device" ]] || continue
+        printf 'Resumo SMART NVMe (%s; sem números de série):\n' "$device"
+        timeout 10 nvme smart-log "$device" 2>&1 |
+            grep -Ei 'critical_warning|temperature|available_spare|percentage_used|media_errors|num_err_log_entries' || true
+    done
+elif has smartctl; then
+    for device in /dev/nvme[0-9]; do
+        [[ -e "$device" ]] || continue
+        printf 'Resumo SMART NVMe (%s; sem números de série):\n' "$device"
+        timeout 10 smartctl -H -A "$device" 2>&1 |
+            grep -Ei 'SMART overall-health|Critical Warning|Temperature:|Temperature Sensor|Available Spare|Percentage Used|Media and Data Integrity Errors|Error Information Log Entries' || true
+    done
+else
+    printf 'nvme-cli/smartmontools não instalados; SMART detalhado ignorado.\n'
+fi
+
 section "SYSTEM HEALTH"
 if has systemctl; then
     FAILED_UNITS="$(systemctl --failed --no-legend --plain 2>/dev/null | wc -l)"
@@ -231,13 +276,25 @@ if has systemctl; then
     fi
 fi
 if has journalctl; then
-    ERROR_COUNT="$(journalctl -b -p err --no-pager 2>/dev/null | grep -c . || true)"
-    printf 'Quantidade de linhas de erro no journal deste boot: %s\n' "$ERROR_COUNT"
+    JOURNAL_ERRORS="$(journalctl -b -p err -o short-iso --no-pager 2>/dev/null || true)"
+    ERROR_COUNT="$(printf '%s\n' "$JOURNAL_ERRORS" | grep -c . || true)"
+    printf 'Quantidade de entradas de erro no journal deste boot: %s\n' "$ERROR_COUNT"
     if [[ "$ERROR_COUNT" -eq 0 ]]; then
         pass "Journal sem erros de prioridade err neste boot."
     else
-        warn "Journal contém erros; detalhes foram omitidos para reduzir exposição de dados."
+        warn "Journal contém erros; exibindo até 30 entradas com dados identificáveis mascarados."
+        printf '%s\n' "$JOURNAL_ERRORS" | sed -E \
+            -e 's/([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}/[MAC-REDACTED]/gI' \
+            -e 's/[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}/[UUID-REDACTED]/gI' \
+            -e 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/[IP-REDACTED]/g' \
+            -e 's#/home/[^/[:space:]]+#/home/[USER]#g' |
+            awk 'NR <= 30'
+        if [[ "$ERROR_COUNT" -gt 30 ]]; then
+            printf '... %s entradas adicionais omitidas.\n' "$((ERROR_COUNT - 30))"
+        fi
     fi
+else
+    warn "journalctl não está disponível; diagnóstico do journal ignorado."
 fi
 
 section "SHORT CPU AND MEMORY BENCHMARK"

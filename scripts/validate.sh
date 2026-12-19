@@ -65,6 +65,20 @@ for path in (
 desktop_entry = Path("build/includes.chroot/usr/share/applications/blackstar-test.desktop").read_text()
 if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
     raise SystemExit("Launcher gráfico do teste automático inválido.")
+test_script = Path("scripts/blackstar-test.sh").read_text()
+for diagnostic in (
+    'VERSION="1.1"',
+    'section "NVME TEMPERATURES"',
+    '/sys/class/hwmon/hwmon*',
+    'nvme smart-log',
+    'journalctl -b -p err -o short-iso',
+    '[MAC-REDACTED]',
+    '[IP-REDACTED]',
+    'NR <= 30',
+):
+    if diagnostic not in test_script:
+        raise SystemExit(f"Diagnóstico automático ausente ou incompleto: {diagnostic}")
+
 print("Validação estrutural, KDE e suíte automática de hardware aprovadas.")
 PY
 
