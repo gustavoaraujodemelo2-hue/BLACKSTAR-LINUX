@@ -231,10 +231,21 @@ if command -v journalctl >/dev/null 2>&1; then
 else
     dmesg 2>/dev/null | grep -Ei 'ACPI BIOS Error|ACPI Error|AER:|PCIe Bus Error|DMAR|IOMMU|MCE|Machine check' | tail -n 50 | redact_sensitive || true
 fi
-echo 'PCIe link capability/status for graphics and NVMe endpoints:'
+echo 'PCIe topology (device-to-root-port hierarchy):'
 if command -v lspci >/dev/null 2>&1; then
+    lspci -D -tv 2>/dev/null || true
+    echo 'PCIe upstream bridge link capability/status:'
     while IFS= read -r address; do
         [[ -n "$address" ]] || continue
+        printf 'Bridge %s: ' "$address"
+        lspci -s "$address" -vv 2>/dev/null | grep -E 'LnkCap:|LnkSta:' | tr '\n' ' '
+        printf '\n'
+    done < <(lspci -D | awk '/PCI bridge/ {print $1}')
+    echo 'PCIe link capability/status and sysfs ancestry for graphics and NVMe endpoints:'
+    while IFS= read -r address; do
+        [[ -n "$address" ]] || continue
+        printf 'Endpoint %s | sysfs path: ' "$address"
+        readlink -f "/sys/bus/pci/devices/$address" 2>/dev/null || true
         lspci -s "$address" -vv 2>/dev/null | grep -E '^[0-9a-f:.]+ |LnkCap:|LnkSta:|Resizable BAR|Region [0-9]+:' || true
     done < <(lspci -D | awk '/(VGA compatible controller|3D controller|Non-Volatile memory controller)/ {print $1}')
 fi
