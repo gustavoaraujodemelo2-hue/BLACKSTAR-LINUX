@@ -42,7 +42,7 @@ lb config noauto --ignore-system-defaults \
     --checksums sha256 \
     --firmware-chroot true \
     --iso-application "BLACKSTAR LINUX" \
-    --iso-volume "BLACKSTAR_LINUX_BASE" \
+    --iso-volume "BLACKSTAR_LINUX" \
     --bootappend-live "boot=live components console=tty0 console=ttyS0,115200n8 earlycon=uart,io,0x3f8,115200n8 systemd.show_status=1 loglevel=7"
 
 mkdir -p config/package-lists
