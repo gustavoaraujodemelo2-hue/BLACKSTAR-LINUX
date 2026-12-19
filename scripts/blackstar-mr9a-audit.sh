@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+STAMP="$(date +%Y%m%d-%H%M%S)"
+REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-MR9A-audit-${STAMP}.txt}"
+mkdir -p "$(dirname "$REPORT")"
+if ! touch "$REPORT" 2>/dev/null; then
+    REPORT="/tmp/BLACKSTAR-MR9A-audit-${STAMP}.txt"
+fi
+exec > >(tee "$REPORT") 2>&1
+
+section() {
+    printf '\n===== %s =====\n' "$1"
+}
+
+read_dmi() {
+    local key="$1"
+    if command -v dmidecode >/dev/null 2>&1 && [[ "$EUID" -eq 0 ]]; then
+        dmidecode -s "$key" 2>/dev/null | head -n 1
+    else
+        case "$key" in
+            baseboard-manufacturer) cat /sys/class/dmi/id/board_vendor 2>/dev/null || true ;;
+            baseboard-product-name) cat /sys/class/dmi/id/board_name 2>/dev/null || true ;;
+            baseboard-version) cat /sys/class/dmi/id/board_version 2>/dev/null || true ;;
+            bios-vendor) cat /sys/class/dmi/id/bios_vendor 2>/dev/null || true ;;
+            bios-version) cat /sys/class/dmi/id/bios_version 2>/dev/null || true ;;
+            bios-release-date) cat /sys/class/dmi/id/bios_date 2>/dev/null || true ;;
+            system-product-name) cat /sys/class/dmi/id/product_name 2>/dev/null || true ;;
+        esac
+    fi
+}
+
+printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
+printf 'Version: 1.0\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Report: %s\n' "$REPORT"
+printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
+
+section "BOARD AND FIRMWARE IDENTIFICATION"
+BOARD_VENDOR="$(read_dmi baseboard-manufacturer)"
+BOARD_NAME="$(read_dmi baseboard-product-name)"
+BOARD_VERSION="$(read_dmi baseboard-version)"
+BIOS_VENDOR="$(read_dmi bios-vendor)"
+BIOS_VERSION="$(read_dmi bios-version)"
+BIOS_DATE="$(read_dmi bios-release-date)"
+printf 'Board vendor: %s\nBoard product: %s\nBoard version: %s\n' "${BOARD_VENDOR:-unknown}" "${BOARD_NAME:-unknown}" "${BOARD_VERSION:-unknown}"
+printf 'BIOS vendor: %s\nBIOS version: %s\nBIOS date: %s\n' "${BIOS_VENDOR:-unknown}" "${BIOS_VERSION:-unknown}" "${BIOS_DATE:-unknown}"
+BOARD_ID="$(printf '%s %s %s' "$BOARD_VENDOR" "$BOARD_NAME" "$BOARD_VERSION" | tr '[:lower:]' '[:upper:]')"
+if grep -q 'MACHINIST' <<<"$BOARD_ID" && grep -q 'MR9A' <<<"$BOARD_ID" && grep -q 'PRO' <<<"$BOARD_ID"; then
+    if grep -Eq 'V?1[.]2|REV[.]?1[.]2' <<<"$BOARD_ID"; then
+        echo '[MATCH] DMI strings identify MACHINIST MR9A PRO V1.2.'
+    else
+        echo '[PARTIAL] MR9A PRO identified, but DMI does not confirm PCB revision 1.2.'
+    fi
+else
+    echo '[INFO] DMI does not conclusively identify MR9A PRO V1.2; compare the physical PCB silkscreen.'
+fi
+
+section "CPU AND POWER MANAGEMENT"
+if command -v lscpu >/dev/null 2>&1; then
+    lscpu | grep -E '^(Model name|CPU\(s\)|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|CPU max MHz|CPU min MHz):' || true
+fi
+printf 'cpufreq driver: '
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_driver 2>/dev/null || echo 'not exposed'
+printf 'cpufreq governor: '
+cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null || echo 'not exposed'
+for cpu in /sys/devices/system/cpu/cpu0/cpuidle/state*; do
+    [[ -d "$cpu" ]] || continue
+    printf 'CPU idle state: %s — ' "$(basename "$cpu")"
+    cat "$cpu/name" 2>/dev/null || echo unknown
+done
+printf 'Kernel command line: '
+cat /proc/cmdline 2>/dev/null || true
+
+section "CHIPSET AND PCI INVENTORY"
+if command -v lspci >/dev/null 2>&1; then
+    lspci -nn | grep -Ei 'Host bridge|ISA bridge|LPC|SMBus|PCI bridge|VGA|3D|Display|Non-Volatile|Ethernet|Audio' || true
+    echo
+    lspci -nnk | grep -A3 -Ei 'VGA compatible controller|3D controller|Display controller' || true
+else
+    echo 'lspci unavailable; install pciutils.'
+fi
+
+section "NVIDIA/Nuvoton SUPER I/O AND HWMON"
+HWMON_FOUND=0
+for hwmon in /sys/class/hwmon/hwmon*; do
+    [[ -r "$hwmon/name" ]] || continue
+    HWMON_FOUND=1
+    CHIP="$(cat "$hwmon/name" 2>/dev/null || echo unknown)"
+    DEVICE="$(readlink -f "$hwmon/device" 2>/dev/null || true)"
+    DRIVER="$(readlink -f "$hwmon/device/driver" 2>/dev/null || true)"
+    printf 'hwmon: %s | chip: %s | device: %s | driver: %s\n' "$(basename "$hwmon")" "$CHIP" "${DEVICE:-unknown}" "${DRIVER##*/}"
+done
+if ((HWMON_FOUND == 0)); then
+    echo 'No hwmon devices exposed through sysfs.'
+fi
+if command -v sensors >/dev/null 2>&1; then
+    echo
+    sensors 2>&1 | grep -Ei 'nct|nuvoton|it87|ite|coretemp|package id|cpu temp|fan[0-9]|adapter' || true
+fi
+if grep -Eqi 'nct5532|nct6775|nct6779|nct6683' < <(for hwmon in /sys/class/hwmon/hwmon*; do cat "$hwmon/name" 2>/dev/null || true; done); then
+    echo '[INFO] Nuvoton/NCT-family hwmon driver appears exposed. The hwmon name alone does not prove the exact silicon revision.'
+else
+    echo '[INFO] NCT-family driver not identified through hwmon. This does not prove the board lacks a Nuvoton controller.'
+fi
+if lsmod 2>/dev/null | grep -E '^nct6775|^it87'; then
+    :
+else
+    echo 'No nct6775/it87 module currently listed as loaded.'
+fi
+
+section "ACPI, IOMMU AND PCIe DIAGNOSTICS"
+if [[ -d /sys/firmware/acpi/tables ]]; then
+    printf 'ACPI tables exposed: '
+    find /sys/firmware/acpi/tables -maxdepth 1 -type f 2>/dev/null | wc -l
+else
+    echo 'ACPI tables are not exposed at /sys/firmware/acpi/tables.'
+fi
+printf 'IOMMU groups: '
+if [[ -d /sys/kernel/iommu_groups ]]; then
+    find /sys/kernel/iommu_groups -mindepth 1 -maxdepth 1 -type d | wc -l
+else
+    echo 'not exposed'
+fi
+printf 'PCIe AER/ACPI/kernel warnings (last boot, up to 50 lines):\n'
+if command -v journalctl >/dev/null 2>&1; then
+    journalctl -k -b --no-pager 2>/dev/null | grep -Ei 'ACPI BIOS Error|ACPI Error|AER:|PCIe Bus Error|DMAR|IOMMU|MCE|Machine check' | tail -n 50 || true
+else
+    dmesg 2>/dev/null | grep -Ei 'ACPI BIOS Error|ACPI Error|AER:|PCIe Bus Error|DMAR|IOMMU|MCE|Machine check' | tail -n 50 || true
+fi
+echo 'PCIe link capability/status for graphics and NVMe endpoints:'
+if command -v lspci >/dev/null 2>&1; then
+    while IFS= read -r address; do
+        [[ -n "$address" ]] || continue
+        lspci -s "$address" -vv 2>/dev/null | grep -E '^[0-9a-f:.]+ |LnkCap:|LnkSta:|Resizable BAR|Region [0-9]+:' || true
+    done < <(lspci -Dn | awk '/(VGA compatible controller|3D controller|Non-Volatile memory controller)/ {print $1}')
+fi
+
+section "MEMORY AND EDAC"
+if command -v free >/dev/null 2>&1; then
+    free -h
+fi
+if command -v dmidecode >/dev/null 2>&1 && [[ "$EUID" -eq 0 ]]; then
+    dmidecode -t memory 2>/dev/null | grep -E 'Locator:|Bank Locator:|Size:|Type:|Speed:|Configured Memory Speed:|Total Width:|Data Width:|Error Correction Type:' || true
+else
+    echo 'Detailed DIMM SPD/SMBIOS data requires root and dmidecode; no memory settings were changed.'
+fi
+if [[ -d /sys/devices/system/edac/mc ]]; then
+    find /sys/devices/system/edac/mc -maxdepth 3 -type f \( -name '*count' -o -name 'dimm_label' \) -print -exec cat {} \; 2>/dev/null || true
+else
+    echo 'EDAC memory-controller interface not exposed.'
+fi
+
+section "SAFETY SUMMARY"
+cat <<'EOF'
+This report is diagnostic only. It does not:
+- load or force Super I/O kernel modules;
+- change CPU governor, C-states, ASPM, IOMMU or kernel parameters;
+- write MSRs, SMBus, Super I/O registers, CMOS or BIOS flash;
+- change fan curves, voltages, memory timings or ReBAR settings.
+
+DMI data and Linux logs can be incomplete on rebadged Chinese boards. Confirm the PCB revision printed on the board before considering firmware-specific work.
+EOF
+printf '\nAudit complete. Review the report before sharing it.\n'
