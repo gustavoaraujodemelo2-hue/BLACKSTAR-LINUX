@@ -19,6 +19,7 @@ required = [
     "docs/SECURITY.md",
     "docs/CHECKLISTS.md",
     "docs/HARDWARE-OPTIMIZATION.md",
+    "docs/MR9A-PRO-V1.2.md",
     "scripts/blackstar-test.sh",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
