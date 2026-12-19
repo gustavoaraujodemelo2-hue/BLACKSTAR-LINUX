@@ -102,6 +102,8 @@ for diagnostic in (
     "Intel microcode",
     "não foi possível criar o relatório",
     "ACPI TABLE INVENTORY",
+    "umask 077",
+    "OPERATING SYSTEM AND KERNEL",
 ):
     if diagnostic not in mr9a_script:
         raise SystemExit(f"Diagnóstico MR9A ausente ou incompleto: {diagnostic}")
