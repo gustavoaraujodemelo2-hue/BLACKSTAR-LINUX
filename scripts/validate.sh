@@ -138,6 +138,8 @@ for diagnostic in (
     "não foi possível criar o relatório",
     "ACPI TABLE INVENTORY",
     "umask 077",
+    'chmod 600 "$REPORT"',
+    '[[ -L "$REPORT" || ( -e "$REPORT" && ! -f "$REPORT" ) ]] ',
     "OPERATING SYSTEM AND KERNEL",
     'value="$(dmidecode -s "$key" 2>/dev/null || true)"',
     '/sys/class/dmi/id/board_vendor',
