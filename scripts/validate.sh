@@ -141,8 +141,6 @@ for diagnostic in (
     'set -o noclobber',
     'mktemp -p /tmp',
     'tee /dev/fd/3',
-    '-L "$REPORT"',
-    '! -f "$REPORT"',
     "OPERATING SYSTEM AND KERNEL",
     'value="$(dmidecode -s "$key" 2>/dev/null || true)"',
     '/sys/class/dmi/id/board_vendor',
@@ -154,6 +152,31 @@ for diagnostic in (
 ):
     if diagnostic not in mr9a_script:
         raise SystemExit(f"Diagnóstico MR9A ausente ou incompleto: {diagnostic}")
+
+# Exercise the actual Bash noclobber behavior used by the audit report.
+# Existing files and symlinks must not be overwritten or followed.
+report_safety_test = r"""
+set -euo pipefail
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+printf 'keep-me\\n' > "$tmp/existing"
+printf 'target-data\\n' > "$tmp/target"
+ln -s "$tmp/target" "$tmp/link"
+for path in "$tmp/existing" "$tmp/link"; do
+    if (set -o noclobber; : > "$path") 2>/dev/null; then
+        echo "noclobber unexpectedly opened $path" >&2
+        exit 1
+    fi
+done
+[[ "$(cat "$tmp/existing")" == "keep-me" ]]
+[[ "$(cat "$tmp/target")" == "target-data" ]]
+umask 077
+created="$tmp/private"
+(set -o noclobber; : > "$created")
+mode="$(stat -c '%a' "$created")"
+[[ "$mode" == "600" ]] || { echo "private report mode is $mode, expected 600" >&2; exit 1; }
+"""
+subprocess.run(["bash", "-c", report_safety_test], check=True)
 
 mr9a_desktop = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
 if "Exec=konsole -e /usr/local/bin/blackstar-mr9a-audit" not in mr9a_desktop:
