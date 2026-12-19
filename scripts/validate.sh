@@ -110,6 +110,11 @@ for diagnostic in (
     "OPERATING SYSTEM AND KERNEL",
     'value="$(dmidecode -s "$key" 2>/dev/null || true)"',
     '/sys/class/dmi/id/board_vendor',
+    'redact_sensitive',
+    '[UUID-REDACTED]',
+    '[MAC-REDACTED]',
+    '[IP-REDACTED]',
+    'REPORT_DISPLAY',
 ):
     if diagnostic not in mr9a_script:
         raise SystemExit(f"Diagnóstico MR9A ausente ou incompleto: {diagnostic}")
