@@ -76,3 +76,10 @@ Os limites térmicos são alertas conservadores de triagem, não diagnóstico de
 Na suíte 1.2, cada conjunto hwmon NVMe tenta ser associado ao controlador, modelo e namespaces correspondentes por meio de sysfs; números de série não são exibidos. A temperatura Composite é tratada como indicador principal: avisos a partir de 70°C e aviso elevado a partir de 80°C. Sensores auxiliares são exibidos separadamente e não geram aviso até 85°C, pois seu significado e limites variam entre fabricantes. Isso evita classificar automaticamente um sensor auxiliar isolado como superaquecimento do SSD.
 
 No journal, mensagens conhecidas de integração opcional do PowerDevil/DDC-I²C e OBEX/Evolution são contabilizadas como informação separada. Elas não geram aviso de saúde do sistema quando são as únicas entradas; quaisquer outros erros continuam sendo exibidos e classificados como WARN. A filtragem é limitada a padrões específicos e não desativa serviços nem altera permissões.
+
+
+## Machinist MR9A PRO V1.2 compatibility
+
+A dedicated read-only audit is included as `blackstar-mr9a-audit` with a KDE launcher named **BLACKSTAR MR9A PRO Audit**. It records DMI/BIOS identity, CPU power interfaces, PCI/chipset inventory, hwmon driver exposure, ACPI/IOMMU/kernel diagnostics, PCIe link status, DIMM SMBIOS data and EDAC counters where available.
+
+See [MR9A PRO V1.2 compatibility profile](MR9A-PRO-V1.2.md) for scope, limitations and the physical validation plan. The audit does not load Super I/O modules, run sensors-detect, change CPU/PCIe power settings, write registers, or modify firmware. The board revision must be confirmed from the PCB marking; DMI strings alone are not authoritative.
