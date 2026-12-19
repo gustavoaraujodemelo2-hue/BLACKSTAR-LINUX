@@ -57,6 +57,17 @@ fi
 
 section "CPU AND POWER MANAGEMENT"
 if command -v lscpu >/dev/null 2>&1; then
+    lscpu | grep -E '^(Vendor ID|CPU family|Model:|Stepping:|Model name|CPU\(s\)|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)):' || true
+fi
+printf 'Intel microcode (first CPU): '
+awk -F ': ' '/^microcode[[:space:]]*:/ { print $2; exit }' /proc/cpuinfo 2>/dev/null || true
+printf 'Intel pstate status: '
+if [[ -r /sys/devices/system/cpu/intel_pstate/status ]]; then
+    cat /sys/devices/system/cpu/intel_pstate/status
+else
+    echo 'not exposed'
+fi
+if command -v lscpu >/dev/null 2>&1; then
     lscpu | grep -E '^(Model name|CPU\(s\)|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|CPU max MHz|CPU min MHz):' || true
 fi
 printf 'cpufreq driver: '
@@ -71,6 +82,21 @@ done
 printf 'Kernel command line: '
 cat /proc/cmdline 2>/dev/null || true
 
+section "SECURE BOOT AND UEFI STATE"
+if [[ -d /sys/firmware/efi ]]; then
+    echo 'Boot mode: UEFI'
+else
+    echo 'Boot mode: Legacy BIOS/CSM or EFI runtime unavailable'
+fi
+if command -v mokutil >/dev/null 2>&1; then
+    mokutil --sb-state 2>&1 || true
+elif [[ -r /sys/firmware/efi/efivars ]]; then
+    echo 'EFI variables are exposed; install mokutil for a direct Secure Boot state query.'
+else
+    echo 'Secure Boot state cannot be queried in this boot mode.'
+fi
+echo 'Note: Linux reports the active Secure Boot state, not every setup option shown in firmware.'
+
 section "CHIPSET AND PCI INVENTORY"
 if command -v lspci >/dev/null 2>&1; then
     lspci -nn | grep -Ei 'Host bridge|ISA bridge|LPC|SMBus|PCI bridge|VGA|3D|Display|Non-Volatile|Ethernet|Audio' || true
@@ -79,6 +105,24 @@ if command -v lspci >/dev/null 2>&1; then
 else
     echo 'lspci unavailable; install pciutils.'
 fi
+
+section "REBAR AND PCIe RESOURCES"
+if command -v lspci >/dev/null 2>&1; then
+    GPU_FOUND=0
+    while IFS= read -r address; do
+        [[ -n "$address" ]] || continue
+        GPU_FOUND=1
+        echo "GPU PCI address: $address"
+        lspci -s "$address" -vv 2>/dev/null | grep -E 'Resizable BAR|Region [0-9]+:|Physical Resizable BAR|BAR [0-9]+:' || true
+    done < <(lspci -D | awk '/(VGA compatible controller|3D controller|Display controller)/ {print $1}')
+    if ((GPU_FOUND == 0)); then
+        echo 'No PCI display controller found.'
+    fi
+else
+    echo 'pciutils/lspci unavailable.'
+fi
+echo 'Important: a ReBAR menu option in firmware is not proof that the OS negotiated a large BAR.'
+echo 'Use the lspci capability/current BAR output above; GPU driver and workload support are separate.'
 
 section "SUPER I/O AND HWMON"
 HWMON_FOUND=0
@@ -133,6 +177,13 @@ if command -v lspci >/dev/null 2>&1; then
         [[ -n "$address" ]] || continue
         lspci -s "$address" -vv 2>/dev/null | grep -E '^[0-9a-f:.]+ |LnkCap:|LnkSta:|Resizable BAR|Region [0-9]+:' || true
     done < <(lspci -D | awk '/(VGA compatible controller|3D controller|Non-Volatile memory controller)/ {print $1}')
+fi
+
+section "ACPI TABLE INVENTORY"
+if [[ -d /sys/firmware/acpi/tables ]]; then
+    find /sys/firmware/acpi/tables -maxdepth 1 -type f -printf '%f\\n' 2>/dev/null | sort
+else
+    echo 'ACPI tables unavailable in this boot.'
 fi
 
 section "MEMORY AND EDAC"
