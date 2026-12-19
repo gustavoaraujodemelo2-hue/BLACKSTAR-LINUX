@@ -67,10 +67,14 @@ if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
     raise SystemExit("Launcher gráfico do teste automático inválido.")
 test_script = Path("scripts/blackstar-test.sh").read_text()
 for diagnostic in (
-    'VERSION="1.1"',
+    'VERSION="1.2"',
     'section "NVME TEMPERATURES"',
     '/sys/class/hwmon/hwmon*',
     'nvme smart-log',
+    'readlink -f "$hwmon/device"',
+    'Sensor auxiliar NVMe >= 85°C',
+    'Nenhum erro não classificado no journal deste boot.',
+    'obexd.*(Evolution Data Server|evolution-source-registry)',
     'journalctl -b -p err -o short-iso',
     '[MAC-REDACTED]',
     '[IP-REDACTED]',
