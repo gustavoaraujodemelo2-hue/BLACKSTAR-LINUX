@@ -20,6 +20,7 @@ required = [
     "docs/CHECKLISTS.md",
     "docs/HARDWARE-OPTIMIZATION.md",
     "docs/MR9A-PRO-V1.2.md",
+    "docs/X99-INTELLIGENCE.md",
     "scripts/blackstar-test.sh",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
@@ -96,6 +97,9 @@ for diagnostic in (
     "/sys/kernel/iommu_groups",
     "read-only",
     "no modules loaded",
+    "SECURE BOOT AND UEFI STATE",
+    "REBAR AND PCIe RESOURCES",
+    "Intel microcode",
 ):
     if diagnostic not in mr9a_script:
         raise SystemExit(f"Diagnóstico MR9A ausente ou incompleto: {diagnostic}")
