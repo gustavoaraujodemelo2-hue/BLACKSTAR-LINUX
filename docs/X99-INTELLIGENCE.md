@@ -55,7 +55,7 @@ The live ISO's **BLACKSTAR MR9A PRO Audit** (`blackstar-mr9a-audit`) reports:
 - GPU ReBAR capability and BAR region information from `lspci`;
 - PCIe link capability/status for GPU and NVMe devices;
 - ACPI table inventory, IOMMU groups and relevant kernel messages;
-- hwmon/NCT-family driver exposure, memory SMBIOS and EDAC counters.
+- hwmon/NCT-family driver exposure, memory SMBIOS and EDAC counters. Detailed `dmidecode` output requires running the audit as root; the KDE launcher runs unprivileged by default.
 
 Run from the live system:
 
