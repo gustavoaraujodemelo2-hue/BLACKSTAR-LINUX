@@ -135,7 +135,7 @@ for diagnostic in (
     "SECURE BOOT AND UEFI STATE",
     "REBAR AND PCIe RESOURCES",
     "Intel microcode",
-    "não foi possível criar um relatório privado",
+    "não foi possível criar um diretório privado para o relatório",
     "ACPI TABLE INVENTORY",
     "umask 077",
     'set -o noclobber',
