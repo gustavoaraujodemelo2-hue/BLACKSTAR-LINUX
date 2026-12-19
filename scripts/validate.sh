@@ -100,6 +100,8 @@ for diagnostic in (
     "SECURE BOOT AND UEFI STATE",
     "REBAR AND PCIe RESOURCES",
     "Intel microcode",
+    "não foi possível criar o relatório",
+    "ACPI TABLE INVENTORY",
 ):
     if diagnostic not in mr9a_script:
         raise SystemExit(f"Diagnóstico MR9A ausente ou incompleto: {diagnostic}")
