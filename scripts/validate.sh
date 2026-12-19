@@ -89,6 +89,10 @@ for diagnostic in (
         raise SystemExit(f"Diagnóstico automático ausente ou incompleto: {diagnostic}")
 
 mr9a_script = Path("scripts/blackstar-mr9a-audit.sh").read_text()
+if "printf 'Distribution: %s %s\\\\n'" in mr9a_script:
+    raise SystemExit("A saída de distribuição contém escape duplicado.")
+if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
+    raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
     "/sys/class/hwmon/hwmon*",
