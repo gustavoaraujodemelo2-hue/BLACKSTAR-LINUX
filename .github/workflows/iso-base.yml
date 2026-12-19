@@ -7,6 +7,7 @@ on:
     paths:
       - "scripts/build-base-iso.sh"
       - "scripts/blackstar-test.sh"
+      - "scripts/blackstar-mr9a-audit.sh"
       - "build/includes.chroot/**"
       - "build/packages/base-live.list.chroot"
       - "build/packages/desktop.list.chroot"
@@ -194,6 +195,14 @@ jobs:
           grep -q "AUTOMATIC HARDWARE TEST" build-output/inspection/blackstar-test.sh
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-test.desktop | grep -q "Exec=konsole -e /usr/local/bin/blackstar-test"
           echo "Automatic hardware test command and desktop launcher verified."
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/local/bin/blackstar-mr9a-audit > build-output/inspection/blackstar-mr9a-audit.sh
+          grep -q "MACHINIST MR9A PRO PLATFORM AUDIT" build-output/inspection/blackstar-mr9a-audit.sh
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-mr9a-audit.desktop | grep -q "Exec=konsole -e /usr/local/bin/blackstar-mr9a-audit"
+          if ! awk 'BEGIN { RS = "" } $0 ~ /Package: dmidecode/ && $0 ~ /Status: install ok installed/ { found = 1 } END { exit !found }' build-output/inspection/dpkg-status.txt; then
+            echo "MR9A audit dependency missing from ISO: dmidecode" >&2
+            exit 1
+          fi
+          echo "MR9A audit command, launcher and dmidecode package verified."
       - name: Boot-test BIOS and UEFI in QEMU
         shell: bash
         run: |
