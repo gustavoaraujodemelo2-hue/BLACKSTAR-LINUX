@@ -103,7 +103,7 @@ fi
 install -m 0644 "$iso" "$OUT/blackstar-linux-base-amd64-experimental.iso"
 (
     cd "$OUT"
-    sha256sum blackstar-linux-base-amd64-experimental.iso > SHA256SUMS
+    sha256sum blackstar-linux-base-amd64-experimental.iso >SHA256SUMS
 )
 
 echo "Build e verificações de repositório concluídos."
