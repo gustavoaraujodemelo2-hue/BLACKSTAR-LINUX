@@ -21,6 +21,8 @@ required = [
     "docs/HARDWARE-OPTIMIZATION.md",
     "scripts/blackstar-test.sh",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
+    "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
+    "scripts/blackstar-mr9a-audit.sh",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
     ".github/workflows/iso-base.yml",
@@ -47,7 +49,7 @@ expected_hardware = {
     "intel-microcode", "zram-tools", "power-profiles-daemon",
     "alsa-utils", "pulseaudio-utils", "usbutils", "iputils-ping",
     "pciutils", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
-    "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers",
+    "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers", "dmidecode",
 }
 missing_hardware = expected_hardware - base
 if missing_hardware:
@@ -58,6 +60,7 @@ for path in (
     "scripts/blackstar-apply-profile.sh",
     "scripts/blackstar-benchmark.sh",
     "scripts/blackstar-test.sh",
+    "scripts/blackstar-mr9a-audit.sh",
 ):
     if not Path(path).is_file():
         raise SystemExit(f"Script de hardware ausente: {path}")
@@ -83,7 +86,24 @@ for diagnostic in (
     if diagnostic not in test_script:
         raise SystemExit(f"Diagnóstico automático ausente ou incompleto: {diagnostic}")
 
-print("Validação estrutural, KDE e suíte automática de hardware aprovadas.")
+mr9a_script = Path("scripts/blackstar-mr9a-audit.sh").read_text()
+for diagnostic in (
+    "MACHINIST MR9A PRO V1.2",
+    "/sys/class/hwmon/hwmon*",
+    "nct6775",
+    "ACPI BIOS Error",
+    "/sys/kernel/iommu_groups",
+    "read-only",
+    "No modules loaded",
+):
+    if diagnostic not in mr9a_script:
+        raise SystemExit(f"Diagnóstico MR9A ausente ou incompleto: {diagnostic}")
+
+mr9a_desktop = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
+if "Exec=konsole -e /usr/local/bin/blackstar-mr9a-audit" not in mr9a_desktop:
+    raise SystemExit("Launcher gráfico da auditoria MR9A inválido.")
+
+print("Validação estrutural, KDE e suítes automáticas de hardware aprovadas.")
 PY
 
 bash scripts/blackstar-apply-profile.sh universal
