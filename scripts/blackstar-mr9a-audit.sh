@@ -19,19 +19,25 @@ section() {
 
 read_dmi() {
     local key="$1"
+    local value=""
+
     if command -v dmidecode >/dev/null 2>&1 && [[ "$EUID" -eq 0 ]]; then
-        dmidecode -s "$key" 2>/dev/null | head -n 1
-    else
-        case "$key" in
-        baseboard-manufacturer) cat /sys/class/dmi/id/board_vendor 2>/dev/null || true ;;
-        baseboard-product-name) cat /sys/class/dmi/id/board_name 2>/dev/null || true ;;
-        baseboard-version) cat /sys/class/dmi/id/board_version 2>/dev/null || true ;;
-        bios-vendor) cat /sys/class/dmi/id/bios_vendor 2>/dev/null || true ;;
-        bios-version) cat /sys/class/dmi/id/bios_version 2>/dev/null || true ;;
-        bios-release-date) cat /sys/class/dmi/id/bios_date 2>/dev/null || true ;;
-        system-product-name) cat /sys/class/dmi/id/product_name 2>/dev/null || true ;;
-        esac
+        value="$(dmidecode -s "$key" 2>/dev/null || true)"
+        if [[ -n "$value" ]]; then
+            printf '%s\n' "${value%%$'\n'*}"
+            return 0
+        fi
     fi
+
+    case "$key" in
+    baseboard-manufacturer) cat /sys/class/dmi/id/board_vendor 2>/dev/null || true ;;
+    baseboard-product-name) cat /sys/class/dmi/id/board_name 2>/dev/null || true ;;
+    baseboard-version) cat /sys/class/dmi/id/board_version 2>/dev/null || true ;;
+    bios-vendor) cat /sys/class/dmi/id/bios_vendor 2>/dev/null || true ;;
+    bios-version) cat /sys/class/dmi/id/bios_version 2>/dev/null || true ;;
+    bios-release-date) cat /sys/class/dmi/id/bios_date 2>/dev/null || true ;;
+    system-product-name) cat /sys/class/dmi/id/product_name 2>/dev/null || true ;;
+    esac
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
