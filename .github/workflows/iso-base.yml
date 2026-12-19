@@ -293,7 +293,7 @@ jobs:
             exit 1
           fi
           echo "BIOS and UEFI both reached the Debian userspace/login marker."
-          
+
       - name: Upload VM validation evidence
         if: always()
         uses: actions/upload-artifact@v4
