@@ -42,7 +42,7 @@ printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes
 section "OPERATING SYSTEM AND KERNEL"
 if [[ -r /etc/os-release ]]; then
     . /etc/os-release
-    printf 'Distribution: %s %s\\n' "${PRETTY_NAME:-unknown}" "${VERSION_CODENAME:-}"
+    printf 'Distribution: %s %s\n' "${PRETTY_NAME:-unknown}" "${VERSION_CODENAME:-}"
 fi
 printf 'Kernel: '
 uname -srmo 2>/dev/null || echo 'unknown'
