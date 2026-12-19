@@ -231,7 +231,7 @@ for hwmon in /sys/class/hwmon/hwmon*; do
     CONTROLLER="$(grep -oE 'nvme[0-9]+' <<<"$DEVICE_PATH" | tail -n 1 || true)"
     MODEL="modelo não identificado"
     if [[ -n "$CONTROLLER" && -r "/sys/class/nvme/$CONTROLLER/model" ]]; then
-        MODEL="$(tr -s ' ' < "/sys/class/nvme/$CONTROLLER/model" | sed 's/[[:space:]]*$//')"
+        MODEL="$(tr -s ' ' <"/sys/class/nvme/$CONTROLLER/model" | sed 's/[[:space:]]*$//')"
     fi
     BLOCKS=""
     if [[ -n "$CONTROLLER" ]]; then
