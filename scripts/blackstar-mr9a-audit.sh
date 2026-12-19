@@ -80,7 +80,7 @@ else
     echo 'lspci unavailable; install pciutils.'
 fi
 
-section "NVIDIA/Nuvoton SUPER I/O AND HWMON"
+section "SUPER I/O AND HWMON"
 HWMON_FOUND=0
 for hwmon in /sys/class/hwmon/hwmon*; do
     [[ -r "$hwmon/name" ]] || continue
@@ -132,7 +132,7 @@ if command -v lspci >/dev/null 2>&1; then
     while IFS= read -r address; do
         [[ -n "$address" ]] || continue
         lspci -s "$address" -vv 2>/dev/null | grep -E '^[0-9a-f:.]+ |LnkCap:|LnkSta:|Resizable BAR|Region [0-9]+:' || true
-    done < <(lspci -Dn | awk '/(VGA compatible controller|3D controller|Non-Volatile memory controller)/ {print $1}')
+    done < <(lspci -D | awk '/(VGA compatible controller|3D controller|Non-Volatile memory controller)/ {print $1}')
 fi
 
 section "MEMORY AND EDAC"
