@@ -7,6 +7,7 @@ on:
     paths:
       - "scripts/build-base-iso.sh"
       - "build/packages/base-live.list.chroot"
+      - "build/packages/desktop.list.chroot"
       - ".github/workflows/iso-base.yml"
 
 permissions:
@@ -178,7 +179,154 @@ jobs:
           unsquashfs -s build-output/inspection/filesystem.squashfs | tee build-output/inspection/squashfs-info.txt
           unsquashfs -cat build-output/inspection/filesystem.squashfs etc/os-release | tee build-output/inspection/os-release.txt
           grep -q '^ID=debian$' build-output/inspection/os-release.txt
-          grep -q '^VERSION_ID="13"$' build-output/inspection/os-release.txt
+          grep -q '^VERSION_ID="13"
+      - name: Boot-test BIOS and UEFI in QEMU
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ISO="$GITHUB_WORKSPACE/build-output/blackstar-linux-base-amd64-experimental.iso"
+          LOGDIR="$GITHUB_WORKSPACE/build-output/vm-logs"
+          mkdir -p "$LOGDIR"
+
+          boot_test() {
+            local mode="$1"
+            shift
+            local serial_log="$LOGDIR/qemu-${mode}.serial.log"
+            local debug_log="$LOGDIR/qemu-${mode}.debug.log"
+            local screenshot="$LOGDIR/qemu-${mode}.screen.ppm"
+            local ocr_log="$LOGDIR/qemu-${mode}.screen.txt"
+            local monitor="$LOGDIR/qemu-${mode}.monitor"
+            local pid=""
+            local i=0
+
+            rm -f "$serial_log" "$debug_log" "$screenshot" "$ocr_log" "$monitor"
+            echo "Starting ${mode} live-ISO boot test with serial and VGA capture..."
+
+            qemu-system-x86_64 \
+              -machine accel=tcg \
+              -cpu max -m 2048 -smp 2 \
+              -cdrom "$ISO" -boot order=d \
+              -vnc 127.0.0.1:1 \
+              -serial "file:$serial_log" \
+              -monitor "unix:$monitor,server,nowait" \
+              -no-reboot -d guest_errors -D "$debug_log" "$@" &
+            pid=$!
+
+            # Wait until firmware has reached GRUB before injecting the selection key.
+            for i in $(seq 1 20); do
+              [[ -S "$monitor" ]] && break
+              sleep 1
+            done
+            if [[ -S "$monitor" ]]; then
+              sleep 12
+              # QEMU HMP needs a real newline; otherwise GRUB can remain at its menu.
+              printf 'sendkey ret\n' | nc -U -w 2 "$monitor" > "$LOGDIR/qemu-${mode}.monitor.log" 2>&1 || true
+            else
+              echo "QEMU monitor socket did not appear for ${mode}."
+            fi
+
+            for i in $(seq 1 18); do
+              sleep 10
+              if grep -Eqi 'Debian GNU/Linux|login:' "$serial_log" 2>/dev/null; then
+                echo "${mode} reached the Debian userspace/login marker on serial."
+                kill "$pid" 2>/dev/null || true
+                wait "$pid" 2>/dev/null || true
+                return 0
+              fi
+              if ! kill -0 "$pid" 2>/dev/null; then
+                echo "QEMU ${mode} exited before the serial marker."
+                break
+              fi
+            done
+
+            if kill -0 "$pid" 2>/dev/null && [[ -S "$monitor" ]]; then
+              printf 'screendump %s\n' "$screenshot" | nc -U -w 3 "$monitor" || true
+              sleep 2
+            fi
+
+            if [[ -s "$screenshot" ]]; then
+              tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
+              if grep -Eqi 'Debian GNU/Linux|login:' "$ocr_log"; then
+                echo "${mode} reached the Debian userspace/login marker on VGA."
+                kill "$pid" 2>/dev/null || true
+                wait "$pid" 2>/dev/null || true
+                return 0
+              fi
+            fi
+
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            echo "No Debian userspace/login marker found during ${mode} boot." >&2
+            echo "--- ${mode} serial output ---"
+            tail -n 200 "$serial_log" 2>/dev/null || true
+            echo "--- ${mode} VGA OCR ---"
+            cat "$ocr_log" 2>/dev/null || true
+            echo "--- ${mode} QEMU diagnostics ---"
+            tail -n 120 "$debug_log" 2>/dev/null || true
+            return 1
+          }
+
+          failures=0
+          if ! boot_test bios; then
+            echo "BIOS boot validation failed; continuing to UEFI test."
+            failures=$((failures + 1))
+          fi
+
+          OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_CODE*.fd' ! -iname '*secboot*' | sort | head -n 1)"
+          OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_VARS*.fd' ! -iname '*ms*' | sort | head -n 1)"
+          if [[ -z "$OVMF_CODE" || -z "$OVMF_VARS" ]]; then
+            echo "OVMF firmware files not found; UEFI validation cannot run." >&2
+            failures=$((failures + 1))
+          else
+            cp "$OVMF_VARS" "$LOGDIR/OVMF_VARS.fd"
+            if ! boot_test uefi \
+              -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
+              -drive "if=pflash,format=raw,file=$LOGDIR/OVMF_VARS.fd"; then
+              echo "UEFI boot validation failed."
+              failures=$((failures + 1))
+            fi
+          fi
+
+          if [[ "$failures" -gt 0 ]]; then
+            echo "$failures VM boot validation mode(s) failed."
+            exit 1
+          fi
+          echo "BIOS and UEFI both reached the Debian userspace/login marker."
+
+      - name: Upload VM validation evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: blackstar-linux-iso-vm-validation
+          path: |
+            build-output/SHA256SUMS
+            build-output/inspection/
+            build-output/vm-logs/
+          if-no-files-found: warn
+          retention-days: 14
+ build-output/inspection/os-release.txt
+          unsquashfs -cat build-output/inspection/filesystem.squashfs var/lib/dpkg/status > build-output/inspection/dpkg-status.txt
+          python3 - build-output/inspection/dpkg-status.txt <<'PY'
+          import sys
+          from pathlib import Path
+
+          status_text = Path(sys.argv[1]).read_text()
+          installed = set()
+          for paragraph in status_text.split("\\n\\n"):
+              fields = {}
+              for line in paragraph.splitlines():
+                  if ": " in line and not line.startswith(" "):
+                      key, value = line.split(": ", 1)
+                      fields[key] = value
+              if fields.get("Status") == "install ok installed" and "Package" in fields:
+                  installed.add(fields["Package"])
+
+          required = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop"}
+          missing = sorted(required - installed)
+          if missing:
+              raise SystemExit("KDE package verification failed; missing: " + ", ".join(missing))
+          print("KDE package manifest verified:", ", ".join(sorted(required)))
+          PY
 
       - name: Boot-test BIOS and UEFI in QEMU
         shell: bash
