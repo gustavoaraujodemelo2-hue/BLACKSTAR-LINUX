@@ -66,3 +66,8 @@ Do not mark the board profile hardware-validated until these tests have recorded
 - [Nuvoton NCT5532D datasheet mirror](https://datasheet.lcsc.com/lcsc/2204151000_Nuvoton-Tech-NCT5532D_C249430.pdf)
 
 Upstream firmware projects are research references, not approved firmware images for BLACKSTAR. No external BIOS binary is bundled or flashed by this project.
+
+
+## Community X99 research integration
+
+The broader source assessment and feature-to-diagnostic mapping are maintained in [X99 / Chinese-board intelligence](X99-INTELLIGENCE.md). It maps OPCzão topics such as ReBAR, Turbo Unlock, memory timings, undervolt and fan curves to observable Linux evidence, while distinguishing firmware menu availability from runtime operation. The audit remains read-only and does not apply firmware changes.
