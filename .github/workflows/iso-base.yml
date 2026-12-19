@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install host chroot tooling
         run: |
@@ -115,7 +115,7 @@ jobs:
 
       - name: Upload verified ISO, checksums, configuration and logs
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blackstar-linux-base-amd64-experimental
           path: |
@@ -129,7 +129,7 @@ jobs:
 
       - name: Upload diagnostic logs after failure
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blackstar-linux-base-build-diagnostics
           path: |
@@ -146,7 +146,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Download ISO artifact from build job
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: blackstar-linux-base-amd64-experimental
           path: build-output
@@ -303,7 +303,7 @@ jobs:
 
       - name: Upload VM validation evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: blackstar-linux-iso-vm-validation
           path: |
