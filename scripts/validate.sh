@@ -95,7 +95,7 @@ for diagnostic in (
     "ACPI BIOS Error",
     "/sys/kernel/iommu_groups",
     "read-only",
-    "No modules loaded",
+    "no modules loaded",
 ):
     if diagnostic not in mr9a_script:
         raise SystemExit(f"Diagnóstico MR9A ausente ou incompleto: {diagnostic}")
