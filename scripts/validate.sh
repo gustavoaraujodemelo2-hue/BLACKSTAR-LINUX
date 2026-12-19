@@ -188,16 +188,14 @@ mr9a_desktop = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a
 if "Exec=konsole -e /usr/local/bin/blackstar-mr9a-audit" not in mr9a_desktop:
     raise SystemExit("Launcher gráfico da auditoria MR9A inválido.")
 
-journal_start = test_script.find('if has journalctl; then')
-journal_end = test_script.find('\\nelse\\n    warn "journalctl não está disponível;', journal_start)
-if journal_start < 0 or journal_end < 0:
-    raise SystemExit("Bloco de diagnóstico do journal não encontrado.")
-journal_block = test_script[journal_start:journal_end]
-if r"printf '%s\\\\n'" in journal_block:
+journal_block = test_script.split('if has journalctl; then', 1)[1].split(
+    'section "SHORT CPU AND MEMORY BENCHMARK"', 1
+)[0]
+if r"printf '%s\\n'" in journal_block:
     raise SystemExit("Diagnóstico do journal imprime separadores \\n literais.")
-if r"Error\\\\(s\\\\)" in journal_block:
+if r"Error\\(s\\)" in journal_block:
     raise SystemExit("Regex de classificação PowerDevil possui escape duplicado.")
-if r"(\\\\.[0-9]{1,3})" in journal_block:
+if r"(\\.[0-9]{1,3})" in journal_block:
     raise SystemExit("Regex de anonimização IPv4 possui escape duplicado.")
 
 print("Validação estrutural, KDE e suítes automáticas de hardware aprovadas.")
