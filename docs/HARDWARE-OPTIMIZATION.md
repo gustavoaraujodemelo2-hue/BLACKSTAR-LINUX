@@ -63,3 +63,11 @@ The dedicated benchmark script reports CPU and memory throughput only. It is not
 - QEMU does not validate AMDGPU acceleration, game performance, audio, suspend/resume or thermals.
 - zram-tools service and power profile availability must be confirmed at runtime.
 - No performance claim is approved until baseline and tuned measurements exist.
+
+
+## Diagnóstico detalhado (suíte 1.1)
+A versão 1.1 apresenta até 30 entradas de erro do journal do boot atual, mascarando endereços MAC, IPv4, UUIDs e nomes de usuário em caminhos /home. Entradas adicionais são contabilizadas, mas omitidas do relatório.
+
+A seção NVMe consulta sensores hwmon identificados como NVMe, mostra rótulos e temperaturas e emite aviso a partir de 70°C (aviso elevado) ou 80°C (muito alto). Quando nvme-cli ou smartmontools já estiverem instalados, consulta também campos SMART selecionados, sem exibir números de série. Essas verificações são somente leitura; a ausência das ferramentas SMART não instala pacotes nem altera o sistema.
+
+Os limites térmicos são alertas conservadores de triagem, não diagnóstico de defeito. Compare os valores com as especificações do fabricante e considere a carga do dispositivo. O relatório deve ser revisado antes de compartilhado, pois a redação automática não garante anonimização de todo conteúdo de logs.
