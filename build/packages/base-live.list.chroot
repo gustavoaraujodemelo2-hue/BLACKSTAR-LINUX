@@ -18,6 +18,7 @@ zram-tools
 power-profiles-daemon
 pciutils
 dmidecode
+mokutil
 mesa-utils
 vulkan-tools
 lm-sensors
