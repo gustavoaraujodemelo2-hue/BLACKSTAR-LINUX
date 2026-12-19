@@ -108,6 +108,8 @@ for diagnostic in (
     "ACPI TABLE INVENTORY",
     "umask 077",
     "OPERATING SYSTEM AND KERNEL",
+    'value="$(dmidecode -s "$key" 2>/dev/null || true)"',
+    '/sys/class/dmi/id/board_vendor',
 ):
     if diagnostic not in mr9a_script:
         raise SystemExit(f"Diagnóstico MR9A ausente ou incompleto: {diagnostic}")
