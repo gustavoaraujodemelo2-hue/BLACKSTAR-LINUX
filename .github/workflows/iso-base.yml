@@ -8,6 +8,7 @@ on:
       - "scripts/build-base-iso.sh"
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-mr9a-audit.sh"
+      - "docs/X99-INTELLIGENCE.md"
       - "build/includes.chroot/**"
       - "build/packages/base-live.list.chroot"
       - "build/packages/desktop.list.chroot"
