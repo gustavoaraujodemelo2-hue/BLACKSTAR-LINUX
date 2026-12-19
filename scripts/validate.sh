@@ -135,7 +135,7 @@ for diagnostic in (
     "SECURE BOOT AND UEFI STATE",
     "REBAR AND PCIe RESOURCES",
     "Intel microcode",
-    "não foi possível criar o relatório",
+    "não foi possível criar um relatório privado",
     "ACPI TABLE INVENTORY",
     "umask 077",
     'chmod 600 "$REPORT"',
