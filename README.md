@@ -3,26 +3,27 @@
 Distribuição Linux comunitária em desenvolvimento, com foco em desempenho mensurável, segurança, compatibilidade e manutenção sustentável.
 
 > **Estado:** protótipo experimental. Ainda não é uma ISO de produção.
-> **Base provisória:** Debian 13 (Trixie), amd64. A escolha permanece sujeita aos critérios de validação.
+> **Base provisória:** Debian 13 (Trixie), amd64, com KDE Plasma em integração.
 
 ## Objetivos
 - Construir uma ISO live x86-64 baseada inicialmente em Debian 13.
 - Manter uma única base e oferecer perfis Universal e Performance.
-- Integrar KDE Plasma e stack gráfica AMD após validação.
+- Integrar KDE Plasma com SDDM, Wayland e X11.
 - Automatizar builds, testes e publicação pelo GitHub Actions.
 - Documentar otimizações com baseline, resultados e procedimento de reversão.
 - Manter atualizações seguras e rastreáveis.
 
 ## Estado real
-- [x] Scaffold inicial de documentação e automação.
-- [x] Configuração inicial de Debian Live Build.
-- [ ] Build da ISO validado e artefato verificado (script agora valida a presença de trixie-security).
-- [ ] Boot UEFI/BIOS validado em máquinas virtuais.
-- [ ] Desktop KDE e instalador validados.
-- [ ] Drivers, jogos e perfis testados em hardware físico.
+- [x] Build da ISO-base experimental concluído no GitHub Actions.
+- [x] SHA-256, estrutura El Torito e SquashFS verificados.
+- [x] Boot BIOS e UEFI alcançaram userspace/login no QEMU.
+- [x] Verificadores de formatação Shell e YAML integrados ao CI.
+- [ ] KDE Plasma integrado e validado na ISO (em implementação).
+- [ ] Sessão gráfica Wayland/X11 validada em VM e hardware.
+- [ ] Instalador, drivers e jogos validados em hardware físico.
 - [ ] Primeira release estável.
 
-Criar um workflow ou arquivo não equivale a concluir a validação. Consulte [ROADMAP.md](ROADMAP.md).
+Criar um workflow ou arquivo não equivale a concluir a validação funcional. Consulte [ROADMAP.md](ROADMAP.md) e [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md).
 
 ## Arquitetura
 A arquitetura provisória e os critérios de decisão estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/decisions/0003-provisional-base-and-architecture.md](docs/decisions/0003-provisional-base-and-architecture.md).
