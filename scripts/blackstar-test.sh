@@ -244,7 +244,7 @@ section "SHORT CPU AND MEMORY BENCHMARK"
 if has sysbench; then
     THREADS="$(getconf _NPROCESSORS_ONLN 2>/dev/null || printf '1')"
     [[ "$THREADS" =~ ^[0-9]+$ ]] || THREADS=1
-    (( THREADS > 32 )) && THREADS=32
+    ((THREADS > 32)) && THREADS=32
     printf 'CPU threads usados: %s; duração por teste: 5 segundos.\n' "$THREADS"
     if timeout 15 sysbench cpu --threads="$THREADS" --time=5 run; then
         pass "Benchmark curto de CPU concluído."
@@ -264,7 +264,7 @@ section "SUMMARY"
 printf 'PASS: %s\nWARN: %s\nFAIL: %s\n' "$PASS" "$WARN" "$FAIL"
 printf 'Relatório salvo em: %s\n' "$REPORT"
 printf '\nEste teste não valida sozinho estabilidade prolongada, qualidade do áudio, suspensão/retomada, desempenho em jogos ou integridade física dos componentes. Não executa testes destrutivos nem altera configurações.\n'
-if (( FAIL > 0 )); then
+if ((FAIL > 0)); then
     exit 1
 fi
 exit 0
