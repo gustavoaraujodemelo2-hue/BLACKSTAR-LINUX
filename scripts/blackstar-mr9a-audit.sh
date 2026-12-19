@@ -17,15 +17,28 @@ if [[ -n "$REPORT" ]]; then
     fi
     set +o noclobber
 fi
+REPORT_FALLBACK=0
 if [[ -z "$REPORT" ]]; then
-    REPORT="$(mktemp -p /tmp "BLACKSTAR-MR9A-audit-${STAMP}.XXXXXX")" || {
-        echo "ERRO: não foi possível criar um relatório privado no destino solicitado nem em /tmp." >&2
+    REPORT_DIR="$(mktemp -d -p /tmp "BLACKSTAR-MR9A-audit-${STAMP}.XXXXXX")" || {
+        echo "ERRO: não foi possível criar um diretório privado para o relatório em /tmp." >&2
         exit 1
     }
-    exec 3>>"$REPORT"
+    REPORT="$REPORT_DIR/report.txt"
+    set -o noclobber
+    if ! { exec 3>"$REPORT"; } 2>/dev/null; then
+        set +o noclobber
+        rmdir "$REPORT_DIR" 2>/dev/null || true
+        echo "ERRO: não foi possível abrir um relatório privado em /tmp." >&2
+        exit 1
+    fi
+    set +o noclobber
+    REPORT_FALLBACK=1
 fi
 # Keep the already-open, mode-0600 file descriptor; tee must not reopen REPORT.
 exec > >(tee /dev/fd/3) 2>&1
+if ((REPORT_FALLBACK)); then
+    echo "[WARN] O destino solicitado não pôde ser criado com segurança; relatório salvo em diretório privado /tmp."
+fi
 
 # Redact common host/network identifiers before displaying or saving diagnostics.
 redact_sensitive() {
