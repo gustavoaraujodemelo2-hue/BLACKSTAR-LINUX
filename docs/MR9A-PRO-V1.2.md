@@ -12,7 +12,7 @@ From the live desktop, open **BLACKSTAR MR9A PRO Audit**, or run:
 
     blackstar-mr9a-audit
 
-A report is written to the user's home directory. A custom destination is accepted:
+A report is written to the user's home directory. A custom destination is accepted; if it cannot be created safely (including when it already exists), the audit warns and uses a new private directory under `/tmp`:
 
     blackstar-mr9a-audit /path/to/mr9a-audit.txt
 
