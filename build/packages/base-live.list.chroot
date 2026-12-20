@@ -5,6 +5,7 @@ systemd-sysv
 network-manager
 sudo
 ca-certificates
+debian-archive-keyring
 curl
 wget
 nano
