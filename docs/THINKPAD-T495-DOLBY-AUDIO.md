@@ -151,7 +151,7 @@ Decision: use as a validation-method reference, not as a source of T495 presets.
 
 ## Current decision
 
-Proceed with a documentation-first, opt-in T495 audio investigation. The first experiment is a no-write `--dry-run --profile music` with the pinned upstream converter, because an independent T495 report for the same codec/subsystem found audible problems with the generated preset and upstream analysis identified a gain-rail/profile-selection hazard. Do not generate all profiles or install/activate any filter until the dry-run output is reviewed. No Dolby package, proprietary asset, audio filter or default audio-routing change is added to the ISO at this stage.
+Proceed with a documentation-first, opt-in T495 audio investigation. The first experiment is a no-write default-profile dry-run followed by a separate `--profile music` dry-run with the pinned upstream converter. An independent T495 report for the same codec/subsystem found audible problems with the generated preset, and upstream analysis identified a gain-rail/profile-selection hazard. The user's archive came from a differently named driver package, so its exact tuning values/default profile must be verified locally. Do not generate all profiles or install/activate any filter until both dry-run outputs are reviewed. No Dolby package, proprietary asset, audio filter or default audio-routing change is added to the ISO at this stage.
 
 This feature is separate from the Machinist MR9A PRO audit PR. It must not alter or merge that PR.
 
