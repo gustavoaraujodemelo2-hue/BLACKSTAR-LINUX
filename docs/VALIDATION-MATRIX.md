@@ -124,3 +124,15 @@ Nenhum dos três workflows declara permissões de escrita, `write-all`, acesso a
 - `scripts/validate.sh` exercita o parser com pacotes instalados e não instalados, incluindo casos com e sem arquivo copyright.
 
 **Limites:** ausência do caminho convencional é reportada, não tratada automaticamente como violação; presença do arquivo não prova conformidade. Licenças podem estar em layouts compartilhados, metadados upstream podem não cobrir todos os assets e o inventário não substitui revisão dos textos, firmware, fontes, temas, ícones, marcas e obrigações de redistribuição. Como ainda não há evidência de build ISO bem-sucedido nesta revisão, nenhum resultado de cobertura real foi aprovado e a liberação de distribuição permanece bloqueada.
+
+
+## Notas de release e registro de limitações — 2026-12-20
+
+**Estado: documentação publicada; validações técnicas listadas continuam pendentes.**
+
+- Criado `docs/KNOWN-ISSUES.md` com estado experimental, limitações do auditor MR9A, limites do inventário de licenças, lacunas de validação e dados mínimos para relatos reproduzíveis.
+- Atualizado `CHANGELOG.md` para separar recursos implementados de validações ainda não demonstradas.
+- `README.md` e `docs/RELEASE.md` agora apontam para as limitações e para o changelog.
+- A checklist de publicação de notas/limitações foi concluída somente no escopo documental.
+
+**Limites:** esta entrega não fecha os portões de build, APT, boot gráfico, hardware físico, licenças, instalador, assinatura ou release. O documento de limitações deve ser atualizado quando evidências vinculadas a commits futuros resolverem ou alterarem qualquer item.
