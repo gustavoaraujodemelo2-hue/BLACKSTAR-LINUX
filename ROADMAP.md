@@ -101,7 +101,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 
 ## 14 — Plataforma Lenovo ThinkPad T495
 
-- [ ] Confirmar SKU exato do Ryzen 7 PRO e inventário PCI/USB/ACPI do T495.
+- [ ] Executar scripts/blackstar-t495-audit.sh e anexar relatório sanitizado; confirmar SKU exato do Ryzen 7 PRO e inventário PCI/USB/ACPI.
 - [ ] Validar boot UEFI, instalação, armazenamento e sessão KDE no hardware físico.
 - [ ] Validar AMDGPU/Vega, firmware, Mesa, Vulkan, aceleração de vídeo e brilho.
 - [ ] Identificar e validar a variante Wi-Fi/Bluetooth e Ethernet.
