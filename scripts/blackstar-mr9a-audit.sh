@@ -239,7 +239,7 @@ if command -v vainfo >/dev/null 2>&1; then
         printf '%s\n' "$VAINFO_OUTPUT" | awk '
             /VAProfile/ { profile=$1; sub(/:$/, "", profile) }
             /VAEntrypoint/ {
-                entry=$1
+                entry=$NF
                 codec="other"
                 if (profile ~ /H264/) codec="H.264"
                 else if (profile ~ /HEVC/) codec="HEVC"
