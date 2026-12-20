@@ -19,7 +19,7 @@ def parse_status(path):
         fields = {}
         current = None
         for line in paragraph.splitlines():
-            if line.startswith((" ", "\\t")) and current:
+            if line.startswith((" ", "\t")) and current:
                 fields[current] += "\n" + line
             elif ": " in line:
                 key, value = line.split(": ", 1)
