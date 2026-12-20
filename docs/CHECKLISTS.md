@@ -25,9 +25,10 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [x] Remover configuração que desabilitava segurança no script de build.
 - [x] Confirmar `trixie-security` nos sources realmente gerados.
 - [ ] Confirmar atualização APT e validação de assinaturas.
-- [ ] Executar workflow de ISO-base.
-- [ ] Revisar logs e artefato.
-- [ ] Conferir SHA-256 após download.
+- [x] Executar workflow de ISO-base em commit anterior, com build e checksum aprovados.
+- [x] Revisar logs e artefato do commit anterior.
+- [x] Conferir checksum dentro do job de inspeção da ISO.
+- [ ] Confirmar build e evidências no commit corretivo atual.
 - [x] Validar boot BIOS e UEFI em QEMU até userspace/login.
 - [ ] Validar rede e armazenamento.
 
