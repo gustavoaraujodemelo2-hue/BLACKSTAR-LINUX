@@ -107,7 +107,7 @@ done
 
 section "Storage controllers"
 if command -v lsblk >/dev/null 2>&1; then
-    lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE,MOUNTPOINTS 2>&1 || true
+    lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE 2>&1 || true
 fi
 
 echo
