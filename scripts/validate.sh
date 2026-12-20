@@ -128,7 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
-    'Version: 1.6',
+    'Version: 1.7',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
@@ -246,6 +246,14 @@ for diagnostic in (
     "wpctl status",
     "Audio-related kernel messages from this boot",
     "does not play/record audio",
+    "NETWORK CONTROLLERS, LINK AND DRIVER HEALTH",
+    "Ethernet/Wi-Fi/network controllers and bound drivers",
+    "ethtool -i",
+    "Speed:|Duplex:|Auto-negotiation:|Link detected:",
+    "nmcli -t -f DEVICE,TYPE,STATE device status",
+    "Wireless radio block state",
+    "Network/firmware-related kernel messages from this boot",
+    "does not display IP addresses, MAC addresses, routes, DNS configuration, SSIDs",
 
 
 
