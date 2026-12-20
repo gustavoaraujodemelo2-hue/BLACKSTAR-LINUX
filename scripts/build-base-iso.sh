@@ -35,6 +35,7 @@ lb config noauto --ignore-system-defaults \
     --archive-areas "main contrib non-free non-free-firmware" \
     --apt-recommends true \
     --apt-secure true \
+    --apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30" \
     --apt-source-archives true \
     --security true \
     --mirror-chroot-security "https://deb.debian.org/debian-security/" \
@@ -52,6 +53,7 @@ cp "$ROOT/build/packages/amd.list.chroot" config/package-lists/blackstar-amd.lis
 
 mkdir -p config/includes.chroot/usr/local/bin config/includes.chroot/usr/share/applications
 install -m 0755 "$ROOT/scripts/blackstar-test.sh" config/includes.chroot/usr/local/bin/blackstar-test
+install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit
 install -m 0644 "$ROOT/scripts/blackstar-redact.py" config/includes.chroot/usr/local/bin/blackstar-redact.py
 install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/usr/local/bin/blackstar-mr9a-audit
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop" config/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop
@@ -79,6 +81,9 @@ lb config --dump >"$OUT/live-build-config.txt"
 
 echo "Construindo ISO live com KDE Plasma..."
 lb build
+
+echo "Atualizando os índices APT finais com política estrita de erros..."
+apt-get -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30 update
 
 echo "Verificando fontes APT no sistema construído..."
 CHROOT_APT="$WORK/chroot/etc/apt"
