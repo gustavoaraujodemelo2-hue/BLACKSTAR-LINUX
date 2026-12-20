@@ -24,11 +24,11 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 
 - [x] Remover configuração que desabilitava segurança no script de build.
 - [x] Confirmar `trixie-security` nos sources realmente gerados.
-- [ ] Confirmar atualização APT e validação de assinaturas.
+- [ ] Confirmar atualização APT e validação de assinaturas no build pós-merge atual.
 - [x] Executar workflow de ISO-base em commit anterior, com build e checksum aprovados.
 - [x] Revisar logs e artefato do commit anterior.
 - [x] Conferir checksum dentro do job de inspeção da ISO.
-- [ ] Confirmar build e evidências no commit corretivo atual.
+- [ ] Confirmar build e evidências no commit pós-merge atual (run 50677452760).
 - [x] Validar boot BIOS e UEFI em QEMU até userspace/login.
 - [ ] Validar rede e armazenamento.
 
@@ -42,11 +42,9 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [ ] Confirmar os pacotes instalados no SquashFS no novo build.
 - [ ] Validar login e sessão Wayland.
 - [ ] Avaliar X11 para compatibilidade.
-- [ ] Selecionar instalador.
-- [ ] Integrar sessão Wayland e avaliar X11.
+- [ ] Integrar e validar sessão Wayland; avaliar X11.
 - [ ] Validar rede, áudio e serviços.
-- [ ] Selecionar instalador.
-- [ ] Instalar em disco virtual descartável.
+- [ ] Selecionar instalador e instalar em disco virtual descartável.
 - [ ] Validar boot instalado, atualização e recuperação.
 
 ## D. Hardware e jogos
@@ -68,6 +66,7 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 
 ## F. Segurança e release
 
+- [ ] Validar redação de dados pessoais e permissões 0600 nos relatórios de diagnóstico (PR corretiva em andamento).
 - [ ] Revisar fontes e assinaturas APT.
 - [ ] Revisar permissões dos workflows.
 - [ ] Fixar actions por SHA nos pipelines de release.

@@ -3,7 +3,7 @@
 Distribuição Linux comunitária em desenvolvimento, com foco em desempenho mensurável, segurança, compatibilidade e manutenção sustentável.
 
 > **Estado:** protótipo experimental. Ainda não é uma ISO de produção.
-> **Base provisória:** Debian 13 (Trixie), amd64, com KDE Plasma em integração.
+> **Base provisória:** Debian 13 (Trixie), amd64; o manifesto KDE está integrado, mas a sessão gráfica ainda não foi validada.
 
 ## Objetivos
 - Construir uma ISO live x86-64 baseada inicialmente em Debian 13.
@@ -14,11 +14,11 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 - Manter atualizações seguras e rastreáveis.
 
 ## Estado real
-- [x] Build da ISO-base experimental concluído no GitHub Actions.
+- [x] Build da ISO-base experimental concluído em commits anteriores; o build pós-merge atual está em validação.
 - [x] SHA-256, estrutura El Torito e SquashFS verificados.
 - [x] Boot BIOS e UEFI alcançaram userspace/login no QEMU.
 - [x] Verificadores de formatação Shell e YAML integrados ao CI.
-- [ ] KDE Plasma integrado e validado na ISO (em implementação).
+- [x] Manifesto de pacotes KDE integrado ao build; validação do SquashFS e da sessão Plasma ainda pendente.
 - [ ] Sessão gráfica Wayland/X11 validada em VM e hardware.
 - [ ] Instalador, drivers e jogos validados em hardware físico.
 - [ ] Primeira release estável.

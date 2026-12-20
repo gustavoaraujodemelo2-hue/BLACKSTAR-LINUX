@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-VERSION="1.2"
+umask 077
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REDACTOR="$SCRIPT_DIR/blackstar-redact.py"
+VERSION="1.3"
 STAMP="$(date +%Y%m%d-%H%M%S)"
 REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.txt}"
 REPORT_DIR="$(dirname "$REPORT")"
 mkdir -p "$REPORT_DIR"
-if ! touch "$REPORT" 2>/dev/null; then
-    REPORT="/tmp/BLACKSTAR-hardware-test-${STAMP}.txt"
+if [[ -L "$REPORT" ]] || ! (: >"$REPORT") 2>/dev/null; then
+    REPORT="$(mktemp "${TMPDIR:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.XXXXXX")"
 fi
-exec > >(tee "$REPORT") 2>&1
+chmod 600 "$REPORT"
+exec > >(python3 "$REDACTOR" | tee "$REPORT") 2>&1
 
 PASS=0
 WARN=0
@@ -354,7 +358,7 @@ fi
 
 section "SUMMARY"
 printf 'PASS: %s\nWARN: %s\nFAIL: %s\n' "$PASS" "$WARN" "$FAIL"
-printf 'Relatório salvo em: %s\n' "$REPORT"
+printf 'Relatório salvo como: %s\n' "$(basename "$REPORT")"
 printf '\nEste teste não valida sozinho estabilidade prolongada, qualidade do áudio, suspensão/retomada, desempenho em jogos ou integridade física dos componentes. Não executa testes destrutivos nem altera configurações.\n'
 if ((FAIL > 0)); then
     exit 1

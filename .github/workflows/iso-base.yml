@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/build-base-iso.sh"
       - "scripts/blackstar-test.sh"
+      - "scripts/blackstar-redact.py"
       - "scripts/blackstar-mr9a-audit.sh"
       - "build/includes.chroot/**"
       - "build/packages/base-live.list.chroot"
@@ -17,6 +18,7 @@ on:
     paths:
       - "scripts/build-base-iso.sh"
       - "scripts/blackstar-test.sh"
+      - "scripts/blackstar-redact.py"
       - "scripts/blackstar-mr9a-audit.sh"
       - "build/includes.chroot/**"
       - "build/packages/base-live.list.chroot"

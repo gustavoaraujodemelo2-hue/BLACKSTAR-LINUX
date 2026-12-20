@@ -4,9 +4,10 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-for script in scripts/*.sh; do
+for script in scripts/*.sh scripts/tests/*.sh; do
     bash -n "$script"
 done
+python3 -m py_compile scripts/blackstar-redact.py
 
 python3 - <<'PY'
 from pathlib import Path
@@ -20,6 +21,8 @@ required = [
     "docs/CHECKLISTS.md",
     "docs/HARDWARE-OPTIMIZATION.md",
     "scripts/blackstar-test.sh",
+    "scripts/blackstar-redact.py",
+    "scripts/tests/test-privacy-redaction.sh",
     "scripts/blackstar-mr9a-audit.sh",
     "docs/MR9A-PRO.md",
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
@@ -49,7 +52,7 @@ if missing_desktop:
 
 base = packages("build/packages/base-live.list.chroot")
 expected_hardware = {
-    "intel-microcode", "zram-tools", "power-profiles-daemon",
+    "intel-microcode", "zram-tools", "power-profiles-daemon", "python3-minimal",
     "alsa-utils", "pulseaudio-utils", "usbutils", "iputils-ping",
     "pciutils", "dmidecode", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
     "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers",
@@ -91,6 +94,8 @@ for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
         raise SystemExit(f"Operação proibida encontrada na auditoria MR9A: {forbidden}")
 
 build_script = Path("scripts/build-base-iso.sh").read_text()
+if 'install -m 0644 "$ROOT/scripts/blackstar-redact.py" config/includes.chroot/usr/local/bin/blackstar-redact.py' not in build_script:
+    raise SystemExit("Redator de privacidade não está integrado ao filesystem da ISO.")
 if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/usr/local/bin/blackstar-mr9a-audit' not in build_script:
     raise SystemExit("Auditoria MR9A não está integrada ao filesystem da ISO.")
 workflow = Path(".github/workflows/iso-base.yml").read_text()
@@ -107,6 +112,19 @@ desktop_entry = Path("build/includes.chroot/usr/share/applications/blackstar-tes
 if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
     raise SystemExit("Launcher gráfico do teste automático inválido.")
 test_script = Path("scripts/blackstar-test.sh").read_text()
+for diagnostic_script in (
+    "scripts/blackstar-test.sh",
+    "scripts/blackstar-mr9a-audit.sh",
+    "scripts/blackstar-hw-audit.sh",
+):
+    diagnostic_text = Path(diagnostic_script).read_text()
+    if "umask 077" not in diagnostic_text or "chmod 600" not in diagnostic_text:
+        raise SystemExit(f"Permissões restritivas ausentes: {diagnostic_script}")
+    if "blackstar-redact.py" not in diagnostic_text:
+        raise SystemExit(f"Redator de privacidade não integrado: {diagnostic_script}")
+for forbidden in ("MOUNTPOINTS", "/proc/cmdline"):
+    if forbidden in Path("scripts/blackstar-mr9a-audit.sh").read_text() + Path("scripts/blackstar-hw-audit.sh").read_text():
+        raise SystemExit(f"Auditoria de hardware não deve expor: {forbidden}")
 for privacy_guard in (
     'basename "$REPORT"',
     'lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE',
@@ -120,7 +138,7 @@ if "MOUNTPOINTS" in test_script:
     raise SystemExit("Relatório de hardware não deve expor caminhos de montagem.")
 
 for diagnostic in (
-    'VERSION="1.2"',
+    'VERSION="1.3"',
     'section "NVME TEMPERATURES"',
     '/sys/class/hwmon/hwmon*',
     'nvme smart-log',
@@ -163,5 +181,6 @@ for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-b
 print("Validação estrutural, privacidade, mirrors HTTPS, Actions fixadas, AMD, KDE, auditoria MR9A e suíte automática aprovadas.")
 PY
 
+bash scripts/tests/test-privacy-redaction.sh
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance

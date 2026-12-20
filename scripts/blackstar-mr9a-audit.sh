@@ -1,10 +1,21 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+umask 077
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+REDACTOR="$SCRIPT_DIR/blackstar-redact.py"
 OUT="${1:-}"
 if [[ -n "$OUT" ]]; then
     mkdir -p "$(dirname "$OUT")"
-    exec > >(tee "$OUT") 2>&1
+    [[ ! -L "$OUT" ]] || {
+        echo "Refusing symlink report target." >&2
+        exit 1
+    }
+    : >"$OUT"
+    chmod 600 "$OUT"
+    exec > >(python3 "$REDACTOR" | tee "$OUT") 2>&1
+else
+    exec > >(python3 "$REDACTOR") 2>&1
 fi
 
 section() {
@@ -107,7 +118,7 @@ done
 
 section "Storage controllers"
 if command -v lsblk >/dev/null 2>&1; then
-    lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE,MOUNTPOINTS 2>&1 || true
+    lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE 2>&1 || true
 fi
 
 echo

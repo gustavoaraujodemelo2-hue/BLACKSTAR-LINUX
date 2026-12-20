@@ -29,7 +29,7 @@ The non-destructive quick suite checks boot mode, OS/kernel, CPU, RAM, PCI/GPU d
 
 It does not change system settings, write to storage devices, run prolonged stress tests, or automatically suspend/reboot the machine. It cannot prove audio output quality, physical GPU performance, game performance, long-term stability, or suspend/resume. Some checks are reported as warnings when hardware, a graphical session, sensors, or network access is unavailable; warnings are not automatically hardware failures.
 
-The report avoids collecting MAC addresses, disk serial numbers and machine IDs. Storage output omits mount points and the displayed report name is reduced to its basename. Journal IP addresses, MAC addresses, UUIDs and /home usernames are redacted before display. Review the report before sharing; automated redaction is not a guarantee that all personal data is removed.
+Diagnostic output is passed through `scripts/blackstar-redact.py`, which masks MAC addresses, IPv4/IPv6 addresses, UUIDs and `/home/<user>` paths. Report files are created with `umask 077` and mode `0600`; symbolic-link report targets are rejected by the hardware inventory tools. Storage output omits mount points, the full kernel command line is not collected, and summaries display only the report basename. Review reports before sharing: automated redaction cannot guarantee removal of every possible identifier.
 
 ## Other commands
 Hardware inventory:
@@ -65,14 +65,10 @@ The dedicated benchmark script reports CPU and memory throughput only. It is not
 - No performance claim is approved until baseline and tuned measurements exist.
 
 
-## Diagnóstico detalhado (suíte 1.2)
-A versão 1.1 apresenta até 30 entradas de erro do journal do boot atual, mascarando endereços MAC, IPv4, UUIDs e nomes de usuário em caminhos /home. Entradas adicionais são contabilizadas, mas omitidas do relatório.
+## Diagnóstico detalhado (suíte 1.3)
 
-A seção NVMe consulta sensores hwmon identificados como NVMe, mostra rótulos e temperaturas e emite aviso a partir de 70°C (aviso elevado) ou 80°C (muito alto). Quando nvme-cli ou smartmontools já estiverem instalados, consulta também campos SMART selecionados, sem exibir números de série. Essas verificações são somente leitura; a ausência das ferramentas SMART não instala pacotes nem altera o sistema.
+A suíte automática mantém a coleta não destrutiva e adiciona um filtro comum de privacidade para MAC, IPv4, IPv6, UUID e caminhos pessoais em `/home`. Relatórios são criados com permissões restritas (umask 077 e modo 0600). Os scripts de inventário MR9A e hardware não exibem pontos de montagem; a auditoria geral também não coleta a linha completa de parâmetros do kernel.
 
-Os limites térmicos são alertas conservadores de triagem, não diagnóstico de defeito. Compare os valores com as especificações do fabricante e considere a carga do dispositivo. O relatório deve ser revisado antes de compartilhado, pois a redação automática não garante anonimização de todo conteúdo de logs.
+A seção NVMe associa sensores hwmon ao controlador, modelo e namespaces quando possível. A temperatura Composite é o indicador primário: avisos a partir de 70°C e aviso elevado a partir de 80°C. Sensores auxiliares são informativos e usam limite conservador de 85°C. Os limites são triagem, não diagnóstico de defeito; compare com as especificações do fabricante.
 
-
-Na suíte 1.2, cada conjunto hwmon NVMe tenta ser associado ao controlador, modelo e namespaces correspondentes por meio de sysfs; números de série não são exibidos. A temperatura Composite é tratada como indicador principal: avisos a partir de 70°C e aviso elevado a partir de 80°C. Sensores auxiliares são exibidos separadamente e não geram aviso até 85°C, pois seu significado e limites variam entre fabricantes. Isso evita classificar automaticamente um sensor auxiliar isolado como superaquecimento do SSD.
-
-No journal, mensagens conhecidas de integração opcional do PowerDevil/DDC-I²C e OBEX/Evolution são contabilizadas como informação separada. Elas não geram aviso de saúde do sistema quando são as únicas entradas; quaisquer outros erros continuam sendo exibidos e classificados como WARN. A filtragem é limitada a padrões específicos e não desativa serviços nem altera permissões.
+Erros conhecidos de integrações opcionais PowerDevil/DDC-I²C e OBEX/Evolution são classificados separadamente. Outros erros do journal continuam visíveis, após redação dos identificadores. A suíte não comprova estabilidade prolongada, qualidade de áudio, desempenho em jogos ou suspensão/retomada.
