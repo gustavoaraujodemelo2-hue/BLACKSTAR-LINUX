@@ -14,7 +14,7 @@ A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pac
 O workflow também verifica no manifesto dpkg do SquashFS a presença de `task-kde-desktop`, `sddm`, `plasma-workspace`, `plasma-desktop`, firmware AMD/rede e os comandos de auditoria incluídos.
 
 ## Diagnóstico de rede e APT
-O workflow registra a configuração DNS do runner e do chroot, tenta resolver os hosts Debian e executa uma sondagem HTTPS. A atualização APT usa tentativas adicionais, timeout explícito e IPv4 forçado para reduzir falhas transitórias de conectividade. As opções estritas são aplicadas também às chamadas internas do `live-build` por `--apt-options`; o build executa uma atualização final explícita com `APT::Update::Error-Mode=any`. Em caso de falha, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
+O workflow registra a configuração DNS do runner e do chroot, tenta resolver os hosts Debian e executa uma sondagem HTTPS. A atualização APT usa tentativas adicionais, timeout explícito e IPv4 forçado para reduzir falhas transitórias de conectividade. As opções estritas são aplicadas também às chamadas internas do `live-build` por `--apt-options`; as atualizações internas do `live-build` falham diante de índices incompletos. Em caso de falha, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
 
 Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite a verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
 
