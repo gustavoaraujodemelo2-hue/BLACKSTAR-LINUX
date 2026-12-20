@@ -12,7 +12,7 @@ mkdir -p "$REPORT_DIR"
 if [[ -L "$REPORT" ]] || ! (: >"$REPORT") 2>/dev/null; then
     REPORT="/tmp/BLACKSTAR-hardware-test-${STAMP}.txt"
 fi
-( : > "$REPORT" )
+(: >"$REPORT")
 chmod 600 "$REPORT"
 exec > >(python3 "$REDACTOR" | tee "$REPORT") 2>&1
 
