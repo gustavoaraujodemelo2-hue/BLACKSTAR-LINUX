@@ -247,7 +247,6 @@ fi
 echo 'Note: renderer output depends on the active display session; a live ISO may report software rendering if booted without the accelerated driver.'
 
 
-
 section "DRM/KMS DISPLAY CONNECTORS AND SESSION"
 echo 'DRM cards and bound drivers:'
 DRM_CARD_FOUND=0
@@ -277,7 +276,7 @@ for connector in /sys/class/drm/card[0-9]*-*; do
         sed -n '1,12p' "$connector/modes" | sed 's/^/    advertised mode: /'
     fi
     if [[ -r "$connector/edid" ]]; then
-        edid_bytes="$(wc -c < "$connector/edid" 2>/dev/null || echo 0)"
+        edid_bytes="$(wc -c <"$connector/edid" 2>/dev/null || echo 0)"
         printf '    EDID bytes: %s\n' "$edid_bytes"
         if ((edid_bytes > 0)) && command -v edid-decode >/dev/null 2>&1; then
             edid-decode "$connector/edid" 2>/dev/null | grep -Ei 'Manufacturer:|Display Product Name:|Display Size:|Image Size:' | head -n 8 | sed 's/^/    /' | redact_sensitive || true
@@ -359,7 +358,6 @@ if command -v rocm-smi >/dev/null 2>&1; then
 else
     echo 'rocm-smi unavailable; ROCm management summary skipped.'
 fi
-
 
 echo 'FFmpeg hardware acceleration methods and codec components (inventory only):'
 if command -v ffmpeg >/dev/null 2>&1; then
@@ -583,15 +581,26 @@ for sound_device in /sys/class/sound/*; do
     printf '  %s | device=%s | driver=%s\n' "$(basename "$sound_device")" "${device_path:-not exposed}" "$(basename "$driver_path")"
 done
 if ((SOUND_FOUND == 0)); then echo '  No ALSA sound-class devices exposed under /sys/class/sound.'; fi
-if command -v aplay >/dev/null 2>&1; then echo 'ALSA playback devices:'; aplay -l 2>&1 | redact_sensitive || true; else echo 'aplay unavailable; install alsa-utils for playback-device enumeration.'; fi
-if command -v arecord >/dev/null 2>&1; then echo 'ALSA capture devices:'; arecord -l 2>&1 | redact_sensitive || true; else echo 'arecord unavailable; install alsa-utils for capture-device enumeration.'; fi
+if command -v aplay >/dev/null 2>&1; then
+    echo 'ALSA playback devices:'
+    aplay -l 2>&1 | redact_sensitive || true
+else echo 'aplay unavailable; install alsa-utils for playback-device enumeration.'; fi
+if command -v arecord >/dev/null 2>&1; then
+    echo 'ALSA capture devices:'
+    arecord -l 2>&1 | redact_sensitive || true
+else echo 'arecord unavailable; install alsa-utils for capture-device enumeration.'; fi
 echo 'Active audio server/session (if available):'
 if command -v pactl >/dev/null 2>&1; then
     pactl info 2>&1 | grep -Ei 'Server Name:|Server Version:|Default Sink:|Default Source:' | redact_sensitive || true
-    echo 'Playback endpoints:'; pactl list short sinks 2>&1 | redact_sensitive || true
-    echo 'Capture endpoints:'; pactl list short sources 2>&1 | redact_sensitive || true
+    echo 'Playback endpoints:'
+    pactl list short sinks 2>&1 | redact_sensitive || true
+    echo 'Capture endpoints:'
+    pactl list short sources 2>&1 | redact_sensitive || true
 else echo 'pactl unavailable; pulseaudio-utils not installed.'; fi
-if command -v wpctl >/dev/null 2>&1; then echo 'PipeWire/WirePlumber device and node status:'; timeout 8 wpctl status 2>&1 | sed -n '1,100p' | redact_sensitive || true; else echo 'wpctl unavailable; PipeWire/WirePlumber status skipped.'; fi
+if command -v wpctl >/dev/null 2>&1; then
+    echo 'PipeWire/WirePlumber device and node status:'
+    timeout 8 wpctl status 2>&1 | sed -n '1,100p' | redact_sensitive || true
+else echo 'wpctl unavailable; PipeWire/WirePlumber status skipped.'; fi
 echo 'Audio-related kernel messages from this boot (last 60 matching lines):'
 if command -v journalctl >/dev/null 2>&1; then
     journalctl -k -b --no-pager 2>/dev/null | grep -Ei 'snd[_-]|hdaudio|hda codec|ALSA|ASoC|sof-audio|audio.*(error|fail|timeout)|codec.*(error|fail|timeout)' | tail -n 60 | redact_sensitive || true
@@ -743,9 +752,9 @@ if [[ -d /sys/devices/system/edac/mc ]]; then
     while IFS= read -r attribute; do
         [[ -r "$attribute" ]] || continue
         case "$(basename "$attribute")" in
-            ce_count|ue_count|ce_noinfo_count|ue_noinfo_count|dimm_label|dimm_location|dimm_size|dimm_mem_type|dimm_dev_type|dimm_edac_mode|mem_type|edac_mode|mc_name|size_mb)
-                printf '  %s: %s\\n' "$attribute" "$(cat "$attribute" 2>/dev/null || echo unavailable)"
-                ;;
+        ce_count | ue_count | ce_noinfo_count | ue_noinfo_count | dimm_label | dimm_location | dimm_size | dimm_mem_type | dimm_dev_type | dimm_edac_mode | mem_type | edac_mode | mc_name | size_mb)
+            printf '  %s: %s\\n' "$attribute" "$(cat "$attribute" 2>/dev/null || echo unavailable)"
+            ;;
         esac
     done < <(find /sys/devices/system/edac/mc -type f 2>/dev/null | sort)
 else
@@ -802,7 +811,7 @@ if command -v smartctl >/dev/null 2>&1; then
         echo "  Disk: /dev/$disk"
         timeout 12 smartctl -H -A "/dev/$disk" 2>&1 | grep -Ei 'SMART overall-health|SMART Health Status|Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|UDMA_CRC_Error_Count|Power_On_Hours|Temperature_Celsius|Airflow_Temperature_Cel|Media_Wearout_Indicator|Percent_Lifetime_Remain|Reported_Uncorrect|Command_Timeout' | redact_sensitive || true
     done
-else echo '  smartctl unavailable; ATA SMART attributes skipped (install smartmontools if desired).' ; fi
+else echo '  smartctl unavailable; ATA SMART attributes skipped (install smartmontools if desired).'; fi
 echo 'Storage-related kernel messages from this boot (last 80 matching lines):'
 if command -v journalctl >/dev/null 2>&1; then
     journalctl -k -b --no-pager 2>/dev/null | grep -Ei 'ata[0-9]|ahci|libata|scsi.*(error|failed|reset)|I/O error, dev|blk_update_request|Buffer I/O error|hard resetting link|failed command|SATA link' | tail -n 80 | redact_sensitive || true
@@ -966,9 +975,12 @@ for mountpoint in / /boot /boot/efi; do
     if command -v findmnt >/dev/null 2>&1; then
         fs_type="$(findmnt -n -o FSTYPE --target "$mountpoint" 2>/dev/null || true)"
         fs_options="$(findmnt -n -o OPTIONS --target "$mountpoint" 2>/dev/null || true)"
-        if [[ ",$fs_options," == *,ro,* ]]; then mount_state=read-only
-        elif [[ ",$fs_options," == *,rw,* ]]; then mount_state=read-write
-        else mount_state=unknown
+        if [[ ",$fs_options," == *,ro,* ]]; then
+            mount_state=read-only
+        elif [[ ",$fs_options," == *,rw,* ]]; then
+            mount_state=read-write
+        else
+            mount_state=unknown
         fi
         [[ -n "$fs_type" ]] || fs_type=unknown
         printf '    filesystem=%s | mount_state=%s\n' "$fs_type" "$mount_state"
