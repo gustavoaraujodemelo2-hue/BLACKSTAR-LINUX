@@ -1,0 +1,139 @@
+# ThinkPad T495 — Dolby DAX3 audio compatibility
+
+## Status
+
+Research and integration design only. This document does not claim that Dolby processing is implemented, that the original Windows APO is reproduced bit-for-bit, or that audio has been validated on physical T495 hardware.
+
+Target hardware identified from the user's Windows driver inventory:
+
+- Model: Lenovo ThinkPad T495, Ryzen 7 PRO configuration (exact CPU SKU still to be confirmed by Linux hardware report).
+- HDA codec: Realtek ALC257 (10EC:0257).
+- HDA subsystem: 17AA:5125.
+- Matching tuning file: HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml.
+- Driver package directory: dax3_ext_rtk_lenovo_jp.inf_amd64_9c3768a03dcc0680.
+- Dolby UI reported version 3.30201.210, tuning version 50, dated 2019-02-13.
+- Windows UI showed Music selected and a 10-band graphic EQ. The tuning XML, rather than UI screenshots, is the source of truth for device correction and profile parameters.
+
+The XML and related vendor files are user-provided proprietary driver configuration. Keep them outside the public repository and outside distributable ISO images. Generate local presets on the user's machine or from a separately supplied local file. Do not commit vendor XML, extracted binary assets, impulse responses, or generated presets until redistribution rights and project licenses have been reviewed.
+
+## Repository audit
+
+### Primary conversion candidate: speaker-tuning-to-easyeffects
+
+Repository: https://github.com/antoinecellerier/speaker-tuning-to-easyeffects
+
+The current README describes conversion of OEM Dolby Atmos, Surface and Sonitude tuning data into EasyEffects 8.x output presets. It also provides a PipeWire filter-chain route. The documented workflow can locate a mounted Windows installation or accept a tuning XML/driver package explicitly. It requires Python 3, NumPy and SciPy; optional Rich packages improve CLI output.
+
+Relevant documented behavior:
+
+- Converts OEM speaker correction and dynamics data into EasyEffects presets.
+- Provides a standalone PipeWire filter-chain option.
+- Includes doctor/uninstall paths and documents plugin validation.
+- Its PipeWire route requires the LV2 LSP and Calf plugins for the relevant stages.
+- EasyEffects preset compatibility is version-sensitive; the project README specifies EasyEffects 8.x and warns that older preset formats are not compatible.
+
+License: MIT (as reported by the upstream LICENSE file). Preserve copyright and license notices if code is reused. Prefer invoking or vendoring only after pinning a reviewed upstream commit and documenting provenance.
+
+Decision: first candidate for a controlled conversion experiment. Do not yet assume that the T495 XML is fully supported; run the converter against the exact 17AA5125 XML and retain its diagnostics/output for review.
+
+### ThinkPad-specific reference: thinkpad-linux-audio
+
+Repository: https://github.com/mister2d/thinkpad-linux-audio
+
+The README describes a reproducible pipeline that extracts Lenovo DAX3 tuning and creates EasyEffects presets. The published pre-generated assets are for ThinkPad Z16 Gen 1, not T495. Its README says the generation pipeline can be applied to other models covered by the same Lenovo driver package, but the target must be verified by subsystem ID.
+
+Important engineering finding from its documentation:
+
+- The "Dolby originals" preset set is intended as a faithful translation reference.
+- Its "enhanced" set deliberately removes the multiband compressor because the upstream author reports that the Windows DAX3 APO's content classifier is not reproduced on Linux and that the stage can cause audible artifacts.
+- The enhanced set substitutes other processing stages. Those substitutions are subjective enhancements, not faithful Dolby reproduction.
+
+License/provenance: the repository describes its scripts/docs as MIT, but also states that derived audio assets carry Lenovo distribution terms. Do not copy its generated IRS or preset assets into BLACKSTAR without a separate rights review.
+
+Decision: use its documented pipeline and stage analysis as a second implementation/reference. Do not reuse Z16 presets on the T495.
+
+### DSP runtime: EasyEffects
+
+Repository: https://github.com/wwmm/easyeffects
+
+EasyEffects is a maintained PipeWire effects application with convolver, equalizer, compressor, limiter and auto-volume plugins. It is a suitable optional interactive runtime for generated presets. It is not a DAX3 parser and does not itself supply Lenovo's device-specific tuning.
+
+Decision: optional GUI/runtime path, not a mandatory system dependency until physical tests establish value. Avoid enabling EasyEffects and a separate PipeWire filter-chain simultaneously; that would double-process audio.
+
+### DSP engine reference: JamesDSP for Linux
+
+Repository: https://github.com/Audio4Linux/JDSP4Linux
+
+This is a PipeWire/PulseAudio effects processor. It may be useful for comparing DSP capabilities and user-interface ideas, but it is not the preferred DAX3 XML converter.
+
+Decision: research/reference only; do not install alongside EasyEffects by default.
+
+### Acoustic measurement reference: linux-thinkpad-speaker-improvements
+
+Repository: https://github.com/shuhaowu/linux-thinkpad-speaker-improvements
+
+This project documents a measurement/impulse-response approach to improving ThinkPad speaker output. Its model-specific assets must not be treated as T495 calibration. The methodology may help validate the resulting T495 profile through repeatable measurements and listening comparisons.
+
+Decision: use as a validation-method reference, not as a source of T495 presets.
+
+### Other projects previously surfaced
+
+- DA4Linux: the previously shared repository URL could not be verified as a publicly accessible GitHub repository during this audit (GitHub API returned 404). Do not make it a build dependency or claim verified compatibility until a working canonical repository URL and license are confirmed.
+- OpenDolby, SpatialWire, PipeWireController, FxLinux and similar DSP tools remain exploratory. None is required for the first T495 proof of concept.
+
+## Proposed BLACKSTAR architecture
+
+1. Hardware detection: match the active ALSA/HDA codec and subsystem. Require 10EC:0257 plus subsystem 17AA:5125 for this exact profile. Do not match on codec alone.
+2. Local source import: accept the matching Lenovo XML as a local input. Never fetch it automatically from Windows paths without the user's explicit action.
+3. Conversion: run a pinned, reviewed version of speaker-tuning-to-easyeffects in an isolated, unprivileged process. Capture converter version, input SHA-256, diagnostics and generated output metadata.
+4. Independent review: compare the generated output with the documented stages and, where feasible, generate a second reference result using the thinkpad-linux-audio pipeline. Differences must be explained; do not average or merge filters blindly.
+5. Runtime: initially support one processing path at a time: EasyEffects preset OR PipeWire filter-chain. Provide a clear disable/rollback path.
+6. Profiles: expose only modes that can be mapped from the T495 XML. Do not invent profile curves based solely on the Windows UI labels.
+7. Safety: preserve headroom, validate filter/plugin availability before activation, avoid clipping, keep a clean bypass, and do not modify ALSA UCM, kernel parameters or codec verbs as part of this feature.
+8. Privacy/licensing: vendor XML, generated FIR/IRS data and presets stay local by default. Public repository contains scripts, tests, documentation and metadata only unless redistribution is explicitly cleared.
+
+## Implementation phases and acceptance criteria
+
+### Phase A — source and parser validation
+
+- [ ] Obtain the exact T495 XML from the user-provided archive in the working environment.
+- [ ] Record its SHA-256 locally; do not publish the hash if it can identify a proprietary file supplied privately.
+- [ ] Validate XML well-formedness and identify profile names, speaker topology, sampling rates, channel count, EQ/IEQ, FIR, dynamics, limiter and protection metadata.
+- [ ] Run the pinned upstream converter in a temporary directory as a normal user.
+- [ ] Confirm the selected input matches DEV_0257 and SUBSYS_17AA5125.
+- [ ] Inspect output schema and ensure no other device's tuning was selected.
+- [ ] Document unsupported fields and conversion warnings.
+
+### Phase B — reproducibility and automated tests
+
+- [ ] Add sanitized fixture XML created specifically for tests; do not use Lenovo's proprietary XML as a public fixture.
+- [ ] Test wrong codec/subsystem rejection.
+- [ ] Test malformed XML, missing profiles, empty filter arrays and unsupported fields.
+- [ ] Test deterministic conversion metadata and output structure.
+- [ ] Validate all referenced LV2 plugins before writing or activating a PipeWire filter.
+- [ ] Add a static check that prevents vendor XML, IRS, WAV, FLAC and generated proprietary presets from entering the repository accidentally.
+
+### Phase C — physical T495 validation
+
+- [ ] Confirm Linux codec and subsystem with alsa-info, lspci and /proc/asound.
+- [ ] Record baseline playback with processing bypassed.
+- [ ] Compare original Windows Dolby Music mode with Linux converted profile using the same lossless test material, volume and output route.
+- [ ] Test every profile individually; verify clipping/headroom and audible artifacts.
+- [ ] Measure CPU use, latency and xruns.
+- [ ] Test internal speakers, headphones, HDMI and USB audio to ensure the tuning only attaches to the internal speaker sink.
+- [ ] Verify suspend/resume and service restart behavior.
+- [ ] Keep hardware validation marked pending until a real T495 report is supplied.
+
+### Phase D — product integration
+
+- [ ] Decide between EasyEffects and PipeWire filter-chain based on physical validation.
+- [ ] Add a T495-specific opt-in installer/profile selector with dry-run and uninstall.
+- [ ] Add KDE controls only after the underlying profile lifecycle is stable.
+- [ ] Integrate optional dependencies in the laptop profile, not the universal desktop package set.
+- [ ] Keep the Machinist/X99 profile independent.
+
+## Current decision
+
+Proceed with a documentation-first, opt-in T495 audio prototype. The first experiment is the upstream speaker-tuning-to-easyeffects converter against the exact Lenovo XML. No Dolby package, proprietary asset, audio filter or default audio-routing change is added to the ISO at this stage.
+
+This feature is separate from the Machinist MR9A PRO audit PR. It must not alter or merge that PR.
