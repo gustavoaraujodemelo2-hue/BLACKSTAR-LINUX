@@ -68,7 +68,7 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 ## F. Segurança e release
 
 - [ ] Revisar fontes e assinaturas APT.
-- [ ] Revisar permissões dos workflows.
+- [x] Revisar permissões dos workflows (3 workflows; somente `contents: read`, sem permissões de escrita).
 - [ ] Fixar actions por SHA nos pipelines de release.
 - [ ] Revisar licenças e marcas.
 - [ ] Gerar checksums e definir assinatura.
