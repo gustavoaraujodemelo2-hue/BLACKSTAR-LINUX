@@ -113,6 +113,7 @@ for bad_source, bad_conf, has_key in (
     (valid_source.replace("Suites: trixie-security", "Suites: trixie"), "", True),
     (valid_source + "Trusted: yes\\n", "", True),
     (valid_source, 'Acquire::AllowInsecureRepositories "true";\\n', True),
+    (valid_source, 'Acquire::AllowWeakRepositories "true";\n', True),
     (valid_source, "", False),
 ):
     tmp, root = apt_fixture(bad_source, bad_conf, has_key)
