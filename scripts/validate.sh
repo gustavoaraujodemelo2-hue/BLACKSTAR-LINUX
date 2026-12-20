@@ -52,7 +52,7 @@ if missing_desktop:
 
 base = packages("build/packages/base-live.list.chroot")
 expected_hardware = {
-    "intel-microcode", "zram-tools", "power-profiles-daemon",
+    "intel-microcode", "zram-tools", "power-profiles-daemon", "python3-minimal",
     "alsa-utils", "pulseaudio-utils", "usbutils", "iputils-ping",
     "pciutils", "dmidecode", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
     "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers",
@@ -94,6 +94,8 @@ for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
         raise SystemExit(f"Operação proibida encontrada na auditoria MR9A: {forbidden}")
 
 build_script = Path("scripts/build-base-iso.sh").read_text()
+if 'install -m 0644 "$ROOT/scripts/blackstar-redact.py" config/includes.chroot/usr/local/bin/blackstar-redact.py' not in build_script:
+    raise SystemExit("Redator de privacidade não está integrado ao filesystem da ISO.")
 if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/usr/local/bin/blackstar-mr9a-audit' not in build_script:
     raise SystemExit("Auditoria MR9A não está integrada ao filesystem da ISO.")
 workflow = Path(".github/workflows/iso-base.yml").read_text()
