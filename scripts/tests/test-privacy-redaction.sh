@@ -37,6 +37,12 @@ else
 fi
 MOCK
 chmod 700 "$TMP/bin/sysbench"
+cat >"$TMP/bin/lsusb" <<'MOCK'
+#!/usr/bin/env bash
+# Simulate hosts where usbfs enumeration is unavailable.
+exit 1
+MOCK
+chmod 700 "$TMP/bin/lsusb"
 
 # The automatic suite must also create a private, redacted report.
 auto_report="$TMP/blackstar-test.report"
