@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.3\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.4\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -325,6 +325,86 @@ if [[ -d /sys/firmware/acpi/tables ]]; then
 else
     echo 'ACPI tables unavailable in this boot.'
 fi
+
+section "ACPI SUSPEND, WAKEUP AND POWER POLICY"
+echo 'Kernel-supported sleep states:'
+if [[ -r /sys/power/state ]]; then
+    cat /sys/power/state
+else
+    echo '  /sys/power/state unavailable'
+fi
+printf 'Selected suspend-to-RAM mode: '
+if [[ -r /sys/power/mem_sleep ]]; then
+    cat /sys/power/mem_sleep
+else
+    echo 'not exposed'
+fi
+printf 'Hibernate/disk modes: '
+if [[ -r /sys/power/disk ]]; then
+    cat /sys/power/disk
+else
+    echo 'not exposed'
+fi
+printf 'Platform profile: '
+if [[ -r /sys/firmware/acpi/platform_profile ]]; then
+    cat /sys/firmware/acpi/platform_profile
+else
+    echo 'not exposed'
+fi
+printf 'Platform profile choices: '
+if [[ -r /sys/firmware/acpi/platform_profile_choices ]]; then
+    cat /sys/firmware/acpi/platform_profile_choices
+else
+    echo 'not exposed'
+fi
+echo 'CPU frequency policy limits and energy preferences (read-only):'
+for policy in /sys/devices/system/cpu/cpufreq/policy*; do
+    [[ -d "$policy" ]] || continue
+    printf '  %s: driver=%s governor=%s min_kHz=%s max_kHz=%s\\n' \
+        "$(basename "$policy")" \
+        "$(cat "$policy/scaling_driver" 2>/dev/null || echo unavailable)" \
+        "$(cat "$policy/scaling_governor" 2>/dev/null || echo unavailable)" \
+        "$(cat "$policy/scaling_min_freq" 2>/dev/null || echo unavailable)" \
+        "$(cat "$policy/scaling_max_freq" 2>/dev/null || echo unavailable)"
+    for attribute in energy_performance_preference energy_performance_available_preferences; do
+        if [[ -r "$policy/$attribute" ]]; then
+            printf '    %s: %s\\n' "$attribute" "$(cat "$policy/$attribute" 2>/dev/null || echo unavailable)"
+        fi
+    done
+done
+echo 'Wakeup-capable devices and current wakeup policy:'
+WAKEUP_FOUND=0
+while IFS= read -r wakeup; do
+    [[ -r "$wakeup" ]] || continue
+    WAKEUP_FOUND=1
+    device_dir="${wakeup%/power/wakeup}"
+    printf '  %s: %s\\n' "${device_dir##*/}" "$(cat "$wakeup" 2>/dev/null || echo unavailable)"
+done < <(find /sys/devices -path '*/power/wakeup' -type f 2>/dev/null | sort)
+if ((WAKEUP_FOUND == 0)); then
+    echo '  No per-device wakeup attributes exposed.'
+fi
+echo 'Power-supply state (when exposed):'
+for supply in /sys/class/power_supply/*; do
+    [[ -d "$supply" ]] || continue
+    printf '  %s: ' "$(basename "$supply")"
+    for attribute in type status online capacity; do
+        if [[ -r "$supply/$attribute" ]]; then
+            printf '%s=%s ' "$attribute" "$(cat "$supply/$attribute" 2>/dev/null || echo unavailable)"
+        fi
+    done
+    printf '\\n'
+done
+echo 'ACPI/PM suspend-resume messages from current boot (up to 80 lines):'
+if command -v journalctl >/dev/null 2>&1; then
+    journalctl -k -b --no-pager 2>/dev/null |
+        grep -Ei 'PM: suspend|PM: resume|suspend entry|suspend exit|ACPI:.*(sleep|wakeup|wake)|wakeup source|Wakeup pending|hibernat|s2idle|deep sleep' |
+        tail -n 80 | redact_sensitive || true
+else
+    dmesg 2>/dev/null |
+        grep -Ei 'PM: suspend|PM: resume|suspend entry|suspend exit|ACPI:.*(sleep|wakeup|wake)|wakeup source|Wakeup pending|hibernat|s2idle|deep sleep' |
+        tail -n 80 | redact_sensitive || true
+fi
+echo 'Important: this section inventories capabilities and historical log messages only. It does not trigger suspend, hibernate, device wakeups, or power-policy changes.'
 
 section "MEMORY AND EDAC"
 if command -v free >/dev/null 2>&1; then
