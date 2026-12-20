@@ -2,17 +2,6 @@ name: Build base ISO (experimental)
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - "scripts/build-base-iso.sh"
-      - "scripts/blackstar-test.sh"
-      - "scripts/blackstar-redact.py"
-      - "scripts/blackstar-mr9a-audit.sh"
-      - "build/includes.chroot/**"
-      - "build/packages/base-live.list.chroot"
-      - "build/packages/desktop.list.chroot"
-      - "build/packages/amd.list.chroot"
-      - ".github/workflows/iso-base.yml"
   push:
     branches: [main]
     paths:
@@ -20,6 +9,7 @@ on:
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-redact.py"
       - "scripts/blackstar-mr9a-audit.sh"
+      - "scripts/blackstar-hw-audit.sh"
       - "build/includes.chroot/**"
       - "build/packages/base-live.list.chroot"
       - "build/packages/desktop.list.chroot"
@@ -35,11 +25,14 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
 
       - name: Install host chroot tooling
         run: |
@@ -210,7 +203,7 @@ jobs:
           grep -q '^ID=debian$' build-output/inspection/os-release.txt
           grep -q '^VERSION_ID="13"$' build-output/inspection/os-release.txt
           unsquashfs -cat build-output/inspection/filesystem.squashfs var/lib/dpkg/status > build-output/inspection/dpkg-status.txt
-          for package in task-kde-desktop sddm plasma-workspace plasma-desktop firmware-amd-graphics mesa-vulkan-drivers libgl1-mesa-dri mesa-va-drivers; do
+          for package in task-kde-desktop sddm plasma-workspace plasma-desktop firmware-amd-graphics mesa-vulkan-drivers libgl1-mesa-dri mesa-va-drivers amd64-microcode firmware-iwlwifi firmware-realtek; do
             if ! awk -v package="$package" 'BEGIN { RS = "" } $0 ~ ("Package: " package) && $0 ~ /Status: install ok installed/ { found = 1 } END { exit !found }' build-output/inspection/dpkg-status.txt; then
               echo "KDE package verification failed; missing: $package" >&2
               exit 1
@@ -231,6 +224,10 @@ jobs:
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-mr9a-audit.desktop > build-output/inspection/blackstar-mr9a-audit.desktop
           grep -q "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" build-output/inspection/blackstar-mr9a-audit.desktop
           echo "MR9A read-only audit, KDE launcher and dmidecode dependency verified in the ISO."
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/local/bin/blackstar-hw-audit > build-output/inspection/blackstar-hw-audit.sh
+          bash -n build-output/inspection/blackstar-hw-audit.sh
+          grep -q "BLACKSTAR hardware audit" build-output/inspection/blackstar-hw-audit.sh
+          echo "General read-only hardware audit command verified in the ISO."
       - name: Boot-test BIOS and UEFI in QEMU
         shell: bash
         run: |

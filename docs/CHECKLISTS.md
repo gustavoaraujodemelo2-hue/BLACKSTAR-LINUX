@@ -66,9 +66,11 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 
 ## F. Segurança e release
 
-- [ ] Validar redação de dados pessoais e permissões 0600 nos relatórios de diagnóstico (PR corretiva em andamento).
+- [x] Implementar redação, modo 0600 e rejeição segura de destinos existentes/symlinks nos relatórios.
+- [ ] Confirmar regressões dos escritores reais de relatórios na CI da PR de hardening.
 - [ ] Revisar fontes e assinaturas APT.
-- [ ] Revisar permissões dos workflows.
+- [x] Restringir o build privilegiado da ISO a main e desabilitar credenciais persistidas no checkout.
+- [ ] Configurar proteção administrativa da branch main e check obrigatório Validate repository / validate.
 - [ ] Fixar actions por SHA nos pipelines de release.
 - [ ] Revisar licenças e marcas.
 - [ ] Gerar checksums e definir assinatura.

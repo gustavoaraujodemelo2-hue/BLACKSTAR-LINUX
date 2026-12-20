@@ -9,11 +9,14 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.txt}"
 REPORT_DIR="$(dirname "$REPORT")"
 mkdir -p "$REPORT_DIR"
-if [[ -L "$REPORT" ]] || ! (: >"$REPORT") 2>/dev/null; then
-    REPORT="$(mktemp "${TMPDIR:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.XXXXXX")"
+set -o noclobber
+if ! exec {REPORT_FD}>"$REPORT"; then
+    set +o noclobber
+    echo "Refusing existing or unsafe report target: $REPORT" >&2
+    exit 1
 fi
-chmod 600 "$REPORT"
-exec > >(python3 "$REDACTOR" | tee "$REPORT") 2>&1
+set +o noclobber
+exec > >(python3 "$REDACTOR" | tee "/proc/$BASHPID/fd/$REPORT_FD") 2>&1
 
 PASS=0
 WARN=0
@@ -174,13 +177,14 @@ fi
 
 section "USB"
 if has lsusb; then
-    USB_COUNT="$(lsusb 2>/dev/null | wc -l)"
+    USB_OUTPUT="$(lsusb 2>/dev/null || true)"
+    USB_COUNT="$(printf '%s\n' "$USB_OUTPUT" | awk 'NF { count++ } END { print count + 0 }')"
     printf 'Dispositivos USB listados: %s\n' "$USB_COUNT"
-    lsusb 2>/dev/null || true
-    if [[ "$USB_COUNT" -gt 0 ]]; then
+    if [[ -n "$USB_OUTPUT" ]]; then
+        printf '%s\n' "$USB_OUTPUT"
         pass "Barramento USB enumerou dispositivos."
     else
-        warn "Nenhum dispositivo USB listado."
+        warn "Inventário USB indisponível ou nenhum dispositivo listado."
     fi
 else
     warn "usbutils/lsusb não está instalado."

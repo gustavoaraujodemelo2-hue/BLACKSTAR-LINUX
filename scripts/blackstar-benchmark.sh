@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+umask 077
 
 DURATION="${1:-15}"
 THREADS="${2:-$(nproc)}"
@@ -20,7 +21,14 @@ OUT="${BLACKSTAR_BENCHMARK_DIR:-$PWD/blackstar-benchmarks}"
 mkdir -p "$OUT"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 REPORT="$OUT/benchmark-$STAMP.txt"
-exec > >(tee "$REPORT") 2>&1
+set -o noclobber
+if ! exec {REPORT_FD}>"$REPORT"; then
+    set +o noclobber
+    echo "Refusing existing or unsafe benchmark report: $REPORT" >&2
+    exit 1
+fi
+set +o noclobber
+exec > >(tee "/proc/$BASHPID/fd/$REPORT_FD") 2>&1
 
 echo "BLACKSTAR benchmark report"
 echo "UTC: $STAMP"
@@ -40,4 +48,4 @@ echo
 echo "===== MEMORY WRITE ====="
 sysbench memory --memory-block-size=1M --memory-total-size=0 --memory-oper=write --threads="$THREADS" --time="$DURATION" run
 echo
-echo "Report: $REPORT"
+echo "Report: $(basename "$REPORT")"

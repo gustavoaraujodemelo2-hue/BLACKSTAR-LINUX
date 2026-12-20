@@ -4,9 +4,9 @@
 - Usar repositórios Debian oficiais e fontes adicionais explicitamente aprovadas.
 - Manter atualizações de segurança habilitadas na imagem instalada.
 - Verificar assinaturas APT e não desabilitar validação de certificados.
-- Aplicar privilégio mínimo em GitHub Actions.
+- Aplicar privilégio mínimo em GitHub Actions. A validação de PR usa somente leitura; o build privilegiado da ISO roda apenas em push/execução manual na main, nunca em código de PR não confiável.
 - Não armazenar tokens, chaves privadas ou credenciais no repositório.
-- Revisar scripts executados como root.
+- Revisar scripts executados como root. O checkout desabilita persist-credentials; chroot não deve ser tratado como sandbox para código não confiável.
 - Relatórios de diagnóstico devem minimizar dados pessoais: não imprimir caminhos de montagem, nomes de usuário ou endereços IP sem necessidade. Redações automáticas não garantem anonimização total; revisar antes de compartilhar.
 - Scripts de diagnóstico aplicam `umask 077`, criam relatórios com modo `0600` e usam `scripts/blackstar-redact.py` para mascarar MAC, IPv4/IPv6, UUID e caminhos `/home/<user>`. Alvos de relatório que sejam links simbólicos são rejeitados pelos inventários de hardware. Revisar os relatórios antes de compartilhar.
 - Gerar checksums; assinar artefatos antes de releases públicas.
@@ -16,7 +16,7 @@
 - O script live-build usa `--security true`, `--apt-secure true` e mirrors HTTPS para `deb.debian.org/debian-security` no chroot e na imagem binária.
 - O build deve falhar se `trixie-security` não aparecer nas fontes APT do chroot e do filesystem live extraído.
 - O workflow constrói em um chroot Debian Trixie sobre runner Ubuntu, para usar a toolchain Debian sem depender da versão live-build do host. As GitHub Actions externas são fixadas em SHAs completos revisados; atualizar uma Action exige conferir o SHA oficial do release.
-- O workflow atualiza o bundle de CAs no chroot, registra relógio/resolução DNS/teste HTTPS e usa `https://deb.debian.org/debian-security/`, mantendo TLS e assinaturas APT obrigatórios.
+- O workflow atualiza o bundle de CAs no chroot, registra relógio/resolução DNS/teste HTTPS e usa `https://deb.debian.org/debian-security/`, mantendo TLS e assinaturas APT obrigatórios. `live-build` recebe opções APT estritas por `--apt-options`, inclusive `APT::Update::Error-Mode=any`, retries e timeout; o build executa também uma atualização final explícita.
 - A atualização APT usa `APT::Update::Error-Mode=any` para impedir que índices incompletos sejam tratados como uma atualização bem-sucedida.
 - A presença da suite nos arquivos de configuração não comprova, sozinha, que os índices foram baixados ou que os pacotes foram obtidos com assinaturas válidas.
 - A validação automatizada não substitui inspeção dos logs e teste de boot.
@@ -37,3 +37,14 @@ Avaliar AppArmor, firewall, serviços ativos, atualizações automáticas, permi
 
 ## Reporte
 Até existir canal dedicado, reporte vulnerabilidades ao mantenedor em privado. Não publique detalhes exploráveis antes de correção coordenada.
+
+## Configuração administrativa do GitHub
+
+A proteção de `main` é uma configuração do repositório, não um arquivo versionado. Confirme em **Settings → Branches** que existe uma regra para `main` com:
+- exigir pull request para alterações;
+- exigir o check **Validate repository / validate**;
+- exigir resolução das conversas de revisão;
+- bloquear force-push e exclusão da branch;
+- permitir bypass somente quando estritamente necessário.
+
+O build ISO privilegiado foi deliberadamente removido do evento `pull_request`: não deve ser exigido como status check de PR enquanto executa código da alteração em um ambiente de build privilegiado. O build pós-merge em `main` deve ser revisado antes de distribuir a imagem. A configuração de proteção precisa ser aplicada e verificada na interface administrativa do GitHub.
