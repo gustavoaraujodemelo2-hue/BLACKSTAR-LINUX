@@ -39,7 +39,7 @@ These are community research leads, not vendor-certified firmware sources. Names
 | Secure Boot | UEFI boot presence and `mokutil --sb-state` when available | All firmware setup options or key enrollment details |
 | Turbo Unlock | CPU family/model/stepping, microcode, cpufreq driver/governor, idle states and observed frequencies | That a V3 patch is compatible with Broadwell-EP V4 |
 | Undervolt | Baseline CPU/thermal/error observations from separate tests | Voltage offsets; no generic offset is recommended |
-| Memory timings | SMBIOS DIMM population/speed and EDAC counters when exposed | Actual trained timings or complete SPD data; firmware setup or specialized read-only tools are needed |
+| Memory timings | SMBIOS Type 17 DIMM population/speed and EDAC counters when exposed | `dmidecode` does not read raw SPD EEPROM bytes and does not prove trained timings; use a separate read-only SPD tool and firmware evidence where supported |
 | Fan curves / Nuvoton | Existing hwmon chip, driver, temperature and fan attributes | Exact Super I/O silicon, board wiring, calibrated voltages or fan-control safety |
 | ACPI fixes | ACPI table inventory and kernel ACPI warnings | That a firmware table override is safe or needed |
 | PCIe / IOMMU | Link capability/status, PCI IDs and IOMMU group visibility | Physical signal integrity under load |
@@ -49,13 +49,13 @@ These are community research leads, not vendor-certified firmware sources. Names
 The live ISO's **BLACKSTAR MR9A PRO Audit** (`blackstar-mr9a-audit`) reports:
 
 - DMI board/BIOS identity and an explicit reminder to confirm PCB silkscreen;
-- CPU family/model/stepping, microcode, cpufreq and idle-state visibility;
+- CPU family/model/stepping, microcode, cpufreq, idle states, per-core frequency snapshots and thermal-throttle counters;
 - chipset and PCI inventory;
 - UEFI/Secure Boot runtime state when query tools are installed;
 - GPU ReBAR capability and BAR region information from `lspci`;
 - PCIe link capability/status for GPU and NVMe devices;
 - ACPI table inventory, IOMMU groups and relevant kernel messages;
-- hwmon/NCT-family driver exposure, memory SMBIOS and EDAC counters. Detailed `dmidecode` output requires running the audit as root; the KDE launcher runs unprivileged by default.
+- hwmon/NCT-family driver exposure, temperature and fan RPM readings where exposed, SMBIOS Type 17 DIMM records and EDAC counters. `dmidecode` requires root for detailed SMBIOS output and does not read raw SPD EEPROM bytes. Optional NVMe SMART details are shown when `nvme-cli` or `smartmontools` is already installed.
 
 Run from the live system:
 
@@ -70,7 +70,7 @@ The audit is read-only. It does not load modules, run `sensors-detect`, access r
 1. **Firmware menu != runtime feature.** ReBAR and Secure Boot are reported from the running OS where possible.
 2. **Capability != active state.** A PCIe capability line alone is not proof that the GPU currently uses a large BAR; inspect the current BAR size and driver messages too.
 3. **DMI != physical identity.** Verify the exact PCB silkscreen and revision.
-4. **SMBIOS != SPD.** DIMM information from `dmidecode` may be incomplete or wrong on low-cost boards.
+4. **SMBIOS != SPD.** `dmidecode` reads SMBIOS records, not raw SPD EEPROM bytes; reported DIMM speed may be incomplete or wrong on low-cost boards.
 5. **hwmon label != chip identity.** An NCT-family name does not establish the exact Nuvoton part number or wiring.
 6. **QEMU != physical validation.** CI validates syntax, packaging and VM boot only. It cannot validate fan headers, DIMM training, real PCIe topology, suspend/resume or thermals.
 7. **No tuning without a baseline.** Any future tuning must be opt-in, one variable at a time, reversible and tested with repeated measurements.
@@ -82,9 +82,10 @@ The audit is read-only. It does not load modules, run `sensors-detect`, access r
 - [ ] Confirm chipset IDs and GPU/NVMe PCIe link width/speed.
 - [ ] Confirm ReBAR current BAR mapping and driver logs.
 - [ ] Confirm Secure Boot state with `mokutil` and firmware UI.
-- [ ] Record CPU microcode, idle/load clocks and throttling.
+- [ ] Record CPU microcode, idle/load clocks and throttling; the audit's clock values are snapshots, not sustained load validation.
 - [ ] Record DIMM population and run independent memory stability tests.
 - [ ] Validate fan RPM/response physically before considering any fan-control support.
+- [ ] Review NVMe SMART counters and composite temperature with `nvme-cli` or `smartmontools` installed.
 - [ ] Validate suspend/resume, cold boot and extended stability.
 
 No item is considered hardware-validated from CI or a VM report alone.
