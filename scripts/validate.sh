@@ -128,6 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
+    'Version: 1.1',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
