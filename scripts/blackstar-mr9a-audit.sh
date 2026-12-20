@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.4\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.5\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -277,6 +277,72 @@ if lsmod 2>/dev/null | grep -E '^nct6775|^it87'; then
 else
     echo 'No nct6775/it87 module currently listed as loaded.'
 fi
+
+section "USB, XHCI, MSI/MSI-X AND IRQ DISTRIBUTION"
+if command -v lsusb >/dev/null 2>&1; then
+    echo 'USB device inventory (vendor:product and product description; no USB serial numbers):'
+    lsusb 2>&1 | redact_sensitive || true
+    echo 'USB topology, negotiated speed and hub/controller tree:'
+    lsusb -t 2>&1 | redact_sensitive || true
+else
+    echo 'usbutils/lsusb unavailable; install usbutils for USB inventory and topology.'
+fi
+if command -v lspci >/dev/null 2>&1; then
+    echo 'PCI USB host controllers and bound kernel drivers:'
+    lspci -Dnnk | grep -A4 -Ei 'USB controller|USB\(3[.]|xHCI|USB host controller' | redact_sensitive || true
+else
+    echo 'pciutils/lspci unavailable; PCI USB controller inventory skipped.'
+fi
+echo 'xHCI controller sysfs bindings:'
+XHCI_FOUND=0
+for controller in /sys/bus/pci/drivers/xhci_hcd/*:*; do
+    [[ -e "$controller" ]] || continue
+    XHCI_FOUND=1
+    address="${controller##*/}"
+    vendor="$(cat "$controller/vendor" 2>/dev/null || echo unknown)"
+    device="$(cat "$controller/device" 2>/dev/null || echo unknown)"
+    printf '  PCI %s | vendor=%s device=%s | path=' "$address" "$vendor" "$device"
+    readlink -f "$controller" 2>/dev/null | redact_sensitive || true
+    if [[ -d "$controller/msi_irqs" ]]; then
+        printf '    MSI/MSI-X vectors exposed: '
+        find "$controller/msi_irqs" -mindepth 1 -maxdepth 1 -type f 2>/dev/null | wc -l
+    else
+        echo '    MSI/MSI-X vector directory not exposed for this controller.'
+    fi
+done
+if ((XHCI_FOUND == 0)); then
+    echo 'No xHCI PCI controller binding found under /sys/bus/pci/drivers/xhci_hcd.'
+fi
+echo 'USB-related IRQ counters from /proc/interrupts:'
+if [[ -r /proc/interrupts ]]; then
+    grep -Ei 'xhci|usb[0-9]|ehci|ohci|uhci' /proc/interrupts | redact_sensitive || echo '  No USB-labelled IRQ entries found.'
+else
+    echo '  /proc/interrupts unavailable.'
+fi
+echo 'IRQ affinity for USB/xHCI-labelled interrupt vectors (read-only):'
+IRQ_FOUND=0
+if [[ -r /proc/interrupts ]]; then
+    while IFS= read -r irq_line; do
+        irq_number="$(awk -F: '{gsub(/[[:space:]]/, "", $1); print $1}' <<<"$irq_line")"
+        [[ "$irq_number" =~ ^[0-9]+$ ]] || continue
+        affinity="/proc/irq/$irq_number/smp_affinity_list"
+        [[ -r "$affinity" ]] || continue
+        IRQ_FOUND=1
+        printf '  IRQ %s | CPUs: %s | label: %s\\n' "$irq_number" \
+            "$(cat "$affinity" 2>/dev/null || echo unavailable)" \
+            "$(sed -E 's/^[[:space:]]*[0-9]+:[[:space:]]*//' <<<"$irq_line" | sed -E 's/[[:space:]]+/ /g' | cut -c1-100)"
+    done < <(grep -Ei 'xhci|usb[0-9]|ehci|ohci|uhci' /proc/interrupts || true)
+fi
+if ((IRQ_FOUND == 0)); then
+    echo '  No per-IRQ CPU affinity could be read for USB-labelled interrupts.'
+fi
+echo 'IRQ balance service state:'
+if command -v systemctl >/dev/null 2>&1; then
+    systemctl is-active irqbalance 2>/dev/null || echo 'irqbalance inactive or not installed'
+else
+    echo 'systemctl unavailable; service state not queried.'
+fi
+echo 'Important: IRQ counters are snapshots since boot; MSI/MSI-X exposure and affinity do not prove optimal interrupt distribution or USB throughput. No IRQ affinity, controller reset, module or USB power setting was changed.'
 
 section "ACPI, IOMMU AND PCIe DIAGNOSTICS"
 if [[ -d /sys/firmware/acpi/tables ]]; then
