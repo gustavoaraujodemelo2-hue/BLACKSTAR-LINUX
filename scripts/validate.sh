@@ -41,7 +41,7 @@ def packages(path):
     }
 
 matrix = Path("docs/VALIDATION-MATRIX.md").read_text()
-if r"\\n| Inspeção ISO" in matrix or r"\\n| Boot BIOS/UEFI" in matrix:
+if r"\n| Inspeção ISO" in matrix or r"\n| Boot BIOS/UEFI" in matrix:
     raise SystemExit("A matriz de validação contém quebras de linha escapadas literalmente.")
 
 desktop = packages("build/packages/desktop.list.chroot")
