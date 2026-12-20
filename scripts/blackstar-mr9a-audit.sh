@@ -183,7 +183,7 @@ echo 'EDAC memory-controller attributes (when exposed by the kernel):'
 if [[ -d /sys/devices/system/edac/mc ]]; then
     find /sys/devices/system/edac/mc -type f \( -name dimm_mem_type -o -name dimm_edac_mode -o -name dimm_label -o -name dimm_location -o -name size_mb \) -print 2>/dev/null | sort | while IFS= read -r attribute; do
         [[ -r "$attribute" ]] || continue
-        printf '  %s: %s\\n' "$(basename "$attribute")" "$(cat "$attribute" 2>/dev/null || echo unavailable)"
+        printf '  %s: %s\n' "$(basename "$attribute")" "$(cat "$attribute" 2>/dev/null || echo unavailable)"
     done
 else
     echo 'No EDAC memory-controller topology exposed.'
@@ -756,7 +756,7 @@ if [[ -d /sys/devices/system/edac/mc ]]; then
         [[ -r "$attribute" ]] || continue
         case "$(basename "$attribute")" in
         ce_count | ue_count | ce_noinfo_count | ue_noinfo_count | dimm_label | dimm_location | dimm_size | dimm_mem_type | dimm_dev_type | dimm_edac_mode | mem_type | edac_mode | mc_name | size_mb)
-            printf '  %s: %s\\n' "$attribute" "$(cat "$attribute" 2>/dev/null || echo unavailable)"
+            printf '  %s: %s\n' "$attribute" "$(cat "$attribute" 2>/dev/null || echo unavailable)"
             ;;
         esac
     done < <(find /sys/devices/system/edac/mc -type f 2>/dev/null | sort)
