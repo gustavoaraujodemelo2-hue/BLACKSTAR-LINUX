@@ -10,6 +10,7 @@ wget
 nano
 less
 bash-completion
+python3-minimal
 firmware-amd-graphics
 libgl1-mesa-dri
 mesa-vulkan-drivers
