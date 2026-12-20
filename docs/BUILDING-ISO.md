@@ -11,10 +11,10 @@ A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pac
 5. Baixe o artefato blackstar-linux-base-amd64-experimental.
 6. Confira o SHA-256 com SHA256SUMS.
 
-O workflow também verifica no manifesto dpkg do SquashFS a presença de `task-kde-desktop`, `sddm`, `plasma-workspace` e `plasma-desktop`, além do script `blackstar-test` e de seu atalho no menu KDE.
+O workflow também verifica no manifesto dpkg do SquashFS a presença de `task-kde-desktop`, `sddm`, `plasma-workspace`, `plasma-desktop`, firmware AMD/rede e os comandos de auditoria incluídos.
 
 ## Diagnóstico de rede e APT
-O workflow registra a configuração DNS do runner e do chroot, tenta resolver os hosts Debian e executa uma sondagem HTTPS. A atualização APT usa tentativas adicionais, timeout explícito e IPv4 forçado para reduzir falhas transitórias de conectividade. Em caso de falha, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
+O workflow registra a configuração DNS do runner e do chroot, tenta resolver os hosts Debian e executa uma sondagem HTTPS. A atualização APT usa tentativas adicionais, timeout explícito e IPv4 forçado para reduzir falhas transitórias de conectividade. As opções estritas são aplicadas também às chamadas internas do `live-build` por `--apt-options`; o build executa uma atualização final explícita com `APT::Update::Error-Mode=any`. Em caso de falha, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
 
 Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite a verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
 
@@ -28,7 +28,7 @@ O repositório de segurança Debian permanece habilitado por `--security true`, 
 Consulte `docs/HARDWARE-OPTIMIZATION.md` para auditar CPU/GPU/RAM e executar os perfis Universal ou Performance. O perfil Performance é opt-in e não força overclock, undervolt ou parâmetros de kernel. Os benchmarks precisam ser executados no hardware de referência; runners GitHub não representam o Xeon/RX 6600.
 
 ## Teste automático no sistema live
-A ISO inclui o comando `blackstar-test` e o atalho **BLACKSTAR Hardware Test** no menu de aplicativos. Execute o comando no terminal ou abra o atalho; o relatório será salvo no diretório pessoal. Consulte `docs/HARDWARE-OPTIMIZATION.md` para a lista de verificações e limitações. A suíte é não destrutiva e não substitui testes físicos de áudio, suspensão/retomada, estabilidade prolongada ou desempenho em jogos.
+A ISO inclui os comandos `blackstar-test`, `blackstar-hw-audit` e `blackstar-mr9a-audit`, além do atalho **BLACKSTAR Hardware Test** no menu de aplicativos. Execute o comando no terminal ou abra o atalho; o relatório será salvo no diretório pessoal. Consulte `docs/HARDWARE-OPTIMIZATION.md` para a lista de verificações e limitações. A suíte é não destrutiva e não substitui testes físicos de áudio, suspensão/retomada, estabilidade prolongada ou desempenho em jogos.
 
 ## Ainda não incluído ou não validado
 Instalador gráfico, sessão Plasma interativa, autologin live, testes físicos de GPU/áudio/suspensão e perfil Performance.
