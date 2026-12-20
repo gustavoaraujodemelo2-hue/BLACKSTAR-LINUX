@@ -128,7 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
-    'Version: 1.8',
+    'Version: 1.9',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
@@ -263,6 +263,13 @@ for diagnostic in (
     "UDMA_CRC_Error_Count",
     "Storage-related kernel messages from this boot",
     "does not run self-tests, benchmarks, writes, TRIM",
+    "FILESYSTEM CAPACITY AND HEALTH SIGNALS",
+    "df -hPT",
+    "df -iP",
+    "findmnt -n -o FSTYPE",
+    "mount_state=",
+    "Filesystem-related kernel errors from this boot",
+    "No fsck, repair, mount change, or write operation is performed.",
 
 
 
