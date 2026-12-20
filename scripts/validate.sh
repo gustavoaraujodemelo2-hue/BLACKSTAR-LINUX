@@ -21,6 +21,7 @@ required = [
     "docs/HARDWARE-OPTIMIZATION.md",
     "scripts/blackstar-test.sh",
     "scripts/blackstar-t495-audit.sh",
+    "scripts/blackstar-t495-dolby-detect.sh",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
@@ -83,6 +84,19 @@ for diagnostic in (
 ):
     if diagnostic not in test_script:
         raise SystemExit(f"Diagnóstico automático ausente ou incompleto: {diagnostic}")
+
+dolby_detect = Path("scripts/blackstar-t495-dolby-detect.sh").read_text()
+for requirement in (
+    'EXPECTED_CODEC="0x10ec0257"',
+    'EXPECTED_SUBSYSTEM="0x17aa5125"',
+    '/proc/asound/card*/codec#*',
+    'STATUS: eligible hardware identity only; Dolby processing remains disabled.',
+    'STATUS: no Dolby profile will be selected or activated.',
+):
+    if requirement not in dolby_detect:
+        raise SystemExit(f"Detecção Dolby T495 insegura ou incompleta: {requirement}")
+if any(token in dolby_detect for token in ("systemctl", "pw-cli", "easyeffects", "pactl", "wpctl")):
+    raise SystemExit("Detecção Dolby T495 não pode ativar DSP nem alterar roteamento.")
 
 t495_audit = Path("scripts/blackstar-t495-audit.sh").read_text()
 for diagnostic in (
