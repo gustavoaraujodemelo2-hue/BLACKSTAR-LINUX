@@ -20,6 +20,7 @@ required = [
     "docs/CHECKLISTS.md",
     "docs/HARDWARE-OPTIMIZATION.md",
     "scripts/blackstar-test.sh",
+    "scripts/blackstar-t495-audit.sh",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
@@ -83,7 +84,24 @@ for diagnostic in (
     if diagnostic not in test_script:
         raise SystemExit(f"Diagnóstico automático ausente ou incompleto: {diagnostic}")
 
-print("Validação estrutural, KDE e suíte automática de hardware aprovadas.")
+t495_audit = Path("scripts/blackstar-t495-audit.sh").read_text()
+for diagnostic in (
+    "ThinkPad T495 hardware inventory",
+    "read-only",
+    "/sys/class/dmi/id/product_name",
+    "lspci -nnk",
+    "lsusb",
+    "/proc/asound/card*/codec#*",
+    "/sys/class/power_supply",
+    "/sys/class/backlight",
+    "MANUAL TESTS REQUIRED",
+    "MAC-REDACTED",
+    "UUID-REDACTED",
+):
+    if diagnostic not in t495_audit:
+        raise SystemExit(f"Auditoria T495 ausente ou incompleta: {diagnostic}")
+
+print("Validação estrutural, KDE, suíte de hardware e auditoria T495 aprovadas.")
 PY
 
 bash scripts/blackstar-apply-profile.sh universal
