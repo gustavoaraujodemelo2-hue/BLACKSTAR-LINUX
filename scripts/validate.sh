@@ -42,6 +42,19 @@ def packages(path):
         if line.strip() and not line.lstrip().startswith("#")
     }
 
+build_script = Path("scripts/build-base-iso.sh").read_text()
+for apt_invariant in (
+    "--security true",
+    "--apt-secure true",
+    "--mirror-chroot-security \\"https://deb.debian.org/debian-security/\\"",
+    "--mirror-binary-security \\"https://deb.debian.org/debian-security/\\"",
+    'check-apt-security.py',
+):
+    if apt_invariant not in build_script:
+        raise SystemExit(f"Build APT security invariant missing: {apt_invariant}")
+if "http://deb.debian.org/debian-security/" in build_script:
+    raise SystemExit("Build script still configures the Debian security mirror over HTTP.")
+
 matrix = Path("docs/VALIDATION-MATRIX.md").read_text()
 if r"\n| Inspeção ISO" in matrix or r"\n| Boot BIOS/UEFI" in matrix:
     raise SystemExit("A matriz de validação contém quebras de linha escapadas literalmente.")
