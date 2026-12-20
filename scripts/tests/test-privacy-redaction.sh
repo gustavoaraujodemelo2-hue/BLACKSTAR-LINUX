@@ -40,7 +40,11 @@ chmod 700 "$TMP/bin/sysbench"
 
 # The automatic suite must also create a private, redacted report.
 auto_report="$TMP/blackstar-test.report"
-PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/blackstar-test.sh" "$auto_report" >"$TMP/blackstar-test.stdout"
+if ! PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/blackstar-test.sh" "$auto_report" >"$TMP/blackstar-test.stdout"; then
+    echo "blackstar-test failed in privacy integration fixture; captured output follows:" >&2
+    cat "$TMP/blackstar-test.stdout" >&2
+    exit 1
+fi
 [[ "$(stat -c '%a' "$auto_report")" == "600" ]]
 grep -Fq '[MAC-REDACTED]' "$auto_report"
 grep -Fq '[IP-REDACTED]' "$auto_report"
