@@ -70,7 +70,7 @@ jobs:
           date -u
           printf 'Host CA bundle: '
           readlink -f /etc/ssl/certs/ca-certificates.crt || true
-          dpkg-query -W -f='\${Version}\\n' ca-certificates 2>/dev/null || true
+          dpkg-query -W ca-certificates 2>/dev/null || true
           echo "=== Host HTTPS response and certificate chain ==="
           curl -4vfsSI --connect-timeout 15 --max-time 30 \
             https://deb.debian.org/debian-security/ 2>&1 || true
@@ -106,7 +106,7 @@ jobs:
             getent ahostsv4 security.debian.org || true
             echo "=== Chroot TLS / CA diagnostics ==="
             date -u
-            dpkg-query -W -f='${Version}\\n' ca-certificates openssl 2>/dev/null || true
+            dpkg-query -W ca-certificates openssl 2>/dev/null || true
             openssl version -a | head -n 5
             ls -l /etc/ssl/certs/ca-certificates.crt
             echo "=== Chroot HTTPS response and certificate chain ==="
