@@ -26,7 +26,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/validate-pr.yml"); YAML.load_file(".github/workflows/iso-base.yml"); puts "Workflow YAML parsed successfully."'
+          ruby -e 'require "yaml"; %w[.github/workflows/validate-pr.yml .github/workflows/iso-base.yml .github/workflows/validate.yml].each { |path| YAML.load_file(path) }; puts "All workflow YAML files parsed successfully."'
 
       - name: Validate all shell scripts and project invariants
         shell: bash
@@ -43,3 +43,27 @@ jobs:
           grep -q 'Mode: --dry-run' <<<"$universal"
           grep -q 'Mode: --dry-run' <<<"$performance"
           echo "Both profile commands default to dry-run."
+
+      - name: Enforce read-only workflow token permissions
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          workflows = sorted(Path(".github/workflows").glob("*.yml"))
+          if not workflows:
+              raise SystemExit("No workflow files found.")
+          for path in workflows:
+              source = path.read_text()
+              match = re.search(r"(?m)^permissions:\\n((?:^[ \\t]+.*\\n)*)", source)
+              if not match:
+                  raise SystemExit(f"{path}: explicit top-level permissions block is required.")
+              entries = [line.strip() for line in match.group(1).splitlines() if line.strip()]
+              if entries != ["contents: read"]:
+                  raise SystemExit(f"{path}: expected only 'contents: read', got {entries!r}.")
+              if re.search(r"(?m)^\\s*(?:write-all|[a-z_-]+:\\s*write)\\s*$", match.group(1)):
+                  raise SystemExit(f"{path}: write permission is not allowed in this workflow.")
+          print(f"Read-only token permissions verified in {len(workflows)} workflow(s).")
+          PY
