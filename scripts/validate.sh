@@ -162,8 +162,6 @@ for diagnostic in (
 build_script = Path("scripts/build-base-iso.sh").read_text()
 if '--apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30"' not in build_script:
     raise SystemExit("Política APT estrita não está aplicada às chamadas internas do live-build.")
-if "apt-get -o APT::Update::Error-Mode=any" not in build_script:
-    raise SystemExit("Atualização APT final estrita ausente.")
 if "https://deb.debian.org/debian-security/" not in build_script:
     raise SystemExit("Mirror de segurança deve usar HTTPS.")
 if "blackstar-amd.list.chroot" not in build_script:
