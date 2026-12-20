@@ -42,3 +42,10 @@ Os manifestos atualmente versionados incluem componentes Debian, KDE Plasma, sys
 ## 5. Critério desta revisão
 
 A checklist de revisão estática de licenças e marcas pode ser considerada concluída porque o escopo, as lacunas e os bloqueios foram identificados e documentados. Isso **não** significa que a licença foi escolhida, que todas as licenças de dependências foram auditadas ou que o nome foi liberado para uso comercial. Os portões acima continuam bloqueando a primeira distribuição pública.
+
+
+## Inventário automatizado da imagem
+
+O build experimental extrai do SquashFS o banco de pacotes `/var/lib/dpkg/status` e os diretórios de documentação, então executa `scripts/generate-license-inventory.py`. O relatório JSON/CSV/resumo em `build-output/license-inventory/` cobre pacotes instalados (inclusive dependências transitivas) e indica se o caminho convencional `/usr/share/doc/<pacote>/copyright` está presente. Arquivos regulares recebem hash SHA-256 para rastreabilidade.
+
+O relatório é uma ferramenta de descoberta e cobertura, não uma classificação jurídica. Arquivos ausentes exigem investigação manual; arquivos presentes ainda precisam ser lidos e relacionados aos componentes efetivamente redistribuídos. A revisão deve considerar também firmware, fontes, temas, ícones, assets incorporados, avisos e licenças de componentes. Só uma execução sobre a ISO final, seguida de revisão humana e resolução documentada das pendências, pode satisfazer o portão de licenças da release.
