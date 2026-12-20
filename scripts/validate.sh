@@ -98,6 +98,7 @@ for diagnostic in (
     "MAC-REDACTED",
     "UUID-REDACTED",
     "IPV6-REDACTED",
+    "journalctl -b -k --no-pager -p warning -o cat",
     "bluetoothctl list 2>&1 | sed -E",
     "[MAC-REDACTED]",
     '$(basename "$REPORT")',
