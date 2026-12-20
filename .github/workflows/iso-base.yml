@@ -122,6 +122,7 @@ jobs:
             apt-get install -y --no-install-recommends \
               live-build \
               debootstrap \
+              python3 \
               xorriso \
               squashfs-tools \
               syslinux-utils \
