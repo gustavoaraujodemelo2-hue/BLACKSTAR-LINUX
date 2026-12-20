@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - "scripts/build-base-iso.sh"
+      - "scripts/check-apt-security.py"
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-mr9a-audit.sh"
       - "docs/X99-INTELLIGENCE.md"
@@ -18,6 +19,7 @@ on:
     branches: [main]
     paths:
       - "scripts/build-base-iso.sh"
+      - "scripts/check-apt-security.py"
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-mr9a-audit.sh"
       - "docs/X99-INTELLIGENCE.md"
