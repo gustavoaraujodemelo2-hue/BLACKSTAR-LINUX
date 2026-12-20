@@ -11,12 +11,12 @@
 
 ## Repositórios e atualizações
 - Não publicar uma imagem de produção com o repositório de segurança desabilitado.
-- O script live-build usa `--security true`, `--apt-secure true` e o mirror `https://deb.debian.org/debian-security/`.
-- O build deve falhar se `trixie-security` não aparecer nas fontes APT do chroot e do filesystem live extraído.
+- O script live-build usa `--security true`, `--apt-secure true` e mirrors HTTPS para `https://deb.debian.org/debian-security/`.
+- O build executa `scripts/check-apt-security.py` no chroot e no filesystem live extraído. O verificador exige `trixie-security`, o keyring Debian não vazio e rejeita opções de confiança explícita ou diretivas APT que aceitem repositórios não autenticados.
 - O workflow constrói em um chroot Debian Trixie sobre runner Ubuntu, para usar a toolchain Debian sem depender da versão live-build do host.
 - O workflow atualiza o bundle de CAs no chroot, registra relógio/resolução DNS/teste HTTPS e usa `https://deb.debian.org/debian-security/`, mantendo TLS e assinaturas APT obrigatórios.
 - A atualização APT usa `APT::Update::Error-Mode=any` para impedir que índices incompletos sejam tratados como uma atualização bem-sucedida.
-- A presença da suite nos arquivos de configuração não comprova, sozinha, que os índices foram baixados ou que os pacotes foram obtidos com assinaturas válidas.
+- A revisão estática e os testes de fixtures não comprovam, sozinhos, que os índices foram baixados ou que os pacotes foram obtidos com assinaturas válidas; isso depende do `apt-get update` real no workflow e da inspeção de seus logs.
 - A validação automatizada não substitui inspeção dos logs e teste de boot.
 - Backports e repositórios externos devem ser seletivos, documentados e testados.
 - Não misturar suites Debian indiscriminadamente.
