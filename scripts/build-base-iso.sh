@@ -82,9 +82,6 @@ lb config --dump >"$OUT/live-build-config.txt"
 echo "Construindo ISO live com KDE Plasma..."
 lb build
 
-echo "Atualizando os índices APT finais com política estrita de erros..."
-apt-get -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30 update
-
 echo "Verificando fontes APT no sistema construído..."
 CHROOT_APT="$WORK/chroot/etc/apt"
 if [[ ! -d "$CHROOT_APT" ]] || ! grep -RqsE 'trixie-security' "$CHROOT_APT"; then
