@@ -10,7 +10,7 @@ if [[ "$EUID" -ne 0 ]]; then
     exit 1
 fi
 
-for cmd in lb xorriso debootstrap unsquashfs sha256sum; do
+for cmd in lb xorriso debootstrap unsquashfs sha256sum python3; do
     command -v "$cmd" >/dev/null || {
         echo "Dependência ausente: $cmd" >&2
         exit 1
@@ -37,8 +37,8 @@ lb config noauto --ignore-system-defaults \
     --apt-secure true \
     --apt-source-archives true \
     --security true \
-    --mirror-chroot-security "http://deb.debian.org/debian-security/" \
-    --mirror-binary-security "http://deb.debian.org/debian-security/" \
+    --mirror-chroot-security "https://deb.debian.org/debian-security/" \
+    --mirror-binary-security "https://deb.debian.org/debian-security/" \
     --checksums sha256 \
     --firmware-chroot true \
     --iso-application "BLACKSTAR LINUX" \
@@ -64,11 +64,11 @@ grep -Eq '^LB_APT_SECURE="true"$' config/common || {
     echo "ERRO: verificação de assinaturas APT não está habilitada." >&2
     exit 1
 }
-grep -Fq 'LB_MIRROR_CHROOT_SECURITY="http://deb.debian.org/debian-security/"' config/bootstrap || {
+grep -Fq 'LB_MIRROR_CHROOT_SECURITY="https://deb.debian.org/debian-security/"' config/bootstrap || {
     echo "ERRO: mirror de segurança do chroot não corresponde ao Debian Trixie." >&2
     exit 1
 }
-grep -Fq 'LB_MIRROR_BINARY_SECURITY="http://deb.debian.org/debian-security/"' config/bootstrap || {
+grep -Fq 'LB_MIRROR_BINARY_SECURITY="https://deb.debian.org/debian-security/"' config/bootstrap || {
     echo "ERRO: mirror de segurança da imagem final não corresponde ao Debian Trixie." >&2
     exit 1
 }
@@ -80,11 +80,11 @@ lb build
 
 echo "Verificando fontes APT no sistema construído..."
 CHROOT_APT="$WORK/chroot/etc/apt"
-if [[ ! -d "$CHROOT_APT" ]] || ! grep -RqsE 'trixie-security' "$CHROOT_APT"; then
-    echo "ERRO: trixie-security não foi encontrado nas fontes APT do chroot." >&2
-    find "$CHROOT_APT" -maxdepth 3 -type f -print 2>/dev/null || true
+if [[ ! -d "$CHROOT_APT" ]]; then
+    echo "ERRO: diretório APT do chroot ausente." >&2
     exit 1
 fi
+python3 "$ROOT/scripts/check-apt-security.py" "$WORK/chroot"
 
 FILESYSTEM="$WORK/binary/live/filesystem.squashfs"
 if [[ ! -f "$FILESYSTEM" ]]; then
@@ -94,12 +94,8 @@ fi
 
 APT_CHECK="$WORK/apt-source-check"
 mkdir -p "$APT_CHECK"
-unsquashfs -no-progress -d "$APT_CHECK" "$FILESYSTEM" etc/apt
-if [[ ! -d "$APT_CHECK/etc/apt" ]] || ! grep -RqsE 'trixie-security' "$APT_CHECK/etc/apt"; then
-    echo "ERRO: trixie-security não está presente nas fontes APT da imagem live final." >&2
-    find "$APT_CHECK/etc/apt" -maxdepth 3 -type f -print 2>/dev/null || true
-    exit 1
-fi
+unsquashfs -no-progress -d "$APT_CHECK" "$FILESYSTEM" etc/apt usr/share/keyrings/debian-archive-keyring.gpg
+python3 "$ROOT/scripts/check-apt-security.py" "$APT_CHECK"
 
 iso="$(find "$WORK" -maxdepth 1 -type f -name '*.iso' -print -quit)"
 if [[ -z "$iso" ]]; then
