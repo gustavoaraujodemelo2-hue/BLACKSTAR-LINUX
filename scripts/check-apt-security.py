@@ -28,11 +28,19 @@ def main() -> int:
         return 2
     root = Path(sys.argv[1])
     apt = root / "etc/apt"
-    keyring = root / "usr/share/keyrings/debian-archive-keyring.gpg"
+    keyring_dir = root / "usr/share/keyrings"
     if not apt.is_dir():
         raise SystemExit(f"APT configuration directory missing: {apt}")
-    if not keyring.is_file() or keyring.stat().st_size == 0:
-        raise SystemExit(f"Debian archive keyring missing or empty: {keyring}")
+    # Debian's archive-keyring package may expose versioned keyring files
+    # rather than the historical unversioned debian-archive-keyring.gpg.
+    keyrings = sorted(
+        path for path in keyring_dir.glob("debian-archive-*.gpg")
+        if path.is_file() and path.stat().st_size > 0
+    ) if keyring_dir.is_dir() else []
+    if not keyrings:
+        raise SystemExit(
+            f"No non-empty Debian archive keyring found in: {keyring_dir}"
+        )
 
     source_paths = []
     main_sources = apt / "sources.list"
@@ -61,7 +69,7 @@ def main() -> int:
     if INSECURE_APT_CONF.search(active_config):
         raise SystemExit("APT configuration enables unauthenticated or insecure repositories.")
 
-    print("APT source policy passed: trixie-security present; Debian archive keyring present; no explicit authentication bypass found.")
+    print("APT source policy passed: trixie-security present; Debian archive key material present; no explicit authentication bypass found.")
     return 0
 
 if __name__ == "__main__":
