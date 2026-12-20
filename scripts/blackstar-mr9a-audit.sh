@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.9\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.10\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -648,6 +648,40 @@ if ((NVME_FOUND == 0)); then
     echo 'No NVMe controller device exposed through /sys/class/nvme.'
 fi
 
+
+
+section "PCIe AER, DPC AND LINK ERROR HEALTH"
+echo 'PCIe Advanced Error Reporting counters exposed by the kernel:'
+AER_FOUND=0
+for pci_device in /sys/bus/pci/devices/*; do
+    [[ -d "$pci_device" ]] || continue
+    bdf="$(basename "$pci_device")"
+    for counter in aer_dev_correctable aer_dev_nonfatal aer_dev_fatal; do
+        counter_path="$pci_device/$counter"
+        [[ -r "$counter_path" ]] || continue
+        AER_FOUND=1
+        counter_data="$(tr '\n' ';' < "$counter_path" 2>/dev/null | sed 's/;*$//' || true)"
+        printf '  %s | %s: %s\n' "$bdf" "$counter" "\${counter_data:-unavailable}" | redact_sensitive
+    done
+    for counter in aer_rootport_total_err_cor aer_rootport_total_err_nonfatal aer_rootport_total_err_fatal; do
+        counter_path="$pci_device/$counter"
+        [[ -r "$counter_path" ]] || continue
+        AER_FOUND=1
+        counter_value="$(cat "$counter_path" 2>/dev/null || true)"
+        printf '  %s | %s: %s\n' "$bdf" "$counter" "\${counter_value:-unavailable}" | redact_sensitive
+    done
+done
+if ((AER_FOUND == 0)); then
+    echo '  No PCIe AER counter attributes exposed; kernel configuration/driver support may be absent.'
+fi
+echo 'PCIe-related error and recovery messages from this boot (last 100 matching lines):'
+PCIE_ERROR_PATTERN='AER:|PCIe Bus Error:|pcieport.*(error|link|DPC)|DPC:|Downstream Port Containment|Completion Timeout|Completer Abort|Unsupported Request|Surprise Down|Receiver Error|Bad TLP|Bad DLLP| replay timer|link down|link training'
+if command -v journalctl >/dev/null 2>&1; then
+    journalctl -k -b --no-pager 2>/dev/null | grep -Ei "$PCIE_ERROR_PATTERN" | tail -n 100 | redact_sensitive || true
+else
+    dmesg 2>/dev/null | grep -Ei "$PCIE_ERROR_PATTERN" | tail -n 100 | redact_sensitive || true
+fi
+echo 'Important: AER counters may be cumulative since boot/device initialization and may be unavailable when kernel support is disabled. Correctable events alone do not prove a hardware fault; correlate device, severity, recurrence and workload. This section does not reset counters, retrain links, change ASPM or alter PCIe configuration.'
 
 section "FILESYSTEM CAPACITY AND HEALTH SIGNALS"
 echo 'Filesystem capacity and inode usage for standard system mountpoints:'
