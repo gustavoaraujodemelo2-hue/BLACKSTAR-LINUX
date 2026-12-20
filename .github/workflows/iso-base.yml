@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/build-base-iso.sh"
       - "scripts/check-apt-security.py"
+      - "scripts/generate-license-inventory.py"
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-mr9a-audit.sh"
       - "docs/X99-INTELLIGENCE.md"
@@ -20,6 +21,7 @@ on:
     paths:
       - "scripts/build-base-iso.sh"
       - "scripts/check-apt-security.py"
+      - "scripts/generate-license-inventory.py"
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-mr9a-audit.sh"
       - "docs/X99-INTELLIGENCE.md"
@@ -140,6 +142,7 @@ jobs:
           path: |
             build-output/blackstar-linux-base-amd64-experimental.iso
             build-output/SHA256SUMS
+            build-output/license-inventory/
             build-output/build-base.log
             build-output/bootstrap-and-build.log
             build-output/live-build-config.txt
@@ -154,6 +157,7 @@ jobs:
           path: |
             build-output/bootstrap-and-build.log
             build-output/build-base.log
+            build-output/license-inventory/
             build-output/live-build-config.txt
           if-no-files-found: warn
           retention-days: 7
