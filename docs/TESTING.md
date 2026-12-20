@@ -22,10 +22,12 @@ Cada resultado deve ter evidência verificável. Um arquivo de configuração pr
 - [ ] Workflow `Build base ISO (experimental)` concluído.
 - [ ] Log de build revisado.
 - [ ] ISO e SHA256SUMS publicados como artefato.
-- [ ] SHA-256 conferido após download.\n- [ ] Inspeção da estrutura ISO e filesystem SquashFS concluída no workflow.
+- [ ] SHA-256 conferido após download.
+- [ ] Inspeção da estrutura ISO e filesystem SquashFS concluída no workflow.
 - [ ] Manifesto dpkg confirma KDE Plasma, SDDM e componentes obrigatórios.
 - [ ] Sessão Plasma Wayland iniciada e testada interativamente.
-- [ ] X11 avaliado para compatibilidade.\n- [ ] Boot BIOS e UEFI smoke-test em QEMU concluído com marcador de userspace/login.
+- [ ] X11 avaliado para compatibilidade.
+- [ ] Boot BIOS e UEFI smoke-test em QEMU concluído com marcador de userspace/login.
 - [ ] Boot UEFI em VM concluído.
 - [ ] Boot BIOS testado ou suporte explicitamente delimitado.
 - [ ] Rede e armazenamento validados.

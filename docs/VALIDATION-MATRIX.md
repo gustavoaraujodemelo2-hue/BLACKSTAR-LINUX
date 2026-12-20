@@ -2,30 +2,31 @@
 
 ## Regra
 
-Um item só passa com evidência anexada ou identificada (log, resultado de teste, screenshot, relatório ou artefato). Build concluído não significa boot validado; boot em VM não significa compatibilidade com hardware físico.
+Um item só passa com evidência identificada (log, resultado de teste, screenshot, relatório ou artefato). Build concluído não significa boot validado; boot em VM não significa compatibilidade com hardware físico.
 
 ## Fases
 
-| Área | Teste | Ambiente | Evidência exigida | Estado |
+| Área | Teste | Ambiente | Evidência | Estado |
 |---|---|---|---|---|
-| Build | Construir ISO e gerar SHA-256 | GitHub Actions | Log, artefato e checksum | Pendente |
-| Integridade | Recalcular checksum após download | GitHub Actions | Saída sha256sum --check | Pendente até o novo workflow passar |\n| Inspeção ISO | El Torito, SquashFS e os-release | GitHub Actions | Relatórios xorriso/unsquashfs | Pendente até o novo workflow passar |\n| Boot BIOS/UEFI | Inicializar live ISO e alcançar marcador serial de userspace/login | QEMU/TCG no GitHub Actions | Logs seriais BIOS e UEFI | Pendente até o novo workflow passar |
-| Boot UEFI | Iniciar live ISO | VM UEFI | Log e resultado visual | Aprovado na ISO-base sem KDE; rebuild KDE pendente |
-| Pacotes KDE | Verificar task-kde-desktop, SDDM e Plasma no dpkg status do SquashFS | GitHub Actions | Log do verificador de manifesto | Pendente |
-| Sessão Plasma | Abrir e usar sessão Wayland | VM e hardware | Screenshot, journal e checklist funcional | Pendente |
-| Sessão X11 | Avaliar sessão X11 | VM e hardware | Screenshot e checklist funcional | Pendente |
-| Boot BIOS | Iniciar live ISO | VM BIOS, se suportado | Log e resultado visual | Pendente |
-| Rede | DHCP e conectividade | VM e hardware | Relatório | Pendente |
-| Armazenamento | Detectar discos e montar filesystem | VM | Relatório | Pendente |
-| Instalação | Instalar em disco virtual descartável | VM UEFI/BIOS | Relatório de instalação | Pendente |
-| GPU AMD | AMDGPU e aceleração | RX 6600 física | lspci, dmesg, glxinfo, vulkaninfo | Pendente |
+| Validação estática | Shell, YAML, estrutura e perfis | GitHub Actions | Run [50672414499](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50672414499), commit `9b16ecc` | Aprovado |
+| Build ISO pós-integração | Construção Debian Trixie, APT seguro e checksum | GitHub Actions | Run [50672414498](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50672414498) | Em andamento na última consulta |
+| Build ISO anterior | Build, fontes `trixie-security`, checksum e artefato | GitHub Actions | Run [50670099932](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50670099932), commit `72e2011` | Aprovado para aquele commit |
+| Inspeção ISO | El Torito, SquashFS, Debian 13 e manifesto KDE/MR9A | GitHub Actions | Job de inspeção da run 50670099932 | Aprovado para aquele commit |
+| Boot BIOS/UEFI | Alcançar marcador de userspace/login | QEMU/TCG no GitHub Actions | Job QEMU da run 50670099932 | Aprovado para aquele commit |
+| Sessão Plasma | Login e sessão Wayland interativa | VM/hardware | Screenshot, journal e checklist funcional | Pendente |
+| Sessão X11 | Avaliar sessão X11 | VM/hardware | Screenshot e checklist funcional | Pendente |
+| Rede | DHCP, Wi-Fi/Ethernet e conectividade | VM/hardware | Relatório | Pendente |
+| Armazenamento | Detecção e montagem de discos | VM/hardware | Relatório | Pendente |
+| Instalação | Instalar em disco virtual descartável | VM UEFI/BIOS | Relatório de instalação | Pendente; instalador ainda não incluído |
+| GPU AMD | AMDGPU, firmware, OpenGL e Vulkan | RX 6600 física | `lspci`, `dmesg`, `glxinfo`, `vulkaninfo` | Pendente |
 | Jogos | Steam/Proton e títulos de teste | RX 6600 física | Versões, logs, FPS e frametimes | Pendente |
-| Áudio | PipeWire e dispositivos | VM/hardware | Relatório | Pendente |
+| Áudio | PipeWire e dispositivos físicos | Hardware | Relatório | Pendente |
 | Suspensão | Suspender/retomar e validar GPU/rede/áudio | Hardware físico | Logs e resultado | Pendente |
 | Atualização | Atualizar pacotes e reiniciar | VM | Log e versão antes/depois | Pendente |
 | Recuperação | Reverter kernel/configuração | VM | Procedimento executado | Pendente |
-| Segurança | APT, repositórios, firewall e serviços | VM | Checklist e logs | Pendente |
+| Segurança instalada | APT, repositórios, firewall e serviços | VM | Checklist e logs | Pendente |
 | Performance | Comparar Universal e Performance | Hardware de referência | Repetições e estatísticas | Pendente |
+| MR9A PRO | Auditoria física da Machinist MR9A PRO V1.2 | Hardware físico | Relatório `blackstar-mr9a-audit` revisado | Pendente |
 
 ## Hardware de referência
 
@@ -44,7 +45,10 @@ Não publicar como estável se houver:
 - Falha crítica de GPU, rede ou armazenamento.
 - Atualização que impeça inicialização sem recuperação documentada.
 - Ausência de checksums e notas de versão.
+- Licença e política de distribuição indefinidas.
 
 ## Testes em nuvem
 
 GitHub-hosted runners podem validar build, scripts e parte dos testes automatizados. Não substituem testes de GPU, jogos, suspensão, áudio real ou compatibilidade física.
+
+Os resultados associados a commits anteriores não devem ser tratados como validação automática de commits posteriores. A run 50672414498 é a referência para o build após a integração; atualize esta matriz quando ela terminar.

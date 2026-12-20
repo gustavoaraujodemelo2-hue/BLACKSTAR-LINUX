@@ -36,7 +36,7 @@ has() {
 
 printf 'BLACKSTAR-LINUX - AUTOMATIC HARDWARE TEST\n'
 printf 'Suite version: %s\nDate UTC: %s\n' "$VERSION" "$(date -u --iso-8601=seconds)"
-printf 'Report: %s\n' "$REPORT"
+printf 'Report file: %s\n' "$(basename "$REPORT")"
 printf 'Privacy: MAC addresses, serial numbers and machine IDs are not collected.\n'
 
 section "BOOT AND OPERATING SYSTEM"
@@ -184,7 +184,7 @@ fi
 
 section "STORAGE"
 if has lsblk; then
-    lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE,MOUNTPOINTS
+    lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE
     ROOT_SOURCE="$(findmnt -n -o SOURCE / 2>/dev/null || true)"
     ROOT_AVAIL="$(df -hP / 2>/dev/null | awk 'NR==2 {print $4}')"
     printf 'Root source: %s\nEspaço disponível em /: %s\n' "${ROOT_SOURCE:-unknown}" "${ROOT_AVAIL:-unknown}"
@@ -300,32 +300,32 @@ if has systemctl; then
 fi
 if has journalctl; then
     JOURNAL_ERRORS="$(journalctl -b -p err -o short-iso --no-pager 2>/dev/null || true)"
-    ERROR_COUNT="$(printf '%s\\n' "$JOURNAL_ERRORS" | grep -c . || true)"
+    ERROR_COUNT="$(printf '%s\n' "$JOURNAL_ERRORS" | grep -c . || true)"
 
     # Known optional desktop integrations: report as INFO, not system-health warnings.
-    OPTIONAL_ERRORS="$(printf '%s\\n' "$JOURNAL_ERRORS" | grep -Ei \
-        'PowerDevil.*(Error\\(s\\) opening ddc devices|/dev/i2c-[0-9]+)|obexd.*(Evolution Data Server|evolution-source-registry)' || true)"
-    FILTERED_ERRORS="$(printf '%s\\n' "$JOURNAL_ERRORS" | grep -Eiv \
-        'PowerDevil.*(Error\\(s\\) opening ddc devices|/dev/i2c-[0-9]+)|obexd.*(Evolution Data Server|evolution-source-registry)' || true)"
-    OPTIONAL_COUNT="$(printf '%s\\n' "$OPTIONAL_ERRORS" | grep -c . || true)"
-    REMAINING_COUNT="$(printf '%s\\n' "$FILTERED_ERRORS" | grep -c . || true)"
+    OPTIONAL_ERRORS="$(printf '%s\n' "$JOURNAL_ERRORS" | grep -Ei \
+        'PowerDevil.*(Error\(s\) opening ddc devices|/dev/i2c-[0-9]+)|obexd.*(Evolution Data Server|evolution-source-registry)' || true)"
+    FILTERED_ERRORS="$(printf '%s\n' "$JOURNAL_ERRORS" | grep -Eiv \
+        'PowerDevil.*(Error\(s\) opening ddc devices|/dev/i2c-[0-9]+)|obexd.*(Evolution Data Server|evolution-source-registry)' || true)"
+    OPTIONAL_COUNT="$(printf '%s\n' "$OPTIONAL_ERRORS" | grep -c . || true)"
+    REMAINING_COUNT="$(printf '%s\n' "$FILTERED_ERRORS" | grep -c . || true)"
 
-    printf 'Entradas err no journal: %s\\n' "$ERROR_COUNT"
+    printf 'Entradas err no journal: %s\n' "$ERROR_COUNT"
     if [[ "$OPTIONAL_COUNT" -gt 0 ]]; then
-        printf '[INFO] %s entrada(s) de integrações opcionais (DDC/I²C do PowerDevil ou OBEX/Evolution) foram classificadas separadamente.\\n' "$OPTIONAL_COUNT"
+        printf '[INFO] %s entrada(s) de integrações opcionais (DDC/I²C do PowerDevil ou OBEX/Evolution) foram classificadas separadamente.\n' "$OPTIONAL_COUNT"
     fi
     if [[ "$REMAINING_COUNT" -eq 0 ]]; then
         pass "Nenhum erro não classificado no journal deste boot."
     else
         warn "Journal contém $REMAINING_COUNT erro(s) não classificados; exibindo até 30 entradas com dados identificáveis mascarados."
-        printf '%s\\n' "$FILTERED_ERRORS" | sed -E \
+        printf '%s\n' "$FILTERED_ERRORS" | sed -E \
             -e 's/([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}/[MAC-REDACTED]/gI' \
             -e 's/[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}/[UUID-REDACTED]/gI' \
-            -e 's/[0-9]{1,3}(\\.[0-9]{1,3}){3}/[IP-REDACTED]/g' \
+            -e 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/[IP-REDACTED]/g' \
             -e 's#/home/[^/[:space:]]+#/home/[USER]#g' |
             awk 'NR <= 30'
         if [[ "$REMAINING_COUNT" -gt 30 ]]; then
-            printf '... %s entradas adicionais omitidas.\\n' "$((REMAINING_COUNT - 30))"
+            printf '... %s entradas adicionais omitidas.\n' "$((REMAINING_COUNT - 30))"
         fi
     fi
 else
