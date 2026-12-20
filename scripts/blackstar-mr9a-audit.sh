@@ -289,7 +289,7 @@ else
 fi
 if command -v lspci >/dev/null 2>&1; then
     echo 'PCI USB host controllers and bound kernel drivers:'
-    lspci -Dnnk | grep -A4 -Ei 'USB controller|USB\(3[.]|xHCI|USB host controller' | redact_sensitive || true
+    lspci -Dnnk | grep -A4 -Ei 'USB controller|xHCI|USB host controller' | redact_sensitive || true
 else
     echo 'pciutils/lspci unavailable; PCI USB controller inventory skipped.'
 fi
