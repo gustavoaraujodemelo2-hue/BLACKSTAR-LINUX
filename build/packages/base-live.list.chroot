@@ -17,6 +17,7 @@ intel-microcode
 zram-tools
 power-profiles-daemon
 pciutils
+dmidecode
 mesa-utils
 vulkan-tools
 lm-sensors
