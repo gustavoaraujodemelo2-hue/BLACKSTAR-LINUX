@@ -22,6 +22,7 @@ required = [
     "scripts/blackstar-test.sh",
     "scripts/blackstar-mr9a-audit.sh",
     "docs/MR9A-PRO.md",
+    "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
@@ -87,6 +88,12 @@ if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chro
 workflow = Path(".github/workflows/iso-base.yml").read_text()
 if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
     raise SystemExit("Workflow da ISO não acompanha/verifica a auditoria MR9A.")
+
+mr9a_launcher = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
+if "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" not in mr9a_launcher:
+    raise SystemExit("Launcher KDE da auditoria MR9A inválido.")
+if "blackstar-mr9a-audit.desktop" not in build_script:
+    raise SystemExit("Launcher KDE da auditoria MR9A não está integrado à ISO.")
 
 desktop_entry = Path("build/includes.chroot/usr/share/applications/blackstar-test.desktop").read_text()
 if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
