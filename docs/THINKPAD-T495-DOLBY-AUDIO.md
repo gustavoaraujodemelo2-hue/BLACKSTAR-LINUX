@@ -25,19 +25,32 @@ The XML and related vendor files are user-provided proprietary driver configurat
 
 Repository: https://github.com/antoinecellerier/speaker-tuning-to-easyeffects
 
-The current README describes conversion of OEM Dolby Atmos, Surface and Sonitude tuning data into EasyEffects 8.x output presets. It also provides a PipeWire filter-chain route. The documented workflow can locate a mounted Windows installation or accept a tuning XML/driver package explicitly. It requires Python 3, NumPy and SciPy; optional Rich packages improve CLI output.
+Reviewed revision: `fd1a6c50a6e146f8644850d389a91317a8ce13f5` (MIT).
 
-Relevant documented behavior:
+This is no longer merely an unverified generic candidate: its corpus and issue tracker contain a physical ThinkPad T495 report with the exact Realtek ALC257 / subsystem `17AA:5125`. The report identifies a T495 Type 20NK, confirms the matching Lenovo tuning XML and shows that the converter can parse it. However, the reporter described the generated sound as tinny/robotic with clipping-like distortion at ordinary listening volume. The maintainer's subsequent offline analysis found a severe tuning-specific response shape and a profile-selection mismatch. This is direct evidence that successful parsing or FIR verification does **not** establish perceptual equivalence to Windows Dolby.
 
-- Converts OEM speaker correction and dynamics data into EasyEffects presets.
-- Provides a standalone PipeWire filter-chain option.
-- Includes doctor/uninstall paths and documents plugin validation.
-- Its PipeWire route requires the LV2 LSP and Calf plugins for the relevant stages.
-- EasyEffects preset compatibility is version-sensitive; the project README specifies EasyEffects 8.x and warns that older preset formats are not compatible.
+Important T495-specific findings in upstream issue #46 and its research notes:
 
-License: MIT (as reported by the upstream LICENSE file). Preserve copyright and license notices if code is reused. Prefer invoking or vendoring only after pinning a reviewed upstream commit and documenting provenance.
+- The XML declares `<default_profile>music</default_profile>`, but the converter's bare/default selection is the first profile, `dynamic`. It reports the mismatch; it does not silently honor the XML default. The `dynamic` profile has MI-steering flags that the static Linux chain cannot reproduce. Upstream analysis considers `music` the more defensible first profile for a static comparison, but this is not proof that it sounds identical to Windows.
+- The tuning's audio-optimizer curve reaches +12 dB at 141 Hz and has roughly 23.7 dB peak-to-peak spread. The midrange is deeply attenuated relative to that peak (about 19 dB down at 844 Hz and 23.5 dB down at 1031 Hz in the cited analysis). Peak-normalizing the FIR does not remove this tonal shape.
+- The regulator leaves the strongest low-frequency boost bands at a 0 dB threshold, while the XML also applies a +9 dB volume boost on most profiles. The converter warns about boosts that reach the declared gain rail on bands not covered by the regulator. Treat this warning as a stop-and-review condition, not harmless diagnostic noise.
+- The converter models selected DAX blocks but does not reproduce every adaptive/proprietary stage. Its own research notes explicitly leave parts of DAX behavior unimplemented or approximated. It must not be described as bit-for-bit Dolby APO reproduction.
+- The T495 report's issue was closed after analysis and code changes, but the maintainer's notes still describe the T495 gain-rail tuning as unheard by the maintainer on their own hardware. The reporter's negative listening result remains relevant; closure is not a certification of matching Windows audio.
 
-Decision: first candidate for a controlled conversion experiment. Do not yet assume that the T495 XML is fully supported; run the converter against the exact 17AA5125 XML and retain its diagnostics/output for review.
+References:
+- Device report: https://github.com/antoinecellerier/speaker-tuning-to-easyeffects/issues/46
+- T495 gain-rail analysis: https://github.com/antoinecellerier/speaker-tuning-to-easyeffects/blob/fd1a6c50a6e146f8644850d389a91317a8ce13f5/docs/research/loudness-and-limiting.md#r-gain-rail-tuning
+- Cross-device gain-rail findings: https://github.com/antoinecellerier/speaker-tuning-to-easyeffects/blob/fd1a6c50a6e146f8644850d389a91317a8ce13f5/docs/cross-device-findings.md
+
+CLI behavior verified from the pinned source:
+- `--list` lists endpoints and profiles.
+- `--profile music` selects the XML's declared default for this T495 tuning.
+- `--dry-run` computes and reports the preset without writing files.
+- `--skip-ee-check` skips the post-run EasyEffects environment check, useful when generating on a machine without EasyEffects installed.
+- `--output-dir` and `--irs-dir` redirect generated files; never rely on the default user EasyEffects folders for this experiment.
+- `--all-profiles` is not the right first test: each eligible profile can produce multiple IEQ voicings (Balanced, Detailed, Warm), so it can create substantially more than eight files.
+
+Decision: retain this converter as the primary *analysis* tool, not as an automatic installation path. Start with an explicit `music` dry-run and inspect every warning, gain-rail message, response table and profile report. Only then consider writing temporary files for independent inspection. Do not enable autoload, install into EasyEffects, or activate a PipeWire filter-chain at this stage.
 
 ### ThinkPad-specific reference: thinkpad-linux-audio
 
@@ -174,22 +187,25 @@ The generic headphone XML is not evidence of a T495-specific headphone calibrati
 
 ## Detailed T495 XML findings (local inspection)
 
-The exact HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml was parsed from the user-supplied archive. Its metadata identifies DAX 3, tuning version 50, dated 2019-02-13, and the DolbyAudioPremium SKU. The endpoint is internal_speaker, operating mode normal, 48,000 Hz, two channels.
+The exact HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml was parsed from the user-supplied archive. Its metadata identifies DAX 3, tuning version 50, dated 2019-02-13, and the DolbyAudioPremium SKU. The endpoint is internal_speaker, operating mode normal, 48,000 Hz, two channels. The pinned upstream converter's T495 issue #46 independently identifies this same codec/subsystem and matching XML filename in a Lenovo T495 report; that report is a valuable external cross-check, not proof that the exact archive/package revision is byte-identical.
 
 The nine profiles are dynamic, movie, music, game, voice, personalize_user1, personalize_user2, personalize_user3 and off. The global constants include 20 frequency bands for the IEQ curves (balanced, detailed, warm) and separate 20-element arrays for graphic-EQ values. These are not the same control as the 10-band EQ shown in the Windows UI.
 
 Profile flags observed in the XML:
-- music: IEQ enabled with the ieq_balanced curve; regulator enabled; graphic EQ and bass enhancer disabled. The volume-leveler enable flag is marked for reinspection against the original local XML because earlier notes disagree; do not infer this stage from the profile name or Windows UI.
+- music: the XML's declared default profile; IEQ enabled with the ieq_balanced curve; regulator enabled; graphic EQ and bass enhancer disabled. The volume-leveler enable flag is marked for reinspection against the original local XML because earlier notes disagree; do not infer this stage from the profile name or Windows UI.
 - voice: dialog enhancer enabled; IEQ and volume-leveler disabled; regulator enabled.
 - game: IEQ and volume-leveler disabled; regulator enabled; surround decoder enabled.
 - off: IEQ, dialog enhancer and volume-leveler disabled; audio optimizer disabled.
 - The tuning-vlldp section enables audio optimizer for the active non-off profiles. This is a distinct section from the tuning-cp controls and must be mapped according to the converter parser, not inferred from the UI.
+- Upstream issue #46 identifies `music` as this T495 tuning's declared `default_profile`. The converter's default first-profile choice is `dynamic`, and upstream analysis notes that the dynamic profile's MI steering cannot be reproduced by its static Linux chain. For the first diagnostic pass, explicitly select `music`; do not assume this alone guarantees Windows equivalence.
 
 These flags are source observations, not proof that the Linux conversion will reproduce the Windows APO. The XML's presence of regulator, virtualizer, optimizer or multiband-related parameters does not prove the corresponding Linux stage is enabled or semantically equivalent.
 
 ## Reproducible local conversion procedure
 
-Run this only on the T495 (or another Linux workstation used for an offline analysis), as an ordinary user. Keep the Lenovo XML outside the BLACKSTAR checkout and do not run any install/autoload option.
+This procedure deliberately starts with a no-write diagnostic. The T495 tuning has a documented gain-rail/profile-selection issue in upstream issue #46, so do not begin with `--all-profiles`, `--autoload`, or installation.
+
+Run as an ordinary user. Keep the Lenovo XML outside the BLACKSTAR checkout.
 
 1. Confirm the live codec before treating the output as T495-specific:
 
@@ -207,33 +223,37 @@ cd /tmp/blackstar-t495-converter
 git checkout --detach fd1a6c50a6e146f8644850d389a91317a8ce13f5
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
+python -m pip install numpy scipy
 ```
 
-3. Inspect the endpoint and profiles before conversion:
+The converter's required runtime libraries are NumPy and SciPy; Rich/argcomplete are optional. Avoid installing its full development requirements file for this one-off diagnostic because it also includes test tooling.
+
+3. List the XML endpoint/profile inventory:
 
 ```bash
 python dolby_to_easyeffects.py "/absolute/path/to/HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml" --list
 ```
 
-4. Generate all profiles except `off` into fresh temporary directories. This command intentionally omits `--autoload`, `--install`, and any system destination:
+4. Run the first diagnostic specifically against the XML-declared `music` profile. This computes and prints the FIR/profile diagnostics but writes no preset or IRS files:
+
+```bash
+python dolby_to_easyeffects.py "/absolute/path/to/HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml" \
+  --profile music --dry-run --skip-ee-check
+```
+
+Save the complete terminal output. Stop if there are parse errors, unexpected profile selection, unexplained warnings, gain-rail/unprotected-band warnings, or output values that cannot be reconciled with the XML. Review the reported AO curve, IEQ curve, regulator thresholds, volume boost, and any stages marked approximated/not reproduced. Do not “fix” a warning by guessing a gain offset or disabling protection.
+
+5. Only after the dry-run is reviewed, generate a temporary, non-installed copy of the `music` profile's voicings for structural inspection:
 
 ```bash
 mkdir -p /tmp/blackstar-t495-output/presets /tmp/blackstar-t495-output/irs
 python dolby_to_easyeffects.py "/absolute/path/to/HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml" \
-  --all-profiles \
-  --output-dir /tmp/blackstar-t495-output/presets \
-  --irs-dir /tmp/blackstar-t495-output/irs
-```
-
-5. Save the complete terminal output and list generated files for review:
-
-```bash
+  --profile music --output-dir /tmp/blackstar-t495-output/presets \
+  --irs-dir /tmp/blackstar-t495-output/irs --skip-ee-check
 find /tmp/blackstar-t495-output -type f -printf '%P %s bytes\\n' | sort
 ```
 
-Expected scope is eight named profiles for the selected endpoint/mode. The converter's success exit status alone is not acceptance: review its warnings, preset schema, referenced IRS files, filter stages and gain/headroom. A direct XML argument chooses the file but does not validate that the active machine matches it; step 1 is a separate mandatory guard. Do not copy the generated output into EasyEffects or activate it until an independent review and physical listening/clipping tests are complete.
+This should create the selected profile's available IEQ voicings (normally Balanced, Detailed and Warm), not an assumed single preset. It writes only under `/tmp`; it does not enable autoload, install into EasyEffects, or change PipeWire. The converter's successful exit status is not acceptance. Inspect JSON schema, IRS integrity, filter stages, peak/headroom, and all diagnostics. Never activate these files before independent listening/clipping tests on the actual T495.
 
 ## Converter and alternate-pipeline comparison
 
