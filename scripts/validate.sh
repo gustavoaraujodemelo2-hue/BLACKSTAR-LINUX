@@ -22,6 +22,7 @@ required = [
     "scripts/blackstar-test.sh",
     "scripts/blackstar-t495-audit.sh",
     "scripts/blackstar-t495-dolby-detect.sh",
+    "scripts/tests/test-t495-dolby-detect.sh",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
@@ -129,6 +130,8 @@ if 'printf \'Report: %s' in t495_audit or 'printf \'Inventory complete. Report: 
 
 print("Validação estrutural, KDE, suíte de hardware e auditoria T495 aprovadas.")
 PY
+
+bash scripts/tests/test-t495-dolby-detect.sh
 
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
