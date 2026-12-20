@@ -114,7 +114,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Não declarar suporte completo antes de concluir a matriz física em docs/THINKPAD-T495-COMPATIBILITY.md.
 
 ## 15 — Áudio específico de notebooks
-- [ ] Executar primeiro o dry-run do perfil `music` com o conversor fixado; revisar o alerta upstream de ganho/curva do T495 (ALC257, 17AA:5125) antes de gerar arquivos; ver docs/THINKPAD-T495-DOLBY-AUDIO.md.
+- [ ] Executar dry-run sem perfil explícito e depois `music` com o conversor fixado; comparar o default e os valores do XML local com o alerta upstream do T495 (ALC257, 17AA:5125) antes de gerar arquivos; ver docs/THINKPAD-T495-DOLBY-AUDIO.md.
 - [ ] Revalidar os nove tipos de perfil do XML (oito ativos e `off`) e as três voicings IEQ por perfil; comparar conversores somente após a análise inicial.
 - [ ] Não implementar ativação automática; só considerar instalador opt-in e reversível após comparação auditiva com Windows e revisão de headroom.
 - [ ] Validar clipping, latência, CPU, saídas externas e suspensão em T495 físico.
