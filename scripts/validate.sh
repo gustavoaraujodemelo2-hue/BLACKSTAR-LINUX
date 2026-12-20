@@ -162,8 +162,10 @@ for diagnostic in (
 build_script = Path("scripts/build-base-iso.sh").read_text()
 if '--apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30"' not in build_script:
     raise SystemExit("Política APT estrita não está aplicada às chamadas internas do live-build.")
-if "https://deb.debian.org/debian-security/" not in build_script:
-    raise SystemExit("Mirror de segurança deve usar HTTPS.")
+if "https://security.debian.org/debian-security/" not in build_script:
+    raise SystemExit("Mirror oficial de segurança do Debian Trixie não está configurado por HTTPS.")
+if "https://deb.debian.org/debian-security/" in build_script:
+    raise SystemExit("Mirror de segurança antigo não deve ser usado no build.")
 if "blackstar-amd.list.chroot" not in build_script:
     raise SystemExit("Manifesto de pacotes AMD não está integrado ao build.")
 
