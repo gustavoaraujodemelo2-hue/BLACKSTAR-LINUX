@@ -65,3 +65,14 @@ GitHub-hosted runners podem validar build, scripts e parte dos testes automatiza
 Nenhum dos três workflows declara permissões de escrita, `write-all`, acesso a secrets ou uso de `pull_request_target`. O build publica artefatos por meio do mecanismo de artifacts, sem conceder `actions: write` ou `contents: write`.
 
 **Limite da aprovação:** esta é uma revisão estática dos arquivos versionados na branch. Não comprova as configurações de segurança/restrições do repositório nem substitui revisão futura quando novos workflows ou permissões forem adicionados. A fixação de Actions por SHA permanece como item separado e pendente.
+
+## Revisão estática da política de autenticação APT — 2026-12-20
+
+**Estado: Aprovado para revisão estática da configuração versionada e do gate de build.**
+
+- `scripts/build-base-iso.sh` usa HTTPS para o mirror Debian Trixie Security, exige `LB_SECURITY=true` e `LB_APT_SECURE=true` e valida as duas opções persistidas do live-build.
+- `scripts/check-apt-security.py` verifica no chroot construído e no filesystem SquashFS que `trixie-security` está ativo, que o keyring `debian-archive-keyring.gpg` existe e não está vazio, e que fontes/configurações APT não declaram `trusted=yes`, opções `allow-insecure` ou diretivas globais de repositórios não autenticados.
+- `scripts/validate.sh` exercita o verificador com fixtures válidas e casos negativos: suite ausente, `Trusted: yes`, `trusted=yes` em source tradicional, diretiva global de APT insegura e keyring ausente.
+- `debian-archive-keyring` foi incluído explicitamente no manifesto da imagem live.
+
+**Limites:** a revisão estática e os testes com fixtures não provam que `apt-get update` foi executado com sucesso, que índices assinados foram baixados ou que a ISO foi construída. A checklist da seção B, “Confirmar atualização APT e validação de assinaturas”, permanece pendente até o workflow produzir logs reais sem falhas.
