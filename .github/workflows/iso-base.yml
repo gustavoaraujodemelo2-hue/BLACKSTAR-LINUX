@@ -70,8 +70,14 @@ jobs:
           date -u
           printf 'Host CA bundle: '
           readlink -f /etc/ssl/certs/ca-certificates.crt || true
-          dpkg-query -W -f='${Version}\\n' ca-certificates 2>/dev/null || true
-          env | cut -d= -f1 | grep -iE '(^|_)(https?_proxy|no_proxy)
+          dpkg-query -W -f='\${Version}\\n' ca-certificates 2>/dev/null || true
+          echo "=== Host HTTPS response and certificate chain ==="
+          curl -4vfsSI --connect-timeout 15 --max-time 30 \
+            https://deb.debian.org/debian-security/ 2>&1 || true
+          timeout 20 openssl s_client -connect deb.debian.org:443 \
+            -servername deb.debian.org -verify_return_error -showcerts </dev/null 2>&1 | \
+            sed -n '1,100p' || true
+
           sudo debootstrap \
             --arch=amd64 \
             --variant=minbase \
