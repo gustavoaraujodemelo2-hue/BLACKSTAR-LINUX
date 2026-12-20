@@ -170,6 +170,39 @@ else
 fi
 echo 'Note: Linux reports the active Secure Boot state, not every setup option shown in firmware.'
 
+section "SMBIOS MEMORY AND NUMA INVENTORY"
+echo 'SMBIOS Type 16 physical memory arrays and Type 17 installed memory devices:'
+if command -v dmidecode >/dev/null 2>&1 && [[ "$EUID" -eq 0 ]]; then
+    dmidecode --type 16,17 2>/dev/null | grep -E '^(Physical Memory Array|Memory Device|[[:space:]]+(Location|Use|Error Correction Type|Maximum Capacity|Number Of Devices|Size|Form Factor|Locator|Bank Locator|Type|Type Detail|Speed|Configured Memory Speed|Rank|Configured Voltage|Minimum Voltage|Maximum Voltage):)' | redact_sensitive || true
+else
+    echo 'dmidecode SMBIOS Type 16/17 inventory unavailable (requires root and dmidecode).'
+fi
+echo 'Note: dmidecode reads SMBIOS Type 17 records; it does not read raw SPD EEPROM data.'
+echo 'SMBIOS Type 16 physical memory arrays and SMBIOS Type 17 installed memory devices are firmware-reported inventory, not proof of confirmed physical channel count.'
+echo 'EDAC memory-controller attributes (when exposed by the kernel):'
+if [[ -d /sys/devices/system/edac/mc ]]; then
+    find /sys/devices/system/edac/mc -type f \\( -name dimm_mem_type -o -name dimm_edac_mode -o -name dimm_label -o -name dimm_location -o -name size_mb \\) -print 2>/dev/null | sort | while IFS= read -r attribute; do
+        [[ -r "$attribute" ]] || continue
+        printf '  %s: %s\\n' "$(basename "$attribute")" "$(cat "$attribute" 2>/dev/null || echo unavailable)"
+    done
+else
+    echo 'No EDAC memory-controller topology exposed.'
+fi
+echo 'NUMA memory-node topology:'
+if command -v numactl >/dev/null 2>&1; then
+    numactl --hardware 2>&1 | redact_sensitive || true
+elif [[ -d /sys/devices/system/node ]]; then
+    for node in /sys/devices/system/node/node[0-9]*; do
+        [[ -d "$node" ]] || continue
+        printf '  %s: ' "$(basename "$node")"
+        cat "$node/meminfo" 2>/dev/null | grep -E 'MemTotal|MemFree' | tr '\\n' ';' | sed 's/;*$//' || true
+        printf '\\n'
+    done
+else
+    echo 'NUMA node topology unavailable.'
+fi
+echo 'Note: SMBIOS and EDAC metadata do not establish confirmed physical channel count; dmidecode does not read raw SPD EEPROM data.'
+
 section "CHIPSET AND PCI INVENTORY"
 if command -v lspci >/dev/null 2>&1; then
     lspci -nn | grep -Ei 'Host bridge|ISA bridge|LPC|SMBus|PCI bridge|VGA|3D|Display|Non-Volatile|Ethernet|Audio' || true
