@@ -69,8 +69,8 @@ jobs:
           echo "=== Host HTTPS response and certificate chain ==="
           curl -4vfsSI --connect-timeout 15 --max-time 30 \
             https://security.debian.org/debian-security/ 2>&1 || true
-          timeout 20 openssl s_client -connect deb.debian.org:443 \
-            -servername deb.debian.org -verify_return_error -showcerts </dev/null 2>&1 | \
+          timeout 20 openssl s_client -connect security.debian.org:443 \
+            -servername security.debian.org -verify_return_error -showcerts </dev/null 2>&1 | \
             sed -n '1,100p' || true
 
           sudo debootstrap \
@@ -107,8 +107,8 @@ jobs:
             echo "=== Chroot HTTPS response and certificate chain ==="
             curl -4vfsSI --connect-timeout 15 --max-time 30 \
               https://security.debian.org/debian-security/ 2>&1 || true
-            timeout 20 openssl s_client -connect deb.debian.org:443 \
-              -servername deb.debian.org -verify_return_error -showcerts </dev/null 2>&1 | \
+            timeout 20 openssl s_client -connect security.debian.org:443 \
+              -servername security.debian.org -verify_return_error -showcerts </dev/null 2>&1 | \
               sed -n '1,100p' || true
             echo "=== APT update with retries and IPv4 ==="
             apt-get \
