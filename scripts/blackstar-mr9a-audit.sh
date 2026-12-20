@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.8\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.9\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -647,6 +647,40 @@ done
 if ((NVME_FOUND == 0)); then
     echo 'No NVMe controller device exposed through /sys/class/nvme.'
 fi
+
+
+section "FILESYSTEM CAPACITY AND HEALTH SIGNALS"
+echo 'Filesystem capacity and inode usage for standard system mountpoints:'
+for mountpoint in / /boot /boot/efi; do
+    [[ -e "$mountpoint" ]] || continue
+    printf '  Mountpoint: %s\n' "$mountpoint"
+    if command -v df >/dev/null 2>&1; then
+        df -hPT -- "$mountpoint" 2>&1 | tail -n 1 | redact_sensitive
+        df -iP -- "$mountpoint" 2>&1 | tail -n 1 | redact_sensitive
+    else
+        echo '    df unavailable; filesystem capacity query skipped.'
+    fi
+    if command -v findmnt >/dev/null 2>&1; then
+        fs_type="$(findmnt -n -o FSTYPE --target "$mountpoint" 2>/dev/null || true)"
+        fs_options="$(findmnt -n -o OPTIONS --target "$mountpoint" 2>/dev/null || true)"
+        if [[ ",$fs_options," == *,ro,* ]]; then mount_state=read-only
+        elif [[ ",$fs_options," == *,rw,* ]]; then mount_state=read-write
+        else mount_state=unknown
+        fi
+        [[ -n "$fs_type" ]] || fs_type=unknown
+        printf '    filesystem=%s | mount_state=%s\n' "$fs_type" "$mount_state"
+    else
+        echo '    findmnt unavailable; filesystem type/mount state skipped.'
+    fi
+done
+echo 'Filesystem-related kernel errors from this boot (last 80 matching lines):'
+FS_ERROR_PATTERN='EXT4-fs.*(error|warning)|BTRFS.*(error|corrupt|warning)|XFS.*(error|corrupt|shutdown)|F2FS.*(error|warning)|Remounting filesystem read-only|Buffer I/O error'
+if command -v journalctl >/dev/null 2>&1; then
+    journalctl -k -b --no-pager 2>/dev/null | grep -Ei "$FS_ERROR_PATTERN" | tail -n 80 | redact_sensitive || true
+else
+    dmesg 2>/dev/null | grep -Ei "$FS_ERROR_PATTERN" | tail -n 80 | redact_sensitive || true
+fi
+echo 'Important: capacity and inode figures are point-in-time snapshots. Kernel messages are historical signals, not proof of current filesystem damage. No fsck, repair, mount change, or write operation is performed.'
 
 section "SAFETY SUMMARY"
 cat <<'EOF'
