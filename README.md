@@ -45,5 +45,5 @@ Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Esse hardware orien
 - [Otimização](docs/OPTIMIZATION.md)
 - [Roadmap](ROADMAP.md)
 
-## Licença
-A licença do projeto e a política de marcas ainda precisam ser definidas antes da primeira distribuição pública. Componentes de terceiros mantêm suas próprias licenças.
+## Licença e marcas
+A licença do código próprio ainda não foi escolhida. Componentes Debian e demais terceiros mantêm suas próprias licenças e avisos. A revisão de escopo, as lacunas e os portões de distribuição estão em [LICENSING-AND-TRADEMARKS.md](docs/LICENSING-AND-TRADEMARKS.md). BLACKSTAR LINUX é um projeto independente; referências a marcas de terceiros não implicam endosso ou afiliação.
