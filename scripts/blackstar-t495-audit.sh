@@ -18,7 +18,7 @@ value() {
 }
 printf 'BLACKSTAR-LINUX ThinkPad T495 hardware inventory\n'
 printf 'Version: %s\nUTC: %s\n' "$VERSION" "$(date -u --iso-8601=seconds)"
-printf 'Report: %s\nMode: read-only; no settings, drivers, firmware or services are changed.\n' "$REPORT"
+printf 'Report file: %s\nMode: read-only; no settings, drivers, firmware or services are changed.\n' "$(basename "$REPORT")"
 printf 'Privacy: no serial numbers, UUIDs, MAC/IP addresses, WWAN identifiers or user account names are intentionally collected.\n'
 
 section "MODEL AND FIRMWARE"
@@ -57,7 +57,9 @@ if has lsusb; then lsusb 2>&1 || true; else echo "usbutils/lsusb not installed";
 
 section "WIRELESS AND BLUETOOTH"
 if has rfkill; then rfkill list 2>&1 || true; else echo "rfkill not installed"; fi
-if has bluetoothctl; then bluetoothctl list 2>&1 || true; else echo "bluetoothctl not installed"; fi
+if has bluetoothctl; then
+    bluetoothctl list 2>&1 | sed -E 's/(Controller )[[:xdigit:]:]{17}/\1[MAC-REDACTED]/g' || true
+else echo "bluetoothctl not installed"; fi
 if has iw; then iw phy 2>&1 | grep -E 'Wiphy|Band |Frequencies:|Supported interface modes:| MHz' | head -n 80 || true; else echo "iw not installed"; fi
 echo "Network interface names and MAC/IP addresses intentionally omitted."
 
