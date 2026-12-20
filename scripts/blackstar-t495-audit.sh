@@ -134,13 +134,13 @@ done
 
 section "KERNEL DRIVER AND FIRMWARE WARNINGS"
 if has journalctl; then
-    journalctl -b -k --no-pager -p warning 2>/dev/null |
+    journalctl -b -k --no-pager -p warning -o cat 2>/dev/null |
         grep -Ei 'amdgpu|firmware|iwlwifi|rtw|bluetooth|snd|hda|thinkpad|acpi|i2c|usb|nvme|error|failed|timeout' |
         sed -E \
             -e 's/([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}/[MAC-REDACTED]/gI' \
             -e 's/[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}/[UUID-REDACTED]/gI' \
             -e 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/[IP-REDACTED]/g' \
-            -e 's/([[:xdigit:]]{1,4}:){2,7}[[:xdigit:]]{0,4}/[IPV6-REDACTED]/gI' \
+            -e 's/([[:xdigit:]]{0,4}:){2,7}[[:xdigit:]]{0,4}/[IPV6-REDACTED]/gI' \
             -e 's#/home/[^/[:space:]]+#/home/[USER]#g' | tail -n 120 || true
 else echo "systemd journal unavailable; kernel warning excerpt omitted"; fi
 
