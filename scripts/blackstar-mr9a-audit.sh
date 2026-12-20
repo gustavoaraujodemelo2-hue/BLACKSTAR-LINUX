@@ -181,7 +181,7 @@ echo 'Note: dmidecode reads SMBIOS Type 17 records; it does not read raw SPD EEP
 echo 'SMBIOS Type 16 physical memory arrays and SMBIOS Type 17 installed memory devices are firmware-reported inventory, not proof of confirmed physical channel count.'
 echo 'EDAC memory-controller attributes (when exposed by the kernel):'
 if [[ -d /sys/devices/system/edac/mc ]]; then
-    find /sys/devices/system/edac/mc -type f \\( -name dimm_mem_type -o -name dimm_edac_mode -o -name dimm_label -o -name dimm_location -o -name size_mb \\) -print 2>/dev/null | sort | while IFS= read -r attribute; do
+    find /sys/devices/system/edac/mc -type f \( -name dimm_mem_type -o -name dimm_edac_mode -o -name dimm_label -o -name dimm_location -o -name size_mb \) -print 2>/dev/null | sort | while IFS= read -r attribute; do
         [[ -r "$attribute" ]] || continue
         printf '  %s: %s\\n' "$(basename "$attribute")" "$(cat "$attribute" 2>/dev/null || echo unavailable)"
     done
@@ -195,8 +195,8 @@ elif [[ -d /sys/devices/system/node ]]; then
     for node in /sys/devices/system/node/node[0-9]*; do
         [[ -d "$node" ]] || continue
         printf '  %s: ' "$(basename "$node")"
-        cat "$node/meminfo" 2>/dev/null | grep -E 'MemTotal|MemFree' | tr '\\n' ';' | sed 's/;*$//' || true
-        printf '\\n'
+        cat "$node/meminfo" 2>/dev/null | grep -E 'MemTotal|MemFree' | tr '\n' ';' | sed 's/;*$//' || true
+        printf '\n'
     done
 else
     echo 'NUMA node topology unavailable.'
@@ -570,7 +570,8 @@ else echo '  lspci unavailable; PCI audio inventory skipped.'; fi
 echo 'ALSA cards and kernel sound modules:'
 for sound_file in /proc/asound/cards /proc/asound/pcm /proc/asound/modules; do
     if [[ -r "$sound_file" ]]; then
-        printf '  %s\n' "$sound_file"; sed -n '1,100p' "$sound_file" | redact_sensitive
+        printf '  %s\n' "$sound_file"
+        sed -n '1,100p' "$sound_file" | redact_sensitive
     else printf '  %s: unavailable\n' "$sound_file"; fi
 done
 echo 'Sound-class devices and bound drivers:'
