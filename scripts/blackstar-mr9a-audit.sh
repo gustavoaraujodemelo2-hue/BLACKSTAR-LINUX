@@ -239,9 +239,9 @@ if command -v lspci >/dev/null 2>&1; then
         [[ -n "$address" ]] || continue
         LINK_INFO="$(lspci -s "$address" -vv 2>/dev/null | grep -E 'LnkCap:|LnkSta:' || true)"
         if [[ -n "$LINK_INFO" ]]; then
-            printf 'Bridge %s: %s\\n' "$address" "$(printf '%s\\n' "$LINK_INFO" | tr '\\n' ' ')"
+            printf 'Bridge %s: %s\n' "$address" "$(printf '%s\n' "$LINK_INFO" | tr '\n' ' ')"
         else
-            printf 'Bridge %s: link capability/status unavailable\\n' "$address"
+            printf 'Bridge %s: link capability/status unavailable\n' "$address"
         fi
     done < <(lspci -D | awk '/PCI bridge/ {print $1}')
     echo 'PCIe link capability/status and sysfs ancestry for graphics and NVMe endpoints:'
