@@ -20,6 +20,8 @@ required = [
     "docs/CHECKLISTS.md",
     "docs/HARDWARE-OPTIMIZATION.md",
     "scripts/blackstar-test.sh",
+    "scripts/blackstar-redact.py",
+    "scripts/tests/test-privacy-redaction.sh",
     "scripts/blackstar-mr9a-audit.sh",
     "docs/MR9A-PRO.md",
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
@@ -107,6 +109,19 @@ desktop_entry = Path("build/includes.chroot/usr/share/applications/blackstar-tes
 if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
     raise SystemExit("Launcher gráfico do teste automático inválido.")
 test_script = Path("scripts/blackstar-test.sh").read_text()
+for diagnostic_script in (
+    "scripts/blackstar-test.sh",
+    "scripts/blackstar-mr9a-audit.sh",
+    "scripts/blackstar-hw-audit.sh",
+):
+    diagnostic_text = Path(diagnostic_script).read_text()
+    if "umask 077" not in diagnostic_text or "chmod 600" not in diagnostic_text:
+        raise SystemExit(f"Permissões restritivas ausentes: {diagnostic_script}")
+    if "blackstar-redact.py" not in diagnostic_text:
+        raise SystemExit(f"Redator de privacidade não integrado: {diagnostic_script}")
+for forbidden in ("MOUNTPOINTS", "/proc/cmdline"):
+    if forbidden in Path("scripts/blackstar-mr9a-audit.sh").read_text() + Path("scripts/blackstar-hw-audit.sh").read_text():
+        raise SystemExit(f"Auditoria de hardware não deve expor: {forbidden}")
 for privacy_guard in (
     'basename "$REPORT"',
     'lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE',
@@ -163,5 +178,6 @@ for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-b
 print("Validação estrutural, privacidade, mirrors HTTPS, Actions fixadas, AMD, KDE, auditoria MR9A e suíte automática aprovadas.")
 PY
 
+bash scripts/tests/test-privacy-redaction.sh
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
