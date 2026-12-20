@@ -237,9 +237,12 @@ if command -v lspci >/dev/null 2>&1; then
     echo 'PCIe upstream bridge link capability/status:'
     while IFS= read -r address; do
         [[ -n "$address" ]] || continue
-        printf 'Bridge %s: ' "$address"
-        lspci -s "$address" -vv 2>/dev/null | grep -E 'LnkCap:|LnkSta:' | tr '\n' ' '
-        printf '\n'
+        LINK_INFO="$(lspci -s "$address" -vv 2>/dev/null | grep -E 'LnkCap:|LnkSta:' || true)"
+        if [[ -n "$LINK_INFO" ]]; then
+            printf 'Bridge %s: %s\\n' "$address" "$(printf '%s\\n' "$LINK_INFO" | tr '\\n' ' ')"
+        else
+            printf 'Bridge %s: link capability/status unavailable\\n' "$address"
+        fi
     done < <(lspci -D | awk '/PCI bridge/ {print $1}')
     echo 'PCIe link capability/status and sysfs ancestry for graphics and NVMe endpoints:'
     while IFS= read -r address; do
