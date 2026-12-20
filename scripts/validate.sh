@@ -128,7 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
-    'Version: 1.5',
+    'Version: 1.6',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
@@ -234,6 +234,18 @@ for diagnostic in (
     "smp_affinity_list",
     "irqbalance",
     "No IRQ affinity, controller reset",
+    "AUDIO CONTROLLERS, ALSA AND PIPEWIRE",
+    "/proc/asound/cards",
+    "/proc/asound/pcm",
+    "/proc/asound/modules",
+    "/sys/class/sound",
+    "aplay -l",
+    "arecord -l",
+    "pactl list short sinks",
+    "pactl list short sources",
+    "wpctl status",
+    "Audio-related kernel messages from this boot",
+    "does not play/record audio",
 
 
 
