@@ -44,6 +44,23 @@ The table describes the expected Linux driver path, not a pass result for BLACKS
 
 ## Hardware inventory required before profile selection
 
+The repository includes a read-only helper at `scripts/blackstar-t495-audit.sh`. From the repository root, run:
+
+```bash
+bash scripts/blackstar-t495-audit.sh
+```
+
+Or choose an explicit report path:
+
+```bash
+bash scripts/blackstar-t495-audit.sh "$HOME/BLACKSTAR-T495-audit.txt"
+```
+
+The script records model/BIOS identity (excluding serials), CPU/microcode, PCI and USB device IDs with driver bindings, wireless/Bluetooth inventory, ALSA codec/subsystem IDs, ThinkPad ACPI/input visibility, battery/backlight, thermal zones, firmware-directory presence and selected kernel warnings. It does not change settings, load drivers, install packages, run benchmarks, connect to a network, or upload the report. Some sections are omitted or marked unavailable when optional diagnostic tools are not installed. Review the output before sharing it; metadata can still reveal system details.
+
+For fuller optional inventory, the following Debian tools may be installed temporarily if missing: `rfkill`, `iw`, `bluez`, `libinput-tools`, `mokutil`, and `linux-cpupower` (package availability may vary by Debian release). These are diagnostic aids, not a requirement to add all of them to the universal ISO.
+
+
 Collect a fresh report from the T495 running the target BLACKSTAR live system. Do not publish serial numbers, UUIDs, MAC addresses, WWAN identifiers, user names, or other unique identifiers.
 
 Suggested read-only commands:
