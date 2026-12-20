@@ -234,16 +234,23 @@ The converter's required runtime libraries are NumPy and SciPy; Rich/argcomplete
 python dolby_to_easyeffects.py "/absolute/path/to/HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml" --list
 ```
 
-4. Run the first diagnostic specifically against the XML-declared `music` profile. This computes and prints the FIR/profile diagnostics but writes no preset or IRS files:
+4. Run a no-write dry-run using the converter's default profile first. This reveals which profile it selects and whether the actual local XML declares a different default:
+
+```bash
+python dolby_to_easyeffects.py "/absolute/path/to/HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml" \
+  --dry-run --skip-ee-check
+```
+
+Save the complete terminal output. If `music` is present, run a second diagnostic explicitly selecting it:
 
 ```bash
 python dolby_to_easyeffects.py "/absolute/path/to/HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml" \
   --profile music --dry-run --skip-ee-check
 ```
 
-Save the complete terminal output. Stop if there are parse errors, unexpected profile selection, unexplained warnings, gain-rail/unprotected-band warnings, or output values that cannot be reconciled with the XML. Review the reported AO curve, IEQ curve, regulator thresholds, volume boost, and any stages marked approximated/not reproduced. Do not “fix” a warning by guessing a gain offset or disabling protection.
+Stop if there are parse errors, unexpected profile selection, unexplained warnings, gain-rail/unprotected-band warnings, or output values that cannot be reconciled with the **local** XML. Review the reported AO curve, IEQ curve, regulator thresholds, volume boost, declared default profile and any stages marked approximated/not reproduced. Do not “fix” a warning by guessing a gain offset or disabling protection. The `music` run is a comparison because upstream issue #46 used it as the XML default; it is not assumed to be the local archive's default.
 
-5. Only after the dry-run is reviewed, generate a temporary, non-installed copy of the `music` profile's voicings for structural inspection:
+5. Only after both dry-runs are reviewed, generate a temporary, non-installed copy of the selected profile's voicings for structural inspection:
 
 ```bash
 mkdir -p /tmp/blackstar-t495-output/presets /tmp/blackstar-t495-output/irs
@@ -253,7 +260,7 @@ python dolby_to_easyeffects.py "/absolute/path/to/HDAUDIO_DEV_0257_SUBSYS_17AA51
 find /tmp/blackstar-t495-output -type f -printf '%P %s bytes\\n' | sort
 ```
 
-This should create the selected profile's available IEQ voicings (normally Balanced, Detailed and Warm), not an assumed single preset. It writes only under `/tmp`; it does not enable autoload, install into EasyEffects, or change PipeWire. The converter's successful exit status is not acceptance. Inspect JSON schema, IRS integrity, filter stages, peak/headroom, and all diagnostics. Never activate these files before independent listening/clipping tests on the actual T495.
+This example creates the `music` profile's available IEQ voicings (normally Balanced, Detailed and Warm). If the local dry-run shows that `music` is not the intended profile, replace it with the profile selected for the controlled comparison. It writes only under `/tmp`; it does not enable autoload, install into EasyEffects, or change PipeWire. The converter's successful exit status is not acceptance. Inspect JSON schema, IRS integrity, filter stages, peak/headroom, and all diagnostics. Never activate these files before independent listening/clipping tests on the actual T495.
 
 ## Converter and alternate-pipeline comparison
 
