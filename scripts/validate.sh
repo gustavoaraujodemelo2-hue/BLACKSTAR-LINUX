@@ -172,13 +172,17 @@ if "blackstar-amd.list.chroot" not in build_script:
 iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
 for tls_guard in (
     "update-ca-certificates --fresh",
-    "https://deb.debian.org/debian-security/",
+    "https://security.debian.org/debian-security/",
+    "-connect security.debian.org:443",
+    "-servername security.debian.org",
     "-verify_return_error -showcerts",
     "APT::Update::Error-Mode=any",
 ):
     if tls_guard not in iso_workflow:
         raise SystemExit(f"Proteção/diagnóstico TLS ausente no workflow ISO: {tls_guard}")
-if "http://deb.debian.org/debian-security/" in iso_workflow:
+if "https://deb.debian.org/debian-security/" in iso_workflow:
+    raise SystemExit("Workflow não deve misturar o endpoint security sob o host CDN principal.")
+if "http://security.debian.org/debian-security/" in iso_workflow:
     raise SystemExit("Diagnóstico TLS do workflow não pode regredir para HTTP.")
 
 for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-base.yml"):
