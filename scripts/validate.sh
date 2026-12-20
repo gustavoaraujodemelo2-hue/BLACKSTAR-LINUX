@@ -81,6 +81,13 @@ for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
     if forbidden in mr9a_script:
         raise SystemExit(f"Operação proibida encontrada na auditoria MR9A: {forbidden}")
 
+build_script = Path("scripts/build-base-iso.sh").read_text()
+if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/usr/local/bin/blackstar-mr9a-audit' not in build_script:
+    raise SystemExit("Auditoria MR9A não está integrada ao filesystem da ISO.")
+workflow = Path(".github/workflows/iso-base.yml").read_text()
+if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
+    raise SystemExit("Workflow da ISO não acompanha/verifica a auditoria MR9A.")
+
 desktop_entry = Path("build/includes.chroot/usr/share/applications/blackstar-test.desktop").read_text()
 if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
     raise SystemExit("Launcher gráfico do teste automático inválido.")
