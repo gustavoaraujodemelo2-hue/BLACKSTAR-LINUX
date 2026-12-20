@@ -20,6 +20,8 @@ required = [
     "docs/CHECKLISTS.md",
     "docs/HARDWARE-OPTIMIZATION.md",
     "scripts/blackstar-test.sh",
+    "scripts/blackstar-mr9a-audit.sh",
+    "docs/MR9A-PRO.md",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
@@ -46,7 +48,7 @@ base = packages("build/packages/base-live.list.chroot")
 expected_hardware = {
     "intel-microcode", "zram-tools", "power-profiles-daemon",
     "alsa-utils", "pulseaudio-utils", "usbutils", "iputils-ping",
-    "pciutils", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
+    "pciutils", "dmidecode", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
     "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers",
 }
 missing_hardware = expected_hardware - base
@@ -55,12 +57,29 @@ if missing_hardware:
 
 for path in (
     "scripts/blackstar-hw-audit.sh",
+    "scripts/blackstar-mr9a-audit.sh",
     "scripts/blackstar-apply-profile.sh",
     "scripts/blackstar-benchmark.sh",
     "scripts/blackstar-test.sh",
 ):
     if not Path(path).is_file():
         raise SystemExit(f"Script de hardware ausente: {path}")
+
+mr9a_script = Path("scripts/blackstar-mr9a-audit.sh").read_text()
+for feature in (
+    "dmidecode --string",
+    "/sys/bus/pci/devices",
+    "current_link_speed",
+    "/sys/kernel/iommu_groups",
+    "/sys/devices/system/edac/mc",
+    "/sys/class/hwmon/hwmon*",
+    "journalctl -k -b",
+):
+    if feature not in mr9a_script:
+        raise SystemExit(f"Auditoria MR9A incompleta: {feature}")
+for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
+    if forbidden in mr9a_script:
+        raise SystemExit(f"Operação proibida encontrada na auditoria MR9A: {forbidden}")
 
 desktop_entry = Path("build/includes.chroot/usr/share/applications/blackstar-test.desktop").read_text()
 if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
@@ -83,7 +102,7 @@ for diagnostic in (
     if diagnostic not in test_script:
         raise SystemExit(f"Diagnóstico automático ausente ou incompleto: {diagnostic}")
 
-print("Validação estrutural, KDE e suíte automática de hardware aprovadas.")
+print("Validação estrutural, KDE, auditoria MR9A e suíte automática aprovadas.")
 PY
 
 bash scripts/blackstar-apply-profile.sh universal
