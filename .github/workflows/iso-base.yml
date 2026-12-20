@@ -2,11 +2,21 @@ name: Build base ISO (experimental)
 
 on:
   workflow_dispatch:
+  pull_request:
+    paths:
+      - "scripts/build-base-iso.sh"
+      - "scripts/blackstar-test.sh"
+      - "scripts/blackstar-mr9a-audit.sh"
+      - "build/includes.chroot/**"
+      - "build/packages/base-live.list.chroot"
+      - "build/packages/desktop.list.chroot"
+      - ".github/workflows/iso-base.yml"
   push:
     branches: [main]
     paths:
       - "scripts/build-base-iso.sh"
       - "scripts/blackstar-test.sh"
+      - "scripts/blackstar-mr9a-audit.sh"
       - "build/includes.chroot/**"
       - "build/packages/base-live.list.chroot"
       - "build/packages/desktop.list.chroot"
@@ -194,6 +204,16 @@ jobs:
           grep -q "AUTOMATIC HARDWARE TEST" build-output/inspection/blackstar-test.sh
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-test.desktop | grep -q "Exec=konsole -e /usr/local/bin/blackstar-test"
           echo "Automatic hardware test command and desktop launcher verified."
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/local/bin/blackstar-mr9a-audit > build-output/inspection/blackstar-mr9a-audit.sh
+          bash -n build-output/inspection/blackstar-mr9a-audit.sh
+          grep -q "Machinist MR9A PRO read-only audit" build-output/inspection/blackstar-mr9a-audit.sh
+          if ! awk 'BEGIN { RS = "" } $0 ~ /Package: dmidecode/ && $0 ~ /Status: install ok installed/ { found = 1 } END { exit !found }' build-output/inspection/dpkg-status.txt; then
+            echo "MR9A audit dependency dmidecode is missing from the live ISO." >&2
+            exit 1
+          fi
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-mr9a-audit.desktop > build-output/inspection/blackstar-mr9a-audit.desktop
+          grep -q "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" build-output/inspection/blackstar-mr9a-audit.desktop
+          echo "MR9A read-only audit, KDE launcher and dmidecode dependency verified in the ISO."
       - name: Boot-test BIOS and UEFI in QEMU
         shell: bash
         run: |

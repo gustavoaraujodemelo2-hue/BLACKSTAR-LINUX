@@ -22,6 +22,10 @@ O hardware de referência orienta desenvolvimento e benchmarks, mas não define 
 | Energia | Suspensão, retomada e consumo | Pendente |
 | Firmware | UEFI, Secure Boot e atualização de firmware | Pendente |
 
+## Placa Machinist MR9A PRO V1.2
+
+A auditoria específica e seus limites estão documentados em [MR9A-PRO.md](MR9A-PRO.md). A coleta não certifica compatibilidade e não aplica ajustes automáticos.
+
 ## Evidência
 
 Para cada teste aprovado, anexar data, commit/ISO, modelo do dispositivo, versões de kernel/firmware/Mesa, comandos e logs. Exemplos de coleta: `lspci -nnk`, `dmesg`, `glxinfo -B` e `vulkaninfo --summary`.
