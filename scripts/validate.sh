@@ -25,6 +25,7 @@ required = [
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
     "scripts/blackstar-mr9a-audit.sh",
+    "scripts/check-apt-security.py",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
     ".github/workflows/iso-base.yml",
@@ -44,6 +45,59 @@ matrix = Path("docs/VALIDATION-MATRIX.md").read_text()
 if r"\n| Inspeção ISO" in matrix or r"\n| Boot BIOS/UEFI" in matrix:
     raise SystemExit("A matriz de validação contém quebras de linha escapadas literalmente.")
 
+
+# Exercise the APT policy checker against valid and deliberately unsafe fixtures.
+import tempfile
+
+def apt_fixture(source_text, apt_conf="", keyring=True):
+    tmp = tempfile.TemporaryDirectory()
+    root = Path(tmp.name)
+    apt = root / "etc/apt"
+    (apt / "sources.list.d").mkdir(parents=True)
+    (apt / "sources.list.d/security.sources").write_text(source_text)
+    if apt_conf:
+        (apt / "apt.conf.d").mkdir()
+        (apt / "apt.conf.d/99policy").write_text(apt_conf)
+    key = root / "usr/share/keyrings/debian-archive-keyring.gpg"
+    if keyring:
+        key.parent.mkdir(parents=True)
+        key.write_bytes(b"fixture-keyring")
+    return tmp, root
+
+valid_source = """Types: deb
+URIs: https://deb.debian.org/debian-security
+Suites: trixie-security
+Components: main
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+"""
+def checker_passes(root):
+    return subprocess.run(
+        ["python3", "scripts/check-apt-security.py", str(root)],
+        capture_output=True, text=True
+    )
+
+tmp, root = apt_fixture(valid_source)
+try:
+    result = checker_passes(root)
+    if result.returncode:
+        raise SystemExit("APT checker rejected valid signed Debian source: " + result.stderr)
+finally:
+    tmp.cleanup()
+
+for bad_source, bad_conf, has_key in (
+    (valid_source.replace("Suites: trixie-security", "Suites: trixie"), "", True),
+    (valid_source + "Trusted: yes\\n", "", True),
+    (valid_source, 'Acquire::AllowInsecureRepositories "true";\\n', True),
+    (valid_source, "", False),
+):
+    tmp, root = apt_fixture(bad_source, bad_conf, has_key)
+    try:
+        result = checker_passes(root)
+        if result.returncode == 0:
+            raise SystemExit("APT checker accepted an intentionally unsafe fixture.")
+    finally:
+        tmp.cleanup()
+
 desktop = packages("build/packages/desktop.list.chroot")
 expected_desktop = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop"}
 missing_desktop = expected_desktop - desktop
@@ -55,7 +109,7 @@ expected_hardware = {
     "intel-microcode", "zram-tools", "power-profiles-daemon",
     "alsa-utils", "pulseaudio-utils", "usbutils", "iputils-ping",
     "pciutils", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
-    "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers", "dmidecode", "mokutil", "nvme-cli", "smartmontools",
+    "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers", "dmidecode", "mokutil", "nvme-cli", "smartmontools", "debian-archive-keyring",
 }
 missing_hardware = expected_hardware - base
 if missing_hardware:
