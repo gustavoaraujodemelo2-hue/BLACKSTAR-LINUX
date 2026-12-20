@@ -43,6 +43,7 @@ Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Esse hardware orien
 - [Construção (detalhes e critérios)](docs/BUILDING.md)
 - [Segurança](docs/SECURITY.md)
 - [Otimização](docs/OPTIMIZATION.md)
+- [Machinist MR9A PRO V1.2](docs/MR9A-PRO.md)
 - [Roadmap](ROADMAP.md)
 
 ## Licença
