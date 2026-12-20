@@ -69,7 +69,7 @@ jobs:
           # Every external action must be pinned to an immutable full commit SHA.
           for path in workflows:
               for number, line in enumerate(path.read_text().splitlines(), 1):
-                  match = re.match(r"^\\s*uses:\\s*([^\\s]+)", line)
+                  match = re.match(r"^\s*uses:\s*([^\s]+)", line)
                   if not match:
                       continue
                   reference = match.group(1)
