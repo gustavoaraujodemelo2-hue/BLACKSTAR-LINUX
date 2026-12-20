@@ -68,7 +68,7 @@ jobs:
           dpkg-query -W ca-certificates 2>/dev/null || true
           echo "=== Host HTTPS response and certificate chain ==="
           curl -4vfsSI --connect-timeout 15 --max-time 30 \
-            https://deb.debian.org/debian-security/ 2>&1 || true
+            https://security.debian.org/debian-security/ 2>&1 || true
           timeout 20 openssl s_client -connect deb.debian.org:443 \
             -servername deb.debian.org -verify_return_error -showcerts </dev/null 2>&1 | \
             sed -n '1,100p' || true
@@ -106,7 +106,7 @@ jobs:
             ls -l /etc/ssl/certs/ca-certificates.crt
             echo "=== Chroot HTTPS response and certificate chain ==="
             curl -4vfsSI --connect-timeout 15 --max-time 30 \
-              https://deb.debian.org/debian-security/ 2>&1 || true
+              https://security.debian.org/debian-security/ 2>&1 || true
             timeout 20 openssl s_client -connect deb.debian.org:443 \
               -servername deb.debian.org -verify_return_error -showcerts </dev/null 2>&1 | \
               sed -n '1,100p' || true
