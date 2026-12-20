@@ -19,6 +19,8 @@ power-profiles-daemon
 pciutils
 dmidecode
 mokutil
+nvme-cli
+smartmontools
 mesa-utils
 vulkan-tools
 lm-sensors
