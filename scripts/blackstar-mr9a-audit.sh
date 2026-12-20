@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.10\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.11\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -649,6 +649,50 @@ if ((NVME_FOUND == 0)); then
 fi
 
 
+
+
+section "AMDGPU RUNTIME TELEMETRY AND POWER STATES"
+AMD_GPU_FOUND=0
+for drm_device in /sys/class/drm/card[0-9]*; do
+    [[ -e "$drm_device/device" ]] || continue
+    device_path="$(readlink -f "$drm_device/device" 2>/dev/null || true)"
+    [[ -n "$device_path" && -d "$device_path" ]] || continue
+    driver_name="$(basename "$(readlink -f "$device_path/driver" 2>/dev/null || echo unknown)")"
+    [[ "$driver_name" == amdgpu ]] || continue
+    AMD_GPU_FOUND=1
+    card_name="$(basename "$drm_device")"
+    printf 'AMD GPU: %s | PCI: %s | driver: %s\n' "$card_name" "$(basename "$device_path")" "$driver_name"
+    for attribute in power_dpm_state power_dpm_force_performance_level gpu_busy_percent mem_info_vram_used mem_info_vram_total mem_info_gtt_used mem_info_gtt_total current_link_speed current_link_width max_link_speed max_link_width; do
+        attribute_path="$device_path/$attribute"
+        [[ -r "$attribute_path" ]] || continue
+        attribute_value="$(cat "$attribute_path" 2>/dev/null || true)"
+        printf '  %s: %s\n' "$attribute" "\${attribute_value:-unavailable}" | redact_sensitive
+    done
+    for dpm_file in pp_dpm_sclk pp_dpm_mclk pp_dpm_pcie; do
+        [[ -r "$device_path/$dpm_file" ]] || continue
+        echo "  $dpm_file:"
+        sed -n '1,24p' "$device_path/$dpm_file" 2>/dev/null | sed 's/^/    /' | redact_sensitive
+    done
+    for hwmon_path in "$device_path"/hwmon/hwmon*; do
+        [[ -d "$hwmon_path" ]] || continue
+        for sensor_file in "$hwmon_path"/temp[0-9]*_input "$hwmon_path"/fan[0-9]*_input "$hwmon_path"/power[0-9]*_average; do
+            [[ -r "$sensor_file" ]] || continue
+            sensor_value="$(cat "$sensor_file" 2>/dev/null || true)"
+            printf '  %s: %s\n' "$(basename "$sensor_file")" "\${sensor_value:-unavailable}"
+        done
+    done
+done
+if ((AMD_GPU_FOUND == 0)); then
+    echo 'No AMDGPU-bound DRM device exposed through /sys/class/drm.'
+fi
+echo 'AMDGPU reset, ring timeout, firmware and power-management messages from this boot (last 100 matching lines):'
+AMD_GPU_LOG_PATTERN='amdgpu.*(timeout|reset|ring|firmware|failed|error|GPU fault|gfxoff|SMU)|[Gg]pu reset|ring .* timeout|MES .* failed'
+if command -v journalctl >/dev/null 2>&1; then
+    journalctl -k -b --no-pager 2>/dev/null | grep -Ei "$AMD_GPU_LOG_PATTERN" | tail -n 100 | redact_sensitive || true
+else
+    dmesg 2>/dev/null | grep -Ei "$AMD_GPU_LOG_PATTERN" | tail -n 100 | redact_sensitive || true
+fi
+echo 'Important: AMDGPU sysfs telemetry is a live snapshot and varies by GPU, kernel and driver. Missing attributes are not proof of malfunction. Values are not a sustained load test; this section does not change DPM, clocks, voltage, fan curves or power limits.'
 
 section "PCIe AER, DPC AND LINK ERROR HEALTH"
 echo 'PCIe Advanced Error Reporting counters exposed by the kernel:'
