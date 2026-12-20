@@ -16,12 +16,12 @@ import sys
 def parse_status(path):
     text = path.read_text(encoding="utf-8", errors="replace")
     records = []
-    for paragraph in text.split("\\n\\n"):
+    for paragraph in text.split("\n\n"):
         fields = {}
         current = None
         for line in paragraph.splitlines():
             if line.startswith((" ", "\\t")) and current:
-                fields[current] += "\\n" + line
+                fields[current] += "\n" + line
             elif ": " in line:
                 key, value = line.split(": ", 1)
                 fields[key] = value
@@ -88,17 +88,17 @@ def main():
             "Human review of license texts, firmware, fonts, themes, icons, trademarks and distribution obligations remains required.",
         ],
     }
-    json_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    json_path.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     with csv_path.open("w", newline="", encoding="utf-8") as stream:
         writer = csv.DictWriter(stream, fieldnames=list(rows[0]))
         writer.writeheader()
         writer.writerows(rows)
     summary_path.write_text(
-        "BLACKSTAR LINUX — package/copyright inventory\\n"
-        f"Installed packages: {len(rows)}\\n"
-        f"Packages with copyright file: {payload['copyright_file_present_count']}\\n"
-        f"Packages without package-specific copyright file: {payload['copyright_file_missing_count']}\\n"
-        "This is a coverage report, not a license-compliance approval.\\n",
+        "BLACKSTAR LINUX — package/copyright inventory\n"
+        f"Installed packages: {len(rows)}\n"
+        f"Packages with copyright file: {payload['copyright_file_present_count']}\n"
+        f"Packages without package-specific copyright file: {payload['copyright_file_missing_count']}\n"
+        "This is a coverage report, not a license-compliance approval.\n",
         encoding="utf-8",
     )
     print(summary_path.read_text(encoding="utf-8"), end="")
