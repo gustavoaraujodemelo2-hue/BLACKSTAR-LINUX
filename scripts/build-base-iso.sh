@@ -97,6 +97,12 @@ mkdir -p "$APT_CHECK"
 unsquashfs -no-progress -d "$APT_CHECK" "$FILESYSTEM" etc/apt usr/share/keyrings/debian-archive-keyring.gpg
 python3 "$ROOT/scripts/check-apt-security.py" "$APT_CHECK"
 
+echo "Gerando inventário de pacotes instalados e arquivos copyright..."
+LICENSE_ROOT="$WORK/license-inventory-root"
+mkdir -p "$LICENSE_ROOT"
+unsquashfs -no-progress -d "$LICENSE_ROOT" "$FILESYSTEM" var/lib/dpkg/status usr/share/doc
+python3 "$ROOT/scripts/generate-license-inventory.py" "$LICENSE_ROOT" --output-dir "$OUT/license-inventory"
+
 iso="$(find "$WORK" -maxdepth 1 -type f -name '*.iso' -print -quit)"
 if [[ -z "$iso" ]]; then
     echo "ERRO: build terminou sem arquivo ISO." >&2
