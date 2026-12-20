@@ -264,7 +264,7 @@ jobs:
               # The ISO intentionally uses console=tty0 only. Capture VGA during
               # boot instead of requiring kernel/systemd output on the serial port.
               if [[ -S "$monitor" ]]; then
-                printf 'screendump %s\\n' "$screenshot" | nc -U -w 3 "$monitor" >/dev/null 2>&1 || true
+                printf 'screendump %s\n' "$screenshot" | nc -U -w 3 "$monitor" >/dev/null 2>&1 || true
                 if [[ -s "$screenshot" ]]; then
                   tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
                   if grep -Eqi 'Debian GNU/Linux|login:' "$ocr_log"; then
