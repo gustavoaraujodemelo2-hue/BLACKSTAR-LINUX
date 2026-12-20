@@ -10,9 +10,8 @@ REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.txt}"
 REPORT_DIR="$(dirname "$REPORT")"
 mkdir -p "$REPORT_DIR"
 if [[ -L "$REPORT" ]] || ! (: >"$REPORT") 2>/dev/null; then
-    REPORT="/tmp/BLACKSTAR-hardware-test-${STAMP}.txt"
+    REPORT="$(mktemp "${TMPDIR:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.XXXXXX")"
 fi
-(: >"$REPORT")
 chmod 600 "$REPORT"
 exec > >(python3 "$REDACTOR" | tee "$REPORT") 2>&1
 
