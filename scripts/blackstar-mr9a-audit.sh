@@ -225,7 +225,7 @@ for drm_card in /sys/class/drm/card[0-9]*; do
     card_name="$(basename "$drm_card")"
     card_device="$(readlink -f "$drm_card/device" 2>/dev/null || true)"
     card_driver="$(readlink -f "$drm_card/device/driver" 2>/dev/null || true)"
-    printf '  %s | device: %s | driver: %s\n' "$card_name" "\${card_device:-unknown}" "\${card_driver##*/}"
+    printf '  %s | device: %s | driver: %s\n' "$card_name" "${card_device:-unknown}" "${card_driver##*/}"
 done
 if ((DRM_CARD_FOUND == 0)); then
     echo 'No DRM card nodes found under /sys/class/drm.'
@@ -256,9 +256,9 @@ if ((DRM_CONNECTOR_FOUND == 0)); then
 fi
 
 printf 'Session type: %s\nDesktop session: %s\nWayland display present: %s\nX11 display present: %s\n' \
-    "\${XDG_SESSION_TYPE:-unknown}" "\${XDG_CURRENT_DESKTOP:-\${DESKTOP_SESSION:-unknown}}" \
-    "$([[ -n "\${WAYLAND_DISPLAY:-}" ]] && echo yes || echo no)" \
-    "$([[ -n "\${DISPLAY:-}" ]] && echo yes || echo no)"
+    "${XDG_SESSION_TYPE:-unknown}" "${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-unknown}}" \
+    "$([[ -n "${WAYLAND_DISPLAY:-}" ]] && echo yes || echo no)" \
+    "$([[ -n "${DISPLAY:-}" ]] && echo yes || echo no)"
 echo 'Important: connector status and advertised modes do not prove that a display is physically usable or that the desktop compositor selected a hardware-accelerated path. EDID serial identifiers are intentionally omitted. No display mode, connector, compositor or graphics setting is changed.'
 
 section "GPU COMPUTE AND VIDEO ACCELERATION RUNTIMES"
@@ -360,7 +360,7 @@ echo 'Important: FFmpeg/GStreamer component presence is not a successful hardwar
 
 echo 'Relevant installed userspace components (package database only):'
 if command -v dpkg-query >/dev/null 2>&1; then
-    dpkg-query -W -f='  \${binary:Package} \${Version} \${db:Status-Status}\n' 'mesa-va-drivers*' 'mesa-vulkan-drivers*' 'mesa-opencl-icd*' 'libva2' 'libva-drm2' 'vainfo' 'ocl-icd-libopencl1' 'clinfo' 'rocm-*' 'rocminfo' 2>/dev/null | grep -v 'unknown ok not-installed' | head -n 60 || true
+    dpkg-query -W -f='  ${binary:Package} ${Version} ${db:Status-Status}\n' 'mesa-va-drivers*' 'mesa-vulkan-drivers*' 'mesa-opencl-icd*' 'libva2' 'libva-drm2' 'vainfo' 'ocl-icd-libopencl1' 'clinfo' 'rocm-*' 'rocminfo' 2>/dev/null | grep -v 'unknown ok not-installed' | head -n 60 || true
 else
     echo 'dpkg-query unavailable; installed package inventory skipped.'
 fi
@@ -819,7 +819,7 @@ for drm_device in /sys/class/drm/card[0-9]*; do
         attribute_path="$device_path/$attribute"
         [[ -r "$attribute_path" ]] || continue
         attribute_value="$(cat "$attribute_path" 2>/dev/null || true)"
-        printf '  %s: %s\n' "$attribute" "\${attribute_value:-unavailable}" | redact_sensitive
+        printf '  %s: %s\n' "$attribute" "${attribute_value:-unavailable}" | redact_sensitive
     done
     for dpm_file in pp_dpm_sclk pp_dpm_mclk pp_dpm_pcie; do
         [[ -r "$device_path/$dpm_file" ]] || continue
@@ -831,7 +831,7 @@ for drm_device in /sys/class/drm/card[0-9]*; do
         for sensor_file in "$hwmon_path"/temp[0-9]*_input "$hwmon_path"/fan[0-9]*_input "$hwmon_path"/power[0-9]*_average; do
             [[ -r "$sensor_file" ]] || continue
             sensor_value="$(cat "$sensor_file" 2>/dev/null || true)"
-            printf '  %s: %s\n' "$(basename "$sensor_file")" "\${sensor_value:-unavailable}"
+            printf '  %s: %s\n' "$(basename "$sensor_file")" "${sensor_value:-unavailable}"
         done
     done
 done
@@ -858,14 +858,14 @@ for pci_device in /sys/bus/pci/devices/*; do
         [[ -r "$counter_path" ]] || continue
         AER_FOUND=1
         counter_data="$(tr '\n' ';' < "$counter_path" 2>/dev/null | sed 's/;*$//' || true)"
-        printf '  %s | %s: %s\n' "$bdf" "$counter" "\${counter_data:-unavailable}" | redact_sensitive
+        printf '  %s | %s: %s\n' "$bdf" "$counter" "${counter_data:-unavailable}" | redact_sensitive
     done
     for counter in aer_rootport_total_err_cor aer_rootport_total_err_nonfatal aer_rootport_total_err_fatal; do
         counter_path="$pci_device/$counter"
         [[ -r "$counter_path" ]] || continue
         AER_FOUND=1
         counter_value="$(cat "$counter_path" 2>/dev/null || true)"
-        printf '  %s | %s: %s\n' "$bdf" "$counter" "\${counter_value:-unavailable}" | redact_sensitive
+        printf '  %s | %s: %s\n' "$bdf" "$counter" "${counter_value:-unavailable}" | redact_sensitive
     done
 done
 if ((AER_FOUND == 0)); then
