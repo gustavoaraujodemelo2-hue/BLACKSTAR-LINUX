@@ -46,8 +46,8 @@ build_script = Path("scripts/build-base-iso.sh").read_text()
 for apt_invariant in (
     "--security true",
     "--apt-secure true",
-    "--mirror-chroot-security \\"https://deb.debian.org/debian-security/\\"",
-    "--mirror-binary-security \\"https://deb.debian.org/debian-security/\\"",
+    '--mirror-chroot-security "https://deb.debian.org/debian-security/"',
+    '--mirror-binary-security "https://deb.debian.org/debian-security/"',
     'check-apt-security.py',
 ):
     if apt_invariant not in build_script:
