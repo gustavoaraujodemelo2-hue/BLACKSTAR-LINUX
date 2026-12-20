@@ -4,9 +4,10 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-for script in scripts/*.sh; do
+for script in scripts/*.sh scripts/tests/*.sh; do
     bash -n "$script"
 done
+python3 -m py_compile scripts/blackstar-redact.py
 
 python3 - <<'PY'
 from pathlib import Path
@@ -135,7 +136,7 @@ if "MOUNTPOINTS" in test_script:
     raise SystemExit("Relatório de hardware não deve expor caminhos de montagem.")
 
 for diagnostic in (
-    'VERSION="1.2"',
+    'VERSION="1.3"',
     'section "NVME TEMPERATURES"',
     '/sys/class/hwmon/hwmon*',
     'nvme smart-log',
