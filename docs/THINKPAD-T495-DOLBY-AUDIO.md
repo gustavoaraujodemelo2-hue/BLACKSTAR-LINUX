@@ -1,5 +1,8 @@
 # ThinkPad T495 — Dolby DAX3 audio compatibility
 
+> **Platform scope:** this is the audio-specific companion to [the full T495 platform compatibility plan](THINKPAD-T495-COMPATIBILITY.md). That document covers CPU, graphics, networking, input devices, power management, ports, firmware and physical validation. This file covers only Dolby/DAX3 audio.
+
+
 ## Status
 
 Research and integration design only. This document does not claim that Dolby processing is implemented, that the original Windows APO is reproduced bit-for-bit, or that audio has been validated on physical T495 hardware.
