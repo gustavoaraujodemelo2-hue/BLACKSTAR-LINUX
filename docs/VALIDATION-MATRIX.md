@@ -88,3 +88,14 @@ Nenhum dos três workflows declara permissões de escrita, `write-all`, acesso a
 - Os workflows `.github/workflows/iso-base.yml`, `.github/workflows/validate-pr.yml` e `.github/workflows/validate.yml` usam os hashes completos. O workflow de validação também rejeita futuras referências externas que não usem SHA hexadecimal de 40 caracteres; actions locais `./...` continuam permitidas.
 
 **Limites:** a revisão confirma pinning de referências, não audita integralmente o código interno das actions nem substitui a revisão de atualizações futuras dos hashes.
+
+
+## Integridade de artefatos e política de assinatura — 2026-12-20
+
+**Estado: Aprovado para mecanismo SHA-256 existente e política documental de assinatura.**
+
+- `scripts/build-base-iso.sh` gera `SHA256SUMS` para a ISO com SHA-256.
+- `.github/workflows/iso-base.yml` verifica `sha256sum --check SHA256SUMS` antes da inspeção da ISO e dos testes de boot.
+- `docs/RELEASE.md` agora define assinatura OpenPGP destacada de `SHA256SUMS` em `SHA256SUMS.asc`, validação do fingerprint por canal independente, proteção offline da chave privada, critérios de autorização e procedimento do consumidor.
+
+**Limites e portões ainda pendentes:** nenhuma chave foi criada/publicada e nenhum artefato foi assinado nesta alteração. A primeira release assinada depende de chave aprovada, fingerprint publicado independentemente, assinatura verificável e checksum conferido após download. O estado experimental atual não equivale a uma release assinada.
