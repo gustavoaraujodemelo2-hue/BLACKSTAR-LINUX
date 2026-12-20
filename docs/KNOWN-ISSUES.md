@@ -34,6 +34,12 @@ Este documento separa implementação existente de validação ainda não demons
 - Arquivo presente não prova que todos os binários, fontes, firmware, fontes tipográficas, temas, ícones ou assets estejam corretamente licenciados.
 - O inventário não é SBOM SPDX/CycloneDX completo, parecer jurídico nem autorização de distribuição.
 
+## Gate estático de rede e armazenamento — 2026-12-20
+
+Foi implementado `scripts/check-live-system.py` para inspecionar pacotes, executáveis, units systemd e entradas de `/etc/fstab` no rootfs extraído do SquashFS. O gate está integrado ao build e possui self-test sintético no validador geral. A execução no workflow ainda precisa ser confirmada.
+
+**Limite:** essa inspeção não inicia serviços, não solicita DHCP, não verifica conectividade, não detecta discos físicos e não monta filesystems. Os testes funcionais em VM/hardware permanecem pendentes.
+
 ## Como reportar um problema
 
 Inclua, quando possível:
