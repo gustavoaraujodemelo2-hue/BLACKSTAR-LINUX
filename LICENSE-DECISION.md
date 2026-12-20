@@ -27,3 +27,9 @@ Esta licença de copyright não concede, por si só, autorização para usar mar
 Use o identificador SPDX GPL-3.0-or-later. O arquivo [LICENSE](LICENSE) contém o texto integral e oficial da GNU GPL versão 3. A escolha “or later” permite optar pela versão 3 ou por uma versão posterior publicada pela Free Software Foundation, conforme os termos da licença.
 
 Antes de distribuir uma ISO, mantenha disponíveis os fontes correspondentes do material coberto pela GPL e preserve os avisos/licenças dos componentes de terceiros. Esta decisão não substitui uma auditoria de conformidade da imagem final.
+
+## Metadados automáticos do GitHub
+
+O campo `license` retornado pela API do GitHub atualmente identifica este repositório como `GPL-3.0`. Esse campo é uma detecção automática feita pelo Licensee a partir do conteúdo do arquivo raiz `LICENSE`; a API não considera a licença citada no README ou em outros documentos. Por isso, o resultado automático não expressa a escolha de versão feita pelo projeto. A declaração normativa deste repositório para os materiais originais abrangidos continua sendo `GPL-3.0-or-later`, conforme esta decisão e o README. Consulte a [documentação da API de licenças do GitHub](https://docs.github.com/en/rest/licenses/licenses) e a [definição SPDX de GPL-3.0-or-later](https://spdx.org/licenses/GPL-3.0-or-later.html).
+
+A detecção automática não substitui a atribuição de direitos autorais nem comprova que todos os arquivos podem ser licenciados pelo projeto. O estado da revisão de autoria, proveniência e avisos por arquivo está documentado em [Auditoria de copyright e licenciamento](docs/COPYRIGHT-AND-LICENSE-AUDIT.md). Nenhum titular ou autorização deve ser presumido a partir do nome da conta GitHub, do proprietário do repositório ou de metadados de commit.
