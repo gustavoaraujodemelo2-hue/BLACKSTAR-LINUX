@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.12\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.13\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -233,7 +233,25 @@ if command -v vainfo >/dev/null 2>&1; then
         [[ -e "$render_node" ]] || continue
         VA_NODE_FOUND=1
         echo "  Device: $render_node"
-        timeout 15 vainfo --display drm --device "$render_node" 2>&1 | grep -Ei 'Driver version|VA-API version|VAProfile|VAEntrypoint|error|failed|permission|denied' | head -n 45 | redact_sensitive || true
+        VAINFO_OUTPUT="$(timeout 15 vainfo --display drm --device "$render_node" 2>&1 || true)"
+        printf '%s\n' "$VAINFO_OUTPUT" | grep -Ei 'Driver version|VA-API version|VAProfile|VAEntrypoint|error|failed|permission|denied' | head -n 45 | redact_sensitive || true
+        echo '  Codec profile classification (VA-API advertised entrypoints only):'
+        printf '%s\n' "$VAINFO_OUTPUT" | awk '
+            /VAProfile/ { profile=$1; sub(/:$/, "", profile) }
+            /VAEntrypoint/ {
+                entry=$1
+                codec="other"
+                if (profile ~ /H264/) codec="H.264"
+                else if (profile ~ /HEVC/) codec="HEVC"
+                else if (profile ~ /VP9/) codec="VP9"
+                else if (profile ~ /AV1/) codec="AV1"
+                else if (profile ~ /MPEG2/) codec="MPEG-2"
+                else if (profile ~ /VC1/) codec="VC-1"
+                else if (profile ~ /JPEG/) codec="JPEG"
+                if (entry == "VAEntrypointVLD") printf "    decode | %s | %s\\n", codec, profile
+                else if (entry ~ /^VAEntrypointEnc/) printf "    encode | %s | %s\\n", codec, profile
+            }
+        ' | head -n 40
     done
     if ((VA_NODE_FOUND == 0)); then
         echo '  vainfo exists, but no render node is available to query.'
