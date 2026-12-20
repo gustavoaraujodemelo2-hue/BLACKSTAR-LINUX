@@ -18,14 +18,14 @@ A report is written to the user's home directory. A custom destination is accept
 
 The report includes:
 - DMI board and BIOS identity, with an explicit warning when revision 1.2 is not confirmed;
-- CPU model, cpufreq driver/governor, exposed idle states and current kernel command line;
+- CPU model, cpufreq driver/governor, exposed idle states, per-core frequency snapshots, thermal-throttle counters and current kernel command line;
 - PCI chipset, graphics and NVMe controller inventory;
-- hwmon chip names, device paths and bound drivers, including NCT-family hints;
+- hwmon chip names, device paths and bound drivers, including NCT-family hints, exposed temperatures and fan RPM readings;
 - ACPI table availability, IOMMU group count and matching kernel journal messages;
 - PCIe topology tree, upstream bridge link capability/status, endpoint link capability/status and sysfs ancestry for graphics and NVMe devices;
 - SMBIOS DIMM information and EDAC counters when exposed. Detailed `dmidecode` memory data is collected only when the audit is run as root; the KDE launcher runs unprivileged by default. To include it, use `sudo blackstar-mr9a-audit /tmp/mr9a-audit.txt`, then transfer ownership with `sudo chown "$USER":"$(id -gn)" /tmp/mr9a-audit.txt` so your normal account can read it. The report is created with mode `0600`.
 
-The audit is read-only. It does not run `sensors-detect`, force `nct6775`/ `it87`, or write to Super I/O registers. An hwmon name such as `nct6779` is not enough to identify the exact Nuvoton silicon revision. Sensor voltage values on inexpensive boards can be mis-scaled or unconnected; they must not be used as calibrated electrical measurements without independent verification.
+The audit is read-only. It does not run `sensors-detect`, force `nct6775`/ `it87`, or write to Super I/O registers. An hwmon name such as `nct6779` is not enough to identify the exact Nuvoton silicon revision. Sensor voltage values on inexpensive boards can be mis-scaled or unconnected; they must not be used as calibrated electrical measurements without independent verification. Fan RPM and temperature inputs are only reported when the kernel exposes them; the report does not verify physical fan response or sensor calibration.
 
 ## NCT5532D / NCT6775-family notes
 
@@ -50,10 +50,10 @@ CI can validate shell syntax, formatting, package inclusion and ISO contents. QE
 On the physical MR9A PRO V1.2, review the report and then separately test:
 1. cold boot and warm reboot;
 2. memory stability using a bootable memory test and a separate in-OS test;
-3. CPU idle/load frequency, temperature and throttling;
+3. CPU idle/load frequency, temperature and throttling (the audit's frequency values are snapshots, not a sustained benchmark);
 4. fan RPM and physical fan stop/restart behavior;
 5. RX 6600 PCIe link, AMDGPU, OpenGL and Vulkan;
-6. NVMe link, SMART and composite temperature;
+6. NVMe link, SMART and composite temperature (SMART details appear only if `nvme-cli` or `smartmontools` is installed);
 7. suspend/resume and extended stability.
 
 Do not mark the board profile hardware-validated until these tests have recorded results on the exact board, BIOS, CPU, DIMM population and GPU configuration.
