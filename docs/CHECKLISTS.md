@@ -43,7 +43,6 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [ ] Avaliar X11 para compatibilidade.
 - [ ] Selecionar e integrar o instalador após validar as sessões Wayland/X11.
 - [ ] Validar rede, áudio e serviços.
-- [ ] Selecionar instalador.
 - [ ] Instalar em disco virtual descartável.
 - [ ] Validar boot instalado, atualização e recuperação.
 
