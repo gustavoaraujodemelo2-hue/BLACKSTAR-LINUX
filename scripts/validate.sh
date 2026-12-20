@@ -128,7 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
-    'Version: 1.7',
+    'Version: 1.8',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
@@ -254,6 +254,15 @@ for diagnostic in (
     "Wireless radio block state",
     "Network/firmware-related kernel messages from this boot",
     "does not display IP addresses, MAC addresses, routes, DNS configuration, SSIDs",
+    "SATA, AHCI AND BLOCK STORAGE HEALTH",
+    "SATA/AHCI/RAID storage controllers and bound drivers",
+    "lsblk -dnpo NAME,TYPE,TRAN,MODEL,SIZE",
+    "/sys/class/scsi_host/host",
+    "/sys/class/ata_link/link",
+    "sata_spd_limit",
+    "UDMA_CRC_Error_Count",
+    "Storage-related kernel messages from this boot",
+    "does not run self-tests, benchmarks, writes, TRIM",
 
 
 
