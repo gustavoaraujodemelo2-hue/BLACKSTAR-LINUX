@@ -128,7 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
-    'Version: 1.3',
+    'Version: 1.4',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
@@ -216,6 +216,17 @@ for diagnostic in (
     "NUMA memory-node topology",
     "does not read raw SPD EEPROM data",
     "confirmed physical channel count",
+    "ACPI SUSPEND, WAKEUP AND POWER POLICY",
+    "/sys/power/state",
+    "/sys/power/mem_sleep",
+    "/sys/power/disk",
+    "platform_profile_choices",
+    "energy_performance_preference",
+    "Wakeup-capable devices and current wakeup policy",
+    "PM: suspend",
+    "suspend-resume messages from current boot",
+    "does not trigger suspend, hibernate",
+
 
 
 ):
