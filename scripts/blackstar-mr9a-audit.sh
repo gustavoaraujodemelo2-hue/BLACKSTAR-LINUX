@@ -70,7 +70,7 @@ else
     echo "No IOMMU groups exposed by the running kernel."
 fi
 if command -v journalctl >/dev/null 2>&1; then
-    journalctl -k -b --no-pager 2>/dev/null | \
+    journalctl -k -b --no-pager 2>/dev/null |
         grep -Ei 'AER:|IOMMU|DMAR|EDAC|MCE|hardware error|uncorrected' | tail -n 120 || true
 fi
 
