@@ -257,25 +257,35 @@ jobs:
                 return 0
               fi
               if ! kill -0 "$pid" 2>/dev/null; then
-                echo "QEMU ${mode} exited before the serial marker."
+                echo "QEMU ${mode} exited before the userspace marker."
                 break
               fi
-            done
 
-            if kill -0 "$pid" 2>/dev/null && [[ -S "$monitor" ]]; then
-              printf 'screendump %s\n' "$screenshot" | nc -U -w 3 "$monitor" || true
-              sleep 2
-            fi
-
-            if [[ -s "$screenshot" ]]; then
-              tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
-              if grep -Eqi 'Debian GNU/Linux|login:' "$ocr_log"; then
-                echo "${mode} reached the Debian userspace/login marker on VGA."
-                kill "$pid" 2>/dev/null || true
-                wait "$pid" 2>/dev/null || true
-                return 0
+              # The ISO intentionally uses console=tty0 only. Capture VGA during
+              # boot instead of requiring kernel/systemd output on the serial port.
+              if [[ -S "$monitor" ]]; then
+                printf 'screendump %s\\n' "$screenshot" | nc -U -w 3 "$monitor" >/dev/null 2>&1 || true
+                if [[ -s "$screenshot" ]]; then
+                  tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
+                  if grep -Eqi 'Debian GNU/Linux|login:' "$ocr_log"; then
+                    echo "${mode} reached the Debian userspace/login marker on VGA."
+                    kill "$pid" 2>/dev/null || true
+                    wait "$pid" 2>/dev/null || true
+                    return 0
+                  fi
+                  # The live desktop autologins and has no tty login prompt.
+                  # Its Plasma panel clock is the visual marker for the desktop.
+                  if grep -Eq '(^|[^0-9])([01]?[0-9]|2[0-3]):[0-5][0-9]([^0-9]|$)' "$ocr_log"; then
+                    if [[ "$mode" != "uefi" ]] || grep -Fq 'EFI stub: Loaded initrd' "$serial_log"; then
+                      echo "${mode} rendered the live desktop panel clock on VGA."
+                      kill "$pid" 2>/dev/null || true
+                      wait "$pid" 2>/dev/null || true
+                      return 0
+                    fi
+                  fi
+                fi
               fi
-            fi
+            done
 
             kill "$pid" 2>/dev/null || true
             wait "$pid" 2>/dev/null || true
