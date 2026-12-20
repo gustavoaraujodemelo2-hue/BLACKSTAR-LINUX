@@ -189,6 +189,19 @@ subprocess.run(["bash", "-c", report_safety_test], check=True)
 if 'exec 3>>"$REPORT"' in mr9a_script:
     raise SystemExit("Fallback MR9A reabre o caminho do relatório e permite condição de corrida.")
 
+
+for diagnostic in (
+    "Current per-core frequency (sysfs, when exposed)",
+    "Thermal-throttle counters",
+    "Sensor readings (including fan RPM when exposed",
+    "hwmon temperature and fan inputs exposed by sysfs",
+    "NVMe HEALTH AND SMART",
+    "nvme smart-log",
+    "dmidecode reads SMBIOS Type 17 records; it does not read raw SPD EEPROM data.",
+):
+    if diagnostic not in mr9a_script:
+        raise SystemExit(f"Diagnóstico MR9A ausente ou incompleto: {diagnostic}")
+
 mr9a_desktop = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
 if "Exec=konsole -e /usr/local/bin/blackstar-mr9a-audit" not in mr9a_desktop:
     raise SystemExit("Launcher gráfico da auditoria MR9A inválido.")
