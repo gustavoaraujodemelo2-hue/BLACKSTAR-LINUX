@@ -112,3 +112,15 @@ Nenhum dos três workflows declara permissões de escrita, `write-all`, acesso a
 - Criado `docs/LICENSING-AND-TRADEMARKS.md` com escopo, limites, obrigações e portões explícitos antes de distribuição pública. README e RELEASE apontam para essa política.
 
 **Limites:** esta revisão não é parecer jurídico, não seleciona a licença do código próprio, não verifica disponibilidade/registro da marca BLACKSTAR LINUX e não comprova a conformidade de todos os pacotes da ISO final. Esses itens permanecem bloqueadores de distribuição pública.
+
+
+## Inventário de pacotes e arquivos copyright da ISO — 2026-12-20
+
+**Estado: mecanismo implementado; execução sobre uma ISO real ainda pendente.**
+
+- `scripts/generate-license-inventory.py` lê o banco `var/lib/dpkg/status` extraído do SquashFS e inclui todos os pacotes com estado `install ok installed`, abrangendo dependências transitivas presentes na imagem.
+- Para cada pacote, registra versão, arquitetura, pacote-fonte quando informado, presença do caminho convencional `/usr/share/doc/<pacote>/copyright`, indicação de symlink e SHA-256 do arquivo quando é um arquivo regular.
+- Produz JSON, CSV e resumo textual em `build-output/license-inventory/`; o workflow de ISO anexa esse diretório ao artefato e executa o gerador no filesystem final extraído.
+- `scripts/validate.sh` exercita o parser com pacotes instalados e não instalados, incluindo casos com e sem arquivo copyright.
+
+**Limites:** ausência do caminho convencional é reportada, não tratada automaticamente como violação; presença do arquivo não prova conformidade. Licenças podem estar em layouts compartilhados, metadados upstream podem não cobrir todos os assets e o inventário não substitui revisão dos textos, firmware, fontes, temas, ícones, marcas e obrigações de redistribuição. Como ainda não há evidência de build ISO bem-sucedido nesta revisão, nenhum resultado de cobertura real foi aprovado e a liberação de distribuição permanece bloqueada.
