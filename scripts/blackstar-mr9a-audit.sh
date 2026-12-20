@@ -360,7 +360,7 @@ fi
 echo 'CPU frequency policy limits and energy preferences (read-only):'
 for policy in /sys/devices/system/cpu/cpufreq/policy*; do
     [[ -d "$policy" ]] || continue
-    printf '  %s: driver=%s governor=%s min_kHz=%s max_kHz=%s\\n' \
+    printf '  %s: driver=%s governor=%s min_kHz=%s max_kHz=%s\n' \
         "$(basename "$policy")" \
         "$(cat "$policy/scaling_driver" 2>/dev/null || echo unavailable)" \
         "$(cat "$policy/scaling_governor" 2>/dev/null || echo unavailable)" \
@@ -368,7 +368,7 @@ for policy in /sys/devices/system/cpu/cpufreq/policy*; do
         "$(cat "$policy/scaling_max_freq" 2>/dev/null || echo unavailable)"
     for attribute in energy_performance_preference energy_performance_available_preferences; do
         if [[ -r "$policy/$attribute" ]]; then
-            printf '    %s: %s\\n' "$attribute" "$(cat "$policy/$attribute" 2>/dev/null || echo unavailable)"
+            printf '    %s: %s\n' "$attribute" "$(cat "$policy/$attribute" 2>/dev/null || echo unavailable)"
         fi
     done
 done
@@ -378,7 +378,7 @@ while IFS= read -r wakeup; do
     [[ -r "$wakeup" ]] || continue
     WAKEUP_FOUND=1
     device_dir="${wakeup%/power/wakeup}"
-    printf '  %s: %s\\n' "${device_dir##*/}" "$(cat "$wakeup" 2>/dev/null || echo unavailable)"
+    printf '  %s: %s\n' "${device_dir##*/}" "$(cat "$wakeup" 2>/dev/null || echo unavailable)"
 done < <(find /sys/devices -path '*/power/wakeup' -type f 2>/dev/null | sort)
 if ((WAKEUP_FOUND == 0)); then
     echo '  No per-device wakeup attributes exposed.'
@@ -392,7 +392,7 @@ for supply in /sys/class/power_supply/*; do
             printf '%s=%s ' "$attribute" "$(cat "$supply/$attribute" 2>/dev/null || echo unavailable)"
         fi
     done
-    printf '\\n'
+    printf '\n'
 done
 echo 'ACPI/PM suspend-resume messages from current boot (up to 80 lines):'
 if command -v journalctl >/dev/null 2>&1; then
