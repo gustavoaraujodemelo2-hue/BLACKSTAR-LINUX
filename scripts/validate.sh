@@ -89,8 +89,11 @@ dolby_detect = Path("scripts/blackstar-t495-dolby-detect.sh").read_text()
 for requirement in (
     'EXPECTED_CODEC="0x10ec0257"',
     'EXPECTED_SUBSYSTEM="0x17aa5125"',
+    'DMI_ROOT="${BLACKSTAR_DMI_ROOT:-/sys/class/dmi/id}"',
+    'ASOUND_ROOT="${BLACKSTAR_ASOUND_ROOT:-/proc/asound}"',
+    'ThinkPad T495',
     '/proc/asound/card*/codec#*',
-    'STATUS: eligible hardware identity only; Dolby processing remains disabled.',
+    'STATUS: hardware identity confirmed; Dolby processing remains disabled.',
     'STATUS: no Dolby profile will be selected or activated.',
 ):
     if requirement not in dolby_detect:
