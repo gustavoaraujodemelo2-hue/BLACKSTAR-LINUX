@@ -21,7 +21,7 @@ The report includes:
 - CPU model, cpufreq driver/governor, exposed idle states, per-core frequency snapshots, thermal-throttle counters and current kernel command line;
 - PCI chipset, graphics and NVMe controller inventory;
 - GPU PCI driver binding, AMDGPU VRAM/GTT sysfs counters when exposed, OpenGL renderer/direct-rendering summary and Vulkan device/driver summary when the tools are available;
-- PCI Resizable BAR capability and current BAR region sizes reported by `lspci`, separately from GPU driver/runtime availability.
+- PCI Resizable BAR capability and current BAR region sizes reported by `lspci`, separately from GPU driver/runtime availability;
 - hwmon chip names, device paths and bound drivers, including NCT-family hints, exposed temperatures and fan RPM readings;
 - ACPI table availability, IOMMU group count and matching kernel journal messages;
 - PCIe topology tree, upstream bridge link capability/status, endpoint link capability/status and sysfs ancestry for graphics and NVMe devices;
