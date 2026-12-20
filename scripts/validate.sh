@@ -108,9 +108,9 @@ if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
     raise SystemExit("Launcher gráfico do teste automático inválido.")
 test_script = Path("scripts/blackstar-test.sh").read_text()
 for privacy_guard in (
-    'printf \'Report file: %s\\\\n\' "$(basename "$REPORT")"',
+    'printf \'Report file: %s\\n\' "$(basename "$REPORT")"',
     'lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE',
-    r's/[0-9]{1,3}(\\\\.[0-9]{1,3}){3}/[IP-REDACTED]/g',
+    r's/[0-9]{1,3}(\\.[0-9]{1,3}){3}/[IP-REDACTED]/g',
     r's#/home/[^/[:space:]]+#/home/[USER]#g',
 ):
     if privacy_guard not in test_script:
