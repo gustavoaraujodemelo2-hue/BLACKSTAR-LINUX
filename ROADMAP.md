@@ -99,13 +99,27 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Gerar checksums, assinatura e notas.
 - [ ] Publicar release e problemas conhecidos.
 
-## 14 — Áudio específico de notebooks
-- [ ] Validar conversão DAX3 do ThinkPad T495 (ALC257, subsistema 17AA:5125).
+## 14 — Plataforma Lenovo ThinkPad T495
+
+- [ ] Confirmar SKU exato do Ryzen 7 PRO e inventário PCI/USB/ACPI do T495.
+- [ ] Validar boot UEFI, instalação, armazenamento e sessão KDE no hardware físico.
+- [ ] Validar AMDGPU/Vega, firmware, Mesa, Vulkan, aceleração de vídeo e brilho.
+- [ ] Identificar e validar a variante Wi-Fi/Bluetooth e Ethernet.
+- [ ] Validar teclado, teclas Fn, TrackPoint, touchpad, webcam, microfone e leitor biométrico quando presente.
+- [ ] Validar USB-A/USB-C, carregamento USB-C, HDMI/DisplayPort e leitor SD quando presente.
+- [ ] Validar bateria, consumo, frequência da CPU, térmicas, ventoinha e suspensão/retomada.
+- [ ] Produzir relatório sanitizado de hardware e evidências de testes físicos.
+- [ ] Implementar somente ajustes ThinkPad opt-in, reversíveis e justificados por medições.
+- [ ] Manter o perfil T495 independente do perfil Machinist MR9A PRO/X99.
+- [ ] Não declarar suporte completo antes de concluir a matriz física em docs/THINKPAD-T495-COMPATIBILITY.md.
+
+## 15 — Áudio específico de notebooks
+- [ ] Validar conversão DAX3 do ThinkPad T495 (ALC257, subsistema 17AA:5125); plano completo em docs/THINKPAD-T495-DOLBY-AUDIO.md.
 - [ ] Comparar conversores e validar os nove perfis declarados no XML local.
 - [ ] Implementar ativação opt-in e reversível para alto-falantes internos.
 - [ ] Validar clipping, latência, CPU, saídas externas e suspensão em T495 físico.
 
-## 15 — Manutenção
+## 16 — Manutenção
 - [ ] Acompanhar atualizações Debian, kernel, Mesa e firmware.
 - [ ] Reexecutar testes.
 - [ ] Corrigir vulnerabilidades e bugs.
