@@ -128,7 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
-    'Version: 1.15',
+    'Version: 1.16',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
@@ -272,6 +272,12 @@ for diagnostic in (
     "No fsck, repair, mount change, or write operation is performed.",
     "PCIe AER, DPC AND LINK ERROR HEALTH",
     "AMDGPU RUNTIME TELEMETRY AND POWER STATES",
+    "AMDGPU KERNEL MODULE AND FIRMWARE PROVENANCE",
+    "/sys/module/amdgpu",
+    "AMDGPU module metadata from modinfo",
+    "Firmware loading and AMDGPU initialization messages",
+    "Installed AMD graphics firmware package state",
+    "No module reload, firmware update, package installation or GPU reset",
     "GPU COMPUTE AND VIDEO ACCELERATION RUNTIMES",
     "DRM/KMS DISPLAY CONNECTORS AND SESSION",
     "/sys/class/drm/card",
