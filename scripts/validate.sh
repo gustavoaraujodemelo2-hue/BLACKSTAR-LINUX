@@ -85,6 +85,17 @@ try:
 finally:
     tmp.cleanup()
 
+tmp, root = apt_fixture(valid_source)
+try:
+    (root / "etc/apt/sources.list.d/unsafe.list").write_text(
+        "deb [trusted=yes] https://deb.debian.org/debian-security trixie-security main\\n"
+    )
+    result = checker_passes(root)
+    if result.returncode == 0:
+        raise SystemExit("APT checker accepted trusted=yes in a bracketed source option.")
+finally:
+    tmp.cleanup()
+
 for bad_source, bad_conf, has_key in (
     (valid_source.replace("Suites: trixie-security", "Suites: trixie"), "", True),
     (valid_source + "Trusted: yes\\n", "", True),
