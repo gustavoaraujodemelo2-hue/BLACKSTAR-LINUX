@@ -12,9 +12,12 @@ less
 bash-completion
 python3-minimal
 firmware-amd-graphics
+firmware-iwlwifi
+firmware-realtek
 libgl1-mesa-dri
 mesa-vulkan-drivers
 intel-microcode
+amd64-microcode
 zram-tools
 power-profiles-daemon
 pciutils
