@@ -17,7 +17,7 @@ Um item só passa com evidência anexada ou identificada (log, resultado de test
 | Sessão Plasma | Abrir e usar sessão Wayland | VM e hardware | Screenshot, journal e checklist funcional | Pendente |
 | Sessão X11 | Avaliar sessão X11 | VM e hardware | Screenshot e checklist funcional | Pendente |
 | Boot BIOS | Iniciar live ISO | VM BIOS, se suportado | Log e resultado visual | Pendente |
-| Rede | DHCP e conectividade | VM e hardware | Relatório | Pendente |
+| Rede/armazenamento — gate estático | Pacotes dpkg, binários, units systemd e fstab no rootfs SquashFS | Build GitHub Actions | Log do `check-live-system.py` e self-test positivo/negativo | Pendente até execução do workflow |\n| Rede | DHCP e conectividade | VM e hardware | Relatório | Pendente |
 | Armazenamento | Detectar discos e montar filesystem | VM | Relatório | Pendente |
 | Instalação | Instalar em disco virtual descartável | VM UEFI/BIOS | Relatório de instalação | Pendente |
 | GPU AMD | AMDGPU e aceleração | RX 6600 física | lspci, dmesg, glxinfo, vulkaninfo | Pendente |
@@ -136,3 +136,4 @@ Nenhum dos três workflows declara permissões de escrita, `write-all`, acesso a
 - A checklist de publicação de notas/limitações foi concluída somente no escopo documental.
 
 **Limites:** esta entrega não fecha os portões de build, APT, boot gráfico, hardware físico, licenças, instalador, assinatura ou release. O documento de limitações deve ser atualizado quando evidências vinculadas a commits futuros resolverem ou alterarem qualquer item.
+\n\n## Gate estático de rede e armazenamento — 2026-12-20\n\nFoi adicionado `scripts/check-live-system.py`, executado sobre uma extração do filesystem SquashFS durante o build. O gate exige pacotes `live-boot`, `live-config`, `systemd-sysv`, `network-manager`, `udev` e `util-linux`; verifica executáveis do NetworkManager, udev e util-linux; confirma units systemd para NetworkManager/udev; e rejeita entradas de `/etc/fstab` que fixem discos removíveis por nomes instáveis `/dev/sdX`. O `scripts/validate.sh` inclui self-test sintético com cenário válido e falhas negativas.\n\n**Estado:** implementação integrada ao build e à validação; aprovação do gate depende da execução do workflow no commit correspondente. Este teste não inicia serviços, não solicita DHCP, não verifica conectividade, não detecta discos físicos nem monta filesystems. Os testes funcionais em VM/hardware permanecem pendentes.\n
