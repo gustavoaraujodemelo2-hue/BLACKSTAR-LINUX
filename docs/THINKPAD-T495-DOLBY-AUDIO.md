@@ -44,7 +44,7 @@ References:
 
 CLI behavior verified from the pinned source:
 - `--list` lists endpoints and profiles.
-- `--profile music` selects the XML's declared default for this T495 tuning.
+- `--profile music` explicitly selects the `music` profile. Upstream issue #46's package declared it as the default; the local archive's `<default_profile>` must be verified from its own dry-run.
 - `--dry-run` computes and reports the preset without writing files.
 - `--skip-ee-check` skips the post-run EasyEffects environment check, useful when generating on a machine without EasyEffects installed.
 - `--output-dir` and `--irs-dir` redirect generated files; never rely on the default user EasyEffects folders for this experiment.
@@ -192,7 +192,7 @@ The exact HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml was parsed fr
 The nine profiles are dynamic, movie, music, game, voice, personalize_user1, personalize_user2, personalize_user3 and off. The global constants include 20 frequency bands for the IEQ curves (balanced, detailed, warm) and separate 20-element arrays for graphic-EQ values. These are not the same control as the 10-band EQ shown in the Windows UI.
 
 Profile flags observed in the XML:
-- music: the XML's declared default profile; IEQ enabled with the ieq_balanced curve; regulator enabled; graphic EQ and bass enhancer disabled. The volume-leveler enable flag is marked for reinspection against the original local XML because earlier notes disagree; do not infer this stage from the profile name or Windows UI.
+- music: IEQ enabled with the ieq_balanced curve; regulator enabled; graphic EQ and bass enhancer disabled. The volume-leveler enable flag is marked for reinspection against the original local XML because earlier notes disagree; do not infer this stage from the profile name or Windows UI. The local XML's `<default_profile>` value has not been reverified here.
 - voice: dialog enhancer enabled; IEQ and volume-leveler disabled; regulator enabled.
 - game: IEQ and volume-leveler disabled; regulator enabled; surround decoder enabled.
 - off: IEQ, dialog enhancer and volume-leveler disabled; audio optimizer disabled.
