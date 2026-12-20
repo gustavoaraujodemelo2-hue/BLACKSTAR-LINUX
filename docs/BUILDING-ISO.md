@@ -14,7 +14,7 @@ A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pac
 O workflow também verifica no manifesto dpkg do SquashFS a presença de `task-kde-desktop`, `sddm`, `plasma-workspace`, `plasma-desktop`, firmware AMD/rede e os comandos de auditoria incluídos.
 
 ## Diagnóstico de rede e APT
-O workflow registra a configuração DNS do runner e do chroot, tenta resolver os hosts Debian e executa uma sondagem HTTPS. A atualização APT usa tentativas adicionais, timeout explícito e IPv4 forçado para reduzir falhas transitórias de conectividade. As opções estritas são aplicadas também às chamadas internas do `live-build` por `--apt-options`; as atualizações internas do `live-build` falham diante de índices incompletos. Em caso de falha, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
+O workflow registra a configuração DNS do runner e do chroot, tenta resolver os hosts Debian e executa sondagens HTTPS independentes para `deb.debian.org` e `security.debian.org`. O arquivo principal usa `https://deb.debian.org/debian/`; `trixie-security` usa `https://security.debian.org/debian-security/`, seguindo a configuração recomendada nas Release Notes do Debian 13. A atualização APT usa tentativas adicionais, timeout explícito e IPv4 forçado para reduzir falhas transitórias de conectividade. As opções estritas são aplicadas também às chamadas internas do `live-build` por `--apt-options`; as atualizações internas do `live-build` falham diante de índices incompletos. Em caso de falha, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
 
 Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite a verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
 
@@ -22,7 +22,7 @@ Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve consider
 Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmware AMD, Mesa/RADV e KDE Plasma com SDDM, Wayland e Xorg.
 
 ## Segurança
-O repositório de segurança Debian permanece habilitado por `--security true`, com verificação de assinaturas APT. O script confere a configuração gerada e procura `trixie-security` tanto no chroot quanto nas fontes APT extraídas do filesystem live. Se a suite estiver ausente, o build falha e nenhum artefato ISO é publicado. A validação real depende do resultado do workflow. A existência de um checksum não prova que a imagem seja segura nem inicializável.
+O repositório de segurança Debian permanece habilitado por `--security true`, com verificação de assinaturas APT. O script confere a configuração gerada e exige tanto `trixie-security` quanto o hostname `security.debian.org/debian-security` no chroot e nas fontes APT extraídas do filesystem live. Se a suite estiver ausente, o build falha e nenhum artefato ISO é publicado. A validação real depende do resultado do workflow. A existência de um checksum não prova que a imagem seja segura nem inicializável.
 
 ## Perfis e auditoria de hardware
 Consulte `docs/HARDWARE-OPTIMIZATION.md` para auditar CPU/GPU/RAM e executar os perfis Universal ou Performance. O perfil Performance é opt-in e não força overclock, undervolt ou parâmetros de kernel. Os benchmarks precisam ser executados no hardware de referência; runners GitHub não representam o Xeon/RX 6600.
