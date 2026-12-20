@@ -20,6 +20,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "scripts/check-live-system.py"
       - "scripts/build-base-iso.sh"
       - "scripts/check-apt-security.py"
       - "scripts/generate-license-inventory.py"
