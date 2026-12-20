@@ -6,7 +6,7 @@ import sys
 
 INSECURE_SOURCE = re.compile(
     r"(?:^|[^A-Za-z0-9_-])(?:trusted|allow-insecure|allow-weak|allow-downgrade-to-insecure)"
-    r"\\s*=\\s*(?:yes|true|1)(?:$|[^A-Za-z0-9_-])",
+    r"\s*=\s*(?:yes|true|1)(?:$|[^A-Za-z0-9_-])",
     re.IGNORECASE,
 )
 INSECURE_DEB822 = re.compile(
