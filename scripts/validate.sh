@@ -52,7 +52,8 @@ if missing_desktop:
 
 base = packages("build/packages/base-live.list.chroot")
 expected_hardware = {
-    "intel-microcode", "zram-tools", "power-profiles-daemon", "python3-minimal",
+    "intel-microcode", "amd64-microcode", "firmware-iwlwifi", "firmware-realtek",
+    "zram-tools", "power-profiles-daemon", "python3-minimal",
     "alsa-utils", "pulseaudio-utils", "usbutils", "iputils-ping",
     "pciutils", "dmidecode", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
     "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers",
@@ -98,9 +99,13 @@ if 'install -m 0644 "$ROOT/scripts/blackstar-redact.py" config/includes.chroot/u
     raise SystemExit("Redator de privacidade não está integrado ao filesystem da ISO.")
 if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/usr/local/bin/blackstar-mr9a-audit' not in build_script:
     raise SystemExit("Auditoria MR9A não está integrada ao filesystem da ISO.")
+if 'install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit' not in build_script:
+    raise SystemExit("Auditoria geral de hardware não está integrada ao filesystem da ISO.")
 workflow = Path(".github/workflows/iso-base.yml").read_text()
 if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
     raise SystemExit("Workflow da ISO não acompanha/verifica a auditoria MR9A.")
+if "usr/local/bin/blackstar-hw-audit" not in workflow:
+    raise SystemExit("Workflow da ISO não verifica a auditoria geral de hardware.")
 
 mr9a_launcher = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
 if "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" not in mr9a_launcher:
@@ -118,8 +123,8 @@ for diagnostic_script in (
     "scripts/blackstar-hw-audit.sh",
 ):
     diagnostic_text = Path(diagnostic_script).read_text()
-    if "umask 077" not in diagnostic_text or "chmod 600" not in diagnostic_text:
-        raise SystemExit(f"Permissões restritivas ausentes: {diagnostic_script}")
+    if "umask 077" not in diagnostic_text or "set -o noclobber" not in diagnostic_text or "REPORT_FD" not in diagnostic_text:
+        raise SystemExit(f"Criação exclusiva e permissões restritivas ausentes: {diagnostic_script}")
     if "blackstar-redact.py" not in diagnostic_text:
         raise SystemExit(f"Redator de privacidade não integrado: {diagnostic_script}")
 for forbidden in ("MOUNTPOINTS", "/proc/cmdline"):
@@ -155,6 +160,10 @@ for diagnostic in (
         raise SystemExit(f"Diagnóstico automático ausente ou incompleto: {diagnostic}")
 
 build_script = Path("scripts/build-base-iso.sh").read_text()
+if '--apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30"' not in build_script:
+    raise SystemExit("Política APT estrita não está aplicada às chamadas internas do live-build.")
+if "apt-get -o APT::Update::Error-Mode=any" not in build_script:
+    raise SystemExit("Atualização APT final estrita ausente.")
 if "https://deb.debian.org/debian-security/" not in build_script:
     raise SystemExit("Mirror de segurança deve usar HTTPS.")
 if "blackstar-amd.list.chroot" not in build_script:
@@ -178,7 +187,7 @@ for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-b
         if "uses:" in line and "@" in line and not __import__("re").search(r"@[0-9a-f]{40}$", line.strip()):
             raise SystemExit(f"Action não fixada por SHA completo em {workflow_path}: {line.strip()}")
 
-print("Validação estrutural, privacidade, mirrors HTTPS, Actions fixadas, AMD, KDE, auditoria MR9A e suíte automática aprovadas.")
+print("Validação estrutural, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE e auditorias aprovadas.")
 PY
 
 bash scripts/tests/test-privacy-redaction.sh
