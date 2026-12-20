@@ -137,3 +137,33 @@ Decision: use as a validation-method reference, not as a source of T495 presets.
 Proceed with a documentation-first, opt-in T495 audio prototype. The first experiment is the upstream speaker-tuning-to-easyeffects converter against the exact Lenovo XML. No Dolby package, proprietary asset, audio filter or default audio-routing change is added to the ISO at this stage.
 
 This feature is separate from the Machinist MR9A PRO audit PR. It must not alter or merge that PR.
+
+
+## Inspection of the user-supplied archive
+
+The supplied ZIP contains five XML files. All five are well-formed XML documents. The exact device XML has root element device_data and nine profile entries with these type values:
+
+- dynamic
+- movie
+- music
+- game
+- voice
+- personalize_user1
+- personalize_user2
+- personalize_user3
+- off
+
+The device XML contains per-profile DAX3 parameters including dialog enhancer, IEQ, graphic EQ, bass enhancer/extraction, regulator, virtualizer and audio-optimizer settings. Its audio-optimizer structure contains 20-band gain arrays for multiple channel labels. The presence of those fields does not mean every stage is enabled or populated with non-zero values; each profile's enable flags and values must be parsed individually.
+
+The matching device XML was successfully parsed as XML during this audit. This is **not** yet a successful conversion by the upstream converter: that converter has not been executed against this archive in the current build environment. No EasyEffects preset or PipeWire configuration has been generated or installed.
+
+The user-facing Dolby app displayed a 10-band graphic equalizer. This is a UI control and must not be confused with the separate 20-band arrays present in the device XML.
+
+Archive contents:
+- exact ALC257 / 17AA5125 device XML;
+- Lenovo operator information;
+- operator settings;
+- Dolby default settings;
+- a generic headphone tuning XML.
+
+The generic headphone XML is not evidence of a T495-specific headphone calibration. The device XML is the relevant source for the internal-speaker profile. Do not assume the generic headphone file belongs to the T495.
