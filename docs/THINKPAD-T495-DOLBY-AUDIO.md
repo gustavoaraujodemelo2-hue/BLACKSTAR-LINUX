@@ -96,12 +96,13 @@ Decision: use as a validation-method reference, not as a source of T495 presets.
 
 ### Phase A — source and parser validation
 
-- [ ] Obtain the exact T495 XML from the user-provided archive in the working environment.
-- [ ] Record its SHA-256 locally; do not publish the hash if it can identify a proprietary file supplied privately.
-- [ ] Validate XML well-formedness and identify profile names, speaker topology, sampling rates, channel count, EQ/IEQ, FIR, dynamics, limiter and protection metadata.
-- [ ] Run the pinned upstream converter in a temporary directory as a normal user.
-- [ ] Confirm the selected input matches DEV_0257 and SUBSYS_17AA5125.
-- [ ] Inspect output schema and ensure no other device's tuning was selected.
+- [x] Obtain the exact T495 XML from the user-provided archive in the working environment.
+- [x] Validate XML well-formedness for all five XML files in the archive.
+- [x] Identify the device endpoint, profile names, sample rate, channel count and per-profile enable flags. Keep any source hash local; do not publish it if it can identify a proprietary file supplied privately.
+- [ ] Inspect the full numerical transfer functions, FIR and dynamics/limiter mapping against converter output.
+- [ ] Run the upstream converter in a temporary directory as a normal user. The current upstream revision reviewed is fd1a6c50a6e146f8644850d389a91317a8ce13f5; this is a review pin, not yet a tested BLACKSTAR dependency.
+- [x] Confirm the supplied filename matches both DEV_0257 and SUBSYS_17AA5125; the converter documentation explicitly requires both IDs and accepts a direct XML path.
+- [ ] Inspect generated output schema and ensure no other device's tuning was selected.
 - [ ] Document unsupported fields and conversion warnings.
 
 ### Phase B — reproducibility and automated tests
@@ -167,3 +168,26 @@ Archive contents:
 - a generic headphone tuning XML.
 
 The generic headphone XML is not evidence of a T495-specific headphone calibration. The device XML is the relevant source for the internal-speaker profile. Do not assume the generic headphone file belongs to the T495.
+
+## Detailed T495 XML findings (local inspection)
+
+The exact HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml was parsed from the user-supplied archive. Its metadata identifies DAX 3, tuning version 50, dated 2019-02-13, and the DolbyAudioPremium SKU. The endpoint is internal_speaker, operating mode normal, 48,000 Hz, two channels.
+
+The nine profiles are dynamic, movie, music, game, voice, personalize_user1, personalize_user2, personalize_user3 and off. The global constants include 20 frequency bands for the IEQ curves (balanced, detailed, warm) and separate 20-element arrays for graphic-EQ values. These are not the same control as the 10-band EQ shown in the Windows UI.
+
+Profile flags observed in the XML:
+- music: IEQ enabled with the ieq_balanced curve; volume-leveler enabled; regulator enabled; graphic EQ and bass enhancer disabled.
+- voice: dialog enhancer enabled; IEQ and volume-leveler disabled; regulator enabled.
+- game: IEQ and volume-leveler disabled; regulator enabled; surround decoder enabled.
+- off: IEQ, dialog enhancer and volume-leveler disabled; audio optimizer disabled.
+- The tuning-vlldp section enables audio optimizer for the active non-off profiles. This is a distinct section from the tuning-cp controls and must be mapped according to the converter parser, not inferred from the UI.
+
+These flags are source observations, not proof that the Linux conversion will reproduce the Windows APO. The XML's presence of regulator, virtualizer, optimizer or multiband-related parameters does not prove the corresponding Linux stage is enabled or semantically equivalent.
+
+## Converter and alternate-pipeline comparison
+
+The primary converter's current documentation explicitly supports direct input of a Dolby tuning XML and says matching must use both codec device ID and subsystem ID. Its documented EasyEffects path targets version 8.x and generates FIR/IRS data plus a preset; its PipeWire route has a separate plugin dependency set. The reviewed upstream branch head was fd1a6c50a6e146f8644850d389a91317a8ce13f5 (MIT license). No upstream code is vendored into BLACKSTAR yet.
+
+The ThinkPad-specific reference documents a generation path from Lenovo's driver package and supports locating DEV_0257 files by subsystem ID. However, its published assets are Z16 Gen 1 only. Its helper script's built-in known-ID list does not contain the T495 subsystem 17AA5125; therefore its helper's known-device message cannot validate this T495. The generic generator can search the extracted driver tree for SUBSYS_17AA5125, but the script clones the converter's moving default branch and its optional --install copies generated files directly into EasyEffects. Do not use that installation mode in BLACKSTAR. For a reproducible comparison, pin both source revisions, generate into isolated temporary directories, and keep installation disabled.
+
+Execution status: the source ZIP was available and inspected locally, but the current execution environment could not resolve github.com for cloning the converter repository. Consequently, neither converter has been run against the T495 XML, and no generated presets, IRS files, or PipeWire configuration are claimed. The upstream converter revision above is recorded for a later reproducible run; no network-dependent build step or proprietary asset was added to the ISO.
