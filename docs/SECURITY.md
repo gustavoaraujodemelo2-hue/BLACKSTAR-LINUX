@@ -8,6 +8,7 @@
 - Não armazenar tokens, chaves privadas ou credenciais no repositório.
 - Revisar scripts executados como root.
 - Relatórios de diagnóstico devem minimizar dados pessoais: não imprimir caminhos de montagem, nomes de usuário ou endereços IP sem necessidade. Redações automáticas não garantem anonimização total; revisar antes de compartilhar.
+- Scripts de diagnóstico aplicam `umask 077`, criam relatórios com modo `0600` e usam `scripts/blackstar-redact.py` para mascarar MAC, IPv4/IPv6, UUID e caminhos `/home/<user>`. Alvos de relatório que sejam links simbólicos são rejeitados pelos inventários de hardware. Revisar os relatórios antes de compartilhar.
 - Gerar checksums; assinar artefatos antes de releases públicas.
 
 ## Repositórios e atualizações
