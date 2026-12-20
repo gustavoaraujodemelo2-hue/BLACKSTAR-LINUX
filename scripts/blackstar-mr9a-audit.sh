@@ -139,6 +139,19 @@ for cpu in /sys/devices/system/cpu/cpu0/cpuidle/state*; do
     printf 'CPU idle state: %s — ' "$(basename "$cpu")"
     cat "$cpu/name" 2>/dev/null || echo unknown
 done
+echo 'Current per-core frequency (sysfs, when exposed):'
+for cpu in /sys/devices/system/cpu/cpu[0-9]*; do
+    [[ -r "$cpu/cpufreq/scaling_cur_freq" ]] || continue
+    khz="$(cat "$cpu/cpufreq/scaling_cur_freq" 2>/dev/null || true)"
+    [[ "$khz" =~ ^[0-9]+$ ]] || continue
+    printf '  %s: %s MHz\n' "$(basename "$cpu")" "$((khz / 1000))"
+done
+echo 'Thermal-throttle counters (non-zero counters indicate recorded throttling events):'
+for counter in /sys/devices/system/cpu/cpu*/thermal_throttle/*_throttle_count; do
+    [[ -r "$counter" ]] || continue
+    value="$(cat "$counter" 2>/dev/null || true)"
+    printf '  %s: %s\n' "$counter" "${value:-unavailable}"
+done
 printf 'Kernel command line: '
 cat /proc/cmdline 2>/dev/null | redact_sensitive || true
 
@@ -198,9 +211,28 @@ if ((HWMON_FOUND == 0)); then
     echo 'No hwmon devices exposed through sysfs.'
 fi
 if command -v sensors >/dev/null 2>&1; then
-    echo
-    sensors 2>&1 | grep -Ei 'nct|nuvoton|it87|ite|coretemp|package id|cpu temp|fan[0-9]|adapter' || true
+    echo 'Sensor readings (including fan RPM when exposed; voltage scaling may be inaccurate on some boards):'
+    sensors 2>&1 || true
+else
+    echo 'lm-sensors unavailable; raw hwmon sysfs inventory follows.'
 fi
+echo 'hwmon temperature and fan inputs exposed by sysfs:'
+for hwmon in /sys/class/hwmon/hwmon*; do
+    [[ -r "$hwmon/name" ]] || continue
+    chip="$(cat "$hwmon/name" 2>/dev/null || echo unknown)"
+    for input in "$hwmon"/temp*_input "$hwmon"/fan*_input; do
+        [[ -r "$input" ]] || continue
+        value="$(cat "$input" 2>/dev/null || true)"
+        [[ "$value" =~ ^-?[0-9]+$ ]] || continue
+        label_file="${input%_input}_label"
+        label="$(cat "$label_file" 2>/dev/null || basename "$input" _input)"
+        if [[ "$input" == *temp*_input ]]; then
+            printf '  %s / %s: %s (millidegrees C)\n' "$chip" "$label" "$value"
+        else
+            printf '  %s / %s: %s RPM\n' "$chip" "$label" "$value"
+        fi
+    done
+done
 if grep -Eqi 'nct5532|nct6775|nct6779|nct6683' < <(for hwmon in /sys/class/hwmon/hwmon*; do cat "$hwmon/name" 2>/dev/null || true; done); then
     echo '[INFO] Nuvoton/NCT-family hwmon driver appears exposed. The hwmon name alone does not prove the exact silicon revision.'
 else
@@ -273,6 +305,34 @@ if [[ -d /sys/devices/system/edac/mc ]]; then
     find /sys/devices/system/edac/mc -maxdepth 3 -type f \( -name '*count' -o -name 'dimm_label' \) -print -exec cat {} \; 2>/dev/null || true
 else
     echo 'EDAC memory-controller interface not exposed.'
+fi
+
+echo 'Important: dmidecode reads SMBIOS Type 17 records; it does not read raw SPD EEPROM data.'
+echo 'SMBIOS-reported speed/configured speed can be absent or inaccurate. Actual trained timings and SPD bytes are not claimed by this report.'
+
+section "NVMe HEALTH AND SMART"
+NVME_FOUND=0
+for controller_path in /sys/class/nvme/nvme*; do
+    [[ -e "$controller_path" ]] || continue
+    controller="$(basename "$controller_path")"
+    device="/dev/$controller"
+    [[ -b "$device" ]] || continue
+    NVME_FOUND=1
+    model="$(cat "$controller_path/model" 2>/dev/null | tr -s ' ' | sed 's/[[:space:]]*$//' || true)"
+    firmware="$(cat "$controller_path/firmware_rev" 2>/dev/null || true)"
+    printf 'Controller: %s | Model: %s | Firmware: %s\n' "$controller" "${model:-unknown}" "${firmware:-unknown}"
+    if command -v nvme >/dev/null 2>&1; then
+        timeout 10 nvme smart-log "$device" 2>&1 |
+            grep -Ei 'critical_warning|temperature|available_spare|percentage_used|data_units_read|data_units_written|power_cycles|power_on_hours|unsafe_shutdowns|media_errors|num_err_log_entries' || true
+    elif command -v smartctl >/dev/null 2>&1; then
+        timeout 10 smartctl -H -A "$device" 2>&1 |
+            grep -Ei 'SMART overall-health|Critical Warning|Temperature:|Temperature Sensor|Available Spare|Percentage Used|Data Units|Power On Hours|Unsafe Shutdowns|Media and Data Integrity Errors|Error Information Log Entries' || true
+    else
+        echo 'nvme-cli/smartmontools not installed; SMART health details unavailable.'
+    fi
+done
+if ((NVME_FOUND == 0)); then
+    echo 'No NVMe controller device exposed through /sys/class/nvme.'
 fi
 
 section "SAFETY SUMMARY"
