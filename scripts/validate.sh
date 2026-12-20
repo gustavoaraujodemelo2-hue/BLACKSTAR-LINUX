@@ -10,6 +10,7 @@ done
 
 python3 - <<'PY'
 from pathlib import Path
+import subprocess
 
 required = [
     "README.md",
