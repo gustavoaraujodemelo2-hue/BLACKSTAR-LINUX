@@ -37,8 +37,8 @@ lb config noauto --ignore-system-defaults \
     --apt-secure true \
     --apt-source-archives true \
     --security true \
-    --mirror-chroot-security "http://deb.debian.org/debian-security/" \
-    --mirror-binary-security "http://deb.debian.org/debian-security/" \
+    --mirror-chroot-security "https://deb.debian.org/debian-security/" \
+    --mirror-binary-security "https://deb.debian.org/debian-security/" \
     --checksums sha256 \
     --firmware-chroot true \
     --iso-application "BLACKSTAR LINUX" \
@@ -48,6 +48,7 @@ lb config noauto --ignore-system-defaults \
 mkdir -p config/package-lists
 cp "$ROOT/build/packages/base-live.list.chroot" config/package-lists/blackstar-base.list.chroot
 cp "$ROOT/build/packages/desktop.list.chroot" config/package-lists/blackstar-desktop.list.chroot
+cp "$ROOT/build/packages/amd.list.chroot" config/package-lists/blackstar-amd.list.chroot
 
 mkdir -p config/includes.chroot/usr/local/bin config/includes.chroot/usr/share/applications
 install -m 0755 "$ROOT/scripts/blackstar-test.sh" config/includes.chroot/usr/local/bin/blackstar-test
@@ -64,11 +65,11 @@ grep -Eq '^LB_APT_SECURE="true"$' config/common || {
     echo "ERRO: verificação de assinaturas APT não está habilitada." >&2
     exit 1
 }
-grep -Fq 'LB_MIRROR_CHROOT_SECURITY="http://deb.debian.org/debian-security/"' config/bootstrap || {
+grep -Fq 'LB_MIRROR_CHROOT_SECURITY="https://deb.debian.org/debian-security/"' config/bootstrap || {
     echo "ERRO: mirror de segurança do chroot não corresponde ao Debian Trixie." >&2
     exit 1
 }
-grep -Fq 'LB_MIRROR_BINARY_SECURITY="http://deb.debian.org/debian-security/"' config/bootstrap || {
+grep -Fq 'LB_MIRROR_BINARY_SECURITY="https://deb.debian.org/debian-security/"' config/bootstrap || {
     echo "ERRO: mirror de segurança da imagem final não corresponde ao Debian Trixie." >&2
     exit 1
 }
