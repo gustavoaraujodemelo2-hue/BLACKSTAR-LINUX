@@ -23,7 +23,8 @@ The report includes:
 - hwmon chip names, device paths and bound drivers, including NCT-family hints, exposed temperatures and fan RPM readings;
 - ACPI table availability, IOMMU group count and matching kernel journal messages;
 - PCIe topology tree, upstream bridge link capability/status, endpoint link capability/status and sysfs ancestry for graphics and NVMe devices;
-- SMBIOS DIMM information and EDAC counters when exposed. Detailed `dmidecode` memory data is collected only when the audit is run as root; the KDE launcher runs unprivileged by default. To include it, use `sudo blackstar-mr9a-audit /tmp/mr9a-audit.txt`, then transfer ownership with `sudo chown "$USER":"$(id -gn)" /tmp/mr9a-audit.txt` so your normal account can read it. The report is created with mode `0600`.
+- SMBIOS Type 17 DIMM information and EDAC counters when exposed. `dmidecode` reads SMBIOS tables; it does **not** read raw SPD EEPROM data or prove trained memory timings. Detailed SMBIOS output requires root. To include it, use `sudo blackstar-mr9a-audit /tmp/mr9a-audit.txt`, then transfer ownership with `sudo chown "$USER":"$(id -gn)" /tmp/mr9a-audit.txt` so your normal account can read it. The report is created with mode `0600`;
+- NVMe controller model/firmware and selected SMART health counters; `nvme-cli` and `smartmontools` are included in the live ISO. The audit does not run destructive tests or change drive settings.
 
 The audit is read-only. It does not run `sensors-detect`, force `nct6775`/ `it87`, or write to Super I/O registers. An hwmon name such as `nct6779` is not enough to identify the exact Nuvoton silicon revision. Sensor voltage values on inexpensive boards can be mis-scaled or unconnected; they must not be used as calibrated electrical measurements without independent verification. Fan RPM and temperature inputs are only reported when the kernel exposes them; the report does not verify physical fan response or sensor calibration.
 
