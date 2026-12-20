@@ -140,6 +140,7 @@ if has journalctl; then
             -e 's/([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}/[MAC-REDACTED]/gI' \
             -e 's/[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}/[UUID-REDACTED]/gI' \
             -e 's/[0-9]{1,3}(\.[0-9]{1,3}){3}/[IP-REDACTED]/g' \
+            -e 's/([[:xdigit:]]{1,4}:){2,7}[[:xdigit:]]{0,4}/[IPV6-REDACTED]/gI' \
             -e 's#/home/[^/[:space:]]+#/home/[USER]#g' | tail -n 120 || true
 else echo "systemd journal unavailable; kernel warning excerpt omitted"; fi
 
@@ -160,6 +161,6 @@ cat <<'EOF'
 EOF
 
 section "SUMMARY"
-printf 'Inventory complete. Report: %s\n' "$REPORT"
+printf 'Inventory complete. Report file: %s\n' "$(basename "$REPORT")"
 printf 'This is an inventory, not a compatibility pass. Missing tools/devices must be interpreted against the actual hardware configuration.\n'
 printf 'Review the report before sharing it; metadata may still reveal system details.\n'
