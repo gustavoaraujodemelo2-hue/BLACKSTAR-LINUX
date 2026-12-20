@@ -48,3 +48,18 @@ Não publicar como estável se houver:
 ## Testes em nuvem
 
 GitHub-hosted runners podem validar build, scripts e parte dos testes automatizados. Não substituem testes de GPU, jogos, suspensão, áudio real ou compatibilidade física.
+
+
+## Revisão de permissões do GitHub Actions — 2026-12-20
+
+**Estado: Aprovado (revisão estática dos três workflows da branch da PR #8).**
+
+| Workflow | Gatilhos | Permissões declaradas | Resultado |
+|---|---|---|---|
+| `.github/workflows/iso-base.yml` | pull_request, push em main, workflow_dispatch | `contents: read` | Aprovado |
+| `.github/workflows/validate-pr.yml` | pull_request, push em main, workflow_dispatch | `contents: read` | Aprovado |
+| `.github/workflows/validate.yml` | pull_request, push em main, workflow_dispatch | `contents: read` | Aprovado |
+
+Nenhum dos três workflows declara permissões de escrita, `write-all`, acesso a secrets ou uso de `pull_request_target`. O build publica artefatos por meio do mecanismo de artifacts, sem conceder `actions: write` ou `contents: write`.
+
+**Limite da aprovação:** esta é uma revisão estática dos arquivos versionados na branch. Não comprova as configurações de segurança/restrições do repositório nem substitui revisão futura quando novos workflows ou permissões forem adicionados. A fixação de Actions por SHA permanece como item separado e pendente.
