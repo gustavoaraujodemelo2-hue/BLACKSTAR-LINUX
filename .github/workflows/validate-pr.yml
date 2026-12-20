@@ -1,0 +1,45 @@
+name: Validate pull request source
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: validate-pr-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Shell, project and workflow validation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Validate workflow YAML syntax
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/validate-pr.yml"); YAML.load_file(".github/workflows/iso-base.yml"); puts "Workflow YAML parsed successfully."'
+
+      - name: Validate all shell scripts and project invariants
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          bash scripts/validate.sh
+
+      - name: Confirm profile commands remain dry-run by default
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          universal="$(bash scripts/blackstar-apply-profile.sh universal)"
+          performance="$(bash scripts/blackstar-apply-profile.sh performance)"
+          grep -q 'Mode: --dry-run' <<<"$universal"
+          grep -q 'Mode: --dry-run' <<<"$performance"
+          echo "Both profile commands default to dry-run."
