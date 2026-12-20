@@ -9,6 +9,7 @@ on:
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-redact.py"
       - "scripts/blackstar-mr9a-audit.sh"
+      - "scripts/blackstar-hw-audit.sh"
       - "build/includes.chroot/**"
       - "build/packages/base-live.list.chroot"
       - "build/packages/desktop.list.chroot"
