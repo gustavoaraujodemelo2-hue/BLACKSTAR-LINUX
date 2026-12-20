@@ -18,6 +18,7 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 - [x] SHA-256, estrutura El Torito e SquashFS verificados.
 - [x] Boot BIOS e UEFI alcançaram userspace/login no QEMU.
 - [x] Verificadores de formatação Shell e YAML integrados ao CI.
+- [x] Auditoria geral de hardware e auditoria MR9A incluídas na ISO live.
 - [x] Manifesto de pacotes KDE integrado ao build; validação do SquashFS e da sessão Plasma ainda pendente.
 - [ ] Sessão gráfica Wayland/X11 validada em VM e hardware.
 - [ ] Instalador, drivers e jogos validados em hardware físico.
