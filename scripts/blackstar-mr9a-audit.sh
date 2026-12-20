@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.14\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.15\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -213,6 +213,53 @@ else
 fi
 echo 'Note: renderer output depends on the active display session; a live ISO may report software rendering if booted without the accelerated driver.'
 
+
+
+section "DRM/KMS DISPLAY CONNECTORS AND SESSION"
+echo 'DRM cards and bound drivers:'
+DRM_CARD_FOUND=0
+for drm_card in /sys/class/drm/card[0-9]*; do
+    [[ -e "$drm_card" ]] || continue
+    [[ "$(basename "$drm_card")" =~ ^card[0-9]+$ ]] || continue
+    DRM_CARD_FOUND=1
+    card_name="$(basename "$drm_card")"
+    card_device="$(readlink -f "$drm_card/device" 2>/dev/null || true)"
+    card_driver="$(readlink -f "$drm_card/device/driver" 2>/dev/null || true)"
+    printf '  %s | device: %s | driver: %s\n' "$card_name" "\${card_device:-unknown}" "\${card_driver##*/}"
+done
+if ((DRM_CARD_FOUND == 0)); then
+    echo 'No DRM card nodes found under /sys/class/drm.'
+fi
+
+echo 'Display connector state and advertised modes:'
+DRM_CONNECTOR_FOUND=0
+for connector in /sys/class/drm/card[0-9]*-*; do
+    [[ -d "$connector" ]] || continue
+    DRM_CONNECTOR_FOUND=1
+    connector_name="$(basename "$connector")"
+    connector_status="$(cat "$connector/status" 2>/dev/null || echo unavailable)"
+    connector_enabled="$(cat "$connector/enabled" 2>/dev/null || echo unavailable)"
+    printf '  %s | status: %s | enabled: %s\n' "$connector_name" "$connector_status" "$connector_enabled"
+    if [[ -r "$connector/modes" ]]; then
+        sed -n '1,12p' "$connector/modes" | sed 's/^/    advertised mode: /'
+    fi
+    if [[ -r "$connector/edid" ]]; then
+        edid_bytes="$(wc -c < "$connector/edid" 2>/dev/null || echo 0)"
+        printf '    EDID bytes: %s\n' "$edid_bytes"
+        if ((edid_bytes > 0)) && command -v edid-decode >/dev/null 2>&1; then
+            edid-decode "$connector/edid" 2>/dev/null | grep -Ei 'Manufacturer:|Display Product Name:|Display Size:|Image Size:' | head -n 8 | sed 's/^/    /' | redact_sensitive || true
+        fi
+    fi
+done
+if ((DRM_CONNECTOR_FOUND == 0)); then
+    echo 'No DRM display connectors exposed by the kernel.'
+fi
+
+printf 'Session type: %s\nDesktop session: %s\nWayland display present: %s\nX11 display present: %s\n' \
+    "\${XDG_SESSION_TYPE:-unknown}" "\${XDG_CURRENT_DESKTOP:-\${DESKTOP_SESSION:-unknown}}" \
+    "$([[ -n "\${WAYLAND_DISPLAY:-}" ]] && echo yes || echo no)" \
+    "$([[ -n "\${DISPLAY:-}" ]] && echo yes || echo no)"
+echo 'Important: connector status and advertised modes do not prove that a display is physically usable or that the desktop compositor selected a hardware-accelerated path. EDID serial identifiers are intentionally omitted. No display mode, connector, compositor or graphics setting is changed.'
 
 section "GPU COMPUTE AND VIDEO ACCELERATION RUNTIMES"
 echo 'DRM render nodes and access permissions:'
