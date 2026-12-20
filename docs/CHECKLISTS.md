@@ -30,6 +30,7 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [ ] Conferir SHA-256 após download.
 - [x] Validar boot BIOS e UEFI em QEMU até userspace/login.
 - [ ] Validar rede e armazenamento.
+- [ ] Executar e aprovar o novo gate estático de rede/armazenamento no workflow; testes funcionais DHCP, conectividade, detecção de discos e montagem continuam separados.
 
 **Estado atual:** o script agora solicita `--security true`, mantém a verificação APT habilitada e falha se `trixie-security` não aparecer nas fontes do chroot e do filesystem live. A validação real depende da execução do workflow; não promover a ISO até o job passar e o artefato ser testado em VM.
 
