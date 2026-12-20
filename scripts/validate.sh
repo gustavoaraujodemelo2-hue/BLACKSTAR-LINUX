@@ -138,6 +138,8 @@ for diagnostic in (
     "REBAR AND PCIe RESOURCES",
     "PCIe topology (device-to-root-port hierarchy)",
     "PCIe upstream bridge link capability/status",
+    'LINK_INFO="$(lspci -s "$address" -vv 2>/dev/null | grep -E \'LnkCap:|LnkSta:\' || true)"',
+    "link capability/status unavailable",
     'readlink -f "/sys/bus/pci/devices/$address"',
     "Intel microcode",
     "não foi possível criar um diretório privado para o relatório",
