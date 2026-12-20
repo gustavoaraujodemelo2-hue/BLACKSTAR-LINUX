@@ -5,7 +5,7 @@ import re
 import sys
 
 INSECURE_SOURCE = re.compile(
-    r"(?:^|[\\[,;\\s])(?:trusted|allow-insecure|allow-weak|allow-downgrade-to-insecure)"
+    r"(?:^|[^A-Za-z0-9_-])(?:trusted|allow-insecure|allow-weak|allow-downgrade-to-insecure)"
     r"\s*=\s*(?:yes|true|1)(?:$|[,;\s])",
     re.IGNORECASE,
 )
