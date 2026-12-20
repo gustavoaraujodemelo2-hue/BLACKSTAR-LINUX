@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.5\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.6\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -328,7 +328,7 @@ if [[ -r /proc/interrupts ]]; then
         affinity="/proc/irq/$irq_number/smp_affinity_list"
         [[ -r "$affinity" ]] || continue
         IRQ_FOUND=1
-        printf '  IRQ %s | CPUs: %s | label: %s\\n' "$irq_number" \
+        printf '  IRQ %s | CPUs: %s | label: %s\n' "$irq_number" \
             "$(cat "$affinity" 2>/dev/null || echo unavailable)" \
             "$(sed -E 's/^[[:space:]]*[0-9]+:[[:space:]]*//' <<<"$irq_line" | sed -E 's/[[:space:]]+/ /g' | cut -c1-100)"
     done < <(grep -Ei 'xhci|usb[0-9]|ehci|ohci|uhci' /proc/interrupts || true)
@@ -343,6 +343,40 @@ else
     echo 'systemctl unavailable; service state not queried.'
 fi
 echo 'Important: IRQ counters are snapshots since boot; MSI/MSI-X exposure and affinity do not prove optimal interrupt distribution or USB throughput. No IRQ affinity, controller reset, module or USB power setting was changed.'
+
+section "AUDIO CONTROLLERS, ALSA AND PIPEWIRE"
+echo 'PCI audio controllers and bound kernel drivers:'
+if command -v lspci >/dev/null 2>&1; then
+    lspci -Dnnk | grep -A4 -Ei 'Audio device|Multimedia audio controller|USB controller' | redact_sensitive || echo '  No PCI audio/USB controller entries matched.'
+else echo '  lspci unavailable; PCI audio inventory skipped.'; fi
+echo 'ALSA cards and kernel sound modules:'
+for sound_file in /proc/asound/cards /proc/asound/pcm /proc/asound/modules; do
+    if [[ -r "$sound_file" ]]; then printf '  %s\n' "$sound_file"; sed -n '1,100p' "$sound_file" | redact_sensitive; else printf '  %s: unavailable\n' "$sound_file"; fi
+done
+echo 'Sound-class devices and bound drivers:'
+SOUND_FOUND=0
+for sound_device in /sys/class/sound/*; do
+    [[ -e "$sound_device" ]] || continue
+    SOUND_FOUND=1
+    device_path="$(readlink -f "$sound_device/device" 2>/dev/null || true)"
+    driver_path="$(readlink -f "$sound_device/device/driver" 2>/dev/null || true)"
+    printf '  %s | device=%s | driver=%s\n' "$(basename "$sound_device")" "${device_path:-not exposed}" "$(basename "$driver_path")"
+done
+if ((SOUND_FOUND == 0)); then echo '  No ALSA sound-class devices exposed under /sys/class/sound.'; fi
+if command -v aplay >/dev/null 2>&1; then echo 'ALSA playback devices:'; aplay -l 2>&1 | redact_sensitive || true; else echo 'aplay unavailable; install alsa-utils for playback-device enumeration.'; fi
+if command -v arecord >/dev/null 2>&1; then echo 'ALSA capture devices:'; arecord -l 2>&1 | redact_sensitive || true; else echo 'arecord unavailable; install alsa-utils for capture-device enumeration.'; fi
+echo 'Active audio server/session (if available):'
+if command -v pactl >/dev/null 2>&1; then
+    pactl info 2>&1 | grep -Ei 'Server Name:|Server Version:|Default Sink:|Default Source:' | redact_sensitive || true
+    echo 'Playback endpoints:'; pactl list short sinks 2>&1 | redact_sensitive || true
+    echo 'Capture endpoints:'; pactl list short sources 2>&1 | redact_sensitive || true
+else echo 'pactl unavailable; pulseaudio-utils not installed.'; fi
+if command -v wpctl >/dev/null 2>&1; then echo 'PipeWire/WirePlumber device and node status:'; timeout 8 wpctl status 2>&1 | sed -n '1,100p' | redact_sensitive || true; else echo 'wpctl unavailable; PipeWire/WirePlumber status skipped.'; fi
+echo 'Audio-related kernel messages from this boot (last 60 matching lines):'
+if command -v journalctl >/dev/null 2>&1; then
+    journalctl -k -b --no-pager 2>/dev/null | grep -Ei 'snd[_-]|hdaudio|hda codec|ALSA|ASoC|sof-audio|audio.*(error|fail|timeout)|codec.*(error|fail|timeout)' | tail -n 60 | redact_sensitive || true
+else dmesg 2>/dev/null | grep -Ei 'snd[_-]|hdaudio|hda codec|ALSA|ASoC|sof-audio|audio.*(error|fail|timeout)|codec.*(error|fail|timeout)' | tail -n 60 | redact_sensitive || true; fi
+echo 'Important: this section only enumerates exposed devices and existing logs. It does not play/record audio, unmute channels, change profiles, mixer levels, sample rates, codecs, or PipeWire configuration.'
 
 section "ACPI, IOMMU AND PCIe DIAGNOSTICS"
 if [[ -d /sys/firmware/acpi/tables ]]; then
