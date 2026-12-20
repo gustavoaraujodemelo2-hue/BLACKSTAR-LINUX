@@ -202,7 +202,9 @@ jobs:
             echo "MR9A audit dependency dmidecode is missing from the live ISO." >&2
             exit 1
           fi
-          echo "MR9A read-only audit and dmidecode dependency verified in the ISO."
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-mr9a-audit.desktop > build-output/inspection/blackstar-mr9a-audit.desktop
+          grep -q "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" build-output/inspection/blackstar-mr9a-audit.desktop
+          echo "MR9A read-only audit, KDE launcher and dmidecode dependency verified in the ISO."
       - name: Boot-test BIOS and UEFI in QEMU
         shell: bash
         run: |
