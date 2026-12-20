@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.6\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.7\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -343,6 +343,40 @@ else
     echo 'systemctl unavailable; service state not queried.'
 fi
 echo 'Important: IRQ counters are snapshots since boot; MSI/MSI-X exposure and affinity do not prove optimal interrupt distribution or USB throughput. No IRQ affinity, controller reset, module or USB power setting was changed.'
+
+section "NETWORK CONTROLLERS, LINK AND DRIVER HEALTH"
+echo 'PCI Ethernet/Wi-Fi/network controllers and bound drivers:'
+if command -v lspci >/dev/null 2>&1; then
+    lspci -Dnnk | grep -A4 -Ei 'Ethernet controller|Network controller|Wireless controller' | redact_sensitive || echo '  No PCI network controller entries matched.'
+else echo '  lspci unavailable; PCI network inventory skipped.'; fi
+echo 'Network interfaces (names, administrative/operational state and counters only):'
+if command -v ip >/dev/null 2>&1; then
+    ip -brief link 2>&1 | awk '$1 != "lo" {print}' | redact_sensitive || true
+    ip -s -s link 2>&1 | awk 'BEGIN {IGNORECASE=1} /^[0-9]+: / {if ($2 !~ /^lo:/) show=1; else show=0} show {print}' | redact_sensitive | sed -n '1,160p'
+else echo '  ip command unavailable; install iproute2 for interface state/counters.'; fi
+echo 'Per-interface driver, firmware, bus and negotiated link (when ethtool is available):'
+if command -v ethtool >/dev/null 2>&1; then
+    for net_path in /sys/class/net/*; do
+        [[ -e "$net_path" ]] || continue
+        iface="$(basename "$net_path")"
+        [[ "$iface" == lo ]] && continue
+        echo "  Interface: $iface"
+        ethtool -i "$iface" 2>&1 | grep -Ei 'driver:|version:|firmware-version:|expansion-rom-version:|bus-info:' | redact_sensitive || true
+        ethtool "$iface" 2>&1 | grep -Ei 'Speed:|Duplex:|Auto-negotiation:|Link detected:' | redact_sensitive || true
+    done
+else echo '  ethtool unavailable; negotiated speed/duplex and driver details skipped.'; fi
+echo 'NetworkManager service/device state (connection names and SSIDs intentionally omitted):'
+if command -v nmcli >/dev/null 2>&1; then
+    nmcli -t -f RUNNING,STATE general 2>&1 | redact_sensitive || true
+    nmcli -t -f DEVICE,TYPE,STATE device status 2>&1 | redact_sensitive || true
+else echo '  nmcli unavailable; NetworkManager state skipped.'; fi
+echo 'Wireless radio block state (no SSID or scan results):'
+if command -v rfkill >/dev/null 2>&1; then rfkill list 2>&1 | grep -Ei '^[0-9]+:|Soft blocked:|Hard blocked:' | redact_sensitive || true; else echo '  rfkill unavailable; radio block state skipped.'; fi
+echo 'Network/firmware-related kernel messages from this boot (last 60 matching lines):'
+if command -v journalctl >/dev/null 2>&1; then
+    journalctl -k -b --no-pager 2>/dev/null | grep -Ei 'firmware.*(failed|missing|error)|failed to load.*firmware|link is (up|down)|NETDEV WATCHDOG|tx timeout|reset.*(ethernet|network|wifi)|iwlwifi|rtw|r8169|igc|e1000e|atlantic|bnxt|tg3|amdgpu.*(network|firmware)' | tail -n 60 | redact_sensitive || true
+else dmesg 2>/dev/null | grep -Ei 'firmware.*(failed|missing|error)|failed to load.*firmware|link is (up|down)|NETDEV WATCHDOG|tx timeout|reset.*(ethernet|network|wifi)|iwlwifi|rtw|r8169|igc|e1000e|atlantic|bnxt|tg3' | tail -n 60 | redact_sensitive || true; fi
+echo 'Important: this section does not display IP addresses, MAC addresses, routes, DNS configuration, SSIDs, nearby networks, passwords, or connection names. It does not scan, connect, disconnect, renew leases, change radio state, or alter network settings.'
 
 section "AUDIO CONTROLLERS, ALSA AND PIPEWIRE"
 echo 'PCI audio controllers and bound kernel drivers:'
