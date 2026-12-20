@@ -95,7 +95,7 @@ fi
 
 APT_CHECK="$WORK/apt-source-check"
 mkdir -p "$APT_CHECK"
-unsquashfs -no-progress -d "$APT_CHECK" "$FILESYSTEM" etc/apt usr/share/keyrings/debian-archive-keyring.gpg
+unsquashfs -no-progress -d "$APT_CHECK" "$FILESYSTEM" etc/apt usr/share/keyrings
 python3 "$ROOT/scripts/check-apt-security.py" "$APT_CHECK"
 
 echo "Gerando inventário de pacotes instalados e arquivos copyright..."
