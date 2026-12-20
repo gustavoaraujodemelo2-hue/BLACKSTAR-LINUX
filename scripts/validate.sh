@@ -97,6 +97,7 @@ for diagnostic in (
     "MANUAL TESTS REQUIRED",
     "MAC-REDACTED",
     "UUID-REDACTED",
+    "IPV6-REDACTED",
     "bluetoothctl list 2>&1 | sed -E",
     "[MAC-REDACTED]",
     '$(basename "$REPORT")',
