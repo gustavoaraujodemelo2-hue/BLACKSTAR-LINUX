@@ -16,7 +16,7 @@ Não há release estável validada. A ISO-base permanece experimental e não dev
 - [ ] Atualização e recuperação testadas.
 - [ ] Testes de hardware aplicáveis concluídos.
 - [ ] Vulnerabilidades críticas e regressões bloqueadoras resolvidas.
-- [ ] Licenças, marcas e avisos de terceiros revisados.
+- [ ] Licença do código próprio aprovada; inventário da ISO final, avisos de terceiros e revisão de marcas concluídos conforme [LICENSING-AND-TRADEMARKS.md](LICENSING-AND-TRADEMARKS.md).
 - [ ] Notas de versão, requisitos e problemas conhecidos publicados.
 - [ ] Artefato assinado, quando a política de assinatura estiver definida.
 
