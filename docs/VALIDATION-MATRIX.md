@@ -76,3 +76,15 @@ Nenhum dos três workflows declara permissões de escrita, `write-all`, acesso a
 - `debian-archive-keyring` foi incluído explicitamente no manifesto da imagem live.
 
 **Limites:** a revisão estática e os testes com fixtures não provam que `apt-get update` foi executado com sucesso, que índices assinados foram baixados ou que a ISO foi construída. A checklist da seção B, “Confirmar atualização APT e validação de assinaturas”, permanece pendente até o workflow produzir logs reais sem falhas.
+
+## Pinning imutável de GitHub Actions — 2026-12-20
+
+**Estado: Aprovado na revisão estática das referências.**
+
+- `actions/checkout` v7: `3d3c42e5aac5ba805825da76410c181273ba90b1`.
+- `actions/upload-artifact` v7: `cf430e030ddbb5b0abf93d22962f4752f3646cd9`.
+- `actions/download-artifact` v8: `9000827ccba6bdab643e8b6fd33ac0654aef8333`.
+- Os três hashes foram obtidos dos refs oficiais `refs/tags/v7` / `refs/tags/v8` dos respectivos repositórios `actions/*` e os objetos retornados são commits.
+- Os workflows `.github/workflows/iso-base.yml`, `.github/workflows/validate-pr.yml` e `.github/workflows/validate.yml` usam os hashes completos. O workflow de validação também rejeita futuras referências externas que não usem SHA hexadecimal de 40 caracteres; actions locais `./...` continuam permitidas.
+
+**Limites:** a revisão confirma pinning de referências, não audita integralmente o código interno das actions nem substitui a revisão de atualizações futuras dos hashes.
