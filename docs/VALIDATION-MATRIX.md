@@ -99,3 +99,16 @@ Nenhum dos três workflows declara permissões de escrita, `write-all`, acesso a
 - `docs/RELEASE.md` agora define assinatura OpenPGP destacada de `SHA256SUMS` em `SHA256SUMS.asc`, validação do fingerprint por canal independente, proteção offline da chave privada, critérios de autorização e procedimento do consumidor.
 
 **Limites e portões ainda pendentes:** nenhuma chave foi criada/publicada e nenhum artefato foi assinado nesta alteração. A primeira release assinada depende de chave aprovada, fingerprint publicado independentemente, assinatura verificável e checksum conferido após download. O estado experimental atual não equivale a uma release assinada.
+
+
+## Revisão de escopo de licenças e marcas — 2026-12-20
+
+**Estado: Aprovado para revisão documental estática; liberação para distribuição continua pendente.**
+
+- Revisados o estado de `LICENSE-DECISION.md`, o texto de licença do `README.md`, os manifestos atuais de pacotes base/desktop e os critérios de release.
+- Confirmado que o repositório não apresenta licença raiz aprovada para o código próprio. Não foi presumida licença permissiva nem domínio público.
+- Documentado que pacotes Debian/KDE e demais componentes retêm licenças e avisos próprios; o inventário definitivo precisa ser extraído da ISO efetivamente construída, incluindo dependências transitivas e `/usr/share/doc/*/copyright`.
+- Registrados riscos de marcas: uso nominativo de nomes de projetos/fabricantes não implica afiliação, autorização ou endosso; logotipos e identidade visual de terceiros não devem ser usados sem permissão.
+- Criado `docs/LICENSING-AND-TRADEMARKS.md` com escopo, limites, obrigações e portões explícitos antes de distribuição pública. README e RELEASE apontam para essa política.
+
+**Limites:** esta revisão não é parecer jurídico, não seleciona a licença do código próprio, não verifica disponibilidade/registro da marca BLACKSTAR LINUX e não comprova a conformidade de todos os pacotes da ISO final. Esses itens permanecem bloqueadores de distribuição pública.
