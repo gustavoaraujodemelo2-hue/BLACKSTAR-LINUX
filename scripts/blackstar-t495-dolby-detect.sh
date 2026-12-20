@@ -12,7 +12,7 @@ found=0
 
 read_dmi() {
     local field="$1"
-    [[ -r "$DMI_ROOT/$field" ]] && tr -d '\\r\\n' < "$DMI_ROOT/$field"
+    [[ -r "$DMI_ROOT/$field" ]] && tr -d '\r\n' <"$DMI_ROOT/$field"
 }
 
 model_name="$(read_dmi product_name || true)"
@@ -40,7 +40,7 @@ for file in "${codec_files[@]}"; do
     fi
 done
 
-if (( found )); then
+if ((found)); then
     echo "MATCH: ThinkPad T495 with Realtek ALC257 / Lenovo subsystem 17AA:5125 detected."
     echo "STATUS: hardware identity confirmed; Dolby processing remains disabled."
     echo "NEXT: require a reviewed local preset and physical T495 validation before activation."
