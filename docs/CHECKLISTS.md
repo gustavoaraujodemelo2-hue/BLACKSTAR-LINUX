@@ -67,7 +67,7 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 
 - [x] Revisar estaticamente fontes APT, keyring Debian e opções que poderiam desabilitar autenticação (ver matriz; atualização APT real permanece pendente).
 - [x] Revisar permissões dos workflows (3 workflows; somente `contents: read`, sem permissões de escrita).
-- [ ] Fixar actions por SHA nos pipelines de release.
+- [x] Fixar actions externas por SHA completo nos três workflows e impor a regra no validador.
 - [ ] Revisar licenças e marcas.
 - [ ] Gerar checksums e definir assinatura.
 - [ ] Aprovar todos os portões de release aplicáveis.
