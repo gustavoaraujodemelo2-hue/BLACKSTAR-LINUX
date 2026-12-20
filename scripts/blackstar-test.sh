@@ -9,7 +9,7 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.txt}"
 REPORT_DIR="$(dirname "$REPORT")"
 mkdir -p "$REPORT_DIR"
-if [[ -L "$REPORT" ]] || ! ( : > "$REPORT" ) 2>/dev/null; then
+if [[ -L "$REPORT" ]] || ! (: >"$REPORT") 2>/dev/null; then
     REPORT="/tmp/BLACKSTAR-hardware-test-${STAMP}.txt"
 fi
 ( : > "$REPORT" )
