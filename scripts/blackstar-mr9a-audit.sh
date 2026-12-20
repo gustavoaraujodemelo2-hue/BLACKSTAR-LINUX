@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.15\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.16\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -803,6 +803,45 @@ fi
 
 
 
+
+
+section "AMDGPU KERNEL MODULE AND FIRMWARE PROVENANCE"
+echo 'AMDGPU module load state and sysfs metadata:'
+if [[ -d /sys/module/amdgpu ]]; then
+    echo '  Module state: loaded'
+    for attr in version srcversion taint; do
+        if [[ -r "/sys/module/amdgpu/$attr" ]]; then
+            printf '  %s: %s\n' "$attr" "$(cat "/sys/module/amdgpu/$attr" 2>/dev/null || echo unavailable)"
+        fi
+    done
+else
+    echo '  AMDGPU module is not present in /sys/module.'
+fi
+
+if command -v modinfo >/dev/null 2>&1; then
+    echo 'AMDGPU module metadata from modinfo:'
+    for field in version srcversion vermagic signer; do
+        value="$(modinfo -F "$field" amdgpu 2>/dev/null | head -n 1 || true)"
+        [[ -n "$value" ]] && printf '  %s: %s\n' "$field" "$value"
+    done
+else
+    echo 'modinfo unavailable; module file metadata skipped.'
+fi
+
+echo 'Firmware loading and AMDGPU initialization messages from current kernel journal:'
+if command -v journalctl >/dev/null 2>&1; then
+    journalctl -k -b --no-pager 2>/dev/null | grep -Ei 'amdgpu.*(firmware|fw |ucode|microcode|PSP|SMU|VBIOS|loading|loaded)|firmware.*(amdgpu|GC|SDMA|MES|VCN|DMUB)' | tail -n 65 | redact_sensitive || true
+else
+    dmesg 2>/dev/null | grep -Ei 'amdgpu.*(firmware|fw |ucode|microcode|PSP|SMU|VBIOS|loading|loaded)|firmware.*(amdgpu|GC|SDMA|MES|VCN|DMUB)' | tail -n 65 | redact_sensitive || true
+fi
+
+echo 'Installed AMD graphics firmware package state (dpkg database only):'
+if command -v dpkg-query >/dev/null 2>&1; then
+    dpkg-query -W -f='  \${binary:Package} \${Version} \${db:Status-Status}\n' 'firmware-amd-graphics' 'linux-firmware' 'firmware-linux-nonfree' 2>/dev/null | grep -v 'unknown ok not-installed' | head -n 12 || true
+else
+    echo 'dpkg-query unavailable; firmware package inventory skipped.'
+fi
+echo 'Important: module metadata and kernel messages describe the current boot and installed module package, not a firmware integrity test. Missing log entries do not prove firmware is absent. No module reload, firmware update, package installation or GPU reset is performed.'
 
 section "AMDGPU RUNTIME TELEMETRY AND POWER STATES"
 AMD_GPU_FOUND=0
