@@ -43,6 +43,8 @@ Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Esse hardware orien
 - [Construção (detalhes e critérios)](docs/BUILDING.md)
 - [Segurança](docs/SECURITY.md)
 - [Otimização](docs/OPTIMIZATION.md)
+- [Compatibilidade Lenovo ThinkPad T495](docs/THINKPAD-T495-COMPATIBILITY.md)
+- [Áudio Dolby DAX3 do ThinkPad T495](docs/THINKPAD-T495-DOLBY-AUDIO.md)
 - [Roadmap](ROADMAP.md)
 
 ## Licença
