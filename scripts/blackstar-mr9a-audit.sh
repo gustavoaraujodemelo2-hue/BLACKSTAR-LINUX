@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.11\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.12\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -212,6 +212,63 @@ else
     echo 'vulkaninfo unavailable; Vulkan runtime summary skipped.'
 fi
 echo 'Note: renderer output depends on the active display session; a live ISO may report software rendering if booted without the accelerated driver.'
+
+
+section "GPU COMPUTE AND VIDEO ACCELERATION RUNTIMES"
+echo 'DRM render nodes and access permissions:'
+RENDER_NODE_FOUND=0
+for render_node in /dev/dri/renderD*; do
+    [[ -e "$render_node" ]] || continue
+    RENDER_NODE_FOUND=1
+    stat -c '  %n | mode: %a | owner: %U | group: %G' "$render_node" 2>/dev/null || echo "  $render_node exists; stat unavailable."
+done
+if ((RENDER_NODE_FOUND == 0)); then
+    echo 'No DRM render nodes found under /dev/dri.'
+fi
+
+if command -v vainfo >/dev/null 2>&1; then
+    echo 'VA-API driver/profile summary (per render node, bounded):'
+    VA_NODE_FOUND=0
+    for render_node in /dev/dri/renderD*; do
+        [[ -e "$render_node" ]] || continue
+        VA_NODE_FOUND=1
+        echo "  Device: $render_node"
+        timeout 15 vainfo --display drm --device "$render_node" 2>&1 | grep -Ei 'Driver version|VA-API version|VAProfile|VAEntrypoint|error|failed|permission|denied' | head -n 45 | redact_sensitive || true
+    done
+    if ((VA_NODE_FOUND == 0)); then
+        echo '  vainfo exists, but no render node is available to query.'
+    fi
+else
+    echo 'vainfo unavailable; VA-API runtime/profile enumeration skipped.'
+fi
+
+if command -v clinfo >/dev/null 2>&1; then
+    echo 'OpenCL platform/device summary (bounded):'
+    timeout 15 clinfo 2>&1 | grep -Ei 'Number of platforms|Platform Name|Platform Vendor|Platform Version|Number of devices|Device Name|Device Vendor|Device Version|Driver Version|Device Type|error|failed|not found' | head -n 55 | redact_sensitive || true
+else
+    echo 'clinfo unavailable; OpenCL platform enumeration skipped.'
+fi
+
+if command -v rocminfo >/dev/null 2>&1; then
+    echo 'ROCm/HSA agent summary (bounded):'
+    timeout 15 rocminfo 2>&1 | grep -Ei 'Name:|Marketing Name:|Vendor Name:|Device Type:|Runtime Version:|Agent [0-9]+|error|failed|not found' | head -n 45 | redact_sensitive || true
+else
+    echo 'rocminfo unavailable; ROCm/HSA agent enumeration skipped.'
+fi
+if command -v rocm-smi >/dev/null 2>&1; then
+    echo 'ROCm SMI device summary (bounded):'
+    timeout 10 rocm-smi --showproductname --showdriverversion 2>&1 | head -n 35 | redact_sensitive || true
+else
+    echo 'rocm-smi unavailable; ROCm management summary skipped.'
+fi
+
+echo 'Relevant installed userspace components (package database only):'
+if command -v dpkg-query >/dev/null 2>&1; then
+    dpkg-query -W -f='  \${binary:Package} \${Version} \${db:Status-Status}\n' 'mesa-va-drivers*' 'mesa-vulkan-drivers*' 'mesa-opencl-icd*' 'libva2' 'libva-drm2' 'vainfo' 'ocl-icd-libopencl1' 'clinfo' 'rocm-*' 'rocminfo' 2>/dev/null | grep -v 'unknown ok not-installed' | head -n 60 || true
+else
+    echo 'dpkg-query unavailable; installed package inventory skipped.'
+fi
+echo 'Important: tool presence and listed profiles/agents do not prove hardware encoding/decoding or compute execution. Runtime availability depends on matching userspace drivers, firmware, permissions and GPU support. This section performs enumeration only; no workload, encode/decode, benchmark, package installation or driver change is performed.'
 
 section "REBAR AND PCIe RESOURCES"
 if command -v lspci >/dev/null 2>&1; then
