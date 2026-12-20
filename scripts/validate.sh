@@ -128,7 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
-    'Version: 1.14',
+    'Version: 1.15',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
@@ -273,6 +273,13 @@ for diagnostic in (
     "PCIe AER, DPC AND LINK ERROR HEALTH",
     "AMDGPU RUNTIME TELEMETRY AND POWER STATES",
     "GPU COMPUTE AND VIDEO ACCELERATION RUNTIMES",
+    "DRM/KMS DISPLAY CONNECTORS AND SESSION",
+    "/sys/class/drm/card",
+    "Display connector state and advertised modes",
+    "advertised mode:",
+    "EDID bytes:",
+    "Wayland display present:",
+    "EDID serial identifiers are intentionally omitted",
     "DRM render nodes and access permissions",
     "VA-API driver/profile summary",
     "Codec profile classification (VA-API advertised entrypoints only)",
