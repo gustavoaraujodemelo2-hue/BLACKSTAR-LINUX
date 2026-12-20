@@ -28,6 +28,34 @@ cat >"$TMP/bin/lspci" <<'MOCK'
 printf '%s\n' '00:01.0 VGA compatible controller: Fixture MAC=00:11:22:33:44:55 IPv4=192.0.2.44 UUID=123e4567-e89b-12d3-a456-426614174000 /home/alice/private'
 MOCK
 chmod 700 "$TMP/bin/lspci"
+cat >"$TMP/bin/sysbench" <<'MOCK'
+#!/usr/bin/env bash
+if [[ "${1:-}" == "--version" ]]; then
+    echo "sysbench mock 1.0"
+else
+    echo "mock benchmark completed"
+fi
+MOCK
+chmod 700 "$TMP/bin/sysbench"
+
+# The automatic suite must also create a private, redacted report.
+auto_report="$TMP/blackstar-test.report"
+PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/blackstar-test.sh" "$auto_report" >"$TMP/blackstar-test.stdout"
+[[ "$(stat -c '%a' "$auto_report")" == "600" ]]
+grep -Fq '[MAC-REDACTED]' "$auto_report"
+grep -Fq '[IP-REDACTED]' "$auto_report"
+grep -Fq '[UUID-REDACTED]' "$auto_report"
+grep -Fq '/home/[USER]/private' "$auto_report"
+
+for script in blackstar-test.sh blackstar-hw-audit.sh blackstar-mr9a-audit.sh; do
+    existing="$TMP/$script.existing"
+    printf 'preserve-existing-report\n' >"$existing"
+    if PATH="$TMP/bin:$PATH" bash "$ROOT/scripts/$script" "$existing" >/dev/null 2>&1; then
+        echo "Existing report target was overwritten: $script" >&2
+        exit 1
+    fi
+    grep -Fxq 'preserve-existing-report' "$existing"
+done
 
 for script in blackstar-hw-audit.sh blackstar-mr9a-audit.sh; do
     report="$TMP/$script.report"
