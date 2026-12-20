@@ -8,12 +8,12 @@ Um item só passa com evidência identificada (log, resultado de teste, screensh
 
 | Área | Teste | Ambiente | Evidência | Estado |
 |---|---|---|---|---|
-| Validação estática | Shell, YAML, estrutura e perfis | GitHub Actions | Run [50677452776](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50677452776), merge commit `804e035` | Aprovado |
-| Build ISO pós-integração | Construção Debian Trixie, APT seguro e checksum | GitHub Actions | Run [50677452760](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50677452760), merge commit `804e035` | Em andamento na última consulta |
+| Validação estática pós-PR #12 | Shell, YAML, estrutura, perfis e regressões | GitHub Actions | Run [50682105669](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50682105669), commit `d419033` | Aprovado |
+| Build ISO pós-PR #12 | Construção Debian Trixie, APT seguro e checksum | GitHub Actions | Run [50682105790](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50682105790), commit `d419033` | Em andamento na última consulta; atualizar após conclusão |
 | Build ISO anterior | Build, fontes `trixie-security`, checksum e artefato | GitHub Actions | Run [50670099932](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50670099932), commit `72e2011` | Aprovado para aquele commit |
 | Inspeção ISO | El Torito, SquashFS, Debian 13 e manifesto KDE/MR9A | GitHub Actions | Job de inspeção da run 50670099932 | Aprovado para aquele commit |
 | Boot BIOS/UEFI | Alcançar marcador de userspace/login | QEMU/TCG no GitHub Actions | Job QEMU da run 50670099932 | Aprovado para aquele commit |
-| Privacidade dos diagnósticos | Redação de MAC, IPv4/IPv6, UUID e caminhos pessoais; modo 0600 | GitHub Actions | Teste `scripts/tests/test-privacy-redaction.sh` na PR corretiva | Em validação nesta PR |
+| Privacidade dos diagnósticos | Redação e integração dos relatórios reais; modo 0600; rejeição de symlink | GitHub Actions | `scripts/tests/test-privacy-redaction.sh` na PR de hardening | Nova cobertura de integração adicionada; aguarda CI desta correção |
 | Sessão Plasma | Login e sessão Wayland interativa | VM/hardware | Screenshot, journal e checklist funcional | Pendente |
 | Sessão X11 | Avaliar sessão X11 | VM/hardware | Screenshot e checklist funcional | Pendente |
 | Rede | DHCP, Wi-Fi/Ethernet e conectividade | VM/hardware | Relatório | Pendente |
@@ -28,6 +28,8 @@ Um item só passa com evidência identificada (log, resultado de teste, screensh
 | Segurança instalada | APT, repositórios, firewall e serviços | VM | Checklist e logs | Pendente |
 | Performance | Comparar Universal e Performance | Hardware de referência | Repetições e estatísticas | Pendente |
 | MR9A PRO | Auditoria física da Machinist MR9A PRO V1.2 | Hardware físico | Relatório `blackstar-mr9a-audit` revisado | Pendente |
+
+| Segurança do CI | Build privilegiado não executado em PR não confiável; checkout sem credenciais persistidas | Revisão de workflow e CI | Branch `fix/security-audit-remediation` | Em revisão |
 
 ## Hardware de referência
 
