@@ -27,6 +27,7 @@ required = [
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
     "scripts/blackstar-mr9a-audit.sh",
     "scripts/check-apt-security.py",
+    "scripts/check-live-system.py",
     "scripts/generate-license-inventory.py",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
@@ -462,6 +463,8 @@ with tempfile.TemporaryDirectory() as temp:
 
 print("Validação estrutural, KDE e suítes automáticas de hardware aprovadas.")
 PY
+
+python3 scripts/check-live-system.py --self-test
 
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
