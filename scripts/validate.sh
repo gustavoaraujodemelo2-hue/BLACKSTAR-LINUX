@@ -128,7 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
-    'Version: 1.4',
+    'Version: 1.5',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
@@ -226,6 +226,15 @@ for diagnostic in (
     "PM: suspend",
     "suspend-resume messages from current boot",
     "does not trigger suspend, hibernate",
+    "USB, XHCI, MSI/MSI-X AND IRQ DISTRIBUTION",
+    "lsusb -t",
+    "/sys/bus/pci/drivers/xhci_hcd",
+    "msi_irqs",
+    "/proc/interrupts",
+    "smp_affinity_list",
+    "irqbalance",
+    "No IRQ affinity, controller reset",
+
 
 
 
