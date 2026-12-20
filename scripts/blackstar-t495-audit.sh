@@ -2,9 +2,9 @@
 set -Eeuo pipefail
 VERSION="1.0"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
-REPORT="\${1:-\${HOME:-/tmp}/BLACKSTAR-T495-audit-\${STAMP}.txt}"
+REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-T495-audit-${STAMP}.txt}"
 if ! mkdir -p "$(dirname "$REPORT")" 2>/dev/null || ! touch "$REPORT" 2>/dev/null; then
-    REPORT="/tmp/BLACKSTAR-T495-audit-\${STAMP}.txt"
+    REPORT="/tmp/BLACKSTAR-T495-audit-${STAMP}.txt"
     : >"$REPORT"
 fi
 exec > >(tee "$REPORT") 2>&1
@@ -38,7 +38,7 @@ section "OPERATING SYSTEM AND CPU"
 printf 'Distribution: '
 if [[ -r /etc/os-release ]]; then
     . /etc/os-release
-    printf '%s (%s)\n' "\${PRETTY_NAME:-unknown}" "\${VERSION_ID:-unknown}"
+    printf '%s (%s)\n' "${PRETTY_NAME:-unknown}" "${VERSION_ID:-unknown}"
 else echo "unknown"; fi
 printf 'Kernel: %s\nArchitecture: %s\n' "$(uname -r)" "$(uname -m)"
 if has lscpu; then
@@ -63,8 +63,8 @@ echo "Network interface names and MAC/IP addresses intentionally omitted."
 section "AUDIO CODECS AND SOUND SERVER"
 shopt -s nullglob
 CODEC_FILES=(/proc/asound/card*/codec#*)
-if (("\${#CODEC_FILES[@]}")); then
-    for codec_file in "\${CODEC_FILES[@]}"; do
+if (("${#CODEC_FILES[@]}")); then
+    for codec_file in "${CODEC_FILES[@]}"; do
         printf '%s\n' "$(basename "$(dirname "$codec_file")")"
         grep -E '^(Codec:|Address:|Vendor Id:|Subsystem Id:|Revision Id:)' "$codec_file" || true
     done
