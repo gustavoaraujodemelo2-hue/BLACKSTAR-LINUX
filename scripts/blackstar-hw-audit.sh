@@ -7,8 +7,11 @@ REDACTOR="$SCRIPT_DIR/blackstar-redact.py"
 OUT="${1:-}"
 if [[ -n "$OUT" ]]; then
     mkdir -p "$(dirname "$OUT")"
-    [[ ! -L "$OUT" ]] || { echo "Refusing symlink report target." >&2; exit 1; }
-    : > "$OUT"
+    [[ ! -L "$OUT" ]] || {
+        echo "Refusing symlink report target." >&2
+        exit 1
+    }
+    : >"$OUT"
     chmod 600 "$OUT"
     exec > >(python3 "$REDACTOR" | tee "$OUT") 2>&1
 else
