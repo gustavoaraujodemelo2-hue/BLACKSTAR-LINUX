@@ -99,7 +99,7 @@ Decision: use as a validation-method reference, not as a source of T495 presets.
 
 ## Proposed BLACKSTAR architecture
 
-1. Hardware detection: match the active ALSA/HDA codec and subsystem. Require 10EC:0257 plus subsystem 17AA:5125 for this exact profile. Do not match on codec alone.
+1. Hardware detection: require DMI identity `ThinkPad T495` and match the active ALSA/HDA codec/subsystem pair `10EC:0257` + `17AA:5125`. The read-only helper `scripts/blackstar-t495-dolby-detect.sh` checks both. This establishes eligibility only; it does not select or activate DSP.
 2. Local source import: accept the matching Lenovo XML as a local input. Never fetch it automatically from Windows paths without the user's explicit action.
 3. Conversion: run a pinned, reviewed version of speaker-tuning-to-easyeffects in an isolated, unprivileged process. Capture converter version, input SHA-256, diagnostics and generated output metadata.
 4. Independent review: compare the generated output with the documented stages and, where feasible, generate a second reference result using the thinkpad-linux-audio pipeline. Differences must be explained; do not average or merge filters blindly.
@@ -269,3 +269,16 @@ The primary converter accepts a Dolby tuning XML as a positional input and parse
 The ThinkPad-specific reference documents a generation path from Lenovo's driver package and supports locating DEV_0257 files by subsystem ID. However, its published assets are Z16 Gen 1 only. Its helper script's built-in known-ID list does not contain the T495 subsystem 17AA5125; therefore its helper's known-device message cannot validate this T495. The generic generator can search the extracted driver tree for SUBSYS_17AA5125, but the script clones the converter's moving default branch and its optional --install copies generated files directly into EasyEffects. Do not use that installation mode in BLACKSTAR. For a reproducible comparison, pin both source revisions, generate into isolated temporary directories, and keep installation disabled.
 
 Execution status: the source ZIP was available and inspected locally, but the current execution environment could not resolve github.com for cloning the converter repository. Consequently, neither converter has been run against the T495 XML, and no generated presets, IRS files, or PipeWire configuration are claimed. The upstream converter revision above is recorded for a later reproducible run; no network-dependent build step or proprietary asset was added to the ISO.
+
+
+## Current detector implementation
+
+The repository now contains `scripts/blackstar-t495-dolby-detect.sh`. Run it from the checkout with:
+
+```bash
+bash scripts/blackstar-t495-dolby-detect.sh
+```
+
+It requires the DMI product name/version to identify ThinkPad T495 and at least one readable ALSA HDA codec dump to report both Realtek vendor/device `10EC:0257` and subsystem `17AA:5125`. It is read-only and exits non-zero if either identity check fails or the codec inventory is unavailable. It does not inspect or import the proprietary XML, generate presets, install EasyEffects, start services, select an audio sink, or alter routing.
+
+The helper is an eligibility gate only. Automatic profile selection and activation remain deliberately unimplemented until the exact local XML has been converted and reviewed, the generated chain passes headroom/clipping inspection, and physical T495 listening plus sink-isolation and rollback tests pass. A matching hardware ID must never cause DSP to turn on by itself at this stage.
