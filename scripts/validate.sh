@@ -142,6 +142,18 @@ if "https://deb.debian.org/debian-security/" not in build_script:
 if "blackstar-amd.list.chroot" not in build_script:
     raise SystemExit("Manifesto de pacotes AMD não está integrado ao build.")
 
+iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
+for tls_guard in (
+    "update-ca-certificates --fresh",
+    "https://deb.debian.org/debian-security/",
+    "-verify_return_error -showcerts",
+    "APT::Update::Error-Mode=any",
+):
+    if tls_guard not in iso_workflow:
+        raise SystemExit(f"Proteção/diagnóstico TLS ausente no workflow ISO: {tls_guard}")
+if "http://deb.debian.org/debian-security/" in iso_workflow:
+    raise SystemExit("Diagnóstico TLS do workflow não pode regredir para HTTP.")
+
 for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-base.yml"):
     workflow_text = Path(workflow_path).read_text()
     for line in workflow_text.splitlines():
