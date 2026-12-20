@@ -177,13 +177,14 @@ fi
 
 section "USB"
 if has lsusb; then
-    USB_COUNT="$(lsusb 2>/dev/null | wc -l)"
+    USB_OUTPUT="$(lsusb 2>/dev/null || true)"
+    USB_COUNT="$(printf '%s\n' "$USB_OUTPUT" | awk 'NF { count++ } END { print count + 0 }')"
     printf 'Dispositivos USB listados: %s\n' "$USB_COUNT"
-    lsusb 2>/dev/null || true
-    if [[ "$USB_COUNT" -gt 0 ]]; then
+    if [[ -n "$USB_OUTPUT" ]]; then
+        printf '%s\n' "$USB_OUTPUT"
         pass "Barramento USB enumerou dispositivos."
     else
-        warn "Nenhum dispositivo USB listado."
+        warn "Inventário USB indisponível ou nenhum dispositivo listado."
     fi
 else
     warn "usbutils/lsusb não está instalado."
