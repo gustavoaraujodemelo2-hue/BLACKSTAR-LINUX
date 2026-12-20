@@ -106,7 +106,7 @@ for diagnostic in (
         raise SystemExit(f"Auditoria T495 ausente ou incompleta: {diagnostic}")
 if 'bluetoothctl list 2>&1 || true' in t495_audit:
     raise SystemExit("Auditoria T495 pode expor o endereço MAC Bluetooth.")
-if 'printf \'Report: %s' in t495_audit:
+if 'printf \'Report: %s' in t495_audit or 'printf \'Inventory complete. Report: %s' in t495_audit:
     raise SystemExit("Auditoria T495 pode expor o caminho absoluto do relatório.")
 
 print("Validação estrutural, KDE, suíte de hardware e auditoria T495 aprovadas.")
