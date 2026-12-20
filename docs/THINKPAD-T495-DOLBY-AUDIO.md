@@ -101,7 +101,7 @@ Decision: use as a validation-method reference, not as a source of T495 presets.
 - [x] Identify the device endpoint, profile names, sample rate, channel count and per-profile enable flags. Keep any source hash local; do not publish it if it can identify a proprietary file supplied privately.
 - [ ] Inspect the full numerical transfer functions, FIR and dynamics/limiter mapping against converter output.
 - [ ] Run the upstream converter in a temporary directory as a normal user. The current upstream revision reviewed is fd1a6c50a6e146f8644850d389a91317a8ce13f5; this is a review pin, not yet a tested BLACKSTAR dependency.
-- [x] Confirm the supplied filename matches both DEV_0257 and SUBSYS_17AA5125; the converter documentation explicitly requires both IDs and accepts a direct XML path.
+- [x] Confirm the supplied filename encodes DEV_0257 and SUBSYS_17AA5125. Important: passing a file path directly selects that file; it does not independently prove that the running Linux machine has matching hardware. Hardware matching must be checked separately before activation.
 - [ ] Inspect generated output schema and ensure no other device's tuning was selected.
 - [ ] Document unsupported fields and conversion warnings.
 
@@ -158,7 +158,7 @@ The device XML contains per-profile DAX3 parameters including dialog enhancer, I
 
 The matching device XML was successfully parsed as XML during this audit. This is **not** yet a successful conversion by the upstream converter: that converter has not been executed against this archive in the current build environment. No EasyEffects preset or PipeWire configuration has been generated or installed.
 
-The user-facing Dolby app displayed a 10-band graphic equalizer. This is a UI control and must not be confused with the separate 20-band arrays present in the device XML.
+The user-facing Dolby app displayed a 10-band graphic equalizer. This is a UI control and must not be confused with the separate 20-band arrays present in the device XML. Profile-stage flags in this document remain subject to a fresh local parse of the original archive before they are used to generate or approve a preset.
 
 Archive contents:
 - exact ALC257 / 17AA5125 device XML;
@@ -176,7 +176,7 @@ The exact HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml was parsed fr
 The nine profiles are dynamic, movie, music, game, voice, personalize_user1, personalize_user2, personalize_user3 and off. The global constants include 20 frequency bands for the IEQ curves (balanced, detailed, warm) and separate 20-element arrays for graphic-EQ values. These are not the same control as the 10-band EQ shown in the Windows UI.
 
 Profile flags observed in the XML:
-- music: IEQ enabled with the ieq_balanced curve; volume-leveler enabled; regulator enabled; graphic EQ and bass enhancer disabled.
+- music: IEQ enabled with the ieq_balanced curve; regulator enabled; graphic EQ and bass enhancer disabled. The volume-leveler enable flag is marked for reinspection against the original local XML because earlier notes disagree; do not infer this stage from the profile name or Windows UI.
 - voice: dialog enhancer enabled; IEQ and volume-leveler disabled; regulator enabled.
 - game: IEQ and volume-leveler disabled; regulator enabled; surround decoder enabled.
 - off: IEQ, dialog enhancer and volume-leveler disabled; audio optimizer disabled.
@@ -186,7 +186,7 @@ These flags are source observations, not proof that the Linux conversion will re
 
 ## Converter and alternate-pipeline comparison
 
-The primary converter's current documentation explicitly supports direct input of a Dolby tuning XML and says matching must use both codec device ID and subsystem ID. Its documented EasyEffects path targets version 8.x and generates FIR/IRS data plus a preset; its PipeWire route has a separate plugin dependency set. The reviewed upstream branch head was fd1a6c50a6e146f8644850d389a91317a8ce13f5 (MIT license). No upstream code is vendored into BLACKSTAR yet.
+The primary converter accepts a Dolby tuning XML as a positional input and parses its endpoint/profile data. Its discovery code can match a tuning filename against detected codec/subsystem identifiers, but supplying a path directly bypasses that discovery step; BLACKSTAR must independently verify 10EC:0257 plus 17AA:5125 before any activation. Its documented EasyEffects path targets version 8.x and generates FIR/IRS data plus a preset; its PipeWire route has a separate plugin dependency set. The reviewed upstream branch head was fd1a6c50a6e146f8644850d389a91317a8ce13f5 (MIT license). No upstream code is vendored into BLACKSTAR yet.
 
 The ThinkPad-specific reference documents a generation path from Lenovo's driver package and supports locating DEV_0257 files by subsystem ID. However, its published assets are Z16 Gen 1 only. Its helper script's built-in known-ID list does not contain the T495 subsystem 17AA5125; therefore its helper's known-device message cannot validate this T495. The generic generator can search the extracted driver tree for SUBSYS_17AA5125, but the script clones the converter's moving default branch and its optional --install copies generated files directly into EasyEffects. Do not use that installation mode in BLACKSTAR. For a reproducible comparison, pin both source revisions, generate into isolated temporary directories, and keep installation disabled.
 
