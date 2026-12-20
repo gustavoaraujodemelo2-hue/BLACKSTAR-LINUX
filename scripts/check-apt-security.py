@@ -15,7 +15,7 @@ INSECURE_DEB822 = re.compile(
 )
 INSECURE_APT_CONF = re.compile(
     r"(?im)^\s*(?:Acquire::AllowInsecureRepositories|"
-    r"Acquire::AllowDowngradeToInsecureRepositories|"
+    r"Acquire::AllowDowngradeToInsecureRepositories|Acquire::AllowWeakRepositories|"
     r"APT::Get::AllowUnauthenticated)\s+['\"]?(?:true|yes|1)['\"]?\s*;"
 )
 
