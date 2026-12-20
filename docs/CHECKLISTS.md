@@ -69,7 +69,7 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [x] Revisar permissões dos workflows (3 workflows; somente `contents: read`, sem permissões de escrita).
 - [x] Fixar actions externas por SHA completo nos três workflows e impor a regra no validador.
 - [ ] Revisar licenças e marcas.
-- [ ] Gerar checksums e definir assinatura.
+- [x] Definir geração/verificação SHA-256 e política OpenPGP destacada; criação/publicação da chave e assinatura real permanecem portões de release pendentes.
 - [ ] Aprovar todos os portões de release aplicáveis.
 - [ ] Publicar notas, limitações e problemas conhecidos.
 
