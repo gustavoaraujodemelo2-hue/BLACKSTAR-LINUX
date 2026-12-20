@@ -179,6 +179,40 @@ else
     echo 'lspci unavailable; install pciutils.'
 fi
 
+section "GPU DRIVER AND GRAPHICS RUNTIME"
+if command -v lspci >/dev/null 2>&1; then
+    while IFS= read -r address; do
+        [[ -n "$address" ]] || continue
+        device="/sys/bus/pci/devices/$address"
+        driver="$(readlink -f "$device/driver" 2>/dev/null || true)"
+        vendor="$(cat "$device/vendor" 2>/dev/null || true)"
+        product="$(cat "$device/device" 2>/dev/null || true)"
+        printf 'GPU %s | vendor: %s | device: %s | bound driver: %s\n' "$address" "${vendor:-unknown}" "${product:-unknown}" "${driver##*/}"
+        if [[ -r "$device/boot_vga" ]]; then
+            printf '  boot_vga: %s\n' "$(cat "$device/boot_vga" 2>/dev/null || echo unknown)"
+        fi
+        for metric in mem_info_vram_total mem_info_vram_used mem_info_vis_vram_total mem_info_gtt_total; do
+            if [[ -r "$device/$metric" ]]; then
+                bytes="$(cat "$device/$metric" 2>/dev/null || true)"
+                [[ "$bytes" =~ ^[0-9]+$ ]] && printf '  %s: %s bytes\n' "$metric" "$bytes"
+            fi
+        done
+    done < <(lspci -D | awk '/(VGA compatible controller|3D controller|Display controller)/ {print $1}')
+fi
+if command -v glxinfo >/dev/null 2>&1; then
+    echo 'OpenGL renderer and direct-rendering summary:'
+    timeout 10 glxinfo -B 2>&1 | grep -Ei 'direct rendering:|OpenGL vendor string:|OpenGL renderer string:|OpenGL core profile version string:|OpenGL version string:' || true
+else
+    echo 'glxinfo unavailable; OpenGL runtime summary skipped.'
+fi
+if command -v vulkaninfo >/dev/null 2>&1; then
+    echo 'Vulkan device summary:'
+    timeout 15 vulkaninfo --summary 2>&1 | grep -Ei 'GPU[0-9]+:|deviceName|deviceType|driverName|driverInfo|apiVersion' | head -n 30 || true
+else
+    echo 'vulkaninfo unavailable; Vulkan runtime summary skipped.'
+fi
+echo 'Note: renderer output depends on the active display session; a live ISO may report software rendering if booted without the accelerated driver.'
+
 section "REBAR AND PCIe RESOURCES"
 if command -v lspci >/dev/null 2>&1; then
     GPU_FOUND=0
