@@ -8,7 +8,7 @@ if [[ -n "$OUT" ]]; then
 fi
 
 section() {
-    printf '\\n===== %s =====\\n' "$1"
+    printf '\n===== %s =====\n' "$1"
 }
 
 read_sysfs() {
@@ -32,7 +32,7 @@ if command -v dmidecode >/dev/null 2>&1 && [[ $EUID -eq 0 ]]; then
         system-manufacturer system-product-name system-version \
         baseboard-manufacturer baseboard-product-name baseboard-version; do
         value="$(dmidecode --string "$key" 2>/dev/null || true)"
-        printf '%-26s %s\\n' "$key" "${value:-unavailable}"
+        printf '%-26s %s\n' "$key" "${value:-unavailable}"
     done
 else
     echo "dmidecode unavailable or audit not running as root; DMI details skipped."
@@ -59,7 +59,7 @@ for device in /sys/bus/pci/devices/*; do
     printf '%s %s:%s ' "${device##*/}" "$vendor" "$product"
     speed="$(cat "$device/current_link_speed" 2>/dev/null || echo unavailable)"
     width="$(cat "$device/current_link_width" 2>/dev/null || echo unavailable)"
-    printf 'speed=%s width=%s\\n' "$speed" "$width"
+    printf 'speed=%s width=%s\n' "$speed" "$width"
 done
 
 section "IOMMU and kernel fault indicators"
@@ -79,7 +79,7 @@ if [[ -d /sys/devices/system/edac/mc ]]; then
     find /sys/devices/system/edac/mc -maxdepth 3 -type f \
         \( -name '*count' -o -name 'reset' \) -print 2>/dev/null | sort
     for file in /sys/devices/system/edac/mc/mc*/{ce_count,ue_count}; do
-        [[ -r "$file" ]] && printf '%s: %s\\n' "$file" "$(cat "$file")"
+        [[ -r "$file" ]] && printf '%s: %s\n' "$file" "$(cat "$file")"
     done
 else
     echo "EDAC memory-controller interface not exposed."
@@ -93,7 +93,7 @@ else
 fi
 for hwmon in /sys/class/hwmon/hwmon*; do
     [[ -d "$hwmon" ]] || continue
-    printf '%s name=%s device=%s\\n' "$hwmon" \
+    printf '%s name=%s device=%s\n' "$hwmon" \
         "$(cat "$hwmon/name" 2>/dev/null || echo unknown)" \
         "$(readlink -f "$hwmon/device" 2>/dev/null || echo unknown)"
 done
