@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.7\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.8\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -576,6 +576,52 @@ done
 echo 'Important: dmidecode reads SMBIOS Type 16/17 records; it does not read raw SPD EEPROM data.'
 echo 'Slot labels, bank labels, rank, speed and channel hints are firmware-reported and may be absent or inaccurate.'
 echo 'This audit does not claim a confirmed physical channel count or actual trained timings unless independently validated.'
+
+section "SATA, AHCI AND BLOCK STORAGE HEALTH"
+echo 'PCI SATA/AHCI/RAID storage controllers and bound drivers:'
+if command -v lspci >/dev/null 2>&1; then
+    lspci -Dnnk | grep -A4 -Ei 'SATA controller|AHCI|RAID bus controller|Non-Volatile memory controller' | redact_sensitive || echo '  No matching PCI storage controllers found.'
+else echo '  lspci unavailable; PCI storage-controller inventory skipped.'; fi
+echo 'Block devices (device, type, transport, model and capacity; no serial numbers):'
+if command -v lsblk >/dev/null 2>&1; then
+    lsblk -dnpo NAME,TYPE,TRAN,MODEL,SIZE 2>&1 | redact_sensitive || true
+else echo '  lsblk unavailable; install util-linux for block-device inventory.'; fi
+echo 'SCSI host controller drivers:'
+for host_path in /sys/class/scsi_host/host*; do
+    [[ -e "$host_path" ]] || continue
+    host="$(basename "$host_path")"
+    proc_name="$(cat "$host_path/proc_name" 2>/dev/null || true)"
+    printf '  %s | driver=%s\n' "$host" "${proc_name:-not exposed}"
+done
+echo 'SATA link negotiated/current and allowed speeds (when sysfs exposes them):'
+SATA_LINK_FOUND=0
+for link_path in /sys/class/ata_link/link*; do
+    [[ -e "$link_path" ]] || continue
+    SATA_LINK_FOUND=1
+    link="$(basename "$link_path")"
+    current="$(cat "$link_path/sata_spd" 2>/dev/null || true)"
+    allowed="$(cat "$link_path/sata_spd_limit" 2>/dev/null || true)"
+    hardware="$(cat "$link_path/hw_sata_spd_limit" 2>/dev/null || true)"
+    printf '  %s | current=%s | allowed=%s | hardware_limit=%s\n' "$link" "${current:-not exposed}" "${allowed:-not exposed}" "${hardware:-not exposed}"
+done
+if ((SATA_LINK_FOUND == 0)); then echo '  No ATA link speed attributes exposed under /sys/class/ata_link.'; fi
+echo 'ATA/SATA disk health (SMART read-only query when smartctl is installed):'
+if command -v smartctl >/dev/null 2>&1; then
+    for block_path in /sys/block/sd*; do
+        [[ -e "$block_path" ]] || continue
+        disk="$(basename "$block_path")"
+        [[ -b "/dev/$disk" ]] || continue
+        removable="$(cat "$block_path/removable" 2>/dev/null || echo 0)"
+        [[ "$removable" == 0 ]] || continue
+        echo "  Disk: /dev/$disk"
+        timeout 12 smartctl -H -A "/dev/$disk" 2>&1 | grep -Ei 'SMART overall-health|SMART Health Status|Reallocated_Sector_Ct|Current_Pending_Sector|Offline_Uncorrectable|UDMA_CRC_Error_Count|Power_On_Hours|Temperature_Celsius|Airflow_Temperature_Cel|Media_Wearout_Indicator|Percent_Lifetime_Remain|Reported_Uncorrect|Command_Timeout' | redact_sensitive || true
+    done
+else echo '  smartctl unavailable; ATA SMART attributes skipped (install smartmontools if desired).' ; fi
+echo 'Storage-related kernel messages from this boot (last 80 matching lines):'
+if command -v journalctl >/dev/null 2>&1; then
+    journalctl -k -b --no-pager 2>/dev/null | grep -Ei 'ata[0-9]|ahci|libata|scsi.*(error|failed|reset)|I/O error, dev|blk_update_request|Buffer I/O error|hard resetting link|failed command|SATA link' | tail -n 80 | redact_sensitive || true
+else dmesg 2>/dev/null | grep -Ei 'ata[0-9]|ahci|libata|scsi.*(error|failed|reset)|I/O error, dev|blk_update_request|Buffer I/O error|hard resetting link|failed command|SATA link' | tail -n 80 | redact_sensitive || true; fi
+echo 'Important: this section performs only inventory and SMART read queries. It does not run self-tests, benchmarks, writes, TRIM, filesystem checks, RAID changes, or controller resets.'
 
 section "NVMe HEALTH AND SMART"
 NVME_FOUND=0
