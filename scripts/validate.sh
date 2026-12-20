@@ -128,7 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
-    'Version: 1.9',
+    'Version: 1.10',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
@@ -270,6 +270,14 @@ for diagnostic in (
     "mount_state=",
     "Filesystem-related kernel errors from this boot",
     "No fsck, repair, mount change, or write operation is performed.",
+    "PCIe AER, DPC AND LINK ERROR HEALTH",
+    "aer_dev_correctable",
+    "aer_dev_nonfatal",
+    "aer_dev_fatal",
+    "aer_rootport_total_err_cor",
+    "Downstream Port Containment",
+    "PCIe-related error and recovery messages from this boot",
+    "does not reset counters, retrain links, change ASPM",
 
 
 
