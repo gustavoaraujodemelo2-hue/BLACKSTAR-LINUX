@@ -68,7 +68,7 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [x] Revisar estaticamente fontes APT, keyring Debian e opções que poderiam desabilitar autenticação (ver matriz; atualização APT real permanece pendente).
 - [x] Revisar permissões dos workflows (3 workflows; somente `contents: read`, sem permissões de escrita).
 - [x] Fixar actions externas por SHA completo nos três workflows e impor a regra no validador.
-- [ ] Revisar licenças e marcas.
+- [x] Concluir revisão estática do escopo, lacunas e riscos de licenças/marcas; seleção da licença e liberação para distribuição permanecem pendentes (ver matriz).
 - [x] Definir geração/verificação SHA-256 e política OpenPGP destacada; criação/publicação da chave e assinatura real permanecem portões de release pendentes.
 - [ ] Aprovar todos os portões de release aplicáveis.
 - [ ] Publicar notas, limitações e problemas conhecidos.
