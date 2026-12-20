@@ -20,6 +20,7 @@ done
 rm -rf "$WORK"
 mkdir -p "$WORK" "$OUT"
 rm -f "$OUT/blackstar-linux-base-amd64-experimental.iso" "$OUT/SHA256SUMS"
+rm -rf "$OUT/license-inventory"
 : >"$OUT/build-base.log"
 exec > >(tee -a "$OUT/build-base.log") 2>&1
 
