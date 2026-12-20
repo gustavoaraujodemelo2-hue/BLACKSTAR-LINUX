@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.2\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.3\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -331,18 +331,37 @@ if command -v free >/dev/null 2>&1; then
     free -h
 fi
 if command -v dmidecode >/dev/null 2>&1 && [[ "$EUID" -eq 0 ]]; then
-    dmidecode -t memory 2>/dev/null | grep -E 'Locator:|Bank Locator:|Size:|Type:|Speed:|Configured Memory Speed:|Total Width:|Data Width:|Error Correction Type:' || true
+    echo 'SMBIOS Type 16 physical memory arrays (firmware-reported capacity/error-correction):'
+    dmidecode -t 16 2>/dev/null | grep -E 'Physical Memory Array|Location:|Use:|Error Correction Type:|Maximum Capacity:|Number Of Devices:' || true
+    echo 'SMBIOS Type 17 installed memory devices (serial numbers intentionally omitted):'
+    dmidecode -t 17 2>/dev/null | grep -E 'Memory Device$|Array Handle:|Total Width:|Data Width:|Size:|Form Factor:|Set:|Locator:|Bank Locator:|Type:|Type Detail:|Speed:|Configured Memory Speed:|Rank:|Minimum Voltage:|Maximum Voltage:|Configured Voltage:|Manufacturer:' || true
 else
-    echo 'Detailed DIMM SPD/SMBIOS data requires root and dmidecode; no memory settings were changed.'
+    echo 'Detailed DIMM SMBIOS data requires root and dmidecode; no raw SPD data is read and no memory settings are changed.'
 fi
 if [[ -d /sys/devices/system/edac/mc ]]; then
-    find /sys/devices/system/edac/mc -maxdepth 3 -type f \( -name '*count' -o -name 'dimm_label' \) -print -exec cat {} \; 2>/dev/null || true
+    echo 'EDAC controller, channel and DIMM attributes/counters exposed by the running kernel:'
+    while IFS= read -r attribute; do
+        [[ -r "$attribute" ]] || continue
+        case "$(basename "$attribute")" in
+            ce_count|ue_count|ce_noinfo_count|ue_noinfo_count|dimm_label|dimm_location|dimm_size|dimm_mem_type|dimm_dev_type|dimm_edac_mode|mem_type|edac_mode|mc_name|size_mb)
+                printf '  %s: %s\\n' "$attribute" "$(cat "$attribute" 2>/dev/null || echo unavailable)"
+                ;;
+        esac
+    done < <(find /sys/devices/system/edac/mc -type f 2>/dev/null | sort)
 else
-    echo 'EDAC memory-controller interface not exposed.'
+    echo 'EDAC memory-controller interface not exposed by this kernel/driver.'
 fi
+echo 'NUMA memory-node topology (if exposed):'
+for node in /sys/devices/system/node/node[0-9]*; do
+    [[ -r "$node/meminfo" ]] || continue
+    printf '  %s: ' "$(basename "$node")"
+    awk '/MemTotal:/ {print $0; found=1} END {if (!found) print "MemTotal unavailable"}' "$node/meminfo"
+    [[ -r "$node/cpulist" ]] && printf '    CPUs: %s\\n' "$(cat "$node/cpulist" 2>/dev/null || echo unavailable)"
+done
 
-echo 'Important: dmidecode reads SMBIOS Type 17 records; it does not read raw SPD EEPROM data.'
-echo 'SMBIOS-reported speed/configured speed can be absent or inaccurate. Actual trained timings and SPD bytes are not claimed by this report.'
+echo 'Important: dmidecode reads SMBIOS Type 16/17 records; it does not read raw SPD EEPROM data.'
+echo 'Slot labels, bank labels, rank, speed and channel hints are firmware-reported and may be absent or inaccurate.'
+echo 'This audit does not claim a confirmed physical channel count or actual trained timings unless independently validated.'
 
 section "NVMe HEALTH AND SMART"
 NVME_FOUND=0
