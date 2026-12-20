@@ -2,6 +2,15 @@ name: Build base ISO (experimental)
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/build-base-iso.sh"
+      - "scripts/blackstar-test.sh"
+      - "build/includes.chroot/**"
+      - "build/packages/base-live.list.chroot"
+      - "build/packages/desktop.list.chroot"
+      - ".github/workflows/iso-base.yml"
   push:
     branches: [main]
     paths:
