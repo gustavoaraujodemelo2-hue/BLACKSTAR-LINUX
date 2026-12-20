@@ -29,7 +29,7 @@ The non-destructive quick suite checks boot mode, OS/kernel, CPU, RAM, PCI/GPU d
 
 It does not change system settings, write to storage devices, run prolonged stress tests, or automatically suspend/reboot the machine. It cannot prove audio output quality, physical GPU performance, game performance, long-term stability, or suspend/resume. Some checks are reported as warnings when hardware, a graphical session, sensors, or network access is unavailable; warnings are not automatically hardware failures.
 
-The report avoids collecting MAC addresses, disk serial numbers and machine IDs. Review it before sharing.
+The report avoids collecting MAC addresses, disk serial numbers and machine IDs. Storage output omits mount points and the displayed report name is reduced to its basename. Journal IP addresses, MAC addresses, UUIDs and /home usernames are redacted before display. Review the report before sharing; automated redaction is not a guarantee that all personal data is removed.
 
 ## Other commands
 Hardware inventory:
