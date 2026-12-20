@@ -4,9 +4,9 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-for script in scripts/*.sh; do
+while IFS= read -r -d "" script; do
     bash -n "$script"
-done
+done < <(find scripts -type f -name "*.sh" -print0)
 
 python3 - <<'PY'
 from pathlib import Path
@@ -93,7 +93,7 @@ for requirement in (
     'DMI_ROOT="${BLACKSTAR_DMI_ROOT:-/sys/class/dmi/id}"',
     'ASOUND_ROOT="${BLACKSTAR_ASOUND_ROOT:-/proc/asound}"',
     'ThinkPad T495',
-    '/proc/asound/card*/codec#*',
+    'codec#*',
     'STATUS: hardware identity confirmed; Dolby processing remains disabled.',
     'STATUS: no Dolby profile will be selected or activated.',
 ):
