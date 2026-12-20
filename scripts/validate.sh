@@ -26,6 +26,8 @@ required = [
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
+    "build/packages/amd.list.chroot",
+    ".github/workflows/validate.yml",
     ".github/workflows/iso-base.yml",
 ]
 missing = [path for path in required if not Path(path).is_file()]
@@ -55,6 +57,12 @@ expected_hardware = {
 missing_hardware = expected_hardware - base
 if missing_hardware:
     raise SystemExit("Pacotes de hardware/diagnóstico ausentes: " + ", ".join(sorted(missing_hardware)))
+
+amd = packages("build/packages/amd.list.chroot")
+expected_amd = {"firmware-amd-graphics", "mesa-vulkan-drivers", "libgl1-mesa-dri", "mesa-va-drivers"}
+if expected_amd - amd:
+    raise SystemExit("Manifesto AMD incompleto: " + ", ".join(sorted(expected_amd - amd)))
+
 
 for path in (
     "scripts/blackstar-hw-audit.sh",
@@ -99,6 +107,17 @@ desktop_entry = Path("build/includes.chroot/usr/share/applications/blackstar-tes
 if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
     raise SystemExit("Launcher gráfico do teste automático inválido.")
 test_script = Path("scripts/blackstar-test.sh").read_text()
+for privacy_guard in (
+    'printf \'Report file: %s\\\\n\' "$(basename "$REPORT")"',
+    'lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE',
+    r's/[0-9]{1,3}(\\\\.[0-9]{1,3}){3}/[IP-REDACTED]/g',
+    r's#/home/[^/[:space:]]+#/home/[USER]#g',
+):
+    if privacy_guard not in test_script:
+        raise SystemExit(f"Proteção de privacidade ausente: {privacy_guard}")
+if "MOUNTPOINTS" in test_script:
+    raise SystemExit("Relatório de hardware não deve expor caminhos de montagem.")
+
 for diagnostic in (
     'VERSION="1.2"',
     'section "NVME TEMPERATURES"',
@@ -116,7 +135,19 @@ for diagnostic in (
     if diagnostic not in test_script:
         raise SystemExit(f"Diagnóstico automático ausente ou incompleto: {diagnostic}")
 
-print("Validação estrutural, KDE, auditoria MR9A e suíte automática aprovadas.")
+build_script = Path("scripts/build-base-iso.sh").read_text()
+if "https://deb.debian.org/debian-security/" not in build_script:
+    raise SystemExit("Mirror de segurança deve usar HTTPS.")
+if "blackstar-amd.list.chroot" not in build_script:
+    raise SystemExit("Manifesto de pacotes AMD não está integrado ao build.")
+
+for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-base.yml"):
+    workflow_text = Path(workflow_path).read_text()
+    for line in workflow_text.splitlines():
+        if "uses:" in line and "@" in line and not __import__("re").search(r"@[0-9a-f]{40}$", line.strip()):
+            raise SystemExit(f"Action não fixada por SHA completo em {workflow_path}: {line.strip()}")
+
+print("Validação estrutural, privacidade, mirrors HTTPS, Actions fixadas, AMD, KDE, auditoria MR9A e suíte automática aprovadas.")
 PY
 
 bash scripts/blackstar-apply-profile.sh universal
