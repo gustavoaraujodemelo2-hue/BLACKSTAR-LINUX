@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout source
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Validate workflow YAML syntax
         shell: bash
@@ -66,4 +66,17 @@ jobs:
               if re.search(r"(?m)^\s*(?:write-all|[a-z_-]+:\s*write)\s*$", match.group(1)):
                   raise SystemExit(f"{path}: write permission is not allowed in this workflow.")
           print(f"Read-only token permissions verified in {len(workflows)} workflow(s).")
+          # Every external action must be pinned to an immutable full commit SHA.
+          for path in workflows:
+              for number, line in enumerate(path.read_text().splitlines(), 1):
+                  match = re.match(r"^\\s*uses:\\s*([^\\s]+)", line)
+                  if not match:
+                      continue
+                  reference = match.group(1)
+                  if reference.startswith("./"):
+                      continue
+                  if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}", reference):
+                      raise SystemExit(f"{path}:{number}: action is not pinned to a full 40-character SHA: {reference}")
+          print("All external GitHub Actions are pinned to full commit SHAs.")
+
           PY
