@@ -20,7 +20,6 @@ printf 'Architecture: '
 uname -m
 cat /etc/os-release 2>/dev/null || true
 printf '\nKernel command line: '
-cat /proc/cmdline 2>/dev/null || true
 section "CPU"
 lscpu 2>&1 || true
 section "Memory"
@@ -56,7 +55,7 @@ if command -v zramctl >/dev/null 2>&1; then
 fi
 swapon --show 2>&1 || true
 section "Storage"
-lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE,MOUNTPOINTS 2>&1 || true
+lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE 2>&1 || true
 section "Sensors"
 if command -v sensors >/dev/null 2>&1; then
     sensors 2>&1 || true
