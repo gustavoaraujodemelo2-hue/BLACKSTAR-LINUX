@@ -128,7 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
-    'Version: 1.2',
+    'Version: 1.3',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
@@ -206,6 +206,17 @@ for diagnostic in (
     "glxinfo -B",
     "vulkaninfo --summary",
     "Physical Resizable BAR",
+    "SMBIOS Type 16 physical memory arrays",
+    "SMBIOS Type 17 installed memory devices",
+    "Configured Memory Speed:",
+    "Bank Locator:",
+    "Rank:",
+    "dimm_mem_type",
+    "dimm_edac_mode",
+    "NUMA memory-node topology",
+    "does not read raw SPD EEPROM data",
+    "confirmed physical channel count",
+
 
 ):
     if diagnostic not in mr9a_script:
