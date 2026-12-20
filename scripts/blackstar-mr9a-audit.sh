@@ -7,13 +7,15 @@ REDACTOR="$SCRIPT_DIR/blackstar-redact.py"
 OUT="${1:-}"
 if [[ -n "$OUT" ]]; then
     mkdir -p "$(dirname "$OUT")"
-    [[ ! -L "$OUT" ]] || {
-        echo "Refusing symlink report target." >&2
+    set -o noclobber
+    if ! exec {REPORT_FD}>"$OUT"; then
+        set +o noclobber
+        echo "Refusing existing or unsafe report target: $OUT" >&2
         exit 1
-    }
-    : >"$OUT"
-    chmod 600 "$OUT"
-    exec > >(python3 "$REDACTOR" | tee "$OUT") 2>&1
+    fi
+    set +o noclobber
+    exec > >(python3 "$REDACTOR" | tee "/proc/$BASHPID/fd/$REPORT_FD") 2>&1
+    printf 'Report file: %s\n' "$(basename "$OUT")"
 else
     exec > >(python3 "$REDACTOR") 2>&1
 fi
