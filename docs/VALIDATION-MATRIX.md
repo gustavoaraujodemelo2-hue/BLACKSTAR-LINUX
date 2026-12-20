@@ -9,7 +9,9 @@ Um item só passa com evidência anexada ou identificada (log, resultado de test
 | Área | Teste | Ambiente | Evidência exigida | Estado |
 |---|---|---|---|---|
 | Build | Construir ISO e gerar SHA-256 | GitHub Actions | Log, artefato e checksum | Pendente |
-| Integridade | Recalcular checksum após download | GitHub Actions | Saída sha256sum --check | Pendente até o novo workflow passar |\n| Inspeção ISO | El Torito, SquashFS e os-release | GitHub Actions | Relatórios xorriso/unsquashfs | Pendente até o novo workflow passar |\n| Boot BIOS/UEFI | Inicializar live ISO e alcançar marcador serial de userspace/login | QEMU/TCG no GitHub Actions | Logs seriais BIOS e UEFI | Pendente até o novo workflow passar |
+| Integridade | Recalcular checksum após download | GitHub Actions | Saída sha256sum --check | Pendente até o novo workflow passar |
+| Inspeção ISO | El Torito, SquashFS e os-release | GitHub Actions | Relatórios xorriso/unsquashfs | Pendente até o novo workflow passar |
+| Boot BIOS/UEFI | Inicializar live ISO e alcançar marcador serial de userspace/login | QEMU/TCG no GitHub Actions | Logs seriais BIOS e UEFI | Pendente até o novo workflow passar |
 | Boot UEFI | Iniciar live ISO | VM UEFI | Log e resultado visual | Aprovado na ISO-base sem KDE; rebuild KDE pendente |
 | Pacotes KDE | Verificar task-kde-desktop, SDDM e Plasma no dpkg status do SquashFS | GitHub Actions | Log do verificador de manifesto | Pendente |
 | Sessão Plasma | Abrir e usar sessão Wayland | VM e hardware | Screenshot, journal e checklist funcional | Pendente |
