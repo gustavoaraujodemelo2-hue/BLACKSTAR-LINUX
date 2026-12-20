@@ -569,7 +569,9 @@ if command -v lspci >/dev/null 2>&1; then
 else echo '  lspci unavailable; PCI audio inventory skipped.'; fi
 echo 'ALSA cards and kernel sound modules:'
 for sound_file in /proc/asound/cards /proc/asound/pcm /proc/asound/modules; do
-    if [[ -r "$sound_file" ]]; then printf '  %s\n' "$sound_file"; sed -n '1,100p' "$sound_file" | redact_sensitive; else printf '  %s: unavailable\n' "$sound_file"; fi
+    if [[ -r "$sound_file" ]]; then
+        printf '  %s\n' "$sound_file"; sed -n '1,100p' "$sound_file" | redact_sensitive
+    else printf '  %s: unavailable\n' "$sound_file"; fi
 done
 echo 'Sound-class devices and bound drivers:'
 SOUND_FOUND=0
@@ -938,7 +940,7 @@ for pci_device in /sys/bus/pci/devices/*; do
         counter_path="$pci_device/$counter"
         [[ -r "$counter_path" ]] || continue
         AER_FOUND=1
-        counter_data="$(tr '\n' ';' < "$counter_path" 2>/dev/null | sed 's/;*$//' || true)"
+        counter_data="$(tr '\n' ';' <"$counter_path" 2>/dev/null | sed 's/;*$//' || true)"
         printf '  %s | %s: %s\n' "$bdf" "$counter" "${counter_data:-unavailable}" | redact_sensitive
     done
     for counter in aer_rootport_total_err_cor aer_rootport_total_err_nonfatal aer_rootport_total_err_fatal; do
