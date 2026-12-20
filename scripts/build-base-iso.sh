@@ -101,7 +101,8 @@ python3 "$ROOT/scripts/check-apt-security.py" "$APT_CHECK"
 echo "Gerando inventário de pacotes instalados e arquivos copyright..."
 LICENSE_ROOT="$WORK/license-inventory-root"
 mkdir -p "$LICENSE_ROOT"
-unsquashfs -no-progress -d "$LICENSE_ROOT" "$FILESYSTEM" var/lib/dpkg/status usr/share/doc
+unsquashfs -no-progress -d "$LICENSE_ROOT" "$FILESYSTEM" var/lib/dpkg/status usr/share/doc usr/sbin/NetworkManager usr/bin/lsblk usr/bin/findmnt usr/sbin/blkid usr/bin/udevadm usr/lib/systemd/systemd-udevd usr/lib/systemd/system
+python3 "$ROOT/scripts/check-live-system.py" --root "$LICENSE_ROOT"
 python3 "$ROOT/scripts/generate-license-inventory.py" "$LICENSE_ROOT" --output-dir "$OUT/license-inventory"
 
 iso="$(find "$WORK" -maxdepth 1 -type f -name '*.iso' -print -quit)"
