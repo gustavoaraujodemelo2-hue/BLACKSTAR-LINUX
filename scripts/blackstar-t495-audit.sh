@@ -12,7 +12,8 @@ has() { command -v "$1" >/dev/null 2>&1; }
 section() { printf '\n===== %s =====\n' "$1"; }
 value() {
     local label="$1" file="$2"
-    if [[ -r "$file" ]]; then printf '%s: %s\n' "$label" "$(<"$file")"
+    if [[ -r "$file" ]]; then
+        printf '%s: %s\n' "$label" "$(<"$file")"
     else printf '%s: unavailable\n' "$label"; fi
 }
 printf 'BLACKSTAR-LINUX ThinkPad T495 hardware inventory\n'
@@ -100,7 +101,10 @@ for backlight in /sys/class/backlight/*; do
         [[ -r "$file" ]] && printf '  %s: %s\n' "$field" "$(<"$file")"
     done
 done
-if has powerprofilesctl; then printf 'Power profile: '; powerprofilesctl get 2>&1 || true; fi
+if has powerprofilesctl; then
+    printf 'Power profile: '
+    powerprofilesctl get 2>&1 || true
+fi
 if has cpupower; then cpupower frequency-info 2>&1 | grep -E 'driver:|current policy:|available cpufreq governors:|current CPU frequency:' || true; fi
 
 section "THERMAL SENSORS"
