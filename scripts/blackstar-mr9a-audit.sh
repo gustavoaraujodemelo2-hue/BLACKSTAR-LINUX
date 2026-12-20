@@ -246,7 +246,6 @@ else
 fi
 echo 'Note: renderer output depends on the active display session; a live ISO may report software rendering if booted without the accelerated driver.'
 
-
 section "DRM/KMS DISPLAY CONNECTORS AND SESSION"
 echo 'DRM cards and bound drivers:'
 DRM_CARD_FOUND=0
@@ -845,10 +844,6 @@ done
 if ((NVME_FOUND == 0)); then
     echo 'No NVMe controller device exposed through /sys/class/nvme.'
 fi
-
-
-
-
 
 section "AMDGPU KERNEL MODULE AND FIRMWARE PROVENANCE"
 echo 'AMDGPU module load state and sysfs metadata:'
