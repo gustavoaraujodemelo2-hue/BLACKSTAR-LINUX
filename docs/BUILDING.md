@@ -4,7 +4,7 @@
 
 O único fluxo de construção tratado como referência para a ISO-base experimental é `.github/workflows/iso-base.yml`, que executa `scripts/build-base-iso.sh`. O fluxo legado foi removido para evitar builds concorrentes com opções diferentes. Use somente o workflow `.github/workflows/iso-base.yml`.
 
-O script-base solicita o repositório de segurança e exige a verificação APT. **Não considerar a imagem apta para distribuição** até a suite `trixie-security` ser confirmada nos sources gerados e o build ser executado com atualização e verificação APT bem-sucedidas.
+O script-base usa HTTPS para o repositório de segurança, exige a verificação APT, inclui o keyring Debian na imagem e valida fontes/opções inseguras tanto no chroot quanto no SquashFS. **Não considerar a imagem apta para distribuição** até a suite `trixie-security` ser confirmada nos sources gerados e o build ser executado com atualização e verificação APT bem-sucedidas.
 
 ## Build automatizada
 
