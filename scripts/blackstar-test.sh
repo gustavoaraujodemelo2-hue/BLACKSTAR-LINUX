@@ -184,7 +184,7 @@ fi
 
 section "STORAGE"
 if has lsblk; then
-    lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE,MOUNTPOINTS
+    lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE
     ROOT_SOURCE="$(findmnt -n -o SOURCE / 2>/dev/null || true)"
     ROOT_AVAIL="$(df -hP / 2>/dev/null | awk 'NR==2 {print $4}')"
     printf 'Root source: %s\nEspaço disponível em /: %s\n' "${ROOT_SOURCE:-unknown}" "${ROOT_AVAIL:-unknown}"
