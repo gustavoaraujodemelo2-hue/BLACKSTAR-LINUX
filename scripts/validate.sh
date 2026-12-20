@@ -128,7 +128,7 @@ if "printf 'Distribution: %s %s\\n'" not in mr9a_script:
     raise SystemExit("Identificação da distribuição ausente ou com quebra de linha inválida.")
 for diagnostic in (
     "MACHINIST MR9A PRO V1.2",
-    'Version: 1.13',
+    'Version: 1.14',
     "/sys/class/hwmon/hwmon*",
     "nct6775",
     "ACPI BIOS Error",
@@ -289,6 +289,14 @@ for diagnostic in (
     "ROCm/HSA agent summary",
     "rocm-smi --showproductname --showdriverversion",
     "Relevant installed userspace components",
+    "FFmpeg hardware acceleration methods and codec components",
+    "ffmpeg -hide_banner -hwaccels",
+    "Hardware-related decoders",
+    "Hardware-related encoders",
+    "FFmpeg build configuration",
+    "GStreamer hardware video elements",
+    "gst-inspect-1.0",
+    "No media is opened, encoded, decoded or benchmarked",
     "no workload, encode/decode, benchmark, package installation",
     "power_dpm_state",
     "power_dpm_force_performance_level",
