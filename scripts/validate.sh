@@ -101,7 +101,7 @@ finally:
 tmp, root = apt_fixture(valid_source)
 try:
     (root / "etc/apt/sources.list.d/unsafe.list").write_text(
-        "deb [trusted=yes] https://deb.debian.org/debian-security trixie-security main\\n"
+        "deb [trusted=yes] https://deb.debian.org/debian-security trixie-security main\n"
     )
     result = checker_passes(root)
     if result.returncode == 0:
@@ -111,8 +111,8 @@ finally:
 
 for bad_source, bad_conf, has_key in (
     (valid_source.replace("Suites: trixie-security", "Suites: trixie"), "", True),
-    (valid_source + "Trusted: yes\\n", "", True),
-    (valid_source, 'Acquire::AllowInsecureRepositories "true";\\n', True),
+    (valid_source + "Trusted: yes\n", "", True),
+    (valid_source, 'Acquire::AllowInsecureRepositories "true";\n', True),
     (valid_source, 'Acquire::AllowWeakRepositories "true";\n', True),
     (valid_source, "", False),
 ):
