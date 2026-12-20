@@ -51,7 +51,7 @@ expected_hardware = {
     "intel-microcode", "zram-tools", "power-profiles-daemon",
     "alsa-utils", "pulseaudio-utils", "usbutils", "iputils-ping",
     "pciutils", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
-    "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers", "dmidecode", "mokutil",
+    "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers", "dmidecode", "mokutil", "nvme-cli", "smartmontools",
 }
 missing_hardware = expected_hardware - base
 if missing_hardware:
