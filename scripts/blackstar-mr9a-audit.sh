@@ -316,7 +316,7 @@ for controller_path in /sys/class/nvme/nvme*; do
     [[ -e "$controller_path" ]] || continue
     controller="$(basename "$controller_path")"
     device="/dev/$controller"
-    [[ -b "$device" ]] || continue
+    [[ -c "$device" ]] || continue
     NVME_FOUND=1
     model="$(cat "$controller_path/model" 2>/dev/null | tr -s ' ' | sed 's/[[:space:]]*$//' || true)"
     firmware="$(cat "$controller_path/firmware_rev" 2>/dev/null || true)"
