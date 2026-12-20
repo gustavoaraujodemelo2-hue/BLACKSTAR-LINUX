@@ -99,7 +99,13 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Gerar checksums, assinatura e notas.
 - [ ] Publicar release e problemas conhecidos.
 
-## 14 — Manutenção
+## 14 — Áudio específico de notebooks
+- [ ] Validar conversão DAX3 do ThinkPad T495 (ALC257, subsistema 17AA:5125).
+- [ ] Comparar conversores e validar os nove perfis declarados no XML local.
+- [ ] Implementar ativação opt-in e reversível para alto-falantes internos.
+- [ ] Validar clipping, latência, CPU, saídas externas e suspensão em T495 físico.
+
+## 15 — Manutenção
 - [ ] Acompanhar atualizações Debian, kernel, Mesa e firmware.
 - [ ] Reexecutar testes.
 - [ ] Corrigir vulnerabilidades e bugs.
