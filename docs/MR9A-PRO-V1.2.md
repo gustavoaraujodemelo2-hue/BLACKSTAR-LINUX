@@ -20,6 +20,8 @@ The report includes:
 - DMI board and BIOS identity, with an explicit warning when revision 1.2 is not confirmed;
 - CPU model, cpufreq driver/governor, exposed idle states, per-core frequency snapshots, thermal-throttle counters and current kernel command line;
 - PCI chipset, graphics and NVMe controller inventory;
+- GPU PCI driver binding, AMDGPU VRAM/GTT sysfs counters when exposed, OpenGL renderer/direct-rendering summary and Vulkan device/driver summary when the tools are available;
+- PCI Resizable BAR capability and current BAR region sizes reported by `lspci`, separately from GPU driver/runtime availability.
 - hwmon chip names, device paths and bound drivers, including NCT-family hints, exposed temperatures and fan RPM readings;
 - ACPI table availability, IOMMU group count and matching kernel journal messages;
 - PCIe topology tree, upstream bridge link capability/status, endpoint link capability/status and sysfs ancestry for graphics and NVMe devices;
@@ -53,7 +55,7 @@ On the physical MR9A PRO V1.2, review the report and then separately test:
 2. memory stability using a bootable memory test and a separate in-OS test;
 3. CPU idle/load frequency, temperature and throttling (the audit's frequency values are snapshots, not a sustained benchmark);
 4. fan RPM and physical fan stop/restart behavior;
-5. RX 6600 PCIe link, AMDGPU, OpenGL and Vulkan;
+5. RX 6600 PCIe link, AMDGPU driver binding, VRAM counters, OpenGL and Vulkan runtime; compare the reported PCIe BAR sizes with the ReBAR capability output;
 6. NVMe link, SMART and composite temperature (SMART details appear only if `nvme-cli` or `smartmontools` is installed);
 7. suspend/resume and extended stability.
 
