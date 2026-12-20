@@ -27,6 +27,7 @@ required = [
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
     "scripts/blackstar-mr9a-audit.sh",
     "scripts/check-apt-security.py",
+    "scripts/generate-license-inventory.py",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
     ".github/workflows/iso-base.yml",
@@ -433,6 +434,31 @@ if r"Error\\(s\\)" in journal_block:
     raise SystemExit("Regex de classificação PowerDevil possui escape duplicado.")
 if r"(\\.[0-9]{1,3})" in journal_block:
     raise SystemExit("Regex de anonimização IPv4 possui escape duplicado.")
+
+# Exercise package inventory generation with a tiny synthetic dpkg database.
+import json
+with tempfile.TemporaryDirectory() as temp:
+    root = Path(temp) / "root"
+    output = Path(temp) / "report"
+    (root / "var/lib/dpkg").mkdir(parents=True)
+    (root / "usr/share/doc/pkg-with-copyright").mkdir(parents=True)
+    (root / "usr/share/doc/pkg-with-copyright/copyright").write_text("Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/")
+    (root / "var/lib/dpkg/status").write_text(
+        "Package: pkg-with-copyright\nStatus: install ok installed\nVersion: 1.0\nArchitecture: amd64\n\n"
+        "Package: pkg-without-copyright\nStatus: install ok installed\nVersion: 2.0\nArchitecture: all\n\n"
+        "Package: not-installed\nStatus: deinstall ok config-files\nVersion: 3.0\n\n"
+    )
+    subprocess.run(
+        ["python3", "scripts/generate-license-inventory.py", str(root), "--output-dir", str(output)],
+        check=True, capture_output=True, text=True,
+    )
+    report = json.loads((output / "package-license-inventory.json").read_text())
+    if report["package_count"] != 2 or report["copyright_file_present_count"] != 1 or report["copyright_file_missing_count"] != 1:
+        raise SystemExit("Inventário de licenças contou incorretamente pacotes ou arquivos copyright.")
+    if {item["package"] for item in report["packages"]} != {"pkg-with-copyright", "pkg-without-copyright"}:
+        raise SystemExit("Inventário incluiu pacote não instalado ou perdeu pacote instalado.")
+    if not (output / "package-license-inventory.csv").is_file() or not (output / "package-license-inventory-summary.txt").is_file():
+        raise SystemExit("Inventário não gerou todos os formatos esperados.")
 
 print("Validação estrutural, KDE e suítes automáticas de hardware aprovadas.")
 PY
