@@ -184,6 +184,54 @@ Profile flags observed in the XML:
 
 These flags are source observations, not proof that the Linux conversion will reproduce the Windows APO. The XML's presence of regulator, virtualizer, optimizer or multiband-related parameters does not prove the corresponding Linux stage is enabled or semantically equivalent.
 
+## Reproducible local conversion procedure
+
+Run this only on the T495 (or another Linux workstation used for an offline analysis), as an ordinary user. Keep the Lenovo XML outside the BLACKSTAR checkout and do not run any install/autoload option.
+
+1. Confirm the live codec before treating the output as T495-specific:
+
+```bash
+grep -H -E '^(Codec:|Subsystem Id:)' /proc/asound/card*/codec#*
+```
+
+Proceed only when the relevant Realtek codec reports ALC257 / vendor 0x10ec device 0x0257 and subsystem 0x17aa5125. If the codec dump does not expose the subsystem, stop and collect `alsa-info.sh --no-upload` for manual review; do not infer a match from the laptop model name.
+
+2. Fetch the reviewed upstream revision and create an isolated Python environment:
+
+```bash
+git clone https://github.com/antoinecellerier/speaker-tuning-to-easyeffects.git /tmp/blackstar-t495-converter
+cd /tmp/blackstar-t495-converter
+git checkout --detach fd1a6c50a6e146f8644850d389a91317a8ce13f5
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+```
+
+3. Inspect the endpoint and profiles before conversion:
+
+```bash
+python dolby_to_easyeffects.py "/absolute/path/to/HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml" --list
+```
+
+4. Generate all profiles except `off` into fresh temporary directories. This command intentionally omits `--autoload`, `--install`, and any system destination:
+
+```bash
+mkdir -p /tmp/blackstar-t495-output/presets /tmp/blackstar-t495-output/irs
+python dolby_to_easyeffects.py "/absolute/path/to/HDAUDIO_DEV_0257_SUBSYS_17AA5125_PCI_SUBSYS_512517AA.xml" \
+  --all-profiles \
+  --output-dir /tmp/blackstar-t495-output/presets \
+  --irs-dir /tmp/blackstar-t495-output/irs
+```
+
+5. Save the complete terminal output and list generated files for review:
+
+```bash
+find /tmp/blackstar-t495-output -type f -printf '%P %s bytes\\n' | sort
+```
+
+Expected scope is eight named profiles for the selected endpoint/mode. The converter's success exit status alone is not acceptance: review its warnings, preset schema, referenced IRS files, filter stages and gain/headroom. A direct XML argument chooses the file but does not validate that the active machine matches it; step 1 is a separate mandatory guard. Do not copy the generated output into EasyEffects or activate it until an independent review and physical listening/clipping tests are complete.
+
 ## Converter and alternate-pipeline comparison
 
 The primary converter accepts a Dolby tuning XML as a positional input and parses its endpoint/profile data. Its discovery code can match a tuning filename against detected codec/subsystem identifiers, but supplying a path directly bypasses that discovery step; BLACKSTAR must independently verify 10EC:0257 plus 17AA:5125 before any activation. Its documented EasyEffects path targets version 8.x and generates FIR/IRS data plus a preset; its PipeWire route has a separate plugin dependency set. The reviewed upstream branch head was fd1a6c50a6e146f8644850d389a91317a8ce13f5 (MIT license). No upstream code is vendored into BLACKSTAR yet.
