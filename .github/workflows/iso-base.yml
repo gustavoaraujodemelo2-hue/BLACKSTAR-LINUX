@@ -6,6 +6,7 @@ on:
     paths:
       - "scripts/build-base-iso.sh"
       - "scripts/check-apt-security.py"
+      - "scripts/check-live-system.py"
       - "scripts/generate-license-inventory.py"
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-mr9a-audit.sh"
