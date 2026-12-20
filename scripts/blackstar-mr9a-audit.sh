@@ -84,7 +84,7 @@ read_dmi() {
 }
 
 printf 'BLACKSTAR-LINUX — MACHINIST MR9A PRO PLATFORM AUDIT\n'
-printf 'Version: 1.13\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
+printf 'Version: 1.14\nDate UTC: %s\n' "$(date -u --iso-8601=seconds)"
 printf 'Report: %s\n' "$REPORT_DISPLAY"
 printf 'Mode: read-only; no modules loaded, settings changed, or firmware writes.\n'
 
@@ -279,6 +279,33 @@ if command -v rocm-smi >/dev/null 2>&1; then
 else
     echo 'rocm-smi unavailable; ROCm management summary skipped.'
 fi
+
+
+echo 'FFmpeg hardware acceleration methods and codec components (inventory only):'
+if command -v ffmpeg >/dev/null 2>&1; then
+    echo '  Hardware acceleration methods:'
+    timeout 12 ffmpeg -hide_banner -hwaccels 2>&1 | sed -n '1,24p' | sed 's/^/    /' | redact_sensitive || true
+    echo '  Hardware-related decoders:'
+    timeout 15 ffmpeg -hide_banner -decoders 2>&1 | grep -Ei '(^|[[:space:]])(h264|hevc|vp9|av1|mpeg2video|vc1|mjpeg).*(_vaapi|_v4l2m2m|_qsv|_cuvid|_amf)|vaapi|v4l2m2m|drm_prime' | head -n 45 | redact_sensitive || true
+    echo '  Hardware-related encoders:'
+    timeout 15 ffmpeg -hide_banner -encoders 2>&1 | grep -Ei '(^|[[:space:]])(h264|hevc|vp9|av1|mpeg2video|vc1|mjpeg).*(_vaapi|_v4l2m2m|_qsv|_nvenc|_amf)|vaapi|v4l2m2m' | head -n 45 | redact_sensitive || true
+    echo '  FFmpeg build configuration (hardware-related flags only):'
+    timeout 8 ffmpeg -hide_banner -buildconf 2>&1 | grep -Ei 'enable-(vaapi|v4l2-m2m|libdrm|opencl|vulkan)' | head -n 20 || true
+else
+    echo 'ffmpeg unavailable; FFmpeg hardware codec inventory skipped.'
+fi
+
+echo 'GStreamer hardware video elements (plugin registry inventory only):'
+if command -v gst-inspect-1.0 >/dev/null 2>&1; then
+    GST_ELEMENT_LIST="$(timeout 12 gst-inspect-1.0 --print-plugin-auto-install-info 2>/dev/null || true)"
+    if [[ -z "$GST_ELEMENT_LIST" ]]; then
+        GST_ELEMENT_LIST="$(timeout 12 gst-inspect-1.0 2>/dev/null || true)"
+    fi
+    printf '%s\n' "$GST_ELEMENT_LIST" | grep -Ei 'vaapi|vah264|va.*(h264|h265|hevc|vp9|av1)|v4l2.*(h264|h265|hevc|vp9|av1)|amf|nvcodec|vulkan' | head -n 55 | redact_sensitive || true
+else
+    echo 'gst-inspect-1.0 unavailable; GStreamer hardware element inventory skipped.'
+fi
+echo 'Important: FFmpeg/GStreamer component presence is not a successful hardware encode/decode test. Actual use depends on the selected device, codec profile, permissions, plugin build and application pipeline. No media is opened, encoded, decoded or benchmarked.'
 
 echo 'Relevant installed userspace components (package database only):'
 if command -v dpkg-query >/dev/null 2>&1; then
