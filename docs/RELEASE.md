@@ -2,7 +2,7 @@
 
 ## Estado
 
-Não há release estável validada. A ISO-base permanece experimental e não deve ser anunciada como pronta para uso geral.
+Não há release estável validada. A ISO-base permanece experimental e não deve ser anunciada como pronta para uso geral. Consulte [KNOWN-ISSUES.md](KNOWN-ISSUES.md) para limitações, lacunas de validação e instruções de reporte; o [CHANGELOG.md](../CHANGELOG.md) registra as mudanças implementadas.
 
 ## Portões obrigatórios
 
