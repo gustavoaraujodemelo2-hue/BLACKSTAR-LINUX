@@ -297,11 +297,15 @@ fi
 
 echo 'GStreamer hardware video elements (plugin registry inventory only):'
 if command -v gst-inspect-1.0 >/dev/null 2>&1; then
-    GST_ELEMENT_LIST="$(timeout 12 gst-inspect-1.0 --print-plugin-auto-install-info 2>/dev/null || true)"
-    if [[ -z "$GST_ELEMENT_LIST" ]]; then
-        GST_ELEMENT_LIST="$(timeout 12 gst-inspect-1.0 2>/dev/null || true)"
-    fi
-    printf '%s\n' "$GST_ELEMENT_LIST" | grep -Ei 'vaapi|vah264|va.*(h264|h265|hevc|vp9|av1)|v4l2.*(h264|h265|hevc|vp9|av1)|amf|nvcodec|vulkan' | head -n 55 | redact_sensitive || true
+    for gst_plugin in vaapi v4l2codecs nvcodec vulkan; do
+        GST_PLUGIN_OUTPUT="$(timeout 10 gst-inspect-1.0 "$gst_plugin" 2>&1 || true)"
+        if [[ -n "$GST_PLUGIN_OUTPUT" ]] && ! grep -qiE 'No such element|No such plugin|not found' <<<"$GST_PLUGIN_OUTPUT"; then
+            echo "  Plugin: $gst_plugin"
+            printf '%s\n' "$GST_PLUGIN_OUTPUT" | grep -Ei 'Plugin Details|Name[[:space:]]|Description[[:space:]]|  [a-z0-9_]*(264|265|hevc|vp9|av1|decode|encode|transcode)[a-z0-9_]*:' | head -n 28 | sed 's/^/    /' | redact_sensitive || true
+        else
+            echo "  Plugin $gst_plugin: not registered."
+        fi
+    done
 else
     echo 'gst-inspect-1.0 unavailable; GStreamer hardware element inventory skipped.'
 fi
