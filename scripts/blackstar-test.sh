@@ -9,11 +9,14 @@ STAMP="$(date +%Y%m%d-%H%M%S)"
 REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.txt}"
 REPORT_DIR="$(dirname "$REPORT")"
 mkdir -p "$REPORT_DIR"
-if [[ -L "$REPORT" ]] || ! (: >"$REPORT") 2>/dev/null; then
-    REPORT="$(mktemp "${TMPDIR:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.XXXXXX")"
+set -o noclobber
+if ! exec {REPORT_FD}>"$REPORT"; then
+    set +o noclobber
+    echo "Refusing existing or unsafe report target: $REPORT" >&2
+    exit 1
 fi
-chmod 600 "$REPORT"
-exec > >(python3 "$REDACTOR" | tee "$REPORT") 2>&1
+set +o noclobber
+exec > >(python3 "$REDACTOR" | tee "/proc/$BASHPID/fd/$REPORT_FD") 2>&1
 
 PASS=0
 WARN=0
