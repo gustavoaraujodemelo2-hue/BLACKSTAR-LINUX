@@ -41,8 +41,7 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [ ] Confirmar os pacotes instalados no SquashFS no novo build.
 - [ ] Validar login e sessão Wayland.
 - [ ] Avaliar X11 para compatibilidade.
-- [ ] Selecionar instalador.
-- [ ] Integrar sessão Wayland e avaliar X11.
+- [ ] Selecionar e integrar o instalador após validar as sessões Wayland/X11.
 - [ ] Validar rede, áudio e serviços.
 - [ ] Selecionar instalador.
 - [ ] Instalar em disco virtual descartável.
