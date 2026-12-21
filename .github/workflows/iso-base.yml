@@ -169,7 +169,7 @@ jobs:
     name: Inspect ISO and boot-test BIOS/UEFI with QEMU
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Download ISO artifact from build job
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -185,6 +185,8 @@ jobs:
             ovmf \
             xorriso \
             squashfs-tools \
+            sbsigntool \
+            mtools \
             netcat-openbsd \
             tesseract-ocr
 
@@ -232,7 +234,23 @@ jobs:
           bash -n build-output/inspection/blackstar-hw-audit.sh
           grep -q "BLACKSTAR hardware audit" build-output/inspection/blackstar-hw-audit.sh
           echo "General read-only hardware audit command verified in the ISO."
-      - name: Boot-test BIOS and UEFI in QEMU
+          EFI_IMAGE_PATH="$(sed -nE 's/^.*El Torito img path :[[:space:]]*2[[:space:]]+([^[:space:]]+).*$/\\1/p' build-output/inspection/el-torito.txt | head -n 1)"
+          if [[ -z "$EFI_IMAGE_PATH" ]]; then
+            echo "UEFI El Torito image path is missing." >&2
+            exit 1
+          fi
+          EFI_IMAGE="build-output/inspection/efi.img"
+          EFI_DIR="build-output/inspection/efi-boot"
+          mkdir -p "$EFI_DIR"
+          xorriso -osirrox on -indev "$ISO" -extract "$EFI_IMAGE_PATH" "$EFI_IMAGE"
+          mcopy -i "$EFI_IMAGE" ::/EFI/BOOT/BOOTX64.EFI "$EFI_DIR/BOOTX64.EFI"
+          mcopy -i "$EFI_IMAGE" ::/EFI/BOOT/GRUBX64.EFI "$EFI_DIR/GRUBX64.EFI"
+          sbverify --list "$EFI_DIR/BOOTX64.EFI" | tee build-output/inspection/bootx64-signatures.txt
+          sbverify --list "$EFI_DIR/GRUBX64.EFI" | tee build-output/inspection/grubx64-signatures.txt
+          grep -qi 'signature' build-output/inspection/bootx64-signatures.txt
+          grep -qi 'signature' build-output/inspection/grubx64-signatures.txt
+          echo "UEFI fallback loader and GRUB EFI signatures are present."
+      - name: Boot-test BIOS, UEFI and Secure Boot in QEMU
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -250,12 +268,16 @@ jobs:
             local monitor="$LOGDIR/qemu-${mode}.monitor"
             local pid=""
             local i=0
+            local machine="accel=tcg"
+            if [[ "$mode" == "uefi-secure" ]]; then
+              machine="q35,smm=on,accel=tcg"
+            fi
 
             rm -f "$serial_log" "$debug_log" "$screenshot" "$ocr_log" "$monitor"
             echo "Starting ${mode} live-ISO boot test with serial and VGA capture..."
 
             qemu-system-x86_64 \
-              -machine accel=tcg \
+              -machine "$machine" \
               -cpu max -m 2048 -smp 2 \
               -cdrom "$ISO" -boot order=d \
               -vnc 127.0.0.1:1 \
@@ -339,11 +361,27 @@ jobs:
             fi
           fi
 
+          SECURE_OVMF_CODE="/usr/share/OVMF/OVMF_CODE_4M.ms.fd"
+          SECURE_OVMF_VARS_TEMPLATE="/usr/share/OVMF/OVMF_VARS_4M.ms.fd"
+          if [[ ! -r "$SECURE_OVMF_CODE" || ! -r "$SECURE_OVMF_VARS_TEMPLATE" ]]; then
+            echo "OVMF Microsoft-key Secure Boot firmware templates are unavailable." >&2
+            failures=$((failures + 1))
+          else
+            cp "$SECURE_OVMF_VARS_TEMPLATE" "$LOGDIR/OVMF_SECURE_VARS.fd"
+            if ! boot_test uefi-secure \
+              -global driver=cfi.pflash01,property=secure,value=on \
+              -drive "if=pflash,format=raw,unit=0,readonly=on,file=$SECURE_OVMF_CODE" \
+              -drive "if=pflash,format=raw,unit=1,file=$LOGDIR/OVMF_SECURE_VARS.fd"; then
+              echo "UEFI Secure Boot validation failed."
+              failures=$((failures + 1))
+            fi
+          fi
+
           if [[ "$failures" -gt 0 ]]; then
             echo "$failures VM boot validation mode(s) failed."
             exit 1
           fi
-          echo "BIOS and UEFI both reached the Debian userspace/login marker."
+          echo "BIOS, UEFI and UEFI Secure Boot all reached the Debian userspace/login marker."
 
       - name: Upload VM validation evidence
         if: always()
