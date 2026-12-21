@@ -60,17 +60,17 @@ jobs:
           cat /etc/resolv.conf
           echo "=== Host DNS resolution ==="
           getent ahostsv4 deb.debian.org || true
-          getent ahostsv4 security.debian.org || true
+          getent ahostsv4 cloudfront.debian.net || true
           echo "=== Host TLS / CA diagnostics ==="
           date -u
           printf 'Host CA bundle: '
           readlink -f /etc/ssl/certs/ca-certificates.crt || true
           dpkg-query -W ca-certificates 2>/dev/null || true
           echo "=== Host HTTPS response and certificate chain ==="
-          curl -4vfsSI --connect-timeout 15 --max-time 30 \
-            https://security.debian.org/debian-security/ 2>&1 || true
-          timeout 20 openssl s_client -connect security.debian.org:443 \
-            -servername security.debian.org -verify_return_error -showcerts </dev/null 2>&1 | \
+          curl -4vfsS --connect-timeout 15 --max-time 30 --range 0-0 -o /dev/null \
+            https://cloudfront.debian.net/debian-security/dists/trixie-security/InRelease 2>&1 || true
+          timeout 20 openssl s_client -connect cloudfront.debian.net:443 \
+            -servername cloudfront.debian.net -verify_return_error -showcerts </dev/null 2>&1 | \
             sed -n '1,100p' || true
 
           sudo debootstrap \
@@ -98,17 +98,17 @@ jobs:
             cat /etc/resolv.conf
             echo "=== Chroot DNS resolution ==="
             getent ahostsv4 deb.debian.org || true
-            getent ahostsv4 security.debian.org || true
+            getent ahostsv4 cloudfront.debian.net || true
             echo "=== Chroot TLS / CA diagnostics ==="
             date -u
             dpkg-query -W ca-certificates openssl 2>/dev/null || true
             openssl version -a | head -n 5
             ls -l /etc/ssl/certs/ca-certificates.crt
             echo "=== Chroot HTTPS response and certificate chain ==="
-            curl -4vfsSI --connect-timeout 15 --max-time 30 \
-              https://security.debian.org/debian-security/ 2>&1 || true
-            timeout 20 openssl s_client -connect security.debian.org:443 \
-              -servername security.debian.org -verify_return_error -showcerts </dev/null 2>&1 | \
+            curl -4vfsS --connect-timeout 15 --max-time 30 --range 0-0 -o /dev/null \
+              https://cloudfront.debian.net/debian-security/dists/trixie-security/InRelease 2>&1 || true
+            timeout 20 openssl s_client -connect cloudfront.debian.net:443 \
+              -servername cloudfront.debian.net -verify_return_error -showcerts </dev/null 2>&1 | \
               sed -n '1,100p' || true
             echo "=== APT update with retries and IPv4 ==="
             apt-get \

@@ -162,28 +162,34 @@ for diagnostic in (
 build_script = Path("scripts/build-base-iso.sh").read_text()
 if '--apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30"' not in build_script:
     raise SystemExit("Política APT estrita não está aplicada às chamadas internas do live-build.")
-if "https://security.debian.org/debian-security/" not in build_script:
-    raise SystemExit("Mirror oficial de segurança do Debian Trixie não está configurado por HTTPS.")
-if "https://deb.debian.org/debian-security/" in build_script:
-    raise SystemExit("Mirror de segurança antigo não deve ser usado no build.")
+if "https://cloudfront.debian.net/debian-security/" not in build_script:
+    raise SystemExit("CDN HTTPS Debian para o arquivo de segurança não está configurado.")
+if "https://security.debian.org/debian-security/" in build_script or "https://deb.debian.org/debian-security/" in build_script:
+    raise SystemExit("O mirror de segurança deve usar o endpoint CloudFront definido.")
+for insecure in (
+    'Acquire::https::Verify-Peer "false"',
+    'Acquire::https::Verify-Host "false"',
+    "trusted=yes",
+    "--no-check-certificate",
+):
+    if insecure in build_script:
+        raise SystemExit(f"Configuração APT/TLS insegura detectada: {insecure}")
 if "blackstar-amd.list.chroot" not in build_script:
     raise SystemExit("Manifesto de pacotes AMD não está integrado ao build.")
 
 iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
 for tls_guard in (
     "update-ca-certificates --fresh",
-    "https://security.debian.org/debian-security/",
-    "-connect security.debian.org:443",
-    "-servername security.debian.org",
+    "https://cloudfront.debian.net/debian-security/dists/trixie-security/InRelease",
+    "-connect cloudfront.debian.net:443",
+    "-servername cloudfront.debian.net",
     "-verify_return_error -showcerts",
     "APT::Update::Error-Mode=any",
 ):
     if tls_guard not in iso_workflow:
         raise SystemExit(f"Proteção/diagnóstico TLS ausente no workflow ISO: {tls_guard}")
-if "https://deb.debian.org/debian-security/" in iso_workflow:
-    raise SystemExit("Workflow não deve misturar o endpoint security sob o host CDN principal.")
-if "http://security.debian.org/debian-security/" in iso_workflow:
-    raise SystemExit("Diagnóstico TLS do workflow não pode regredir para HTTP.")
+if "https://security.debian.org/debian-security/" in iso_workflow or "http://cloudfront.debian.net/debian-security/" in iso_workflow:
+    raise SystemExit("O diagnóstico do mirror de segurança deve permanecer no CloudFront HTTPS.")
 
 for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-base.yml"):
     workflow_text = Path(workflow_path).read_text()
