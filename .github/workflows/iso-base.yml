@@ -328,11 +328,11 @@ jobs:
                 for ui_attempt in $(seq 1 6); do
                   sleep 10
                   if [[ -S "$monitor" ]]; then
-                    printf 'screendump %s\\n' "$screenshot" | nc -U -w 3 "$monitor" || true
+                    printf 'screendump %s\n' "$screenshot" | nc -U -w 3 "$monitor" || true
                   fi
                   if [[ -s "$screenshot" ]]; then
-                    tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
-                    if grep -qi 'BLACKSTAR' "$ocr_log"; then
+                    tesseract "$screenshot" stdout --psm 11 2>/dev/null > "$ocr_log" || true
+                    if grep -qi 'BLACKSTAR' "$ocr_log" && grep -qi 'INICIAR' "$ocr_log"; then
                       echo "${mode} displayed the Plasma desktop with the BLACKSTAR welcome shortcut."
                       kill "$pid" 2>/dev/null || true
                       wait "$pid" 2>/dev/null || true
@@ -355,9 +355,9 @@ jobs:
             fi
 
             if [[ -s "$screenshot" ]]; then
-              tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
-              if grep -Eqi 'Debian GNU/Linux|login:' "$ocr_log"; then
-                echo "${mode} reached the Debian userspace/login marker on VGA."
+              tesseract "$screenshot" stdout --psm 11 2>/dev/null > "$ocr_log" || true
+              if grep -qi 'BLACKSTAR' "$ocr_log" && grep -qi 'INICIAR' "$ocr_log"; then
+                echo "${mode} displayed the BLACKSTAR desktop shortcut on VGA."
                 kill "$pid" 2>/dev/null || true
                 wait "$pid" 2>/dev/null || true
                 return 0
