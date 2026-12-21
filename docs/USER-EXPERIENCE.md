@@ -23,12 +23,12 @@ A referência ao Windows descreve **familiaridade e simplicidade**, não uma có
 
 ### 1. Primeiro contato e instalação
 
-- A ISO inicia em uma sessão gráfica utilizável, sem cair diretamente em um prompt de terminal. A primeira sessão live usa a conta temporária `blackstar`, idioma pt-BR e teclado brasileiro ABNT2.
+- A ISO inicia em uma sessão gráfica utilizável, sem cair diretamente em um prompt de terminal. A primeira sessão live entra automaticamente no desktop Plasma com a conta temporária `blackstar`, idioma pt-BR e teclado brasileiro ABNT2.
 - A área de trabalho apresenta um painel inferior familiar, menu de aplicativos, favoritos e bandeja de sistema.
 - A pessoa consegue experimentar o sistema antes de instalar.
 - O instalador deve explicar claramente disco de destino, particionamento, apagamento, criptografia quando disponível, criação de usuário, idioma, teclado e fuso horário. Ações destrutivas precisam de confirmação explícita.
 - O fluxo deve funcionar em UEFI e, se o projeto mantiver esse suporte, BIOS legado. Secure Boot deve ser testado nos ambientes declarados.
-- No primeiro início, o KDE Plasma Welcome Center deve estar disponível para explicar a área de trabalho, conexão, aplicativos e personalização. Um atalho `BLACKSTAR - Bem-vindo` deve permanecer acessível no desktop para reabrir a orientação.
+- No primeiro início, o KDE Plasma Welcome Center deve estar disponível para explicar a área de trabalho, conexão, aplicativos e personalização. Um atalho `BLACKSTAR - INICIAR AQUI` deve permanecer acessível no desktop para reabrir a orientação.
 
 ### 2. Desktop diário
 
