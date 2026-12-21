@@ -233,6 +233,20 @@ iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
 if "pull_request:" in iso_workflow:
     raise SystemExit("Build privilegiado da ISO não pode executar em pull_request.")
 
+for secure_boot_guard in (
+    "sbsigntool",
+    "mtools",
+    "/boot/grub/efi.img",
+    "sbverify --list",
+    "OVMF_CODE_4M.ms.fd",
+    "OVMF_VARS_4M.ms.fd",
+    "q35,smm=on,accel=tcg",
+    "driver=cfi.pflash01,property=secure,value=on",
+    "boot_test uefi-secure",
+):
+    if secure_boot_guard not in iso_workflow:
+        raise SystemExit(f"Validação UEFI Secure Boot ausente no workflow ISO: {secure_boot_guard}")
+
 print("Validação estrutural, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE e auditorias T495 aprovadas.")
 PY
 
