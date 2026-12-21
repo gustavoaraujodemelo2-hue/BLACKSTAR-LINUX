@@ -120,9 +120,9 @@ for boot_option in ("username=blackstar", "locales=pt_BR.UTF-8", "keyboard-layou
 blackstar_welcome = Path("build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop").read_text()
 if "Exec=plasma-welcome" not in blackstar_welcome or "BLACKSTAR - INICIAR AQUI" not in blackstar_welcome:
     raise SystemExit("Atalho BLACKSTAR de boas-vindas inválido.")
+workflow = Path(".github/workflows/iso-base.yml").read_text()
 if "grep -qi 'BLACKSTAR'" not in workflow or "grep -qi 'INICIAR'" not in workflow:
     raise SystemExit("O teste QEMU precisa detectar o atalho BLACKSTAR no desktop, não apenas a tela de login.")
-workflow = Path(".github/workflows/iso-base.yml").read_text()
 if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
     raise SystemExit("Workflow da ISO não acompanha/verifica a auditoria MR9A.")
 if "usr/local/bin/blackstar-hw-audit" not in workflow:
