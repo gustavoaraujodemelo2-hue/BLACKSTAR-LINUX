@@ -27,6 +27,7 @@ required = [
     "scripts/blackstar-t495-dolby-detect.sh",
     "scripts/tests/test-t495-audit-privacy.sh",
     "scripts/tests/test-t495-dolby-detect.sh",
+    "scripts/tests/test-profiles.sh",
     "docs/THINKPAD-T495-COMPATIBILITY.md",
     "docs/THINKPAD-T495-DOLBY-AUDIO.md",
     "scripts/blackstar-mr9a-audit.sh",
@@ -253,5 +254,6 @@ PY
 bash scripts/tests/test-privacy-redaction.sh
 bash scripts/tests/test-t495-audit-privacy.sh
 bash scripts/tests/test-t495-dolby-detect.sh
+bash scripts/tests/test-profiles.sh
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
