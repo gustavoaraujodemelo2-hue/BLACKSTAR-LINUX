@@ -12,7 +12,7 @@ Universal is the default and requests the balanced power mode only when the plat
 The Xeon and RX 6600 remain supported by the generic amd64 build. Never compile distribution binaries with -march=native.
 
 ## Included tools
-Intel microcode, AMD graphics firmware, Mesa/Vulkan diagnostics, PCI and sensor tools, zram-tools, power-profiles-daemon, sysbench and the automatic hardware test suite. zram-tools is available for separate, explicit administration; the profile script does not activate its service. Intel microcode is loaded only on matching Intel CPUs. Debian package verification remains enabled.
+Intel microcode, AMD graphics firmware, Mesa/Vulkan diagnostics, PCI and sensor tools, zram-tools, power-profiles-daemon, `blackstar-apply-profile`, sysbench and the automatic hardware test suite. zram-tools is available for separate, explicit administration; the profile script does not activate its service. Intel microcode is loaded only on matching Intel CPUs. Debian package verification remains enabled.
 
 ## Automatic hardware test
 The live ISO installs `blackstar-test`, `blackstar-hw-audit` and `blackstar-mr9a-audit`, plus a KDE application-menu entry named **BLACKSTAR Hardware Test**.
@@ -33,16 +33,18 @@ Diagnostic output is passed through `scripts/blackstar-redact.py`, which masks M
 
 ## Other commands
 Hardware inventory:
-    sudo bash scripts/blackstar-hw-audit.sh hardware-audit.txt
+    sudo blackstar-hw-audit hardware-audit.txt
 
-Preview:
-    bash scripts/blackstar-apply-profile.sh performance
+Preview the optional profile from the live ISO:
+    blackstar-apply-profile performance
 
-Apply optional profile:
-    sudo bash scripts/blackstar-apply-profile.sh performance --apply
+Apply it:
+    sudo blackstar-apply-profile performance --apply
 
 Return to balanced (the profile changes only the advertised power mode):
-    sudo bash scripts/blackstar-apply-profile.sh universal --apply
+    sudo blackstar-apply-profile universal --apply
+
+When working from a source checkout rather than the live ISO, invoke the same script with `bash scripts/blackstar-apply-profile.sh`.
 
 The profiles deliberately leave zRAM/swap services untouched. To manage zRAM, use the distribution's documented service procedure separately and note its previous enabled/active state; switching profiles will not undo manual service changes.
 
