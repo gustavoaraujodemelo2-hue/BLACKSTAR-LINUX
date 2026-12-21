@@ -24,7 +24,7 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 - [ ] Instalador, drivers e jogos validados em hardware físico.
 - [ ] Primeira release estável.
 
-Criar um workflow ou arquivo não equivale a concluir a validação funcional. Consulte [ROADMAP.md](ROADMAP.md) e [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md).
+Criar um workflow ou arquivo não equivale a concluir a validação funcional. O trabalho ThinkPad T495 é pesquisa/diagnóstico apenas; nenhum suporte físico nem processamento Dolby está certificado. Consulte [ROADMAP.md](ROADMAP.md), [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md) e os planos específicos do T495.
 
 ## Arquitetura
 A arquitetura provisória e os critérios de decisão estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/decisions/0003-provisional-base-and-architecture.md](docs/decisions/0003-provisional-base-and-architecture.md).
@@ -45,6 +45,8 @@ Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Esse hardware orien
 - [Segurança](docs/SECURITY.md)
 - [Auditoria de copyright e licenciamento](docs/COPYRIGHT-AND-LICENSE-AUDIT.md)
 - [Otimização](docs/OPTIMIZATION.md)
+- [Compatibilidade Lenovo ThinkPad T495](docs/THINKPAD-T495-COMPATIBILITY.md)
+- [Áudio Dolby DAX3 do ThinkPad T495](docs/THINKPAD-T495-DOLBY-AUDIO.md)
 - [Machinist MR9A PRO V1.2](docs/MR9A-PRO.md)
 - [Roadmap](ROADMAP.md)
 
