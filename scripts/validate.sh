@@ -166,8 +166,10 @@ for diagnostic in (
         raise SystemExit(f"Diagnóstico automático ausente ou incompleto: {diagnostic}")
 
 build_script = Path("scripts/build-base-iso.sh").read_text()
-if '--apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30"' not in build_script:
-    raise SystemExit("Política APT estrita não está aplicada às chamadas internas do live-build.")
+if '--apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30 -o Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt"' not in build_script:
+    raise SystemExit("Política APT estrita e bundle CAInfo explícito não estão aplicados ao live-build.")
+if "-o Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt" not in Path(".github/workflows/iso-base.yml").read_text():
+    raise SystemExit("O bootstrap APT não aponta para o bundle de CAs atualizado.")
 if "https://cloudfront.debian.net/debian-security/" not in build_script:
     raise SystemExit("CDN HTTPS Debian para o arquivo de segurança não está configurado.")
 if "https://security.debian.org/debian-security/" in build_script or "https://deb.debian.org/debian-security/" in build_script:

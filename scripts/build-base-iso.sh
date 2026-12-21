@@ -35,7 +35,7 @@ lb config noauto --ignore-system-defaults \
     --archive-areas "main contrib non-free non-free-firmware" \
     --apt-recommends true \
     --apt-secure true \
-    --apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30" \
+    --apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30 -o Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt" \
     --apt-source-archives true \
     --security true \
     --mirror-chroot-security "https://cloudfront.debian.net/debian-security/" \
