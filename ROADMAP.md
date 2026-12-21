@@ -66,18 +66,25 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [x] Integrar o manifesto ao build automatizado.
 - [x] Construir ISO e verificar os pacotes KDE no SquashFS.
 
-- [ ] Validar login e sessão Plasma Wayland em VM.
-- [ ] Avaliar X11 para compatibilidade.
-- [ ] Medir consumo e responsividade.
-- [ ] Avaliar Calamares e alternativas.
-- [ ] Validar instalação em disco virtual descartável.
+- [ ] Validar login e sessão Plasma Wayland em VM e hardware representativo.
+- [ ] Avaliar X11 para compatibilidade e documentar a escolha padrão.
+- [ ] Configurar desktop familiar: painel inferior, menu, favoritos, bandeja, notificações e atalhos; identidade visual própria, sem copiar recursos proprietários.
+- [ ] Validar rede, som, brilho, resolução, Bluetooth, impressoras, touchpad e USB pela interface gráfica.
+- [ ] Medir consumo e responsividade sem prejudicar a usabilidade.
+- [ ] Comparar Calamares e alternativas para um instalador gráfico seguro.
+- [ ] Validar instalação em disco virtual descartável, criação de usuário, idioma, teclado e fuso horário.
+- [ ] Criar um assistente de boas-vindas que possa ser ignorado e reaberto.
 
 ## 09 — Aplicativos
-- [ ] Definir conjunto mínimo.
-- [ ] Avaliar Flatpak/Flathub e política de remotes.
+- [ ] Definir conjunto mínimo de aplicativos comuns e padrões para navegador, arquivos, PDF, documentos, mídia e compactação.
+- [ ] Integrar e validar uma loja gráfica (avaliar KDE Discover) para pesquisar, instalar, atualizar e remover aplicativos sem terminal.
+- [ ] Definir fontes confiáveis, mostrar a origem dos aplicativos e manter assinaturas/atualizações seguras.
+- [ ] Avaliar Flatpak/Flathub, permissões, manutenção e política de remotes antes de habilitar por padrão.
+- [ ] Integrar atualizações gráficas do sistema e aplicativos com avisos claros de reinicialização.
+- [ ] Validar Wine/Bottles e Proton apenas para aplicativos/jogos escolhidos; publicar uma matriz real de compatibilidade, sem prometer execução universal de .exe.
 - [ ] Validar Steam/Proton e bibliotecas 32-bit.
-- [ ] Evitar duplicação de bibliotecas.
-- [ ] Medir tamanho da ISO.
+- [ ] Evitar duplicação de bibliotecas e de mecanismos de atualização.
+- [ ] Medir tamanho da ISO e impacto no primeiro uso.
 
 ## 10 — Segurança
 - [ ] Definir atualizações e repositórios confiáveis.
@@ -131,6 +138,13 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Não implementar ativação automática nem escrever em diretórios EasyEffects por padrão.
 - [ ] Validar clipping, headroom, latência, consumo e saídas externas em T495 físico.
 - [ ] Não declarar equivalência com Dolby APO nem compatibilidade de áudio sem teste auditivo controlado.
+
+## 17 — Experiência simples para quem vem do Windows
+- [x] Definir a direção de produto e critérios de usabilidade em [docs/USER-EXPERIENCE.md](docs/USER-EXPERIENCE.md).
+- [ ] Garantir que instalação, primeira configuração, rede, som, tela, arquivos, aplicativos e atualização possam ser feitos graficamente.
+- [ ] Testar os fluxos essenciais com pessoas sem experiência em Linux e corrigir bloqueios de usabilidade.
+- [ ] Criar ajuda contextual, diagnóstico compreensível e procedimento de recuperação testado.
+- [ ] Não declarar a experiência pronta antes de cumprir os critérios de aceite do documento.
 
 ## Critério geral
 Uma tarefa só pode ser marcada [x] quando houver evidência verificável: teste, log, benchmark, revisão ou release.
