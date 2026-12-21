@@ -43,7 +43,7 @@ if grep -Eq '00:11:22:33:44:55|192\.0\.2\.44|2001:db8::1|123e4567-e89b-12d3-a456
     echo "Sensitive fixture value survived T495 report redaction." >&2
     exit 1
 fi
-if grep -Fq "$REPORT" "$REPORT"; then
+if grep -Fq "$TMP" "$REPORT"; then
     echo "Unexpected self-reference in report." >&2
     exit 1
 fi
