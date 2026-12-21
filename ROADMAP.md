@@ -79,8 +79,9 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Validar KDE Plasma Welcome Center e atalho `BLACKSTAR - INICIAR AQUI`, garantindo que possa ser ignorado e reaberto.
 
 ## 09 — Aplicativos
-- [ ] Definir conjunto mínimo de aplicativos comuns e padrões para navegador, arquivos, PDF, documentos, mídia e compactação.
-- [ ] Integrar e validar KDE Discover com PackageKit/APT como loja gráfica inicial para pesquisar, instalar, atualizar e remover aplicativos sem terminal.
+- [x] Incluir o conjunto inicial de aplicativos comuns via `task-kde-desktop` (Firefox ESR, LibreOffice, Dolphin, Okular, VLC, Ark, Gwenview e Spectacle), com os pacotes de idioma/dicionários pt-BR adicionados no manifesto.
+- [x] Integrar KDE Discover e PackageKit/APT à ISO e verificar os binários/pacotes no SquashFS.
+- [ ] Testar em sessão Plasma real a pesquisa, instalação, atualização e remoção de aplicativos pelo Discover sem terminal.
 - [ ] Definir política de fontes que mostre a origem dos aplicativos, mantenha as assinaturas e comece pelos repositórios Debian oficiais.
 - [ ] Avaliar Flatpak/Flathub como fonte opcional, incluindo permissões, manutenção e atualizações; não habilitar por padrão sem essa revisão.
 - [ ] Integrar atualizações gráficas do sistema e aplicativos com avisos claros de reinicialização.
