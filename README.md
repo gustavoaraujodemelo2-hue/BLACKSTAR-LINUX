@@ -15,20 +15,22 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 - Manter atualizações seguras e rastreáveis.
 
 ## Estado real
-- [x] Build da ISO-base experimental concluído na `main` no commit `60cda16`; execução [50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) aprovada.
-- [x] APT do Debian Trixie, incluindo `trixie-security`, executado com HTTPS, validação TLS e verificação de assinaturas.
-- [x] SHA-256, estrutura El Torito, SquashFS Debian 13 e manifesto de pacotes KDE/firmware verificados.
-- [x] Boot BIOS, UEFI e UEFI Secure Boot alcançaram userspace/login no QEMU na execução [50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262).
-- [x] Assinaturas Authenticode presentes nos carregadores EFI `BOOTX64.EFI` e `GRUBX64.EFI`; isso não significa que a ISO inteira esteja assinada.
-- [x] SHA-256 da ISO: `ca670fb57512bd027e0b9ef9cd3b1c084abcf58c4a5d516c768e061b498a3fae`.
-- [x] Validate pós-merge da `main` no commit `ddb7f80e9bfcf61a62cf79d3af1fb736788193c5`: [run 50882673347](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50882673347), aprovado com a integração de `blackstar-apply-profile` à ISO.
-- [x] CodeQL pós-merge (Actions e Python) no mesmo commit: [run 50882671948](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50882671948).
-- [ ] Build da ISO no commit `ddb7f80e` em andamento: [run 50882673320](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50882673320). A última ISO concluída e testada ainda é a do commit `60cda16` acima.
-- [x] Auditoria geral de hardware e auditoria MR9A incluídas na ISO live.
-- [ ] Sessão gráfica Wayland/X11 validada em VM e hardware; o teste atual confirma o boot até userspace/login, não uma sessão Plasma interativa.
-- [ ] Instalador, drivers e jogos validados em hardware físico.
+
+- [x] KDE Plasma, SDDM, Discover/PackageKit, Welcome Center e sessão Wayland incluídos no manifesto/ISO-base.
+- [x] Usuário live `blackstar`, locale `pt_BR.UTF-8`, teclado ABNT2, autologin SDDM e atalho `BLACKSTAR - INICIAR AQUI` configurados.
+- [x] Validate na `main` no commit `29e04bc0e52a0eb6f60b6f996fd773ef0abb4906`: [run 50901401094](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401094), aprovado.
+- [x] CodeQL Actions e Python pós-merge no mesmo commit: [run 50901400003](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901400003), aprovado.
+- [x] Build da ISO, atualização APT e inspeção do SquashFS no commit `d58cb5a862ec4d9231c193257faf8cf0c7077b84`: [run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008). O conteúdo e as configurações foram encontrados na imagem; SHA-256 bruto da ISO: `5787fd7ac3429822e298cb67253c12b3b4488aef58a7c6b0e578ea87a9627539`.
+- [x] O teste de boot anterior alcançou userspace/login em BIOS, UEFI e Secure Boot, mas **não comprovou uma sessão Plasma interativa**.
+- [x] PR #33 corrigiu a sequência do teste QEMU para aguardar `live-config.service` e SDDM antes das capturas, sem relaxar a exigência de detectar o atalho BLACKSTAR.
+- [ ] Nova build e teste de tela após a correção: [run 50901401048](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401048), em andamento no último registro.
+- [ ] Testar Discover numa sessão Plasma real (pesquisa, instalação, atualização e remoção).
+- [ ] Validar idioma e dicionários pt-BR dentro do Firefox/LibreOffice; pacote de localização em [PR #34](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/34), ainda em validação.
+- [ ] Integrar e testar o instalador Calamares; hoje há apenas plano, sem instalação em disco.
+- [ ] Validar rede, áudio, GPU, suspensão, desempenho e compatibilidade em hardware físico representativo.
 - [ ] Primeira release estável.
 
+A ISO continua **experimental**. A presença de pacotes ou configurações não comprova funcionalidade interativa. O projeto ainda não tem sessão Plasma confirmada por screenshot pós-SDDM, loja validada de ponta a ponta ou instalador de disco.
 Criar um workflow ou arquivo não equivale a concluir a validação funcional. O trabalho ThinkPad T495 é pesquisa/diagnóstico apenas; nenhum suporte físico nem processamento Dolby está certificado. Consulte [ROADMAP.md](ROADMAP.md), [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md) e os planos específicos do T495.
 
 ## Arquitetura
