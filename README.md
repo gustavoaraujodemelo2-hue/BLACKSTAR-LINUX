@@ -9,6 +9,7 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 - Construir uma ISO live x86-64 baseada inicialmente em Debian 13.
 - Manter uma única base e oferecer perfis Universal e Performance.
 - Integrar KDE Plasma com SDDM, Wayland e X11.
+- Oferecer uma experiência familiar para quem vem do Windows, com tarefas do dia a dia pela interface gráfica e sem exigir terminal.
 - Automatizar builds, testes e publicação pelo GitHub Actions.
 - Documentar otimizações com baseline, resultados e procedimento de reversão.
 - Manter atualizações seguras e rastreáveis.
@@ -49,6 +50,7 @@ Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Esse hardware orien
 - [Segurança](docs/SECURITY.md)
 - [Auditoria de copyright e licenciamento](docs/COPYRIGHT-AND-LICENSE-AUDIT.md)
 - [Otimização](docs/OPTIMIZATION.md)
+- [Experiência de uso simples e familiar](docs/USER-EXPERIENCE.md)
 - [Compatibilidade Lenovo ThinkPad T495](docs/THINKPAD-T495-COMPATIBILITY.md)
 - [Áudio Dolby DAX3 do ThinkPad T495](docs/THINKPAD-T495-DOLBY-AUDIO.md)
 - [Machinist MR9A PRO V1.2](docs/MR9A-PRO.md)
