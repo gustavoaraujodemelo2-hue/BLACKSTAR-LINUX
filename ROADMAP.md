@@ -67,7 +67,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [x] Construir ISO e verificar os pacotes KDE no SquashFS.
 
 - [ ] Validar login e sessão Plasma Wayland em VM e hardware representativo.
-- [ ] Validar o autologin do usuário live `blackstar`, pt-BR/ABNT2, Plasma Welcome Center e atalho visível no desktop por meio do teste de tela QEMU.
+- [ ] Validar autologin SDDM para `blackstar`/`plasma.desktop`, pt-BR/ABNT2, Plasma Welcome Center e atalho visível no desktop por meio do teste de tela QEMU.
 - [ ] Avaliar X11 para compatibilidade e documentar a escolha padrão.
 - [ ] Configurar desktop familiar: painel inferior, menu, favoritos, bandeja, notificações e atalhos; identidade visual própria, sem copiar recursos proprietários.
 - [ ] Validar rede, som, brilho, resolução, Bluetooth, impressoras, touchpad e USB pela interface gráfica.

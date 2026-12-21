@@ -228,6 +228,11 @@ jobs:
           test -s build-output/inspection/org.kde.plasma-welcome.desktop
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/wayland-sessions/plasma.desktop > build-output/inspection/plasma-wayland-session.desktop
           test -s build-output/inspection/plasma-wayland-session.desktop
+          unsquashfs -cat build-output/inspection/filesystem.squashfs etc/sddm.conf.d/10-blackstar-live-autologin.conf > build-output/inspection/sddm-live-autologin.conf
+          grep -q "^User=blackstar$" build-output/inspection/sddm-live-autologin.conf
+          grep -q "^Session=plasma.desktop$" build-output/inspection/sddm-live-autologin.conf
+          grep -q "^Relogin=false$" build-output/inspection/sddm-live-autologin.conf
+          echo "SDDM automatic login to the BLACKSTAR Plasma Wayland session verified."
           unsquashfs -cat build-output/inspection/filesystem.squashfs etc/skel/Desktop/blackstar-welcome.desktop > build-output/inspection/blackstar-welcome.desktop
           grep -q "Exec=plasma-welcome" build-output/inspection/blackstar-welcome.desktop
           grep -q "BLACKSTAR" build-output/inspection/blackstar-welcome.desktop
