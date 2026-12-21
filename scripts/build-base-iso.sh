@@ -38,8 +38,8 @@ lb config noauto --ignore-system-defaults \
     --apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30" \
     --apt-source-archives true \
     --security true \
-    --mirror-chroot-security "https://security.debian.org/debian-security/" \
-    --mirror-binary-security "https://security.debian.org/debian-security/" \
+    --mirror-chroot-security "https://cloudfront.debian.net/debian-security/" \
+    --mirror-binary-security "https://cloudfront.debian.net/debian-security/" \
     --checksums sha256 \
     --firmware-chroot true \
     --iso-application "BLACKSTAR LINUX" \
@@ -68,11 +68,11 @@ grep -Eq '^LB_APT_SECURE="true"$' config/common || {
     echo "ERRO: verificação de assinaturas APT não está habilitada." >&2
     exit 1
 }
-grep -Fq 'LB_MIRROR_CHROOT_SECURITY="https://security.debian.org/debian-security/"' config/bootstrap || {
+grep -Fq 'LB_MIRROR_CHROOT_SECURITY="https://cloudfront.debian.net/debian-security/"' config/bootstrap || {
     echo "ERRO: mirror de segurança do chroot não corresponde ao Debian Trixie." >&2
     exit 1
 }
-grep -Fq 'LB_MIRROR_BINARY_SECURITY="https://security.debian.org/debian-security/"' config/bootstrap || {
+grep -Fq 'LB_MIRROR_BINARY_SECURITY="https://cloudfront.debian.net/debian-security/"' config/bootstrap || {
     echo "ERRO: mirror de segurança da imagem final não corresponde ao Debian Trixie." >&2
     exit 1
 }
@@ -84,7 +84,7 @@ lb build
 
 echo "Verificando fontes APT no sistema construído..."
 CHROOT_APT="$WORK/chroot/etc/apt"
-if [[ ! -d "$CHROOT_APT" ]] || ! grep -RqsE 'trixie-security' "$CHROOT_APT" || ! grep -RqsF 'security.debian.org/debian-security' "$CHROOT_APT"; then
+if [[ ! -d "$CHROOT_APT" ]] || ! grep -RqsE 'trixie-security' "$CHROOT_APT" || ! grep -RqsF 'cloudfront.debian.net/debian-security' "$CHROOT_APT"; then
     echo "ERRO: suite trixie-security ou hostname oficial security.debian.org não foi encontrado nas fontes APT do chroot." >&2
     find "$CHROOT_APT" -maxdepth 3 -type f -print 2>/dev/null || true
     exit 1
@@ -99,7 +99,7 @@ fi
 APT_CHECK="$WORK/apt-source-check"
 mkdir -p "$APT_CHECK"
 unsquashfs -no-progress -d "$APT_CHECK" "$FILESYSTEM" etc/apt
-if [[ ! -d "$APT_CHECK/etc/apt" ]] || ! grep -RqsE 'trixie-security' "$APT_CHECK/etc/apt" || ! grep -RqsF 'security.debian.org/debian-security' "$APT_CHECK/etc/apt"; then
+if [[ ! -d "$APT_CHECK/etc/apt" ]] || ! grep -RqsE 'trixie-security' "$APT_CHECK/etc/apt" || ! grep -RqsF 'cloudfront.debian.net/debian-security' "$APT_CHECK/etc/apt"; then
     echo "ERRO: suite trixie-security ou hostname oficial security.debian.org não está presente nas fontes APT da imagem live final." >&2
     find "$APT_CHECK/etc/apt" -maxdepth 3 -type f -print 2>/dev/null || true
     exit 1
