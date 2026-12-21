@@ -60,4 +60,4 @@ Não publicar como estável se houver:
 
 GitHub-hosted runners podem validar build, scripts, integridade do artefato e boot em VM. Não substituem testes de GPU, jogos, suspensão, áudio real, sessão Plasma interativa ou compatibilidade física.
 
-Os resultados são associados ao commit e à execução indicados; um teste de boot até userspace/login não deve ser descrito como validação da sessão gráfica. A matriz distingue o commit atual validado por CI (`ddb7f80e`) do commit que gerou a última ISO concluída e testada (`60cda168`). A nova build do commit atual ainda está em andamento.
+Os resultados são associados ao commit e à execução indicados; um teste de boot até userspace/login não deve ser descrito como validação da sessão gráfica. O último commit com Validate/CodeQL aprovado é `29e04bc0`; a build da ISO e o teste de screenshot após a correção do QEMU estavam em andamento no run `50901401048` no último registro desta matriz.
