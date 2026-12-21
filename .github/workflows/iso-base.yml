@@ -10,6 +10,7 @@ on:
       - "scripts/blackstar-redact.py"
       - "scripts/blackstar-mr9a-audit.sh"
       - "scripts/blackstar-hw-audit.sh"
+      - "scripts/blackstar-apply-profile.sh"
       - "build/includes.chroot/**"
       - "build/packages/base-live.list.chroot"
       - "build/packages/desktop.list.chroot"
@@ -234,6 +235,11 @@ jobs:
           bash -n build-output/inspection/blackstar-hw-audit.sh
           grep -q "BLACKSTAR hardware audit" build-output/inspection/blackstar-hw-audit.sh
           echo "General read-only hardware audit command verified in the ISO."
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/local/bin/blackstar-apply-profile > build-output/inspection/blackstar-apply-profile.sh
+          bash -n build-output/inspection/blackstar-apply-profile.sh
+          grep -q "BLACKSTAR profile:" build-output/inspection/blackstar-apply-profile.sh
+          grep -q "zRAM and swap services are left unchanged" build-output/inspection/blackstar-apply-profile.sh
+          echo "Reversible power-profile command verified in the ISO."
           EFI_IMAGE_PATH="$(sed -nE 's/^.*El Torito img path :[[:space:]]*2[[:space:]]+([^[:space:]]+).*$/\1/p' build-output/inspection/el-torito.txt | head -n 1)"
           if [[ -z "$EFI_IMAGE_PATH" ]]; then
             echo "UEFI El Torito image path is missing." >&2
