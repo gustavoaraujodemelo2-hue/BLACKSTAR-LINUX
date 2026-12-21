@@ -31,6 +31,7 @@
 - Usar contents: read por padrão; conceder escrita somente a jobs que realmente publiquem releases.
 - Preservar logs e proveniência dos artefatos.
 - Não armazenar credenciais de assinatura em logs ou artefatos.
+- O job de inspeção da ISO verifica a presença de assinaturas Authenticode nos carregadores da partição EFI e executa um boot QEMU adicional com OVMF Secure Boot, chaves provisionadas, SMM e pflash protegido. A aprovação desse teste demonstra inicialização virtual com a configuração indicada; não comprova que Secure Boot esteja habilitado em todo firmware físico.
 
 ## Sistema instalado
 Avaliar AppArmor, firewall, serviços ativos, atualizações automáticas, permissões, Secure Boot e política de firmware. Não declarar hardening concluído sem testes.
