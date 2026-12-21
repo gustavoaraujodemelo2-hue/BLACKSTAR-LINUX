@@ -234,7 +234,7 @@ jobs:
           bash -n build-output/inspection/blackstar-hw-audit.sh
           grep -q "BLACKSTAR hardware audit" build-output/inspection/blackstar-hw-audit.sh
           echo "General read-only hardware audit command verified in the ISO."
-          EFI_IMAGE_PATH="$(sed -nE 's/^.*El Torito img path :[[:space:]]*2[[:space:]]+([^[:space:]]+).*$/\\1/p' build-output/inspection/el-torito.txt | head -n 1)"
+          EFI_IMAGE_PATH="$(sed -nE 's/^.*El Torito img path :[[:space:]]*2[[:space:]]+([^[:space:]]+).*$/\1/p' build-output/inspection/el-torito.txt | head -n 1)"
           if [[ -z "$EFI_IMAGE_PATH" ]]; then
             echo "UEFI El Torito image path is missing." >&2
             exit 1
