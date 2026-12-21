@@ -53,6 +53,7 @@ cp "$ROOT/build/packages/amd.list.chroot" config/package-lists/blackstar-amd.lis
 
 mkdir -p config/includes.chroot/usr/local/bin config/includes.chroot/usr/share/applications
 mkdir -p config/includes.chroot/etc/skel/Desktop
+mkdir -p config/includes.chroot/etc/sddm.conf.d
 install -m 0755 "$ROOT/scripts/blackstar-test.sh" config/includes.chroot/usr/local/bin/blackstar-test
 install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit
 install -m 0644 "$ROOT/scripts/blackstar-redact.py" config/includes.chroot/usr/local/bin/blackstar-redact.py
@@ -61,6 +62,7 @@ install -m 0755 "$ROOT/scripts/blackstar-apply-profile.sh" config/includes.chroo
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop" config/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-test.desktop" config/includes.chroot/usr/share/applications/blackstar-test.desktop
 install -m 0755 "$ROOT/build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop" config/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop
+install -m 0644 "$ROOT/build/includes.chroot/etc/sddm.conf.d/10-blackstar-live-autologin.conf" config/includes.chroot/etc/sddm.conf.d/10-blackstar-live-autologin.conf
 
 echo "Validando configuração persistida do live-build..."
 grep -Eq '^LB_SECURITY="true"$' config/chroot || {
