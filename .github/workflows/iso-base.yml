@@ -170,7 +170,7 @@ jobs:
     name: Inspect ISO and boot-test BIOS/UEFI with QEMU
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Download ISO artifact from build job
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -313,16 +313,17 @@ jobs:
             local pid=""
             local i=0
             local machine="accel=tcg"
+            local cpu_model="${QEMU_CPU_MODEL:-max}"
             if [[ "$mode" == "uefi-secure" ]]; then
               machine="q35,smm=on,accel=tcg"
             fi
 
             rm -f "$serial_log" "$debug_log" "$ocr_log" "$monitor" "$monitor_log" "$LOGDIR/qemu-${mode}.screen-"*
-            echo "Starting ${mode} live-ISO boot test with serial and VGA capture..."
+            echo "Starting ${mode} live-ISO boot test with serial and VGA capture (CPU model: $cpu_model)..."
 
             qemu-system-x86_64 \
               -machine "$machine" \
-              -cpu max -m 4096 -smp 4 \
+              -cpu "$cpu_model" -m 4096 -smp 4 \
               -vga virtio \
               -cdrom "$ISO" -boot order=d \
               -vnc 127.0.0.1:1 \
@@ -417,7 +418,13 @@ jobs:
             fi
             kill "$pid" 2>/dev/null || true
             wait "$pid" 2>/dev/null || true
-            echo "No completed live-config/SDDM graphical session with the BLACKSTAR desktop was detected during ${mode} boot." >&2
+            if grep -Eqi 'llvmpipe.*segfault|segfault.*llvmpipe' "$serial_log"; then
+              echo "DIAGNOSTIC: llvmpipe reported a worker segmentation fault during ${mode} boot."
+            fi
+            if grep -Eqi 'plasmashell.*Gerenciador de falhas|Gerenciador de falhas.*plasmashell|plasmashell fechou de forma inesperada' "$ocr_log"; then
+              echo "DIAGNOSTIC: the captured desktop shows a Plasma shell crash dialog during ${mode} boot."
+            fi
+            echo "No stable BLACKSTAR Plasma desktop with the welcome shortcut was validated during ${mode} boot." >&2
             echo "--- ${mode} serial output ---"
             tail -n 200 "$serial_log" 2>/dev/null || true
             echo "--- ${mode} VGA OCR ---"
@@ -467,7 +474,10 @@ jobs:
           fi
 
           if [[ "$failures" -gt 0 ]]; then
-            echo "$failures VM boot validation mode(s) failed."
+            echo "$failures primary VM boot validation mode(s) failed."
+            echo "Running one diagnostic BIOS boot with AVX2 masked; this does not change the ISO or its installed settings."
+            QEMU_CPU_MODEL='max,-avx2' boot_test bios-no-avx2 || \
+              echo "AVX2-masked diagnostic boot did not validate the welcome shortcut; inspect its serial and screenshot evidence."
             exit 1
           fi
           echo "BIOS, UEFI and UEFI Secure Boot all reached the Debian userspace/login marker."
