@@ -18,8 +18,8 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 
 - [x] KDE Plasma, SDDM, Discover/PackageKit, Welcome Center e sessão Wayland incluídos no manifesto/ISO-base.
 - [x] Usuário live `blackstar`, locale `pt_BR.UTF-8`, teclado ABNT2, autologin SDDM e atalho `BLACKSTAR - INICIAR AQUI` configurados.
-- [x] Validate na `main` no commit `d87dd46dc710650231be806f78feee7b719c0cba`: [run 50903511283](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401094), aprovado.
-- [x] CodeQL Actions e Python pós-merge no mesmo commit: [run 50903510163](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901400003), aprovado.
+- [x] Validate na `main` no commit `4a6cd6aa4d758b3c92964715955ecc505b44a548`: [run 50904330935](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50904330935), aprovado.
+- [x] CodeQL Actions e Python pós-merge no mesmo commit: [run 50904325650](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50904325650), aprovado.
 - [x] Build da ISO, atualização APT e inspeção do SquashFS no commit `d58cb5a862ec4d9231c193257faf8cf0c7077b84`: [run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008). O conteúdo e as configurações foram encontrados na imagem; SHA-256 bruto da ISO: `5787fd7ac3429822e298cb67253c12b3b4488aef58a7c6b0e578ea87a9627539`.
 - [x] O teste de boot anterior alcançou userspace/login em BIOS, UEFI e Secure Boot, mas **não comprovou uma sessão Plasma interativa**.
 - [x] PR #33 corrigiu a sequência do teste QEMU para aguardar `live-config.service` e SDDM antes das capturas, sem relaxar a exigência de detectar o atalho BLACKSTAR.
