@@ -105,7 +105,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Gerar checksums, assinatura e notas.
 - [ ] Publicar release e problemas conhecidos.
 
-## 14 — Manutenção
+## 16 — Manutenção
 - [ ] Acompanhar atualizações Debian, kernel, Mesa e firmware.
 - [ ] Reexecutar testes.
 - [ ] Corrigir vulnerabilidades e bugs.
