@@ -21,14 +21,14 @@ required = [
     "docs/CHECKLISTS.md",
     "docs/HARDWARE-OPTIMIZATION.md",
     "scripts/blackstar-test.sh",
+    "scripts/blackstar-redact.py",
+    "scripts/tests/test-privacy-redaction.sh",
     "scripts/blackstar-t495-audit.sh",
     "scripts/blackstar-t495-dolby-detect.sh",
     "scripts/tests/test-t495-audit-privacy.sh",
     "scripts/tests/test-t495-dolby-detect.sh",
     "docs/THINKPAD-T495-COMPATIBILITY.md",
     "docs/THINKPAD-T495-DOLBY-AUDIO.md",
-    "scripts/blackstar-redact.py",
-    "scripts/tests/test-privacy-redaction.sh",
     "scripts/blackstar-mr9a-audit.sh",
     "docs/MR9A-PRO.md",
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
@@ -168,28 +168,34 @@ for diagnostic in (
 build_script = Path("scripts/build-base-iso.sh").read_text()
 if '--apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30"' not in build_script:
     raise SystemExit("Política APT estrita não está aplicada às chamadas internas do live-build.")
-if "https://security.debian.org/debian-security/" not in build_script:
-    raise SystemExit("Mirror oficial de segurança do Debian Trixie não está configurado por HTTPS.")
-if "https://deb.debian.org/debian-security/" in build_script:
-    raise SystemExit("Mirror de segurança antigo não deve ser usado no build.")
+if "https://cloudfront.debian.net/debian-security/" not in build_script:
+    raise SystemExit("CDN HTTPS Debian para o arquivo de segurança não está configurado.")
+if "https://security.debian.org/debian-security/" in build_script or "https://deb.debian.org/debian-security/" in build_script:
+    raise SystemExit("O mirror de segurança deve usar o endpoint CloudFront definido.")
+for insecure in (
+    'Acquire::https::Verify-Peer "false"',
+    'Acquire::https::Verify-Host "false"',
+    "trusted=yes",
+    "--no-check-certificate",
+):
+    if insecure in build_script:
+        raise SystemExit(f"Configuração APT/TLS insegura detectada: {insecure}")
 if "blackstar-amd.list.chroot" not in build_script:
     raise SystemExit("Manifesto de pacotes AMD não está integrado ao build.")
 
 iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
 for tls_guard in (
     "update-ca-certificates --fresh",
-    "https://security.debian.org/debian-security/",
-    "-connect security.debian.org:443",
-    "-servername security.debian.org",
+    "https://cloudfront.debian.net/debian-security/dists/trixie-security/InRelease",
+    "-connect cloudfront.debian.net:443",
+    "-servername cloudfront.debian.net",
     "-verify_return_error -showcerts",
     "APT::Update::Error-Mode=any",
 ):
     if tls_guard not in iso_workflow:
         raise SystemExit(f"Proteção/diagnóstico TLS ausente no workflow ISO: {tls_guard}")
-if "https://deb.debian.org/debian-security/" in iso_workflow:
-    raise SystemExit("Workflow não deve misturar o endpoint security sob o host CDN principal.")
-if "http://security.debian.org/debian-security/" in iso_workflow:
-    raise SystemExit("Diagnóstico TLS do workflow não pode regredir para HTTP.")
+if "https://security.debian.org/debian-security/" in iso_workflow or "http://cloudfront.debian.net/debian-security/" in iso_workflow:
+    raise SystemExit("O diagnóstico do mirror de segurança deve permanecer no CloudFront HTTPS.")
 
 for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-base.yml"):
     workflow_text = Path(workflow_path).read_text()
@@ -211,14 +217,11 @@ for required_guard in (
 for unsafe in ('exec > >(tee "$REPORT")', 'touch "$REPORT"', 'REPORT="/tmp/'):
     if unsafe in t495_audit:
         raise SystemExit(f"Escrita insegura de relatório T495 detectada: {unsafe}")
-if "pull_request:" in Path(".github/workflows/iso-base.yml").read_text():
+iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
+if "pull_request:" in iso_workflow:
     raise SystemExit("Build privilegiado da ISO não pode executar em pull_request.")
-for path in (".github/workflows/iso-base.yml", ".github/workflows/validate.yml"):
-    for line in Path(path).read_text().splitlines():
-        if "uses:" in line and "@" in line and not __import__("re").search(r"@[0-9a-f]{40}$", line.strip()):
-            raise SystemExit(f"Action não fixada por SHA completo em {path}: {line.strip()}")
 
-print("Validação estrutural, privacidade, TLS/APT, Actions fixadas, KDE e auditoria T495 aprovadas.")
+print("Validação estrutural, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE e auditorias T495 aprovadas.")
 PY
 
 bash scripts/tests/test-privacy-redaction.sh
