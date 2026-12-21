@@ -5,6 +5,7 @@
 - Inclui KDE Discover com PackageKit/APT na imagem live; validação interativa da loja permanece pendente.
 - Seleciona Calamares como candidato e documenta os portões de segurança do instalador, ainda não integrado.
 - Corrige a ordem do teste QEMU para aguardar live-config e SDDM antes de capturar o desktop.
+- Melhora a instrumentação do boot gráfico QEMU com Virtio GPU, capturas PNG, OCR por captura, logs de monitor e evidências menores; a sessão Plasma ainda depende de aprovação por screenshot.
 - Adiciona pacotes de português brasileiro para Firefox ESR e LibreOffice, incluindo ajuda e dicionários.
 - Restringe o build privilegiado da ISO a main; checkout do CI não persiste credenciais Git.
 - Aplica política APT estrita às chamadas internas do live-build.
