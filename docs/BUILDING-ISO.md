@@ -1,7 +1,7 @@
 # ISO live experimental
 
 ## Escopo
-A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pacote de tarefas oficial `task-kde-desktop`, com SDDM, Plasma Workspace/Desktop, KWin Wayland e Xorg. A imagem continua experimental e não inclui instalador gráfico.
+A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pacote de tarefas oficial `task-kde-desktop`, com SDDM, Plasma Workspace/Desktop, KWin Wayland e Xorg. A sessão live configura o usuário temporário `blackstar`, pt-BR, teclado brasileiro ABNT2 e o KDE Plasma Welcome Center. A imagem continua experimental e não inclui instalador gráfico.
 
 ## Build pelo GitHub Actions
 1. Abra Actions.
@@ -11,7 +11,7 @@ A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pac
 5. Baixe o artefato blackstar-linux-base-amd64-experimental.
 6. Confira o SHA-256 com SHA256SUMS.
 
-O workflow também verifica no manifesto dpkg do SquashFS a presença de `task-kde-desktop`, `sddm`, `plasma-workspace`, `plasma-desktop`, `plasma-discover`, `packagekit`, firmware AMD/rede e os comandos de auditoria incluídos. O Discover é o centro gráfico inicial para o catálogo Debian via PackageKit/APT; nenhuma origem Flatpak de terceiros é ativada automaticamente.
+O workflow também verifica no manifesto dpkg do SquashFS a presença de `task-kde-desktop`, `sddm`, `plasma-workspace`, `plasma-desktop`, `plasma-discover`, `plasma-welcome`, `packagekit`, `user-setup`, `locales`, `keyboard-configuration`, `console-setup`, firmware AMD/rede e os comandos de auditoria incluídos. A inspeção confirma a sessão Wayland `plasma.desktop` e o atalho `BLACKSTAR - Bem-vindo` no perfil do usuário live. O Discover é o centro gráfico inicial para o catálogo Debian via PackageKit/APT; nenhuma origem Flatpak de terceiros é ativada automaticamente.
 
 A inspeção automatizada também extrai a imagem EFI El Torito, verifica a presença de assinaturas Authenticode nos carregadores `BOOTX64.EFI` e `GRUBX64.EFI` com `sbverify`, e tenta iniciar a ISO em QEMU/OVMF com Secure Boot ativo (firmware `OVMF_CODE_4M.ms.fd` e variáveis `OVMF_VARS_4M.ms.fd` com chaves Microsoft provisionadas). O teste usa Q35 com SMM e pflash protegido. Quando aprovado, o resultado comprova a cadeia de boot no ambiente virtual configurado; não substitui teste de Secure Boot em firmware físico.
 
@@ -33,7 +33,7 @@ Consulte `docs/HARDWARE-OPTIMIZATION.md` para auditar CPU/GPU/RAM e executar os 
 A ISO inclui os comandos `blackstar-test`, `blackstar-hw-audit` e `blackstar-mr9a-audit`, além do atalho **BLACKSTAR Hardware Test** no menu de aplicativos. Execute o comando no terminal ou abra o atalho; o relatório será salvo no diretório pessoal. Consulte `docs/HARDWARE-OPTIMIZATION.md` para a lista de verificações e limitações. A suíte é não destrutiva e não substitui testes físicos de áudio, suspensão/retomada, estabilidade prolongada ou desempenho em jogos.
 
 ## Ainda não incluído ou não validado
-Instalador gráfico, sessão Plasma interativa, autologin live, testes físicos de GPU/áudio/suspensão e perfil Performance.
+Instalador gráfico e instalação em disco, testes físicos de GPU/áudio/suspensão e perfil Performance. O boot gráfico passa a ser verificado separadamente na etapa QEMU por meio de captura de tela e OCR do atalho de boas-vindas; isso não substitui um teste físico.
 
 ## Critérios de aceite
 - [ ] Workflow termina com sucesso.
