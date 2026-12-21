@@ -14,8 +14,8 @@ O QEMU desse run alcançou o marcador de userspace/login, mas o teste gráfico f
 
 | Área | Teste | Ambiente | Evidência | Estado |
 |---|---|---|---|---|
-| Validação estrutural | Bash, shfmt, ShellCheck, Prettier, manifests, guardas TLS/APT, privacidade, perfis e primeiro boot | GitHub Actions | [Validate 50904330935](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50904330935) | Aprovado no commit `29e04bc0` |
-| CodeQL | Análise de GitHub Actions e Python | GitHub Actions / CodeQL | [CodeQL 50904325650](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50904325650) | Aprovado no commit `29e04bc0` |
+| Validação estrutural | Bash, shfmt, ShellCheck, Prettier, manifests, guardas TLS/APT, privacidade, perfis e primeiro boot | GitHub Actions | [Validate 50904330935](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50904330935) | Aprovado no commit `4a6cd6aa` |
+| CodeQL | Análise de GitHub Actions e Python | GitHub Actions / CodeQL | [CodeQL 50904325650](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50904325650) | Aprovado no commit `4a6cd6aa` |
 | Build ISO anterior | Bootstrap Debian Trixie, atualização APT e build live | GitHub Actions | [Run 50891644008 — build](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008) | Build aprovado no commit `d58cb5a8` |
 | Transporte APT | `trixie-security` via HTTPS, CA bundle, validação TLS e assinaturas | Logs do build | [Run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008) | Aprovado no build anterior |
 | Integridade do artefato | SHA-256 interno, estrutura El Torito e SquashFS | GitHub Actions | [Run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008); SHA-256 ISO: `5787fd7ac3429822e298cb67253c12b3b4488aef58a7c6b0e578ea87a9627539` | Aprovado |
