@@ -3,7 +3,7 @@
 Distribuição Linux comunitária em desenvolvimento, com foco em desempenho mensurável, segurança, compatibilidade e manutenção sustentável.
 
 > **Estado:** protótipo experimental. Ainda não é uma ISO de produção.
-> **Base provisória:** Debian 13 (Trixie), amd64; o manifesto KDE está integrado, mas a sessão gráfica ainda não foi validada.
+> **Base provisória:** Debian 13 (Trixie), amd64. O desktop Plasma aparece em QEMU, mas plasmashell falha durante o teste; a sessão ainda não é estável.
 
 ## Objetivos
 - Construir uma ISO live x86-64 baseada inicialmente em Debian 13.
@@ -18,21 +18,24 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 
 - [x] KDE Plasma, SDDM, Discover/PackageKit, Welcome Center e sessão Wayland incluídos no manifesto/ISO-base.
 - [x] Usuário live `blackstar`, locale `pt_BR.UTF-8`, teclado ABNT2, autologin SDDM e atalho `BLACKSTAR - INICIAR AQUI` configurados.
-- [x] Validate na `main` no commit `485e86444940e66d6d82561335b2a24fcec10038`: [run 50912339063](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50912339063), aprovado.
-- [x] CodeQL Actions e Python pós-merge no mesmo commit: [run 50912338623](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50912338623), aprovado.
+- [x] Validate pós-merge na `main`, commit `c7159c5dfee83b87019bc559196caac31b3e1c8e`: [run 50914638029](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50914638029), aprovado.
+- [x] CodeQL Actions e Python pós-merge na `main`, commit `c7159c5dfee83b87019bc559196caac31b3e1c8e`: [run 50914635789](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50914635789), aprovado.
 - [x] Build da ISO, atualização APT e inspeção do SquashFS no commit `d58cb5a862ec4d9231c193257faf8cf0c7077b84`: [run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008). O conteúdo e as configurações foram encontrados na imagem; SHA-256 bruto da ISO: `5787fd7ac3429822e298cb67253c12b3b4488aef58a7c6b0e578ea87a9627539`.
 - [x] O teste de boot anterior alcançou userspace/login em BIOS, UEFI e Secure Boot, mas **não comprovou uma sessão Plasma interativa**.
 - [x] PR #33 corrigiu a espera por `live-config.service` e SDDM. O teste posterior [run 50903511331](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50903511331) ainda falhou na detecção do atalho nos três modos de boot.
 - [x] PR #37 melhorou a instrumentação gráfica: Virtio GPU, 4 GB RAM, capturas PNG, OCR por captura e logs do monitor. A PR não foi tratada como correção comprovada do Plasma.
-- [ ] Nova build e teste gráfico após o PR #37: [run 50912339231](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50912339231), em andamento na última consulta; ainda sem artefato/ISO ou capturas disponíveis.
-- [ ] Testar Discover numa sessão Plasma real (pesquisa, instalação, atualização e remoção).
-- [x] Pacotes de interface/ajuda/dicionários pt-BR para Firefox ESR e LibreOffice adicionados e encontrados na inspeção do SquashFS do run 50903511331; teste visual e correção ortográfica na sessão Plasma continuam pendentes.
+- [x] A captura QEMU mostra o desktop Plasma e o painel após SDDM, mas plasmashell fecha inesperadamente; BLACKSTAR - INICIAR AQUI não foi detectado.
+- [x] Logs seriais de BIOS, UEFI e Secure Boot registram segfaults em threads llvmpipe; a causa exata ainda não foi isolada.
+- [ ] Diagnóstico A/B com AVX2 mascarado, sem alterar a ISO, está na [PR #39](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/39).
+- [x] Build da ISO, checksum, inspeção do SquashFS e assinaturas EFI no [run 50912339231](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50912339231). SHA-256: `82ea137d90c7aff0d0c776ecccc2d714b6d9a72e9ab745e0e8d2a379a221519`. A validação gráfica falhou nos três modos; veja o diagnóstico abaixo.
+- [ ] Testar Discover numa sessão Plasma estável (pesquisa, instalação, atualização e remoção).
+- [x] Pacotes de interface/ajuda/dicionários pt-BR de Firefox ESR e LibreOffice encontrados na inspeção SquashFS do run 50912339231; teste visual e correção ortográfica numa sessão estável continuam pendentes.
 - [ ] Inspecionar visualmente Firefox e LibreOffice e testar correção ortográfica em pt-BR na sessão Plasma.
 - [ ] Integrar e testar o instalador Calamares; hoje há apenas plano, sem instalação em disco.
 - [ ] Validar rede, áudio, GPU, suspensão, desempenho e compatibilidade em hardware físico representativo.
 - [ ] Primeira release estável.
 
-A ISO continua **experimental**. A presença de pacotes ou configurações não comprova funcionalidade interativa. O projeto ainda não tem sessão Plasma confirmada por screenshot pós-SDDM, loja validada de ponta a ponta ou instalador de disco. Criar um workflow ou arquivo não equivale a concluir a validação funcional. O trabalho ThinkPad T495 é pesquisa/diagnóstico apenas; nenhum suporte físico nem processamento Dolby está certificado. Consulte [ROADMAP.md](ROADMAP.md), [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md) e os planos específicos do T495.
+A ISO continua **experimental**. As capturas do run 50912339231 mostram o papel de parede e o painel Plasma após o SDDM, mas também o diálogo de falha do plasmashell; os logs registram segfaults em threads llvmpipe nos três modos. O atalho BLACKSTAR não foi detectado. A sessão, portanto, ainda não é estável nem aprovada para uso diário. Discover não foi validado de ponta a ponta e Calamares não está integrado. O trabalho ThinkPad T495 é pesquisa/diagnóstico apenas; nenhum suporte físico nem processamento Dolby está certificado. Consulte [ROADMAP.md](ROADMAP.md), [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md) e os planos específicos do T495.
 
 ## Arquitetura
 A arquitetura provisória e os critérios de decisão estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/decisions/0003-provisional-base-and-architecture.md](docs/decisions/0003-provisional-base-and-architecture.md).
