@@ -320,7 +320,7 @@ jobs:
             if [[ -S "$monitor" ]]; then
               sleep 12
               # QEMU HMP needs a real newline; otherwise GRUB can remain at its menu.
-              printf 'sendkey ret\n' | timeout 5s nc -U -q 1 "$monitor" > "$LOGDIR/qemu-\${mode}.monitor.log" 2>&1 || true
+              printf 'sendkey ret\n' | timeout 5s nc -U -q 1 "$monitor" > "$LOGDIR/qemu-${mode}.monitor.log" 2>&1 || true
             else
               echo "QEMU monitor socket did not appear for ${mode}."
             fi
@@ -335,25 +335,25 @@ jobs:
                 break
               fi
               if ! kill -0 "$pid" 2>/dev/null; then
-                echo "QEMU \${mode} exited before live-config and SDDM completed."
+                echo "QEMU ${mode} exited before live-config and SDDM completed."
                 break
               fi
               sleep 5
             done
 
             if [[ "$live_desktop_ready" -eq 1 ]]; then
-              echo "\${mode} completed live-config and started SDDM; checking the graphical Plasma desktop..."
+              echo "${mode} completed live-config and started SDDM; checking the graphical Plasma desktop..."
               local ui_attempt=0
               for ui_attempt in $(seq 1 5); do
                 sleep 10
                 if [[ -S "$monitor" ]]; then
                   printf 'screendump %s\n' "$screenshot" |
-                    timeout 5s nc -U -q 1 "$monitor" >> "$LOGDIR/qemu-\${mode}.monitor.log" 2>&1 || true
+                    timeout 5s nc -U -q 1 "$monitor" >> "$LOGDIR/qemu-${mode}.monitor.log" 2>&1 || true
                 fi
                 if [[ -s "$screenshot" ]]; then
                   tesseract "$screenshot" stdout --psm 11 2>/dev/null > "$ocr_log" || true
                   if grep -qi 'BLACKSTAR' "$ocr_log" && grep -qi 'INICIAR' "$ocr_log"; then
-                    echo "\${mode} displayed the Plasma desktop with the BLACKSTAR welcome shortcut."
+                    echo "${mode} displayed the Plasma desktop with the BLACKSTAR welcome shortcut."
                     kill "$pid" 2>/dev/null || true
                     wait "$pid" 2>/dev/null || true
                     return 0
@@ -363,9 +363,9 @@ jobs:
                   break
                 fi
               done
-              echo "\${mode} completed live-config and started SDDM, but the BLACKSTAR shortcut was not detected."
+              echo "${mode} completed live-config and started SDDM, but the BLACKSTAR shortcut was not detected."
             else
-              echo "\${mode} did not complete live-config and start SDDM within 300 seconds."
+              echo "${mode} did not complete live-config and start SDDM within 300 seconds."
             fi
             kill "$pid" 2>/dev/null || true
             wait "$pid" 2>/dev/null || true
