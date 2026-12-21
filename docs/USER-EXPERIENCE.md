@@ -23,7 +23,7 @@ A referência ao Windows descreve **familiaridade e simplicidade**, não uma có
 
 ### 1. Primeiro contato e instalação
 
-- A ISO deve iniciar em uma sessão gráfica utilizável, sem cair diretamente em um prompt de terminal. A configuração já prevê autologin SDDM com a conta live `blackstar`, idioma pt-BR e teclado ABNT2; a aprovação da sessão gráfica depende do teste QEMU e da validação física.
+- A ISO deve iniciar em uma sessão gráfica utilizável, sem cair diretamente em um prompt de terminal. A configuração já prevê autologin SDDM com a conta live `blackstar`, idioma pt-BR e teclado ABNT2; o teste QEMU mostrou desktop e painel, mas também crash do plasmashell; a sessão só será aprovada depois de permanecer estável e exibir o atalho.
 - A área de trabalho apresenta um painel inferior familiar, menu de aplicativos, favoritos e bandeja de sistema.
 - A pessoa consegue experimentar o sistema antes de instalar.
 - O instalador deve explicar claramente disco de destino, particionamento, apagamento, criptografia quando disponível, criação de usuário, idioma, teclado e fuso horário. Ações destrutivas precisam de confirmação explícita.
@@ -60,7 +60,7 @@ A referência ao Windows descreve **familiaridade e simplicidade**, não uma có
 
 ### Etapa A — tornar a sessão live utilizável
 
-- Validar uma sessão Plasma Wayland real em VM e hardware; testar X11 como alternativa de compatibilidade. O teste automatizado de VM deve verificar a presença do atalho `BLACKSTAR` na tela, não só o prompt do sistema.
+- Validar uma sessão Plasma Wayland real em VM e hardware; testar X11 como alternativa de compatibilidade. O teste automatizado de VM deve verificar o atalho `BLACKSTAR`, a continuidade do painel e a ausência de crash do plasmashell, não só o prompt do sistema.
 - Configurar e validar painel, menu, favoritos, bandeja, notificações, relógio e atalhos.
 - Testar resolução, escala, áudio, rede, Bluetooth, USB e suspensão/retomada nos equipamentos disponíveis.
 - Eliminar mensagens de erro e aplicativos duplicados no primeiro uso.
@@ -110,7 +110,7 @@ Registrar onde as pessoas hesitam, que mensagens não entendem e quais tarefas e
 
 ## Estado atual e honestidade do projeto
 
-Neste momento o BLACKSTAR ainda é um protótipo experimental. KDE Plasma, SDDM, Discover/PackageKit, Welcome Center, conta live e configurações pt-BR/ABNT2 estão integrados na imagem, mas a sessão Plasma ainda não passou pelo teste gráfico de ponta a ponta. A loja não foi validada em busca, instalação, atualização e remoção reais. O instalador Calamares continua apenas planejado, sem instalação em disco validada. Não anunciar a experiência descrita acima como entregue até que os critérios de aceite sejam testados e registrados na matriz de validação.
+Neste momento o BLACKSTAR ainda é um protótipo experimental. A ISO chega ao desktop Plasma e desenha o painel após o autologin, mas as capturas de BIOS, UEFI e Secure Boot mostram o diálogo de falha do plasmashell; os logs também registam segfaults em threads llvmpipe. O atalho de boas-vindas não foi detectado na tela. Isso não é uma sessão estável nem uma experiência diária aprovada. A loja não foi validada em busca, instalação, atualização e remoção reais. O instalador Calamares continua apenas planejado, sem instalação em disco validada. Não anunciar a experiência descrita acima como entregue até que os critérios de aceite sejam testados e registrados na matriz de validação.
 
 ## Identidade
 
