@@ -108,11 +108,15 @@ if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chro
     raise SystemExit("Auditoria MR9A não está integrada ao filesystem da ISO.")
 if 'install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit' not in build_script:
     raise SystemExit("Auditoria geral de hardware não está integrada ao filesystem da ISO.")
+if 'install -m 0755 "$ROOT/scripts/blackstar-apply-profile.sh" config/includes.chroot/usr/local/bin/blackstar-apply-profile' not in build_script:
+    raise SystemExit("Comando de perfis não está integrado ao filesystem da ISO.")
 workflow = Path(".github/workflows/iso-base.yml").read_text()
 if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
     raise SystemExit("Workflow da ISO não acompanha/verifica a auditoria MR9A.")
 if "usr/local/bin/blackstar-hw-audit" not in workflow:
     raise SystemExit("Workflow da ISO não verifica a auditoria geral de hardware.")
+if "scripts/blackstar-apply-profile.sh" not in workflow or "usr/local/bin/blackstar-apply-profile" not in workflow:
+    raise SystemExit("Workflow da ISO não acompanha/verifica o comando de perfis.")
 
 mr9a_launcher = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
 if "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" not in mr9a_launcher:
