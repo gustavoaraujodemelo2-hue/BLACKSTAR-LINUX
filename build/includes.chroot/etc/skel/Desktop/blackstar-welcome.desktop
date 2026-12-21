@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=BLACKSTAR - Bem-vindo
-Name[pt_BR]=BLACKSTAR - Bem-vindo
-Comment=Conheça a área de trabalho e configure o BLACKSTAR
-Comment[pt_BR]=Conheça a área de trabalho e configure o BLACKSTAR
+Name=BLACKSTAR - INICIAR AQUI
+Name[pt_BR]=BLACKSTAR - INICIAR AQUI
+Comment=Comece a usar o BLACKSTAR e conheça a área de trabalho
+Comment[pt_BR]=Comece a usar o BLACKSTAR e conheça a área de trabalho
 Exec=plasma-welcome
 Icon=plasma-welcome
 Terminal=false
