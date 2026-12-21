@@ -8,3 +8,12 @@ plasma-welcome
 kwin-wayland
 xserver-xorg
 konsole
+
+# Brazilian Portuguese application UI, help and spelling support
+firefox-esr-l10n-pt-br
+libreoffice-l10n-pt-br
+libreoffice-help-pt-br
+hunspell-pt-br
+hyphen-pt-br
+mythes-pt-br
+libreoffice-lightproof-pt-br
