@@ -1,6 +1,7 @@
 # Build outputs
 build-output/
 .build-work/
+.build-base-work/
 .cache/
 *.iso
 *.img

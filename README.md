@@ -14,13 +14,13 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 - Manter atualizações seguras e rastreáveis.
 
 ## Estado real
-- [x] Build da ISO-base experimental concluído em commits anteriores; o build pós-merge atual está em validação.
-- [x] SHA-256, estrutura El Torito e SquashFS verificados.
-- [x] Boot BIOS e UEFI alcançaram userspace/login no QEMU.
-- [x] Verificadores de formatação Shell e YAML integrados ao CI.
+- [x] Build da ISO-base experimental concluído na `main` no commit `60bdbe9`; execução [50699881606](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606) aprovada.
+- [x] APT do Debian Trixie, incluindo `trixie-security`, executado com HTTPS, validação TLS e verificação de assinaturas.
+- [x] SHA-256, estrutura El Torito, SquashFS Debian 13 e manifesto de pacotes KDE/firmware verificados.
+- [x] Boot BIOS e UEFI alcançaram userspace/login no QEMU na execução [50699881606](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606).
+- [x] Validação estrutural [50699881322](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881322) e CodeQL (Actions/Python) [50699880736](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699880736) aprovados.
 - [x] Auditoria geral de hardware e auditoria MR9A incluídas na ISO live.
-- [x] Manifesto de pacotes KDE integrado ao build; validação do SquashFS e da sessão Plasma ainda pendente.
-- [ ] Sessão gráfica Wayland/X11 validada em VM e hardware.
+- [ ] Sessão gráfica Wayland/X11 validada em VM e hardware; o teste atual confirma o boot até userspace/login, não uma sessão Plasma interativa.
 - [ ] Instalador, drivers e jogos validados em hardware físico.
 - [ ] Primeira release estável.
 
