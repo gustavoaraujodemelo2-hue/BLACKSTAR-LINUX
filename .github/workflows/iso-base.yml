@@ -369,7 +369,7 @@ jobs:
             fi
             kill "$pid" 2>/dev/null || true
             wait "$pid" 2>/dev/null || true
-            echo "No Debian userspace/login marker found during ${mode} boot." >&2
+            echo "No completed live-config/SDDM graphical session with the BLACKSTAR desktop was detected during ${mode} boot." >&2
             echo "--- ${mode} serial output ---"
             tail -n 200 "$serial_log" 2>/dev/null || true
             echo "--- ${mode} VGA OCR ---"
