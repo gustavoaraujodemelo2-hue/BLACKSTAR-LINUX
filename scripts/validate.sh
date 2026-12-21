@@ -197,7 +197,7 @@ for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-b
         if "uses:" in line and "@" in line and not __import__("re").search(r"@[0-9a-f]{40}$", line.strip()):
             raise SystemExit(f"Action não fixada por SHA completo em {workflow_path}: {line.strip()}")
 
- t495_audit = Path("scripts/blackstar-t495-audit.sh").read_text()
+t495_audit = Path("scripts/blackstar-t495-audit.sh").read_text()
 for required_guard in (
     "umask 077",
     "set -o noclobber",
