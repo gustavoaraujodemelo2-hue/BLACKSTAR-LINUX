@@ -72,9 +72,11 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Configurar desktop familiar: painel inferior, menu, favoritos, bandeja, notificações e atalhos; identidade visual própria, sem copiar recursos proprietários.
 - [ ] Validar rede, som, brilho, resolução, Bluetooth, impressoras, touchpad e USB pela interface gráfica.
 - [ ] Medir consumo e responsividade sem prejudicar a usabilidade.
-- [ ] Comparar Calamares e alternativas para um instalador gráfico seguro.
-- [ ] Validar instalação em disco virtual descartável, criação de usuário, idioma, teclado e fuso horário.
-- [ ] Validar KDE Plasma Welcome Center e atalho `BLACKSTAR - Bem-vindo`, garantindo que possa ser ignorado e reaberto.
+- [x] Selecionar Calamares como framework candidato e documentar configuração, identidade e critérios de segurança em [docs/INSTALLER.md](docs/INSTALLER.md).
+- [ ] Integrar configuração Calamares própria do BLACKSTAR, com confirmação antes de gravações e sem branding Debian.
+- [ ] Validar instalação em discos virtuais descartáveis UEFI/BIOS, criação de usuário, idioma, teclado e fuso horário.
+- [ ] Testar cancelamento antes da confirmação final e provar que nenhum disco é alterado.
+- [ ] Validar KDE Plasma Welcome Center e atalho `BLACKSTAR - INICIAR AQUI`, garantindo que possa ser ignorado e reaberto.
 
 ## 09 — Aplicativos
 - [ ] Definir conjunto mínimo de aplicativos comuns e padrões para navegador, arquivos, PDF, documentos, mídia e compactação.
