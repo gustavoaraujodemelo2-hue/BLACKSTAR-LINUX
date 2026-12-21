@@ -10,7 +10,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 
 ## 02 — Arquitetura
 - [x] Registrar Debian 13 amd64 como base provisória.
-- [x] Definir perfis Universal e Performance sobre uma base comum.
+- [x] Definir perfis Universal e Performance sobre uma base comum; ambos deixam serviços zRAM/swap inalterados e só solicitam o modo de energia anunciado pelo sistema.
 - [x] Documentar critérios de comparação Debian, Ubuntu LTS e Fedora.
 - [ ] Aprovar base definitiva após protótipos e validação.
 - [ ] Definir política de kernel, Mesa, firmware e repositórios.
@@ -23,6 +23,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [x] Construir ISO experimental no Actions.
 - [x] Verificar artefato, checksum e logs.
 - [x] Inicializar em VM BIOS e UEFI e alcançar userspace/login.
+- [x] Verificar assinaturas EFI e inicializar com Secure Boot em QEMU/OVMF; firmware físico permanece pendente.
 - [ ] Testar rede, armazenamento e sessão live.
 
 ## 04 — Protótipos comparativos
@@ -63,7 +64,8 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [x] Definir KDE Plasma como desktop do protótipo Debian.
 - [x] Criar manifesto de pacotes KDE, SDDM, Wayland e Xorg.
 - [x] Integrar o manifesto ao build automatizado.
-- [ ] Construir e validar ISO com os pacotes KDE instalados.
+- [x] Construir ISO e verificar os pacotes KDE no SquashFS.
+
 - [ ] Validar login e sessão Plasma Wayland em VM.
 - [ ] Avaliar X11 para compatibilidade.
 - [ ] Medir consumo e responsividade.
@@ -79,17 +81,18 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 
 ## 10 — Segurança
 - [ ] Definir atualizações e repositórios confiáveis.
-- [ ] Validar AppArmor, firewall e Secure Boot.
+- [x] Verificar assinaturas dos carregadores EFI e boot UEFI Secure Boot em QEMU.
+- [ ] Validar Secure Boot, AppArmor e firewall no sistema instalado e em firmware físico.
 - [ ] Revisar serviços e permissões.
 - [ ] Verificar proveniência e checksums.
 - [ ] Definir assinatura de artefatos e reporte de vulnerabilidades.
 
 ## 11 — CI/CD
-- [ ] Validar YAML e scripts em PRs.
-- [ ] Fixar actions por SHA nos workflows de release.
+- [x] Validar YAML e scripts em PRs.
+- [x] Fixar actions por SHA completo nos workflows.
 - [ ] Construir ISO sob demanda e em tags.
-- [ ] Guardar logs e artefatos.
-- [ ] Gerar SHA-256.
+- [x] Guardar logs, artefatos e evidências dos testes.
+- [x] Gerar e conferir SHA-256 da ISO.
 - [ ] Publicar release após aprovação.
 
 ## 12 — Testes e benchmarks
