@@ -85,7 +85,7 @@ lb build
 echo "Verificando fontes APT no sistema construído..."
 CHROOT_APT="$WORK/chroot/etc/apt"
 if [[ ! -d "$CHROOT_APT" ]] || ! grep -RqsE 'trixie-security' "$CHROOT_APT" || ! grep -RqsF 'cloudfront.debian.net/debian-security' "$CHROOT_APT"; then
-    echo "ERRO: suite trixie-security ou hostname oficial security.debian.org não foi encontrado nas fontes APT do chroot." >&2
+    echo "ERRO: suite trixie-security ou hostname CloudFront Debian não foi encontrado nas fontes APT do chroot." >&2
     find "$CHROOT_APT" -maxdepth 3 -type f -print 2>/dev/null || true
     exit 1
 fi
@@ -100,7 +100,7 @@ APT_CHECK="$WORK/apt-source-check"
 mkdir -p "$APT_CHECK"
 unsquashfs -no-progress -d "$APT_CHECK" "$FILESYSTEM" etc/apt
 if [[ ! -d "$APT_CHECK/etc/apt" ]] || ! grep -RqsE 'trixie-security' "$APT_CHECK/etc/apt" || ! grep -RqsF 'cloudfront.debian.net/debian-security' "$APT_CHECK/etc/apt"; then
-    echo "ERRO: suite trixie-security ou hostname oficial security.debian.org não está presente nas fontes APT da imagem live final." >&2
+    echo "ERRO: suite trixie-security ou hostname CloudFront Debian não está presente nas fontes APT da imagem live final." >&2
     find "$APT_CHECK/etc/apt" -maxdepth 3 -type f -print 2>/dev/null || true
     exit 1
 fi
