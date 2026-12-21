@@ -28,7 +28,7 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [x] Executar workflow de ISO-base em commit anterior, com build e checksum aprovados.
 - [x] Revisar logs e artefato do commit anterior.
 - [x] Conferir checksum dentro do job de inspeção da ISO.
-- [ ] Confirmar o build e os testes QEMU após PR #33 no run 50901401048.
+- [ ] Confirmar o build e os testes QEMU após PR #33 no run 50903511331.
 - [x] Alcançar userspace/login em BIOS, UEFI e Secure Boot em QEMU no run 50891644008.
 - [ ] Confirmar o desktop gráfico após `live-config.service` e SDDM no run 50901401048.
 - [ ] Validar rede e armazenamento.

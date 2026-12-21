@@ -18,12 +18,12 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 
 - [x] KDE Plasma, SDDM, Discover/PackageKit, Welcome Center e sessão Wayland incluídos no manifesto/ISO-base.
 - [x] Usuário live `blackstar`, locale `pt_BR.UTF-8`, teclado ABNT2, autologin SDDM e atalho `BLACKSTAR - INICIAR AQUI` configurados.
-- [x] Validate na `main` no commit `29e04bc0e52a0eb6f60b6f996fd773ef0abb4906`: [run 50901401094](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401094), aprovado.
-- [x] CodeQL Actions e Python pós-merge no mesmo commit: [run 50901400003](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901400003), aprovado.
+- [x] Validate na `main` no commit `d87dd46dc710650231be806f78feee7b719c0cba`: [run 50903511283](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401094), aprovado.
+- [x] CodeQL Actions e Python pós-merge no mesmo commit: [run 50903510163](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901400003), aprovado.
 - [x] Build da ISO, atualização APT e inspeção do SquashFS no commit `d58cb5a862ec4d9231c193257faf8cf0c7077b84`: [run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008). O conteúdo e as configurações foram encontrados na imagem; SHA-256 bruto da ISO: `5787fd7ac3429822e298cb67253c12b3b4488aef58a7c6b0e578ea87a9627539`.
 - [x] O teste de boot anterior alcançou userspace/login em BIOS, UEFI e Secure Boot, mas **não comprovou uma sessão Plasma interativa**.
 - [x] PR #33 corrigiu a sequência do teste QEMU para aguardar `live-config.service` e SDDM antes das capturas, sem relaxar a exigência de detectar o atalho BLACKSTAR.
-- [ ] Nova build e teste de tela após a correção: [run 50901401048](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401048), em andamento no último registro.
+- [ ] Nova build e teste de tela após a correção: [run 50903511331](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50903511331), em andamento no último registro.
 - [ ] Testar Discover numa sessão Plasma real (pesquisa, instalação, atualização e remoção).
 - [x] Adicionar pacotes de interface/ajuda/dicionários pt-BR para Firefox ESR e LibreOffice ao manifesto; a verificação do SquashFS será feita na próxima build.
 - [ ] Inspecionar visualmente Firefox e LibreOffice e testar correção ortográfica em pt-BR na sessão Plasma.
