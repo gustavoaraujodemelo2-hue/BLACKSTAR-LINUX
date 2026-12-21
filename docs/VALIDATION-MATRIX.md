@@ -6,41 +6,35 @@ Um item só passa com evidência identificada (log, resultado de teste, screensh
 
 ## Estado da última execução integrada
 
-Commit atual da `main` com CI pós-merge concluído: `ddb7f80e9bfcf61a62cf79d3af1fb736788193c5`, em 21 de dezembro de 2026. Validate e CodeQL passaram nesse commit.
+Commit atual da `main`: `29e04bc0e52a0eb6f60b6f996fd773ef0abb4906`, em 21 de dezembro de 2026. Validate [50901401094](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401094) e CodeQL Actions/Python [50901400003](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901400003) passaram.
 
-A última ISO gerada e testada em BIOS/UEFI/Secure Boot continua associada ao commit `60cda1687886213794a3be08c144a40ca43e5891` ([build 50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262)). A PR #27 integrou o comando de perfis ao conteúdo da ISO e ao mecanismo de inspeção. A nova build pós-merge está em andamento em [run 50882673320](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50882673320); ainda não há resultado de boot ou artefato validado para `ddb7f80e`.
+A ISO do commit anterior `d58cb5a862ec4d9231c193257faf8cf0c7077b84` foi construída, teve SHA-256 conferido e passou pela inspeção do SquashFS em [run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008). SHA-256 bruto: `5787fd7ac3429822e298cb67253c12b3b4488aef58a7c6b0e578ea87a9627539`. A inspeção encontrou os pacotes KDE/Discover/Welcome Center e as configurações do usuário live e SDDM.
+
+O QEMU desse run alcançou o marcador de userspace/login, mas o teste gráfico falhou porque as capturas começaram antes de `live-config.service` concluir e antes do início de SDDM. Os logs mostram que SDDM iniciou depois da janela antiga de screenshots. PR #33 corrigiu a ordem: agora o teste aguarda `live-config.service` e SDDM e continua exigindo OCR do atalho BLACKSTAR. A nova execução na `main`, [run 50901401048](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401048), estava em andamento no último registro; não declarar a sessão gráfica aprovada até seu resultado.
 
 | Área | Teste | Ambiente | Evidência | Estado |
 |---|---|---|---|---|
-| Validação estrutural | Sintaxe Bash, shfmt, ShellCheck, Prettier, manifests, guardas TLS/APT e testes de privacidade/perfil | GitHub Actions | [Run 50882673347](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50882673347) | Aprovado no commit atual `ddb7f80e` |
-| CodeQL | Análise de GitHub Actions e Python | GitHub Actions / CodeQL | [Run 50882671948](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50882671948) | Aprovado no commit atual `ddb7f80e` |
-| Build ISO | Bootstrap Debian Trixie, atualização APT e build live | GitHub Actions | [Run 50822773262 — build](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado |
-| Transporte APT | `trixie-security` via CloudFront HTTPS, CA bundle nas fases internas, validação TLS e assinaturas | Logs do build Debian Trixie | [Run 50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado |
-| Integridade do artefato | SHA-256 interno conferido após baixar o artefato; El Torito e SquashFS reconhecidos | GitHub Actions | [Run 50822773262 — inspeção](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262); SHA-256 ISO: `ca670fb57512bd027e0b9ef9cd3b1c084abcf58c4a5d516c768e061b498a3fae` | Aprovado |
-| Conteúdo da ISO | Debian 13, pacotes KDE/firmware, `blackstar-test`, auditoria MR9A e auditoria geral de hardware | Inspeção do SquashFS | [Run 50822773262 — inspeção](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado |
-| Assinaturas EFI | Presença de assinaturas Authenticode em `BOOTX64.EFI` e `GRUBX64.EFI` | `sbverify` sobre imagem EFI extraída | [Evidências da execução 50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262/artifacts/17449043286) | Aprovado; presença de assinatura, não assinatura da ISO |
-| Boot BIOS | Marcador Debian userspace/login alcançado | QEMU/TCG no GitHub Actions | [Run 50822773262 — QEMU](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado em VM |
-| Boot UEFI | Marcador Debian userspace/login alcançado | QEMU/OVMF no GitHub Actions | [Run 50822773262 — QEMU](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado em VM |
-| Boot UEFI Secure Boot | Marcador Debian userspace/login alcançado com OVMF Microsoft-key Secure Boot, Q35/SMM e pflash protegido | QEMU/OVMF no GitHub Actions | [Run 50822773262 — QEMU](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado em VM; firmware físico pendente |
-| Privacidade dos diagnósticos | Redação MAC/IP/IPv6/UUID/home, modo 0600, proteção de arquivos existentes e rejeição de symlink | Testes automatizados no workflow Validate | [Run 50882673347](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50882673347) | Aprovado no commit atual `ddb7f80e` |
-| Segurança do CI | Build privilegiado restrito à `main`; checkout sem credenciais persistidas; Actions fixadas por SHA completo | Revisão de workflows e ruleset | [Workflow ISO](../.github/workflows/iso-base.yml); [workflow Validate](../.github/workflows/validate.yml); [ruleset main](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/rules/30071885) | Aprovação humana permanece em 0 por decisão operacional; Validate ainda não é status obrigatório no ruleset; a regra de 100% de cobertura não tem relatório de cobertura associado |
-| ShellCheck | Análise estática dos scripts Bash com `--severity=error` | GitHub Actions | [Validate pós-merge — run 50882673347](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50882673347) | Aprovado no commit atual `ddb7f80e` |
-| Perfis | Dry-run, Performance apply, retorno a balanced, perfil inválido e ausência de efeitos em serviços ZRAM | Testes automatizados | [Validate pós-merge — run 50882673347](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50882673347) | Aprovado no commit atual `ddb7f80e` |
-| Sessão Plasma | Login em sessão Wayland interativa e funcionamento do desktop | VM/hardware | Screenshot, journal e checklist funcional | Pendente |
-| Sessão X11 | Avaliar sessão X11 | VM/hardware | Screenshot e checklist funcional | Pendente |
-| Rede | DHCP, Wi-Fi/Ethernet e conectividade em hardware real | Hardware | Relatório | Pendente |
-| Armazenamento | Detecção e montagem de discos no hardware alvo | Hardware | Relatório | Pendente |
-| Instalação | Instalar em disco virtual descartável | VM UEFI/BIOS | Relatório de instalação | Pendente; instalador ainda não incluído |
+| Validação estrutural | Bash, shfmt, ShellCheck, Prettier, manifests, guardas TLS/APT, privacidade, perfis e primeiro boot | GitHub Actions | [Validate 50901401094](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401094) | Aprovado no commit `29e04bc0` |
+| CodeQL | Análise de GitHub Actions e Python | GitHub Actions / CodeQL | [CodeQL 50901400003](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901400003) | Aprovado no commit `29e04bc0` |
+| Build ISO anterior | Bootstrap Debian Trixie, atualização APT e build live | GitHub Actions | [Run 50891644008 — build](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008) | Build aprovado no commit `d58cb5a8` |
+| Transporte APT | `trixie-security` via HTTPS, CA bundle, validação TLS e assinaturas | Logs do build | [Run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008) | Aprovado no build anterior |
+| Integridade do artefato | SHA-256 interno, estrutura El Torito e SquashFS | GitHub Actions | [Run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008); SHA-256 ISO: `5787fd7ac3429822e298cb67253c12b3b4488aef58a7c6b0e578ea87a9627539` | Aprovado |
+| Conteúdo da ISO | Debian 13, KDE, Discover/PackageKit, Welcome Center, user-setup, locale, SDDM e utilitários | Inspeção do SquashFS | [Run 50891644008 — inspeção](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008); [artefato de evidência](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008/artifacts/17480591386) | Aprovado no commit anterior |
+| Assinaturas EFI | Authenticode em `BOOTX64.EFI` e `GRUBX64.EFI` | `sbverify` | [Run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008) | Assinaturas presentes; ISO inteira não é assinada |
+| Boot BIOS/UEFI/Secure Boot | Userspace e sessão gráfica com atalho BLACKSTAR visível | QEMU/OVMF | [Run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008); correção no [PR #33](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/33) | Userspace alcançado; verificação gráfica anterior falhou por ordem/tempo; novo run 50901401048 pendente |
+| Discover | Pesquisa, instalar, atualizar e remover apps sem terminal | Sessão Plasma interativa | Screenshot e log do PackageKit/Discover | Pendente; pacote está na ISO, uso real não validado |
+| pt-BR de aplicativos | Firefox ESR/LibreOffice com interface, ajuda e dicionários brasileiros | Sessão Plasma interativa e SquashFS | [PR #34](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/34) e inspeção da imagem futura | Pacotes em revisão; validação visual pendente |
+| Segurança do CI | Build privilegiado somente em main; checkout sem credenciais persistidas; Actions por SHA | Workflows/ruleset | [Workflow ISO](../.github/workflows/iso-base.yml); [Validate](../.github/workflows/validate.yml); [ruleset main](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/rules/30071885) | Proteções ativas; Validate não é status check obrigatório e regra de 100% de cobertura não tem relatório associado |
+| Privacidade dos diagnósticos | Redação MAC/IP/IPv6/UUID/home, modo 0600, proteção de arquivo existente e symlink | Testes automatizados | [Validate 50901401094](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401094) | Aprovado |
+| Perfis | Dry-run, Performance apply, retorno a balanced, perfil inválido e ausência de efeitos em zRAM | Testes automatizados | [Validate 50901401094](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401094) | Aprovado |
+| Instalador | Instalar em disco virtual descartável, criar usuário e primeiro boot | VM UEFI/BIOS | [Plano Calamares](INSTALLER.md) | Pendente; Calamares não integrado |
+| Sessão X11 | Avaliar compatibilidade | VM/hardware | Screenshot e checklist | Pendente |
+| Rede/armazenamento | DHCP, Wi-Fi/Ethernet, detecção e montagem de discos | Hardware | Relatório | Pendente |
 | GPU AMD | AMDGPU, firmware, OpenGL e Vulkan | RX 6600 física | `lspci`, `dmesg`, `glxinfo`, `vulkaninfo` | Pendente |
-| Jogos | Steam/Proton e títulos de teste | RX 6600 física | Versões, logs, FPS e frametimes | Pendente |
-| Áudio | PipeWire e dispositivos físicos | Hardware | Relatório | Pendente |
-| Suspensão | Suspender/retomar e validar GPU/rede/áudio | Hardware físico | Logs e resultado | Pendente |
-| Atualização | Atualizar pacotes e reiniciar | VM | Log e versão antes/depois | Pendente |
-| Recuperação | Reverter kernel/configuração | VM | Procedimento executado | Pendente |
-| Segurança instalada | APT, repositórios, firewall e serviços no sistema instalado | VM | Checklist e logs | Pendente |
+| Áudio/suspensão | PipeWire, dispositivos, suspender e retomar | Hardware físico | Logs e relatório | Pendente |
+| Segurança instalada | APT, repositórios, firewall e serviços no sistema instalado | VM com instalação | Checklist e logs | Pendente |
 | Performance | Comparar Universal e Performance | Hardware de referência | Repetições e estatísticas | Pendente |
-| MR9A PRO | Auditoria funcional da Machinist MR9A PRO V1.2 | Hardware físico | Relatório `blackstar-mr9a-audit` revisado | Pendente |
-| ThinkPad T495 | Compatibilidade física e validação de áudio | ThinkPad T495 físico | Matriz T495 e testes funcionais | Pendente; pesquisa/diagnóstico apenas |
+| MR9A PRO / ThinkPad T495 | Compatibilidade física | Hardware físico | Matrizes específicas | Pendente; diagnósticos/pesquisa não certificam suporte |
 
 ## Hardware de referência
 
