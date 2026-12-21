@@ -6,12 +6,14 @@ Um item só passa com evidência identificada (log, resultado de teste, screensh
 
 ## Estado da última execução integrada
 
-Commit validado para a ISO: `60cda1687886213794a3be08c144a40ca43e5891` na branch `main`, em 21 de dezembro de 2026.
+Commit atual da `main` com CI pós-merge concluído: `d0eac5a1ed9368d10ddd5f95a3448e4a5333378b`, em 21 de dezembro de 2026. Validate e CodeQL passaram nesse commit.
+
+A última ISO gerada e testada em BIOS/UEFI/Secure Boot continua associada ao commit `60cda1687886213794a3be08c144a40ca43e5891` ([build 50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262)). A PR #25 não alterou os caminhos que acionam automaticamente o workflow de ISO; portanto, não há ainda uma ISO reconstruída a partir do commit atual `d0eac5a1`.
 
 | Área | Teste | Ambiente | Evidência | Estado |
 |---|---|---|---|---|
-| Validação estrutural | Sintaxe Bash, shfmt, Prettier, manifests, guardas TLS/APT e testes de privacidade/perfil | GitHub Actions | [Run 50822773075](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773075) | Aprovado |
-| CodeQL | Análise de GitHub Actions e Python | GitHub Actions / CodeQL | [Run 50822771529](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822771529) | Aprovado |
+| Validação estrutural | Sintaxe Bash, shfmt, Prettier, manifests, guardas TLS/APT e testes de privacidade/perfil | GitHub Actions | [Run 50880888504](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50880888504) | Aprovado no commit atual `d0eac5a1` |
+| CodeQL | Análise de GitHub Actions e Python | GitHub Actions / CodeQL | [Run 50880888087](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50880888087) | Aprovado no commit atual `d0eac5a1` |
 | Build ISO | Bootstrap Debian Trixie, atualização APT e build live | GitHub Actions | [Run 50822773262 — build](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado |
 | Transporte APT | `trixie-security` via CloudFront HTTPS, CA bundle nas fases internas, validação TLS e assinaturas | Logs do build Debian Trixie | [Run 50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado |
 | Integridade do artefato | SHA-256 interno conferido após baixar o artefato; El Torito e SquashFS reconhecidos | GitHub Actions | [Run 50822773262 — inspeção](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262); SHA-256 ISO: `ca670fb57512bd027e0b9ef9cd3b1c084abcf58c4a5d516c768e061b498a3fae` | Aprovado |
@@ -20,9 +22,9 @@ Commit validado para a ISO: `60cda1687886213794a3be08c144a40ca43e5891` na branch
 | Boot BIOS | Marcador Debian userspace/login alcançado | QEMU/TCG no GitHub Actions | [Run 50822773262 — QEMU](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado em VM |
 | Boot UEFI | Marcador Debian userspace/login alcançado | QEMU/OVMF no GitHub Actions | [Run 50822773262 — QEMU](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado em VM |
 | Boot UEFI Secure Boot | Marcador Debian userspace/login alcançado com OVMF Microsoft-key Secure Boot, Q35/SMM e pflash protegido | QEMU/OVMF no GitHub Actions | [Run 50822773262 — QEMU](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado em VM; firmware físico pendente |
-| Privacidade dos diagnósticos | Redação MAC/IP/IPv6/UUID/home, modo 0600, proteção de arquivos existentes e rejeição de symlink | Testes automatizados no workflow Validate | [Run 50822773075](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773075) | Aprovado |
-| Segurança do CI | Build privilegiado restrito à `main`; checkout sem credenciais persistidas; Actions fixadas por SHA completo | Revisão de workflows e ruleset | [Workflow ISO](../.github/workflows/iso-base.yml); [workflow Validate](../.github/workflows/validate.yml); [ruleset main](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/rules/30071885) | Configuração verificada; aprovação e status obrigatório ainda requerem ajuste administrativo |
-| ShellCheck | Análise estática dos scripts Bash com `--severity=error` | GitHub Actions | [Validate PR #25 — run 50879836456](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50879836456) | Aprovado |
+| Privacidade dos diagnósticos | Redação MAC/IP/IPv6/UUID/home, modo 0600, proteção de arquivos existentes e rejeição de symlink | Testes automatizados no workflow Validate | [Run 50880888504](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50880888504) | Aprovado no commit atual `d0eac5a1` |
+| Segurança do CI | Build privilegiado restrito à `main`; checkout sem credenciais persistidas; Actions fixadas por SHA completo | Revisão de workflows e ruleset | [Workflow ISO](../.github/workflows/iso-base.yml); [workflow Validate](../.github/workflows/validate.yml); [ruleset main](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/rules/30071885) | Aprovação humana permanece em 0 por decisão operacional; Validate ainda não é status obrigatório no ruleset; a regra de 100% de cobertura não tem relatório de cobertura associado |
+| ShellCheck | Análise estática dos scripts Bash com `--severity=error` | GitHub Actions | [Validate pós-merge — run 50880888504](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50880888504) | Aprovado no commit atual `d0eac5a1` |
 | Perfis | Dry-run, Performance apply, retorno a balanced, perfil inválido e ausência de efeitos em serviços ZRAM | Testes automatizados | [Validate PR #25 — run 50879836456](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50879836456) | Aprovado |
 | Sessão Plasma | Login em sessão Wayland interativa e funcionamento do desktop | VM/hardware | Screenshot, journal e checklist funcional | Pendente |
 | Sessão X11 | Avaliar sessão X11 | VM/hardware | Screenshot e checklist funcional | Pendente |
@@ -64,4 +66,4 @@ Não publicar como estável se houver:
 
 GitHub-hosted runners podem validar build, scripts, integridade do artefato e boot em VM. Não substituem testes de GPU, jogos, suspensão, áudio real, sessão Plasma interativa ou compatibilidade física.
 
-Os resultados são associados ao commit e à execução indicados; um teste de boot até userspace/login não deve ser descrito como validação da sessão gráfica. A matriz registra o resultado mais recente da `main` no commit `60bdbe9`; atualize-a a cada nova build ou alteração que modifique o escopo dos testes.
+Os resultados são associados ao commit e à execução indicados; um teste de boot até userspace/login não deve ser descrito como validação da sessão gráfica. A matriz distingue o commit atual validado por CI (`d0eac5a1`) do commit que gerou a última ISO testada (`60cda168`). Atualize ambos os registros quando houver nova build.
