@@ -41,10 +41,14 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [x] Criar manifesto separado para KDE Plasma, SDDM, Wayland e Xorg.
 - [x] Incluir o manifesto no build automatizado.
 - [x] Confirmar KDE/Discover/PackageKit/Welcome Center, conta live e configuração SDDM no SquashFS do run 50891644008.
-- [ ] Validar login e sessão Wayland depois de `live-config.service`/SDDM; run 50891644008 reprovou a captura por timing do teste, corrigido no PR #33.
+- [ ] Validar login e sessão Wayland depois de `live-config.service`/SDDM; run 50891644008 não comprovou o desktop porque a captura ocorreu cedo, correção do teste no PR #33.
 - [ ] Avaliar X11 para compatibilidade.
 - [x] Integrar configuração do usuário live pt-BR/ABNT2, Welcome Center e autologin SDDM.
 - [ ] Validar screenshot da sessão Plasma depois do início do SDDM; avaliar X11.
+- [x] Incluir Discover/PackageKit, navegador, suíte de escritório, visualizador PDF, mídia e ferramentas comuns via tarefa KDE.
+- [x] Adicionar pacotes de interface/ajuda/dicionários pt-BR para Firefox ESR e LibreOffice ao manifesto da edição.
+- [ ] Inspecionar tradução visual e correção ortográfica pt-BR em Firefox/LibreOffice.
+- [ ] Validar fluxos reais de pesquisa, instalação, atualização e remoção pelo Discover.
 - [ ] Validar rede, áudio e serviços.
 - [x] Selecionar Calamares e documentar os requisitos de segurança em `docs/INSTALLER.md`.
 - [ ] Integrar configuração própria e instalar em disco virtual descartável.
