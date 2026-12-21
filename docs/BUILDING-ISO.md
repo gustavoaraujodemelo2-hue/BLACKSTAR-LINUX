@@ -11,7 +11,7 @@ A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pac
 5. Baixe o artefato blackstar-linux-base-amd64-experimental.
 6. Confira o SHA-256 com SHA256SUMS.
 
-O workflow também verifica no manifesto dpkg do SquashFS a presença de `task-kde-desktop`, `sddm`, `plasma-workspace`, `plasma-desktop`, firmware AMD/rede e os comandos de auditoria incluídos.
+O workflow também verifica no manifesto dpkg do SquashFS a presença de `task-kde-desktop`, `sddm`, `plasma-workspace`, `plasma-desktop`, `plasma-discover`, `packagekit`, firmware AMD/rede e os comandos de auditoria incluídos. O Discover é o centro gráfico inicial para o catálogo Debian via PackageKit/APT; nenhuma origem Flatpak de terceiros é ativada automaticamente.
 
 A inspeção automatizada também extrai a imagem EFI El Torito, verifica a presença de assinaturas Authenticode nos carregadores `BOOTX64.EFI` e `GRUBX64.EFI` com `sbverify`, e tenta iniciar a ISO em QEMU/OVMF com Secure Boot ativo (firmware `OVMF_CODE_4M.ms.fd` e variáveis `OVMF_VARS_4M.ms.fd` com chaves Microsoft provisionadas). O teste usa Q35 com SMM e pflash protegido. Quando aprovado, o resultado comprova a cadeia de boot no ambiente virtual configurado; não substitui teste de Secure Boot em firmware físico.
 
@@ -21,7 +21,7 @@ O workflow registra a configuração DNS do runner e do chroot e testa por HTTPS
 Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite a verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
 
 ## Conteúdo
-Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmware AMD, Mesa/RADV e KDE Plasma com SDDM, Wayland e Xorg.
+Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmware AMD, Mesa/RADV, KDE Plasma com SDDM, Wayland e Xorg, e KDE Discover para gerenciamento gráfico de software.
 
 ## Segurança
 O repositório de segurança Debian permanece habilitado por `--security true`, com verificação de assinaturas APT. O script confere a configuração gerada e exige tanto `trixie-security` quanto o hostname `cloudfront.debian.net/debian-security` no chroot e nas fontes APT extraídas do filesystem live. Se a suite estiver ausente, o build falha e nenhum artefato ISO é publicado. A validação real depende do resultado do workflow. A existência de um checksum não prova que a imagem seja segura nem inicializável.

@@ -42,7 +42,9 @@ A referência ao Windows descreve **familiaridade e simplicidade**, não uma có
 ### 3. Aplicativos e atualizações
 
 - A loja gráfica deve permitir pesquisar, instalar, atualizar e remover aplicativos sem terminal.
+- O primeiro centro de software será o KDE Discover com PackageKit/APT e repositórios Debian assinados. A integração do pacote PackageKit ao Discover está disponível no Debian Trixie; veja [plasma-discover](https://packages.debian.org/trixie/plasma-discover) e o [backend PackageKit do Discover](https://appstream.debian.org/trixie/main/metainfo/plasma-discover.html).
 - Cada aplicativo deve informar sua origem. Repositórios Debian assinados são a base; fontes adicionais só entram após revisão de segurança, manutenção e permissões.
+- Flatpak/Flathub não será habilitado automaticamente na primeira etapa. Só será adicionado após política documentada de origem, permissões, atualização e suporte; o backend Flatpak é um pacote separado no Debian ([plasma-discover-backend-flatpak](https://packages.debian.org/trixie/plasma-discover-backend-flatpak)).
 - Deve haver um conjunto enxuto de aplicativos comuns para navegador, arquivos, PDF, documentos, mídia, compactação e capturas de tela.
 - Atualizações do sistema e dos aplicativos devem ser visíveis e centralizadas. Não criar dois mecanismos concorrentes sem uma razão documentada.
 - Compatibilidade com programas Windows deve ser descrita por aplicativo e por versão testada. Wine/Bottles e Proton podem ser opções adicionais; não prometer que todo arquivo `.exe` funcionará.
@@ -66,7 +68,7 @@ A referência ao Windows descreve **familiaridade e simplicidade**, não uma có
 ### Etapa B — instalar e configurar sem terminal
 
 - Comparar Calamares e alternativas de instalador, incluindo idioma, particionamento seguro, usuários, UEFI, Secure Boot e instalação em disco virtual.
-- Escolher e integrar uma loja gráfica (avaliar KDE Discover) com fontes de software confiáveis.
+- Integrar e validar KDE Discover com o backend PackageKit/APT e fontes Debian assinadas.
 - Integrar um fluxo gráfico de atualização e reinicialização.
 - Entregar assistente de boas-vindas simples e reabrível.
 

@@ -210,13 +210,18 @@ jobs:
           grep -q '^ID=debian$' build-output/inspection/os-release.txt
           grep -q '^VERSION_ID="13"$' build-output/inspection/os-release.txt
           unsquashfs -cat build-output/inspection/filesystem.squashfs var/lib/dpkg/status > build-output/inspection/dpkg-status.txt
-          for package in task-kde-desktop sddm plasma-workspace plasma-desktop firmware-amd-graphics mesa-vulkan-drivers libgl1-mesa-dri mesa-va-drivers amd64-microcode firmware-iwlwifi firmware-realtek; do
+          for package in task-kde-desktop sddm plasma-workspace plasma-desktop plasma-discover packagekit firmware-amd-graphics mesa-vulkan-drivers libgl1-mesa-dri mesa-va-drivers amd64-microcode firmware-iwlwifi firmware-realtek; do
             if ! awk -v package="$package" 'BEGIN { RS = "" } $0 ~ ("Package: " package) && $0 ~ /Status: install ok installed/ { found = 1 } END { exit !found }' build-output/inspection/dpkg-status.txt; then
               echo "KDE package verification failed; missing: $package" >&2
               exit 1
             fi
           done
           echo "KDE package manifest verified."
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/bin/plasma-discover > build-output/inspection/plasma-discover
+          test -s build-output/inspection/plasma-discover
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/org.kde.discover.desktop > build-output/inspection/org.kde.discover.desktop
+          test -s build-output/inspection/org.kde.discover.desktop
+          echo "KDE Discover application, desktop launcher and PackageKit/APT backend dependency verified in the ISO."
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/local/bin/blackstar-test > build-output/inspection/blackstar-test.sh
           grep -q "AUTOMATIC HARDWARE TEST" build-output/inspection/blackstar-test.sh
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-test.desktop | grep -q "Exec=konsole -e /usr/local/bin/blackstar-test"
