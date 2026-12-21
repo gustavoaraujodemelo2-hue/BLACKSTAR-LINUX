@@ -43,12 +43,12 @@ Até existir canal dedicado, reporte vulnerabilidades ao mantenedor em privado. 
 
 A auditoria do ruleset ativo de `main` em 21 de dezembro de 2026 encontrou proteções úteis (PR obrigatório, bloqueio de force-push/exclusão, resolução de conversas e CodeQL), mas também lacunas administrativas que precisam ser corrigidas no GitHub:
 
-- **Aprovação humana:** o ruleset está com `required_approving_review_count: 0`. Configurar pelo menos **1 aprovação** de outro mantenedor antes do merge.
+- **Aprovação humana:** o ruleset permanece com `required_approving_review_count: 0`, conforme a política operacional escolhida para o projeto. Não é exigida aprovação de outro mantenedor; os checks automatizados continuam sendo a principal barreira de validação.
 - **Status check:** o ruleset não exige o check do workflow **Validate repository**. Tornar obrigatório o check `validate` (apresentado no GitHub como **Validate repository / validate**).
 - **Cobertura:** há uma regra de cobertura mínima de 100%, mas o workflow atual não gera nem envia relatório de cobertura. Não tratar esse número como cobertura comprovada; remover temporariamente a regra de cobertura ou implementar instrumentação/relatório real e exigir o respectivo check antes de restabelecê-la.
 - **Code Quality:** confirmar na interface que o recurso está habilitado e que o check correspondente é exigido; a existência de uma regra no ruleset não comprova, sozinha, que houve análise.
 - **CodeQL:** manter a análise Actions e Python e seus limites atuais. Não remover nem desabilitar o CodeQL.
 
-Caminho: **Settings → Rules → Rulesets → main** (ou a seção de regras de branches, conforme a interface do GitHub). Aplicar as mudanças administrativas acima e conferir a prévia de regras efetivas para `refs/heads/main`. A conexão GitHub utilizada nesta revisão permite ler o ruleset, mas não editar suas regras administrativas; portanto, esta alteração de configuração não foi aplicada automaticamente.
+Caminho: **Settings → Rules → Rulesets → main** (ou a seção de regras de branches, conforme a interface do GitHub). Os ajustes administrativos restantes são tornar `Validate repository / validate` um status check obrigatório, remover temporariamente a regra de cobertura de 100% ou implementar uma medição real e confirmar a habilitação do Code Quality. A política de zero aprovações humanas é intencional. A conexão GitHub utilizada nesta revisão permite ler o ruleset, mas não editar suas regras administrativas; portanto, essas alterações não foram aplicadas automaticamente.
 
 O build ISO privilegiado deve continuar fora do evento `pull_request`: não o exigir como status check de PR enquanto executa código da alteração em um ambiente de build privilegiado. O build pós-merge em `main` deve ser revisado antes de distribuir a imagem.
