@@ -105,12 +105,29 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Gerar checksums, assinatura e notas.
 - [ ] Publicar release e problemas conhecidos.
 
-## 14 — Manutenção
+## 16 — Manutenção
 - [ ] Acompanhar atualizações Debian, kernel, Mesa e firmware.
 - [ ] Reexecutar testes.
 - [ ] Corrigir vulnerabilidades e bugs.
 - [ ] Atualizar changelog e roadmap.
 - [ ] Planejar próxima versão.
+
+## 14 — Plataforma Lenovo ThinkPad T495
+- [ ] Executar `scripts/blackstar-t495-audit.sh` e revisar o relatório sanitizado; confirmar SKU exato do Ryzen 7 PRO e inventário PCI/USB/ACPI.
+- [ ] Validar boot UEFI, armazenamento e sessão KDE no hardware físico.
+- [ ] Validar AMDGPU/Vega, firmware, Mesa, Vulkan, aceleração de vídeo e brilho.
+- [ ] Identificar e validar as variantes Wi-Fi/Bluetooth e Ethernet.
+- [ ] Validar teclado, Fn, TrackPoint, touchpad, webcam, microfone e leitor biométrico quando presentes.
+- [ ] Validar USB-A/USB-C, carregamento, HDMI/DisplayPort e leitor SD quando presentes.
+- [ ] Validar bateria, consumo, frequência da CPU, temperaturas, ventoinha e suspensão/retomada.
+- [ ] Manter o perfil T495 independente do perfil Machinist MR9A PRO/X99.
+
+## 15 — Áudio específico de notebooks
+- [ ] Comparar os XMLs locais com o estudo upstream sem publicar arquivos proprietários.
+- [ ] Executar primeiro dry-run sem perfil explícito e depois `music`; inspecionar todos os avisos e valores antes de qualquer geração de preset.
+- [ ] Não implementar ativação automática nem escrever em diretórios EasyEffects por padrão.
+- [ ] Validar clipping, headroom, latência, consumo e saídas externas em T495 físico.
+- [ ] Não declarar equivalência com Dolby APO nem compatibilidade de áudio sem teste auditivo controlado.
 
 ## Critério geral
 Uma tarefa só pode ser marcada [x] quando houver evidência verificável: teste, log, benchmark, revisão ou release.

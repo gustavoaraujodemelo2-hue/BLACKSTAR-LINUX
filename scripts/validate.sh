@@ -23,6 +23,12 @@ required = [
     "scripts/blackstar-test.sh",
     "scripts/blackstar-redact.py",
     "scripts/tests/test-privacy-redaction.sh",
+    "scripts/blackstar-t495-audit.sh",
+    "scripts/blackstar-t495-dolby-detect.sh",
+    "scripts/tests/test-t495-audit-privacy.sh",
+    "scripts/tests/test-t495-dolby-detect.sh",
+    "docs/THINKPAD-T495-COMPATIBILITY.md",
+    "docs/THINKPAD-T495-DOLBY-AUDIO.md",
     "scripts/blackstar-mr9a-audit.sh",
     "docs/MR9A-PRO.md",
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
@@ -197,9 +203,29 @@ for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-b
         if "uses:" in line and "@" in line and not __import__("re").search(r"@[0-9a-f]{40}$", line.strip()):
             raise SystemExit(f"Action não fixada por SHA completo em {workflow_path}: {line.strip()}")
 
-print("Validação estrutural, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE e auditorias aprovadas.")
+t495_audit = Path("scripts/blackstar-t495-audit.sh").read_text()
+for required_guard in (
+    "umask 077",
+    "set -o noclobber",
+    '[[ -L "$REPORT" ]]',
+    "blackstar-redact.py",
+    'tee "/proc/$BASHPID/fd/$REPORT_FD"',
+    'basename "$REPORT"',
+):
+    if required_guard not in t495_audit:
+        raise SystemExit(f"Proteção de privacidade T495 ausente: {required_guard}")
+for unsafe in ('exec > >(tee "$REPORT")', 'touch "$REPORT"', 'REPORT="/tmp/'):
+    if unsafe in t495_audit:
+        raise SystemExit(f"Escrita insegura de relatório T495 detectada: {unsafe}")
+iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
+if "pull_request:" in iso_workflow:
+    raise SystemExit("Build privilegiado da ISO não pode executar em pull_request.")
+
+print("Validação estrutural, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE e auditorias T495 aprovadas.")
 PY
 
 bash scripts/tests/test-privacy-redaction.sh
+bash scripts/tests/test-t495-audit-privacy.sh
+bash scripts/tests/test-t495-dolby-detect.sh
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
