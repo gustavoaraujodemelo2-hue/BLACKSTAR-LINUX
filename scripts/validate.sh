@@ -169,7 +169,7 @@ if "python3-pil" not in workflow or "Captured display:" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa converter e caracterizar as capturas de tela.")
 if "seq 1 18" not in workflow or "tesseract" not in workflow or "--psm 6" not in workflow or "--psm 11" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa aguardar o desktop e analisar capturas em mais de um modo OCR.")
-if "info status\\\\n" not in workflow or "monitor transcript" not in workflow:
+if "info status\\n" not in workflow or "monitor transcript" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa preservar o estado e a resposta do monitor.")
 if "Remove reconstructed filesystem from the evidence bundle" not in workflow:
     raise SystemExit("O artefato de diagnóstico deve excluir a cópia expandida do SquashFS.")
