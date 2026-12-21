@@ -34,6 +34,7 @@ required = [
     "docs/MR9A-PRO.md",
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
+    "build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
     "build/packages/amd.list.chroot",
@@ -52,7 +53,7 @@ def packages(path):
     }
 
 desktop = packages("build/packages/desktop.list.chroot")
-expected_desktop = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop", "plasma-discover"}
+expected_desktop = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop", "plasma-discover", "plasma-welcome"}
 missing_desktop = expected_desktop - desktop
 if missing_desktop:
     raise SystemExit("Pacotes KDE ausentes: " + ", ".join(sorted(missing_desktop)))
@@ -60,6 +61,7 @@ if missing_desktop:
 base = packages("build/packages/base-live.list.chroot")
 expected_hardware = {
     "intel-microcode", "amd64-microcode", "firmware-iwlwifi", "firmware-realtek",
+    "user-setup", "locales", "keyboard-configuration", "console-setup",
     "zram-tools", "power-profiles-daemon", "python3-minimal",
     "alsa-utils", "pulseaudio-utils", "usbutils", "iputils-ping",
     "pciutils", "dmidecode", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
@@ -110,6 +112,14 @@ if 'install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot
     raise SystemExit("Auditoria geral de hardware não está integrada ao filesystem da ISO.")
 if 'install -m 0755 "$ROOT/scripts/blackstar-apply-profile.sh" config/includes.chroot/usr/local/bin/blackstar-apply-profile' not in build_script:
     raise SystemExit("Comando de perfis não está integrado ao filesystem da ISO.")
+if 'install -m 0755 "$ROOT/build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop" config/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop' not in build_script:
+    raise SystemExit("Atalho de boas-vindas não é instalado no perfil do usuário live.")
+for boot_option in ("username=blackstar", "locales=pt_BR.UTF-8", "keyboard-layouts=br", "keyboard-variants=abnt2"):
+    if boot_option not in build_script:
+        raise SystemExit(f"Configuração de primeiro boot ausente: {boot_option}")
+blackstar_welcome = Path("build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop").read_text()
+if "Exec=plasma-welcome" not in blackstar_welcome or "BLACKSTAR" not in blackstar_welcome:
+    raise SystemExit("Atalho BLACKSTAR de boas-vindas inválido.")
 workflow = Path(".github/workflows/iso-base.yml").read_text()
 if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
     raise SystemExit("Workflow da ISO não acompanha/verifica a auditoria MR9A.")
