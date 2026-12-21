@@ -77,8 +77,9 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 
 ## 09 — Aplicativos
 - [ ] Definir conjunto mínimo de aplicativos comuns e padrões para navegador, arquivos, PDF, documentos, mídia e compactação.
-- [ ] Integrar e validar uma loja gráfica (avaliar KDE Discover) para pesquisar, instalar, atualizar e remover aplicativos sem terminal.
+- [ ] Integrar e validar KDE Discover com PackageKit/APT como loja gráfica inicial para pesquisar, instalar, atualizar e remover aplicativos sem terminal.
 - [ ] Definir fontes confiáveis, mostrar a origem dos aplicativos e manter assinaturas/atualizações seguras.
+- [ ] Manter a origem inicial restrita aos repositórios Debian assinados; só avaliar Flatpak/Flathub após documentar origem, permissões, manutenção e atualizações.
 - [ ] Avaliar Flatpak/Flathub, permissões, manutenção e política de remotes antes de habilitar por padrão.
 - [ ] Integrar atualizações gráficas do sistema e aplicativos com avisos claros de reinicialização.
 - [ ] Validar Wine/Bottles e Proton apenas para aplicativos/jogos escolhidos; publicar uma matriz real de compatibilidade, sem prometer execução universal de .exe.
