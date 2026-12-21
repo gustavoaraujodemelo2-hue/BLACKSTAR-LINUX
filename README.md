@@ -18,15 +18,17 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 
 - [x] KDE Plasma, SDDM, Discover/PackageKit, Welcome Center e sessão Wayland incluídos no manifesto/ISO-base.
 - [x] Usuário live `blackstar`, locale `pt_BR.UTF-8`, teclado ABNT2, autologin SDDM e atalho `BLACKSTAR - INICIAR AQUI` configurados.
-- [x] Validate pós-merge na `main`, commit `c7159c5dfee83b87019bc559196caac31b3e1c8e`: [run 50914638029](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50914638029), aprovado.
-- [x] CodeQL Actions e Python pós-merge na `main`, commit `c7159c5dfee83b87019bc559196caac31b3e1c8e`: [run 50914635789](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50914635789), aprovado.
+- [x] Validate na PR #39: [run 50922710877](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50922710877), aprovado.
+- [x] CodeQL Actions e Python na PR #39: [run 50922706902](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50922706902), aprovado.
+- [ ] Validate e CodeQL pós-merge no commit atual `1df64bea551982543905668275df6433f5b9466d`: [Validate 50922912150](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50922912150) e [CodeQL 50922910969](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50922910969), em execução na última consulta.
 - [x] Build da ISO, atualização APT e inspeção do SquashFS no commit `d58cb5a862ec4d9231c193257faf8cf0c7077b84`: [run 50891644008](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50891644008). O conteúdo e as configurações foram encontrados na imagem; SHA-256 bruto da ISO: `5787fd7ac3429822e298cb67253c12b3b4488aef58a7c6b0e578ea87a9627539`.
 - [x] O teste de boot anterior alcançou userspace/login em BIOS, UEFI e Secure Boot, mas **não comprovou uma sessão Plasma interativa**.
 - [x] PR #33 corrigiu a espera por `live-config.service` e SDDM. O teste posterior [run 50903511331](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50903511331) ainda falhou na detecção do atalho nos três modos de boot.
 - [x] PR #37 melhorou a instrumentação gráfica: Virtio GPU, 4 GB RAM, capturas PNG, OCR por captura e logs do monitor. A PR não foi tratada como correção comprovada do Plasma.
 - [x] A captura QEMU mostra o desktop Plasma e o painel após SDDM, mas plasmashell fecha inesperadamente; BLACKSTAR - INICIAR AQUI não foi detectado.
 - [x] Logs seriais de BIOS, UEFI e Secure Boot registram segfaults em threads llvmpipe; a causa exata ainda não foi isolada.
-- [ ] Diagnóstico A/B com AVX2 mascarado, sem alterar a ISO, está na [PR #39](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/39).
+- [x] PR #39 foi mesclada; adicionou timeout QEMU de 45 minutos, logs explícitos de falha llvmpipe/plasmashell e boot diagnóstico BIOS com AVX2 mascarado.
+- [ ] Nova build e diagnóstico pós-merge [run 50922911973](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50922911973), iniciada na `main`; resultado ainda pendente.
 - [x] Build da ISO, checksum, inspeção do SquashFS e assinaturas EFI no [run 50912339231](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50912339231). SHA-256: `82ea137d90c7aff0d0c776ecccc2d714b6d9a72e9ab745e0e8d2a379a221519`. A validação gráfica falhou nos três modos; veja o diagnóstico abaixo.
 - [ ] Testar Discover numa sessão Plasma estável (pesquisa, instalação, atualização e remoção).
 - [x] Pacotes de interface/ajuda/dicionários pt-BR de Firefox ESR e LibreOffice encontrados na inspeção SquashFS do run 50912339231; teste visual e correção ortográfica numa sessão estável continuam pendentes.
