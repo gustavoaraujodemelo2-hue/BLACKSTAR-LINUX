@@ -130,6 +130,10 @@ if "Exec=plasma-welcome" not in blackstar_welcome or "BLACKSTAR - INICIAR AQUI" 
 workflow = Path(".github/workflows/iso-base.yml").read_text()
 if "grep -qi 'BLACKSTAR'" not in workflow or "grep -qi 'INICIAR'" not in workflow:
     raise SystemExit("O teste QEMU precisa detectar o atalho BLACKSTAR no desktop, não apenas a tela de login.")
+if "Finished .*live-config" not in workflow or "Started .*sddm" not in workflow:
+    raise SystemExit("O teste QEMU precisa aguardar live-config e SDDM antes de capturar o desktop.")
+if "timeout 5s nc -U -q 1" not in workflow:
+    raise SystemExit("As chamadas ao monitor QEMU precisam ter limite para não bloquear as capturas.")
 if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
     raise SystemExit("Workflow da ISO não acompanha/verifica a auditoria MR9A.")
 if "usr/local/bin/blackstar-hw-audit" not in workflow:
