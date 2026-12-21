@@ -10,7 +10,7 @@ chmod 700 "$BIN"
 
 cat >"$BIN/lspci" <<'MOCK'
 #!/usr/bin/env bash
-printf '%s\n' 'Fixture MAC=00:11:22:33:44:55 IPv4=192.0.2.44 UUID=123e4567-e89b-12d3-a456-426614174000 /home/alice/private'
+printf '%s\n' '00:01.0 VGA compatible controller: Fixture MAC=00:11:22:33:44:55 IPv4=192.0.2.44 UUID=123e4567-e89b-12d3-a456-426614174000 /home/alice/private'
 MOCK
 cat >"$BIN/lsusb" <<'MOCK'
 #!/usr/bin/env bash
@@ -22,7 +22,7 @@ printf '%s\n' 'Controller 00:11:22:33:44:55 BLACKSTAR-fixture'
 MOCK
 cat >"$BIN/journalctl" <<'MOCK'
 #!/usr/bin/env bash
-printf '%s\n' 'kernel fixture IPv6=2001:db8::1 MAC=00:11:22:33:44:55'
+printf '%s\n' 'amdgpu kernel fixture IPv6=2001:db8::1 MAC=00:11:22:33:44:55'
 MOCK
 chmod 700 "$BIN"/*
 
