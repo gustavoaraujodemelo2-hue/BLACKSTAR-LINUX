@@ -173,6 +173,14 @@ if 'grep -qi \'BLACKSTAR\' "$capture_ocr"' not in workflow or 'grep -qi \'INICIA
     raise SystemExit("A aprovação gráfica precisa encontrar BLACKSTAR e INICIAR na mesma captura.")
 if "info status\\n" not in workflow or "monitor transcript" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa preservar o estado e a resposta do monitor.")
+if "timeout-minutes: 45" not in workflow:
+    raise SystemExit("A etapa QEMU precisa de tempo suficiente para os três boots e um diagnóstico isolado.")
+if 'local cpu_model="${QEMU_CPU_MODEL:-max}"' not in workflow or '-cpu "$cpu_model" -m 4096 -smp 4' not in workflow:
+    raise SystemExit("O QEMU precisa permitir selecionar explicitamente o modelo de CPU para diagnósticos.")
+if "QEMU_CPU_MODEL='max,-avx2' boot_test bios-no-avx2" not in workflow:
+    raise SystemExit("O workflow precisa preservar um boot diagnóstico com AVX2 mascarado após falha.")
+if "llvmpipe.*segfault|segfault.*llvmpipe" not in workflow or "plasmashell fechou de forma inesperada" not in workflow:
+    raise SystemExit("O workflow precisa identificar falha de llvmpipe e crash do plasmashell nos logs.")
 if "Remove reconstructed filesystem from the evidence bundle" not in workflow:
     raise SystemExit("O artefato de diagnóstico deve excluir a cópia expandida do SquashFS.")
 if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
