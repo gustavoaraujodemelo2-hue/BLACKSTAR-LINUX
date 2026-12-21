@@ -79,8 +79,41 @@ grep -Fq 'LB_MIRROR_BINARY_SECURITY="https://cloudfront.debian.net/debian-securi
 
 lb config --dump >"$OUT/live-build-config.txt"
 
-echo "Construindo ISO live com KDE Plasma..."
-lb build
+echo "Executando o bootstrap Debian Trixie..."
+lb bootstrap
+
+CA_BUNDLE="/etc/ssl/certs/ca-certificates.crt"
+if [[ ! -s "$CA_BUNDLE" ]]; then
+    echo "ERRO: o bundle CA atualizado não está disponível no ambiente Debian externo." >&2
+    exit 1
+fi
+
+echo "Preparando o bundle CA antes do primeiro APT interno do live-build..."
+for bootstrap_root in "$WORK/chroot" "$WORK/cache/bootstrap"; do
+    if [[ -d "$bootstrap_root" ]]; then
+        install -D -m 0644 "$CA_BUNDLE" "$bootstrap_root/etc/ssl/certs/ca-certificates.crt"
+        cmp -s "$CA_BUNDLE" "$bootstrap_root/etc/ssl/certs/ca-certificates.crt" || {
+            echo "ERRO: o bundle CA não foi copiado corretamente para $bootstrap_root." >&2
+            exit 1
+        }
+        echo "Bundle CA instalado e conferido em $bootstrap_root."
+    fi
+done
+
+if [[ ! -s "$WORK/chroot/etc/ssl/certs/ca-certificates.crt" ]]; then
+    echo "ERRO: bundle CA ausente do chroot que será configurado." >&2
+    exit 1
+fi
+if [[ -d "$WORK/cache/bootstrap" ]] && [[ ! -s "$WORK/cache/bootstrap/etc/ssl/certs/ca-certificates.crt" ]]; then
+    echo "ERRO: bundle CA ausente do cache bootstrap que pode ser reutilizado na fase binary." >&2
+    exit 1
+fi
+
+echo "Construindo o sistema live com as etapas oficiais do live-build..."
+lb chroot
+lb installer
+lb binary
+lb source
 
 echo "Verificando fontes APT no sistema construído..."
 CHROOT_APT="$WORK/chroot/etc/apt"
