@@ -8,3 +8,24 @@ plasma-welcome
 kwin-wayland
 xserver-xorg
 konsole
+
+# Common desktop apps (explicit, not only task-kde-desktop recommendations)
+firefox-esr
+libreoffice-writer
+libreoffice-calc
+libreoffice-impress
+dolphin
+okular
+ark
+gwenview
+kde-spectacle
+vlc
+
+# Brazilian Portuguese application UI, help and spelling support
+firefox-esr-l10n-pt-br
+libreoffice-l10n-pt-br
+libreoffice-help-pt-br
+hunspell-pt-br
+hyphen-pt-br
+mythes-pt-br
+libreoffice-lightproof-pt-br

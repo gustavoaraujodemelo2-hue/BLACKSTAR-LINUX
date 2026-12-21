@@ -42,10 +42,10 @@ A referência ao Windows descreve **familiaridade e simplicidade**, não uma có
 ### 3. Aplicativos e atualizações
 
 - A loja gráfica deve permitir pesquisar, instalar, atualizar e remover aplicativos sem terminal.
-- O primeiro centro de software será o KDE Discover com PackageKit/APT e repositórios Debian assinados. A integração do pacote PackageKit ao Discover está disponível no Debian Trixie; veja [plasma-discover](https://packages.debian.org/trixie/plasma-discover) e o [backend PackageKit do Discover](https://appstream.debian.org/trixie/main/metainfo/plasma-discover.html).
+- O primeiro centro de software será o KDE Discover com PackageKit/APT e repositórios Debian assinados. A presença dos pacotes no SquashFS não comprova instalação, atualização e remoção funcionais; esses fluxos precisam ser testados numa sessão Plasma. Veja [plasma-discover](https://packages.debian.org/trixie/plasma-discover) e o [backend PackageKit do Discover](https://appstream.debian.org/trixie/main/metainfo/plasma-discover.html).
 - Cada aplicativo deve informar sua origem. Repositórios Debian assinados são a base; fontes adicionais só entram após revisão de segurança, manutenção e permissões.
 - Flatpak/Flathub não será habilitado automaticamente na primeira etapa. Só será adicionado após política documentada de origem, permissões, atualização e suporte; o backend Flatpak é um pacote separado no Debian ([plasma-discover-backend-flatpak](https://packages.debian.org/trixie/plasma-discover-backend-flatpak)).
-- Deve haver um conjunto enxuto de aplicativos comuns para navegador, arquivos, PDF, documentos, mídia, compactação e capturas de tela.
+- Deve haver um conjunto enxuto de aplicativos comuns para navegador, arquivos, PDF, documentos, mídia, compactação e capturas de tela. Firefox ESR e LibreOffice devem incluir português do Brasil, ajuda e dicionários correspondentes, para que o locale do sistema se reflita nos aplicativos mais usados.
 - Atualizações do sistema e dos aplicativos devem ser visíveis e centralizadas. Não criar dois mecanismos concorrentes sem uma razão documentada.
 - Compatibilidade com programas Windows deve ser descrita por aplicativo e por versão testada. Wine/Bottles e Proton podem ser opções adicionais; não prometer que todo arquivo `.exe` funcionará.
 
@@ -110,7 +110,7 @@ Registrar onde as pessoas hesitam, que mensagens não entendem e quais tarefas e
 
 ## Estado atual e honestidade do projeto
 
-Neste momento o BLACKSTAR ainda é um protótipo experimental. O manifesto de pacotes contém KDE Plasma, SDDM, Wayland e Xorg, mas isso não comprova que a sessão gráfica esteja pronta. O escopo documentado da ISO ainda não inclui instalador gráfico validado nem loja de aplicativos configurada. Não anunciar a experiência descrita acima como entregue até que os critérios de aceite sejam testados e registrados na matriz de validação.
+Neste momento o BLACKSTAR ainda é um protótipo experimental. KDE Plasma, SDDM, Discover/PackageKit, Welcome Center, conta live e configurações pt-BR/ABNT2 estão integrados na imagem, mas a sessão Plasma ainda não passou pelo teste gráfico de ponta a ponta. A loja não foi validada em busca, instalação, atualização e remoção reais. O instalador Calamares continua apenas planejado, sem instalação em disco validada. Não anunciar a experiência descrita acima como entregue até que os critérios de aceite sejam testados e registrados na matriz de validação.
 
 ## Identidade
 

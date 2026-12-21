@@ -1,8 +1,8 @@
 # Auditoria de copyright e licenciamento
 
-**Data da revisão:** 20 de dezembro de 2026  
-**Commit examinado:** `26c1d199ddced7343dd3b32a6101d4997da54037`  
-**Escopo:** árvore versionada do BLACKSTAR-LINUX no commit acima.
+**Data da revisão original:** 20 de dezembro de 2026  
+**Commit examinado originalmente:** `26c1d199ddced7343dd3b32a6101d4997da54037`  
+**Escopo original:** árvore versionada no commit acima. Em 21 de dezembro de 2026, a auditoria estrutural da branch principal contou 61 arquivos versionados; portanto, este inventário de 48 arquivos é um snapshot histórico e não cobre toda a árvore atual.
 
 ## Resultado executivo
 
@@ -17,7 +17,7 @@ Referências:
 
 ## Verificação de avisos no repositório
 
-A árvore examinada contém 48 arquivos versionados. A busca por avisos explícitos de copyright e identificadores SPDX foi aplicada aos scripts, workflows, lançadores de desktop e manifests de pacotes. Nesses grupos examinados, não foram encontrados cabeçalhos `SPDX-License-Identifier` nem avisos de copyright próprios.
+A árvore examinada originalmente continha 48 arquivos versionados no commit histórico indicado acima. A busca por avisos explícitos de copyright e identificadores SPDX foi aplicada aos scripts, workflows, lançadores de desktop e manifests de pacotes. Nesses grupos examinados, não foram encontrados cabeçalhos `SPDX-License-Identifier` nem avisos de copyright próprios.
 
 Isso é uma observação sobre os avisos encontrados, não uma conclusão de que todos os arquivos foram escritos exclusivamente pelo mantenedor ou de que não existem trechos derivados de terceiros. A busca textual não substitui análise de proveniência, histórico completo, dependências e conteúdo de cada arquivo.
 
@@ -51,4 +51,4 @@ Por essa razão, este documento **não inventa nomes, anos ou titulares** e não
 
 ## Critério para liberar uma ISO
 
-Antes de uma distribuição pública, concluir o inventário de proveniência/titularidade, verificar as licenças dos componentes realmente empacotados, preparar os fontes correspondentes exigidos para material GPL coberto e preservar os avisos de terceiros. A decisão de licenciamento do repositório não constitui auditoria jurídica nem prova, por si só, de conformidade da ISO final.
+Antes de uma distribuição pública, repetir o inventário sobre a árvore atual (61 arquivos na auditoria de 21/12/2026), concluir a proveniência/titularidade, verificar licenças dos componentes realmente empacotados, preparar os fontes correspondentes exigidos para material GPL coberto e preservar avisos de terceiros. A decisão de licenciamento do repositório não constitui auditoria jurídica nem prova, por si só, de conformidade da ISO final.

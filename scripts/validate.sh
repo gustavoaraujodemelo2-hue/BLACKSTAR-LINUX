@@ -59,6 +59,35 @@ missing_desktop = expected_desktop - desktop
 if missing_desktop:
     raise SystemExit("Pacotes KDE ausentes: " + ", ".join(sorted(missing_desktop)))
 
+expected_locale = {
+    "firefox-esr-l10n-pt-br",
+    "libreoffice-l10n-pt-br",
+    "libreoffice-help-pt-br",
+    "hunspell-pt-br",
+    "hyphen-pt-br",
+    "mythes-pt-br",
+    "libreoffice-lightproof-pt-br",
+}
+missing_locale = expected_locale - desktop
+if missing_locale:
+    raise SystemExit("Pacotes de português brasileiro ausentes: " + ", ".join(sorted(missing_locale)))
+
+expected_apps = {
+    "firefox-esr",
+    "libreoffice-writer",
+    "libreoffice-calc",
+    "libreoffice-impress",
+    "dolphin",
+    "okular",
+    "ark",
+    "gwenview",
+    "kde-spectacle",
+    "vlc",
+}
+missing_apps = expected_apps - desktop
+if missing_apps:
+    raise SystemExit("Aplicativos comuns ausentes: " + ", ".join(sorted(missing_apps)))
+
 base = packages("build/packages/base-live.list.chroot")
 expected_hardware = {
     "intel-microcode", "amd64-microcode", "firmware-iwlwifi", "firmware-realtek",
