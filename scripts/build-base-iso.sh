@@ -44,7 +44,7 @@ lb config noauto --ignore-system-defaults \
     --firmware-chroot true \
     --iso-application "BLACKSTAR LINUX" \
     --iso-volume "BLACKSTAR_LINUX" \
-    --bootappend-live "boot=live components console=tty0 console=ttyS0,115200n8 earlycon=uart,io,0x3f8,115200n8 systemd.show_status=1 loglevel=7"
+    --bootappend-live "boot=live components username=blackstar locales=pt_BR.UTF-8 keyboard-layouts=br keyboard-variants=abnt2 keyboard-model=pc105 console=tty0 console=ttyS0,115200n8 earlycon=uart,io,0x3f8,115200n8 systemd.show_status=1 loglevel=7"
 
 mkdir -p config/package-lists
 cp "$ROOT/build/packages/base-live.list.chroot" config/package-lists/blackstar-base.list.chroot
@@ -52,6 +52,7 @@ cp "$ROOT/build/packages/desktop.list.chroot" config/package-lists/blackstar-des
 cp "$ROOT/build/packages/amd.list.chroot" config/package-lists/blackstar-amd.list.chroot
 
 mkdir -p config/includes.chroot/usr/local/bin config/includes.chroot/usr/share/applications
+mkdir -p config/includes.chroot/etc/skel/Desktop
 install -m 0755 "$ROOT/scripts/blackstar-test.sh" config/includes.chroot/usr/local/bin/blackstar-test
 install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit
 install -m 0644 "$ROOT/scripts/blackstar-redact.py" config/includes.chroot/usr/local/bin/blackstar-redact.py
@@ -59,6 +60,7 @@ install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/u
 install -m 0755 "$ROOT/scripts/blackstar-apply-profile.sh" config/includes.chroot/usr/local/bin/blackstar-apply-profile
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop" config/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-test.desktop" config/includes.chroot/usr/share/applications/blackstar-test.desktop
+install -m 0755 "$ROOT/build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop" config/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop
 
 echo "Validando configuração persistida do live-build..."
 grep -Eq '^LB_SECURITY="true"$' config/chroot || {
