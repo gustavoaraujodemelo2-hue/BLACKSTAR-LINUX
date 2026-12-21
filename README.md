@@ -25,13 +25,13 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 - [x] PR #33 corrigiu a sequência do teste QEMU para aguardar `live-config.service` e SDDM antes das capturas, sem relaxar a exigência de detectar o atalho BLACKSTAR.
 - [ ] Nova build e teste de tela após a correção: [run 50901401048](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50901401048), em andamento no último registro.
 - [ ] Testar Discover numa sessão Plasma real (pesquisa, instalação, atualização e remoção).
-- [ ] Validar idioma e dicionários pt-BR dentro do Firefox/LibreOffice; pacote de localização em [PR #34](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/34), ainda em validação.
+- [x] Adicionar pacotes de interface/ajuda/dicionários pt-BR para Firefox ESR e LibreOffice ao manifesto; a verificação do SquashFS será feita na próxima build.
+- [ ] Inspecionar visualmente Firefox e LibreOffice e testar correção ortográfica em pt-BR na sessão Plasma.
 - [ ] Integrar e testar o instalador Calamares; hoje há apenas plano, sem instalação em disco.
 - [ ] Validar rede, áudio, GPU, suspensão, desempenho e compatibilidade em hardware físico representativo.
 - [ ] Primeira release estável.
 
-A ISO continua **experimental**. A presença de pacotes ou configurações não comprova funcionalidade interativa. O projeto ainda não tem sessão Plasma confirmada por screenshot pós-SDDM, loja validada de ponta a ponta ou instalador de disco.
-Criar um workflow ou arquivo não equivale a concluir a validação funcional. O trabalho ThinkPad T495 é pesquisa/diagnóstico apenas; nenhum suporte físico nem processamento Dolby está certificado. Consulte [ROADMAP.md](ROADMAP.md), [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md) e os planos específicos do T495.
+A ISO continua **experimental**. A presença de pacotes ou configurações não comprova funcionalidade interativa. O projeto ainda não tem sessão Plasma confirmada por screenshot pós-SDDM, loja validada de ponta a ponta ou instalador de disco. Criar um workflow ou arquivo não equivale a concluir a validação funcional. O trabalho ThinkPad T495 é pesquisa/diagnóstico apenas; nenhum suporte físico nem processamento Dolby está certificado. Consulte [ROADMAP.md](ROADMAP.md), [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md) e os planos específicos do T495.
 
 ## Arquitetura
 A arquitetura provisória e os critérios de decisão estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/decisions/0003-provisional-base-and-architecture.md](docs/decisions/0003-provisional-base-and-architecture.md).
