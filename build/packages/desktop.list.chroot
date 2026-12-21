@@ -3,6 +3,7 @@ task-kde-desktop
 sddm
 plasma-workspace
 plasma-desktop
+plasma-discover
 kwin-wayland
 xserver-xorg
 konsole
