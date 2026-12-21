@@ -52,7 +52,7 @@ def packages(path):
     }
 
 desktop = packages("build/packages/desktop.list.chroot")
-expected_desktop = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop"}
+expected_desktop = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop", "plasma-discover"}
 missing_desktop = expected_desktop - desktop
 if missing_desktop:
     raise SystemExit("Pacotes KDE ausentes: " + ", ".join(sorted(missing_desktop)))
@@ -117,6 +117,8 @@ if "usr/local/bin/blackstar-hw-audit" not in workflow:
     raise SystemExit("Workflow da ISO não verifica a auditoria geral de hardware.")
 if "scripts/blackstar-apply-profile.sh" not in workflow or "usr/local/bin/blackstar-apply-profile" not in workflow:
     raise SystemExit("Workflow da ISO não acompanha/verifica o comando de perfis.")
+if "Package: plasma-discover" not in workflow or "usr/bin/plasma-discover" not in workflow:
+    raise SystemExit("Workflow da ISO não verifica a loja gráfica KDE Discover.")
 
 mr9a_launcher = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
 if "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" not in mr9a_launcher:
