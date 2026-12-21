@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=BLACKSTAR - Bem-vindo
+Name[pt_BR]=BLACKSTAR - Bem-vindo
+Comment=Conheça a área de trabalho e configure o BLACKSTAR
+Comment[pt_BR]=Conheça a área de trabalho e configure o BLACKSTAR
+Exec=plasma-welcome
+Icon=plasma-welcome
+Terminal=false
+StartupNotify=true
+Categories=System;Settings;
