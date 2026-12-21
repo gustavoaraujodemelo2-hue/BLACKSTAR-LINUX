@@ -210,7 +210,7 @@ jobs:
           grep -q '^ID=debian$' build-output/inspection/os-release.txt
           grep -q '^VERSION_ID="13"$' build-output/inspection/os-release.txt
           unsquashfs -cat build-output/inspection/filesystem.squashfs var/lib/dpkg/status > build-output/inspection/dpkg-status.txt
-          for package in task-kde-desktop sddm plasma-workspace plasma-desktop plasma-discover packagekit firmware-amd-graphics mesa-vulkan-drivers libgl1-mesa-dri mesa-va-drivers amd64-microcode firmware-iwlwifi firmware-realtek; do
+          for package in task-kde-desktop sddm plasma-workspace plasma-desktop plasma-discover plasma-welcome packagekit user-setup locales keyboard-configuration console-setup firmware-amd-graphics mesa-vulkan-drivers libgl1-mesa-dri mesa-va-drivers amd64-microcode firmware-iwlwifi firmware-realtek; do
             if ! awk -v package="$package" 'BEGIN { RS = "" } $0 ~ ("Package: " package) && $0 ~ /Status: install ok installed/ { found = 1 } END { exit !found }' build-output/inspection/dpkg-status.txt; then
               echo "KDE package verification failed; missing: $package" >&2
               exit 1
@@ -222,6 +222,16 @@ jobs:
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/org.kde.discover.desktop > build-output/inspection/org.kde.discover.desktop
           test -s build-output/inspection/org.kde.discover.desktop
           echo "KDE Discover application, desktop launcher and PackageKit/APT backend dependency verified in the ISO."
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/bin/plasma-welcome > build-output/inspection/plasma-welcome
+          test -s build-output/inspection/plasma-welcome
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/org.kde.plasma-welcome.desktop > build-output/inspection/org.kde.plasma-welcome.desktop
+          test -s build-output/inspection/org.kde.plasma-welcome.desktop
+          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/wayland-sessions/plasma.desktop > build-output/inspection/plasma-wayland-session.desktop
+          test -s build-output/inspection/plasma-wayland-session.desktop
+          unsquashfs -cat build-output/inspection/filesystem.squashfs etc/skel/Desktop/blackstar-welcome.desktop > build-output/inspection/blackstar-welcome.desktop
+          grep -q "Exec=plasma-welcome" build-output/inspection/blackstar-welcome.desktop
+          grep -q "BLACKSTAR" build-output/inspection/blackstar-welcome.desktop
+          echo "Plasma Welcome Center, Wayland session and live-user welcome shortcut verified in the ISO."
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/local/bin/blackstar-test > build-output/inspection/blackstar-test.sh
           grep -q "AUTOMATIC HARDWARE TEST" build-output/inspection/blackstar-test.sh
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-test.desktop | grep -q "Exec=konsole -e /usr/local/bin/blackstar-test"
@@ -313,10 +323,25 @@ jobs:
             for i in $(seq 1 18); do
               sleep 10
               if grep -Eqi 'Debian GNU/Linux|login:' "$serial_log" 2>/dev/null; then
-                echo "${mode} reached the Debian userspace/login marker on serial."
-                kill "$pid" 2>/dev/null || true
-                wait "$pid" 2>/dev/null || true
-                return 0
+                echo "${mode} reached the Debian userspace/login marker on serial; checking the graphical Plasma desktop..."
+                local ui_attempt=0
+                for ui_attempt in $(seq 1 6); do
+                  sleep 10
+                  if [[ -S "$monitor" ]]; then
+                    printf 'screendump %s\n' "$screenshot" | nc -U -w 3 "$monitor" || true
+                  fi
+                  if [[ -s "$screenshot" ]]; then
+                    tesseract "$screenshot" stdout --psm 11 2>/dev/null > "$ocr_log" || true
+                    if grep -qi 'BLACKSTAR' "$ocr_log" && grep -qi 'INICIAR' "$ocr_log"; then
+                      echo "${mode} displayed the Plasma desktop with the BLACKSTAR welcome shortcut."
+                      kill "$pid" 2>/dev/null || true
+                      wait "$pid" 2>/dev/null || true
+                      return 0
+                    fi
+                  fi
+                done
+                echo "${mode} reached userspace but the BLACKSTAR desktop shortcut was not visible."
+                break
               fi
               if ! kill -0 "$pid" 2>/dev/null; then
                 echo "QEMU ${mode} exited before the serial marker."
@@ -330,9 +355,9 @@ jobs:
             fi
 
             if [[ -s "$screenshot" ]]; then
-              tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
-              if grep -Eqi 'Debian GNU/Linux|login:' "$ocr_log"; then
-                echo "${mode} reached the Debian userspace/login marker on VGA."
+              tesseract "$screenshot" stdout --psm 11 2>/dev/null > "$ocr_log" || true
+              if grep -qi 'BLACKSTAR' "$ocr_log" && grep -qi 'INICIAR' "$ocr_log"; then
+                echo "${mode} displayed the BLACKSTAR desktop shortcut on VGA."
                 kill "$pid" 2>/dev/null || true
                 wait "$pid" 2>/dev/null || true
                 return 0

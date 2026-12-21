@@ -1,6 +1,10 @@
 # Debian Live base for the first experimental ISO
 live-boot
 live-config
+user-setup
+locales
+keyboard-configuration
+console-setup
 systemd-sysv
 network-manager
 sudo
