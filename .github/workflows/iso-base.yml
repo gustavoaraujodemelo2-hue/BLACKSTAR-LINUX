@@ -307,6 +307,7 @@ jobs:
             local screenshot=""
             local screenshot_png=""
             local ocr_log="$LOGDIR/qemu-${mode}.screen.txt"
+            local capture_ocr=""
             local monitor="$LOGDIR/qemu-${mode}.monitor"
             local monitor_log="$LOGDIR/qemu-${mode}.monitor.log"
             local pid=""
@@ -366,6 +367,7 @@ jobs:
                 sleep 10
                 screenshot="$LOGDIR/qemu-${mode}.screen-${ui_attempt}.ppm"
                 screenshot_png="$LOGDIR/qemu-${mode}.screen-${ui_attempt}.png"
+                capture_ocr="$LOGDIR/qemu-${mode}.screen-${ui_attempt}.txt"
                 if [[ -S "$monitor" ]]; then
                   {
                     printf 'info status\n'
@@ -393,11 +395,12 @@ jobs:
                       tesseract "$screenshot_png" stdout --psm 6 -l eng 2>/dev/null || true
                       echo "--- capture ${ui_attempt}: OCR PSM 11 ---"
                       tesseract "$screenshot_png" stdout --psm 11 -l eng 2>/dev/null || true
-                    } >> "$ocr_log"
+                    } > "$capture_ocr"
+                    cat "$capture_ocr" >> "$ocr_log"
                   else
                     echo "Capture ${ui_attempt} could not be decoded as an image." >> "$monitor_log"
                   fi
-                  if grep -qi 'BLACKSTAR' "$ocr_log" && grep -qi 'INICIAR' "$ocr_log"; then
+                  if grep -qi 'BLACKSTAR' "$capture_ocr" && grep -qi 'INICIAR' "$capture_ocr"; then
                     echo "${mode} displayed the Plasma desktop with the BLACKSTAR welcome shortcut."
                     kill "$pid" 2>/dev/null || true
                     wait "$pid" 2>/dev/null || true
