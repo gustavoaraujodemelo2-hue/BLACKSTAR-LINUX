@@ -6,14 +6,14 @@ Um item só passa com evidência identificada (log, resultado de teste, screensh
 
 ## Estado da última execução integrada
 
-Commit atual da `main` com CI pós-merge concluído: `d0eac5a1ed9368d10ddd5f95a3448e4a5333378b`, em 21 de dezembro de 2026. Validate e CodeQL passaram nesse commit.
+Commit atual da `main` com CI pós-merge concluído: `ddb7f80e9bfcf61a62cf79d3af1fb736788193c5`, em 21 de dezembro de 2026. Validate e CodeQL passaram nesse commit.
 
-A última ISO gerada e testada em BIOS/UEFI/Secure Boot continua associada ao commit `60cda1687886213794a3be08c144a40ca43e5891` ([build 50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262)). A PR #25 não alterou os caminhos que acionam automaticamente o workflow de ISO; portanto, não há ainda uma ISO reconstruída a partir do commit atual `d0eac5a1`.
+A última ISO gerada e testada em BIOS/UEFI/Secure Boot continua associada ao commit `60cda1687886213794a3be08c144a40ca43e5891` ([build 50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262)). A PR #27 integrou o comando de perfis ao conteúdo da ISO e ao mecanismo de inspeção. A nova build pós-merge está em andamento em [run 50882673320](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50882673320); ainda não há resultado de boot ou artefato validado para `ddb7f80e`.
 
 | Área | Teste | Ambiente | Evidência | Estado |
 |---|---|---|---|---|
-| Validação estrutural | Sintaxe Bash, shfmt, Prettier, manifests, guardas TLS/APT e testes de privacidade/perfil | GitHub Actions | [Run 50880888504](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50880888504) | Aprovado no commit atual `d0eac5a1` |
-| CodeQL | Análise de GitHub Actions e Python | GitHub Actions / CodeQL | [Run 50880888087](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50880888087) | Aprovado no commit atual `d0eac5a1` |
+| Validação estrutural | Sintaxe Bash, shfmt, Prettier, manifests, guardas TLS/APT e testes de privacidade/perfil | GitHub Actions | [Run 50882673347](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50880888504) | Aprovado no commit atual `ddb7f80e` |
+| CodeQL | Análise de GitHub Actions e Python | GitHub Actions / CodeQL | [Run 50882671948](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50880888087) | Aprovado no commit atual `d0eac5a1` |
 | Build ISO | Bootstrap Debian Trixie, atualização APT e build live | GitHub Actions | [Run 50822773262 — build](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado |
 | Transporte APT | `trixie-security` via CloudFront HTTPS, CA bundle nas fases internas, validação TLS e assinaturas | Logs do build Debian Trixie | [Run 50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) | Aprovado |
 | Integridade do artefato | SHA-256 interno conferido após baixar o artefato; El Torito e SquashFS reconhecidos | GitHub Actions | [Run 50822773262 — inspeção](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262); SHA-256 ISO: `ca670fb57512bd027e0b9ef9cd3b1c084abcf58c4a5d516c768e061b498a3fae` | Aprovado |
@@ -66,4 +66,4 @@ Não publicar como estável se houver:
 
 GitHub-hosted runners podem validar build, scripts, integridade do artefato e boot em VM. Não substituem testes de GPU, jogos, suspensão, áudio real, sessão Plasma interativa ou compatibilidade física.
 
-Os resultados são associados ao commit e à execução indicados; um teste de boot até userspace/login não deve ser descrito como validação da sessão gráfica. A matriz distingue o commit atual validado por CI (`d0eac5a1`) do commit que gerou a última ISO testada (`60cda168`). Atualize ambos os registros quando houver nova build.
+Os resultados são associados ao commit e à execução indicados; um teste de boot até userspace/login não deve ser descrito como validação da sessão gráfica. A matriz distingue o commit atual validado por CI (`ddb7f80e`) do commit que gerou a última ISO concluída e testada (`60cda168`). A nova build do commit atual ainda está em andamento.
