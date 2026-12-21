@@ -14,11 +14,13 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 - Manter atualizações seguras e rastreáveis.
 
 ## Estado real
-- [x] Build da ISO-base experimental concluído na `main` no commit `60bdbe9`; execução [50699881606](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606) aprovada.
+- [x] Build da ISO-base experimental concluído na `main` no commit `60cda16`; execução [50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) aprovada.
 - [x] APT do Debian Trixie, incluindo `trixie-security`, executado com HTTPS, validação TLS e verificação de assinaturas.
 - [x] SHA-256, estrutura El Torito, SquashFS Debian 13 e manifesto de pacotes KDE/firmware verificados.
-- [x] Boot BIOS e UEFI alcançaram userspace/login no QEMU na execução [50699881606](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606).
-- [x] Validação estrutural [50699881322](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881322) e CodeQL (Actions/Python) [50699880736](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699880736) aprovados.
+- [x] Boot BIOS, UEFI e UEFI Secure Boot alcançaram userspace/login no QEMU na execução [50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262).
+- [x] Assinaturas Authenticode presentes nos carregadores EFI `BOOTX64.EFI` e `GRUBX64.EFI`; isso não significa que a ISO inteira esteja assinada.
+- [x] SHA-256 da ISO: `ca670fb57512bd027e0b9ef9cd3b1c084abcf58c4a5d516c768e061b498a3fae`.
+- [x] Validação estrutural [50822773075](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773075) e CodeQL (Actions/Python) [50822771529](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822771529) aprovados.
 - [x] Auditoria geral de hardware e auditoria MR9A incluídas na ISO live.
 - [ ] Sessão gráfica Wayland/X11 validada em VM e hardware; o teste atual confirma o boot até userspace/login, não uma sessão Plasma interativa.
 - [ ] Instalador, drivers e jogos validados em hardware físico.
@@ -31,7 +33,7 @@ A arquitetura provisória e os critérios de decisão estão em [docs/ARCHITECTU
 
 ## Perfis
 - **Universal:** configuração genérica amd64, compatibilidade ampla e defaults conservadores.
-- **Performance:** conjunto opcional de ajustes testados, reversíveis e documentados. Não é uma segunda distribuição independente.
+- **Performance:** conjunto opcional de ajustes conservadores e documentados; altera somente o modo de energia anunciado pela plataforma e deixa serviços ZRAM/swap intactos. Não é uma segunda distribuição independente.
 
 ## Hardware de referência
 Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Esse hardware orienta benchmarks, mas não limita a compatibilidade da edição Universal.
