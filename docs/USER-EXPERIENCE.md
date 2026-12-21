@@ -23,7 +23,7 @@ A referência ao Windows descreve **familiaridade e simplicidade**, não uma có
 
 ### 1. Primeiro contato e instalação
 
-- A ISO inicia em uma sessão gráfica utilizável, sem cair diretamente em um prompt de terminal. A primeira sessão live entra automaticamente no desktop Plasma com a conta temporária `blackstar`, idioma pt-BR e teclado brasileiro ABNT2.
+- A ISO deve iniciar em uma sessão gráfica utilizável, sem cair diretamente em um prompt de terminal. A configuração já prevê autologin SDDM com a conta live `blackstar`, idioma pt-BR e teclado ABNT2; a aprovação da sessão gráfica depende do teste QEMU e da validação física.
 - A área de trabalho apresenta um painel inferior familiar, menu de aplicativos, favoritos e bandeja de sistema.
 - A pessoa consegue experimentar o sistema antes de instalar.
 - O instalador deve explicar claramente disco de destino, particionamento, apagamento, criptografia quando disponível, criação de usuário, idioma, teclado e fuso horário. Ações destrutivas precisam de confirmação explícita.
@@ -67,7 +67,7 @@ A referência ao Windows descreve **familiaridade e simplicidade**, não uma có
 
 ### Etapa B — instalar e configurar sem terminal
 
-- Comparar Calamares e alternativas de instalador, incluindo idioma, particionamento seguro, usuários, UEFI, Secure Boot e instalação em disco virtual.
+- Integrar Calamares com configuração e branding próprios do BLACKSTAR, seguindo [INSTALLER.md](INSTALLER.md); testar idioma, particionamento seguro, usuários, UEFI, Secure Boot e instalação em disco virtual.
 - Integrar e validar KDE Discover com o backend PackageKit/APT e fontes Debian assinadas.
 - Integrar um fluxo gráfico de atualização e reinicialização.
 - Entregar assistente de boas-vindas simples e reabrível.

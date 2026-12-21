@@ -1,7 +1,7 @@
 # ISO live experimental
 
 ## Escopo
-A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pacote de tarefas oficial `task-kde-desktop`, com SDDM, Plasma Workspace/Desktop, KWin Wayland e Xorg. A sessão live configura o usuário temporário `blackstar`, pt-BR, teclado brasileiro ABNT2, autologin SDDM para a sessão Wayland `plasma.desktop` e o KDE Plasma Welcome Center. A imagem continua experimental e não inclui instalador gráfico.
+A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pacote de tarefas oficial `task-kde-desktop`, com SDDM, Plasma Workspace/Desktop, KWin Wayland e Xorg. A sessão live configura o usuário temporário `blackstar`, pt-BR, teclado brasileiro ABNT2, autologin SDDM para a sessão Wayland `plasma.desktop` e o KDE Plasma Welcome Center. A imagem continua experimental; Calamares ainda não foi integrado e não há instalador gráfico disponível.
 
 ## Build pelo GitHub Actions
 1. Abra Actions.
