@@ -4,6 +4,7 @@ sddm
 plasma-workspace
 plasma-desktop
 plasma-discover
+plasma-welcome
 kwin-wayland
 xserver-xorg
 konsole
