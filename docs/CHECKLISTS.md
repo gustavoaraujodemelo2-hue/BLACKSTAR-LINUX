@@ -24,12 +24,13 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 
 - [x] Remover configuração que desabilitava segurança no script de build.
 - [x] Confirmar `trixie-security` nos sources realmente gerados.
-- [ ] Confirmar atualização APT e validação de assinaturas no build pós-merge atual.
+- [x] Confirmar atualização APT e validação de assinaturas no build ISO do commit `d58cb5a8` (run 50891644008); repetir no novo build após a correção QEMU.
 - [x] Executar workflow de ISO-base em commit anterior, com build e checksum aprovados.
 - [x] Revisar logs e artefato do commit anterior.
 - [x] Conferir checksum dentro do job de inspeção da ISO.
-- [ ] Confirmar build e evidências no commit pós-merge atual (run 50677452760).
-- [x] Validar boot BIOS e UEFI em QEMU até userspace/login.
+- [ ] Confirmar o build e os testes QEMU após PR #33 no run 50901401048.
+- [x] Alcançar userspace/login em BIOS, UEFI e Secure Boot em QEMU no run 50891644008.
+- [ ] Confirmar o desktop gráfico após `live-config.service` e SDDM no run 50901401048.
 - [ ] Validar rede e armazenamento.
 
 **Estado atual:** o script agora solicita `--security true`, mantém a verificação APT habilitada e falha se `trixie-security` não aparecer nas fontes do chroot e do filesystem live. A validação real depende da execução do workflow; não promover a ISO até o job passar e o artefato ser testado em VM.
@@ -39,12 +40,14 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [x] Selecionar KDE Plasma como desktop do protótipo Debian.
 - [x] Criar manifesto separado para KDE Plasma, SDDM, Wayland e Xorg.
 - [x] Incluir o manifesto no build automatizado.
-- [ ] Confirmar os pacotes instalados no SquashFS no novo build.
-- [ ] Validar login e sessão Wayland.
+- [x] Confirmar KDE/Discover/PackageKit/Welcome Center, conta live e configuração SDDM no SquashFS do run 50891644008.
+- [ ] Validar login e sessão Wayland depois de `live-config.service`/SDDM; run 50891644008 reprovou a captura por timing do teste, corrigido no PR #33.
 - [ ] Avaliar X11 para compatibilidade.
-- [ ] Integrar e validar sessão Wayland; avaliar X11.
+- [x] Integrar configuração do usuário live pt-BR/ABNT2, Welcome Center e autologin SDDM.
+- [ ] Validar screenshot da sessão Plasma depois do início do SDDM; avaliar X11.
 - [ ] Validar rede, áudio e serviços.
-- [ ] Selecionar instalador e instalar em disco virtual descartável.
+- [x] Selecionar Calamares e documentar os requisitos de segurança em `docs/INSTALLER.md`.
+- [ ] Integrar configuração própria e instalar em disco virtual descartável.
 - [ ] Validar boot instalado, atualização e recuperação.
 
 ## D. Hardware e jogos
@@ -70,7 +73,7 @@ Checkboxes só devem ser marcados quando o resultado estiver aprovado e a evidê
 - [ ] Confirmar regressões dos escritores reais de relatórios na CI da PR de hardening.
 - [ ] Revisar fontes e assinaturas APT.
 - [x] Restringir o build privilegiado da ISO a main e desabilitar credenciais persistidas no checkout.
-- [ ] Configurar proteção administrativa da branch main e check obrigatório Validate repository / validate.
+- [ ] Configurar o check obrigatório Validate repository / validate no ruleset main; aprovações humanas permanecem em zero por decisão operacional.
 - [ ] Fixar actions por SHA nos pipelines de release.
 - [ ] Revisar licenças e marcas.
 - [ ] Gerar checksums e definir assinatura.
