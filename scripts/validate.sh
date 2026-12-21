@@ -236,7 +236,7 @@ if "pull_request:" in iso_workflow:
 for secure_boot_guard in (
     "sbsigntool",
     "mtools",
-    "/boot/grub/efi.img",
+    "El Torito img path",
     "sbverify --list",
     "OVMF_CODE_4M.ms.fd",
     "OVMF_VARS_4M.ms.fd",
