@@ -163,6 +163,18 @@ if "Finished .*live-config" not in workflow or "Started .*sddm" not in workflow:
     raise SystemExit("O teste QEMU precisa aguardar live-config e SDDM antes de capturar o desktop.")
 if "timeout 5s nc -U -q 1" not in workflow:
     raise SystemExit("As chamadas ao monitor QEMU precisam ter limite para não bloquear as capturas.")
+if "-vga virtio" not in workflow or "-m 4096 -smp 4" not in workflow:
+    raise SystemExit("O teste gráfico QEMU deve oferecer uma GPU virtual com DRM e memória suficiente.")
+if "python3-pil" not in workflow or "Captured display:" not in workflow:
+    raise SystemExit("O teste gráfico QEMU precisa converter e caracterizar as capturas de tela.")
+if "seq 1 18" not in workflow or "tesseract" not in workflow or "--psm 6" not in workflow or "--psm 11" not in workflow:
+    raise SystemExit("O teste gráfico QEMU precisa aguardar o desktop e analisar capturas em mais de um modo OCR.")
+if 'grep -qi \'BLACKSTAR\' "$capture_ocr"' not in workflow or 'grep -qi \'INICIAR\' "$capture_ocr"' not in workflow:
+    raise SystemExit("A aprovação gráfica precisa encontrar BLACKSTAR e INICIAR na mesma captura.")
+if "info status\\n" not in workflow or "monitor transcript" not in workflow:
+    raise SystemExit("O teste gráfico QEMU precisa preservar o estado e a resposta do monitor.")
+if "Remove reconstructed filesystem from the evidence bundle" not in workflow:
+    raise SystemExit("O artefato de diagnóstico deve excluir a cópia expandida do SquashFS.")
 if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
     raise SystemExit("Workflow da ISO não acompanha/verifica a auditoria MR9A.")
 if "usr/local/bin/blackstar-hw-audit" not in workflow:

@@ -189,7 +189,8 @@ jobs:
             sbsigntool \
             mtools \
             netcat-openbsd \
-            tesseract-ocr
+            tesseract-ocr \
+            python3-pil
 
       - name: Verify checksum and inspect ISO contents
         shell: bash
@@ -303,9 +304,12 @@ jobs:
             shift
             local serial_log="$LOGDIR/qemu-${mode}.serial.log"
             local debug_log="$LOGDIR/qemu-${mode}.debug.log"
-            local screenshot="$LOGDIR/qemu-${mode}.screen.ppm"
+            local screenshot=""
+            local screenshot_png=""
             local ocr_log="$LOGDIR/qemu-${mode}.screen.txt"
+            local capture_ocr=""
             local monitor="$LOGDIR/qemu-${mode}.monitor"
+            local monitor_log="$LOGDIR/qemu-${mode}.monitor.log"
             local pid=""
             local i=0
             local machine="accel=tcg"
@@ -313,12 +317,13 @@ jobs:
               machine="q35,smm=on,accel=tcg"
             fi
 
-            rm -f "$serial_log" "$debug_log" "$screenshot" "$ocr_log" "$monitor"
+            rm -f "$serial_log" "$debug_log" "$ocr_log" "$monitor" "$monitor_log" "$LOGDIR/qemu-${mode}.screen-"*
             echo "Starting ${mode} live-ISO boot test with serial and VGA capture..."
 
             qemu-system-x86_64 \
               -machine "$machine" \
-              -cpu max -m 2048 -smp 2 \
+              -cpu max -m 4096 -smp 4 \
+              -vga virtio \
               -cdrom "$ISO" -boot order=d \
               -vnc 127.0.0.1:1 \
               -serial "file:$serial_log" \
@@ -358,15 +363,44 @@ jobs:
             if [[ "$live_desktop_ready" -eq 1 ]]; then
               echo "${mode} completed live-config and started SDDM; checking the graphical Plasma desktop..."
               local ui_attempt=0
-              for ui_attempt in $(seq 1 5); do
+              for ui_attempt in $(seq 1 18); do
                 sleep 10
+                screenshot="$LOGDIR/qemu-${mode}.screen-${ui_attempt}.ppm"
+                screenshot_png="$LOGDIR/qemu-${mode}.screen-${ui_attempt}.png"
+                capture_ocr="$LOGDIR/qemu-${mode}.screen-${ui_attempt}.txt"
                 if [[ -S "$monitor" ]]; then
-                  printf 'screendump %s\n' "$screenshot" |
-                    timeout 5s nc -U -q 1 "$monitor" >> "$LOGDIR/qemu-${mode}.monitor.log" 2>&1 || true
+                  {
+                    printf 'info status\n'
+                    printf 'screendump %s\n' "$screenshot"
+                  } | timeout 5s nc -U -q 1 "$monitor" >> "$monitor_log" 2>&1 || true
                 fi
                 if [[ -s "$screenshot" ]]; then
-                  tesseract "$screenshot" stdout --psm 11 2>/dev/null > "$ocr_log" || true
-                  if grep -qi 'BLACKSTAR' "$ocr_log" && grep -qi 'INICIAR' "$ocr_log"; then
+                  if python3 - "$screenshot" "$screenshot_png" >> "$monitor_log" 2>&1 <<'PY'
+          import sys
+          from PIL import Image
+
+          image = Image.open(sys.argv[1]).convert("RGB")
+          image.save(sys.argv[2], optimize=True)
+          sample = list(image.resize((160, 90)).getdata())
+          near_black = sum(1 for pixel in sample if max(pixel) < 12)
+          print(
+              f"Captured display: {image.width}x{image.height}; "
+              f"near-black sample fraction: {near_black / len(sample):.3f}"
+          )
+          PY
+                  then
+                    rm -f "$screenshot"
+                    {
+                      echo "--- capture ${ui_attempt}: OCR PSM 6 ---"
+                      tesseract "$screenshot_png" stdout --psm 6 -l eng 2>/dev/null || true
+                      echo "--- capture ${ui_attempt}: OCR PSM 11 ---"
+                      tesseract "$screenshot_png" stdout --psm 11 -l eng 2>/dev/null || true
+                    } > "$capture_ocr"
+                    cat "$capture_ocr" >> "$ocr_log"
+                  else
+                    echo "Capture ${ui_attempt} could not be decoded as an image." >> "$monitor_log"
+                  fi
+                  if grep -qi 'BLACKSTAR' "$capture_ocr" && grep -qi 'INICIAR' "$capture_ocr"; then
                     echo "${mode} displayed the Plasma desktop with the BLACKSTAR welcome shortcut."
                     kill "$pid" 2>/dev/null || true
                     wait "$pid" 2>/dev/null || true
@@ -388,6 +422,8 @@ jobs:
             tail -n 200 "$serial_log" 2>/dev/null || true
             echo "--- ${mode} VGA OCR ---"
             cat "$ocr_log" 2>/dev/null || true
+            echo "--- ${mode} monitor transcript ---"
+            cat "$monitor_log" 2>/dev/null || true
             echo "--- ${mode} QEMU diagnostics ---"
             tail -n 120 "$debug_log" 2>/dev/null || true
             return 1
@@ -435,6 +471,12 @@ jobs:
             exit 1
           fi
           echo "BIOS, UEFI and UEFI Secure Boot all reached the Debian userspace/login marker."
+
+      - name: Remove reconstructed filesystem from the evidence bundle
+        if: always()
+        run: |
+          rm -f build-output/inspection/filesystem.squashfs build-output/inspection/dpkg-status.txt build-output/inspection/efi.img
+          du -sh build-output/inspection build-output/vm-logs 2>/dev/null || true
 
       - name: Upload VM validation evidence
         if: always()
