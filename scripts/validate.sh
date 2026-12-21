@@ -169,6 +169,8 @@ if "python3-pil" not in workflow or "Captured display:" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa converter e caracterizar as capturas de tela.")
 if "seq 1 18" not in workflow or "tesseract" not in workflow or "--psm 6" not in workflow or "--psm 11" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa aguardar o desktop e analisar capturas em mais de um modo OCR.")
+if 'grep -qi \'BLACKSTAR\' "$capture_ocr"' not in workflow or 'grep -qi \'INICIAR\' "$capture_ocr"' not in workflow:
+    raise SystemExit("A aprovação gráfica precisa encontrar BLACKSTAR e INICIAR na mesma captura.")
 if "info status\\n" not in workflow or "monitor transcript" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa preservar o estado e a resposta do monitor.")
 if "Remove reconstructed filesystem from the evidence bundle" not in workflow:
