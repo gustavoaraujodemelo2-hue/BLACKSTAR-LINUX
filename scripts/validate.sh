@@ -72,6 +72,22 @@ missing_locale = expected_locale - desktop
 if missing_locale:
     raise SystemExit("Pacotes de português brasileiro ausentes: " + ", ".join(sorted(missing_locale)))
 
+expected_apps = {
+    "firefox-esr",
+    "libreoffice-writer",
+    "libreoffice-calc",
+    "libreoffice-impress",
+    "dolphin",
+    "okular",
+    "ark",
+    "gwenview",
+    "kde-spectacle",
+    "vlc",
+}
+missing_apps = expected_apps - desktop
+if missing_apps:
+    raise SystemExit("Aplicativos comuns ausentes: " + ", ".join(sorted(missing_apps)))
+
 base = packages("build/packages/base-live.list.chroot")
 expected_hardware = {
     "intel-microcode", "amd64-microcode", "firmware-iwlwifi", "firmware-realtek",
