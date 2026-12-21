@@ -170,6 +170,16 @@ if '--apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o
     raise SystemExit("Política APT estrita e bundle CAInfo explícito não estão aplicados ao live-build.")
 if "-o Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt" not in Path(".github/workflows/iso-base.yml").read_text():
     raise SystemExit("O bootstrap APT não aponta para o bundle de CAs atualizado.")
+bootstrap_stage = build_script.find("lb bootstrap")
+ca_copy_stage = build_script.find('install -D -m 0644 "$CA_BUNDLE" "$bootstrap_root/etc/ssl/certs/ca-certificates.crt"')
+chroot_stage = build_script.find("lb chroot", ca_copy_stage)
+if min(bootstrap_stage, ca_copy_stage, chroot_stage) < 0 or not bootstrap_stage < ca_copy_stage < chroot_stage:
+    raise SystemExit("O bundle CA precisa ser copiado ao chroot/cache entre bootstrap e chroot.")
+for stage in ("lb installer", "lb binary", "lb source"):
+    if stage not in build_script:
+        raise SystemExit(f"Etapa live-build ausente: {stage}")
+if "cache/bootstrap" not in build_script or "cmp -s" not in build_script:
+    raise SystemExit("O bundle CA precisa ser preparado/verificado também no cache bootstrap.")
 if "https://cloudfront.debian.net/debian-security/" not in build_script:
     raise SystemExit("CDN HTTPS Debian para o arquivo de segurança não está configurado.")
 if "https://security.debian.org/debian-security/" in build_script or "https://deb.debian.org/debian-security/" in build_script:
