@@ -368,8 +368,8 @@ jobs:
                 screenshot_png="$LOGDIR/qemu-${mode}.screen-${ui_attempt}.png"
                 if [[ -S "$monitor" ]]; then
                   {
-                    printf 'info status\\n'
-                    printf 'screendump %s\\n' "$screenshot"
+                    printf 'info status\n'
+                    printf 'screendump %s\n' "$screenshot"
                   } | timeout 5s nc -U -q 1 "$monitor" >> "$monitor_log" 2>&1 || true
                 fi
                 if [[ -s "$screenshot" ]]; then
