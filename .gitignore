@@ -1,4 +1,6 @@
 # Build outputs
+__pycache__/
+*.py[cod]
 build-output/
 .build-work/
 .build-base-work/
