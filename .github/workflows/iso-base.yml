@@ -320,55 +320,53 @@ jobs:
             if [[ -S "$monitor" ]]; then
               sleep 12
               # QEMU HMP needs a real newline; otherwise GRUB can remain at its menu.
-              printf 'sendkey ret\n' | nc -U -w 2 "$monitor" > "$LOGDIR/qemu-${mode}.monitor.log" 2>&1 || true
+              printf 'sendkey ret\n' | timeout 5s nc -U -q 1 "$monitor" > "$LOGDIR/qemu-\${mode}.monitor.log" 2>&1 || true
             else
               echo "QEMU monitor socket did not appear for ${mode}."
             fi
 
-            for i in $(seq 1 18); do
-              sleep 10
-              if grep -Eqi 'Debian GNU/Linux|login:' "$serial_log" 2>/dev/null; then
-                echo "${mode} reached the Debian userspace/login marker on serial; checking the graphical Plasma desktop..."
-                local ui_attempt=0
-                for ui_attempt in $(seq 1 6); do
-                  sleep 10
-                  if [[ -S "$monitor" ]]; then
-                    printf 'screendump %s\n' "$screenshot" | nc -U -w 3 "$monitor" || true
-                  fi
-                  if [[ -s "$screenshot" ]]; then
-                    tesseract "$screenshot" stdout --psm 11 2>/dev/null > "$ocr_log" || true
-                    if grep -qi 'BLACKSTAR' "$ocr_log" && grep -qi 'INICIAR' "$ocr_log"; then
-                      echo "${mode} displayed the Plasma desktop with the BLACKSTAR welcome shortcut."
-                      kill "$pid" 2>/dev/null || true
-                      wait "$pid" 2>/dev/null || true
-                      return 0
-                    fi
-                  fi
-                done
-                echo "${mode} reached userspace but the BLACKSTAR desktop shortcut was not visible."
+            # live-config creates the live user and applies locale/input during late userspace.
+            # A tty login marker can appear before this work and SDDM are ready.
+            local live_desktop_ready=0
+            for i in $(seq 1 60); do
+              if grep -Eqi 'Finished .*live-config\.service' "$serial_log" &&
+                 grep -Eqi 'Started .*sddm\.service' "$serial_log"; then
+                live_desktop_ready=1
                 break
               fi
               if ! kill -0 "$pid" 2>/dev/null; then
-                echo "QEMU ${mode} exited before the serial marker."
+                echo "QEMU \${mode} exited before live-config and SDDM completed."
                 break
               fi
+              sleep 5
             done
 
-            if kill -0 "$pid" 2>/dev/null && [[ -S "$monitor" ]]; then
-              printf 'screendump %s\n' "$screenshot" | nc -U -w 3 "$monitor" || true
-              sleep 2
+            if [[ "$live_desktop_ready" -eq 1 ]]; then
+              echo "\${mode} completed live-config and started SDDM; checking the graphical Plasma desktop..."
+              local ui_attempt=0
+              for ui_attempt in $(seq 1 5); do
+                sleep 10
+                if [[ -S "$monitor" ]]; then
+                  printf 'screendump %s\n' "$screenshot" |
+                    timeout 5s nc -U -q 1 "$monitor" >> "$LOGDIR/qemu-\${mode}.monitor.log" 2>&1 || true
+                fi
+                if [[ -s "$screenshot" ]]; then
+                  tesseract "$screenshot" stdout --psm 11 2>/dev/null > "$ocr_log" || true
+                  if grep -qi 'BLACKSTAR' "$ocr_log" && grep -qi 'INICIAR' "$ocr_log"; then
+                    echo "\${mode} displayed the Plasma desktop with the BLACKSTAR welcome shortcut."
+                    kill "$pid" 2>/dev/null || true
+                    wait "$pid" 2>/dev/null || true
+                    return 0
+                  fi
+                fi
+                if ! kill -0 "$pid" 2>/dev/null; then
+                  break
+                fi
+              done
+              echo "\${mode} completed live-config and started SDDM, but the BLACKSTAR shortcut was not detected."
+            else
+              echo "\${mode} did not complete live-config and start SDDM within 300 seconds."
             fi
-
-            if [[ -s "$screenshot" ]]; then
-              tesseract "$screenshot" stdout --psm 11 2>/dev/null > "$ocr_log" || true
-              if grep -qi 'BLACKSTAR' "$ocr_log" && grep -qi 'INICIAR' "$ocr_log"; then
-                echo "${mode} displayed the BLACKSTAR desktop shortcut on VGA."
-                kill "$pid" 2>/dev/null || true
-                wait "$pid" 2>/dev/null || true
-                return 0
-              fi
-            fi
-
             kill "$pid" 2>/dev/null || true
             wait "$pid" 2>/dev/null || true
             echo "No Debian userspace/login marker found during ${mode} boot." >&2
