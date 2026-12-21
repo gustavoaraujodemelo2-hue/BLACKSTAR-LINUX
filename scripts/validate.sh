@@ -35,6 +35,7 @@ required = [
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop",
+    "build/includes.chroot/etc/sddm.conf.d/10-blackstar-live-autologin.conf",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
     "build/packages/amd.list.chroot",
@@ -114,6 +115,12 @@ if 'install -m 0755 "$ROOT/scripts/blackstar-apply-profile.sh" config/includes.c
     raise SystemExit("Comando de perfis não está integrado ao filesystem da ISO.")
 if 'install -m 0755 "$ROOT/build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop" config/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop' not in build_script:
     raise SystemExit("Atalho de boas-vindas não é instalado no perfil do usuário live.")
+if 'install -m 0644 "$ROOT/build/includes.chroot/etc/sddm.conf.d/10-blackstar-live-autologin.conf" config/includes.chroot/etc/sddm.conf.d/10-blackstar-live-autologin.conf' not in build_script:
+    raise SystemExit("Configuração de autologin do SDDM não está integrada à ISO.")
+sddm_autologin = Path("build/includes.chroot/etc/sddm.conf.d/10-blackstar-live-autologin.conf").read_text()
+for setting in ("[Autologin]", "User=blackstar", "Session=plasma.desktop", "Relogin=false"):
+    if setting not in sddm_autologin:
+        raise SystemExit(f"Configuração SDDM de primeiro boot ausente: {setting}")
 for boot_option in ("username=blackstar", "locales=pt_BR.UTF-8", "keyboard-layouts=br", "keyboard-variants=abnt2"):
     if boot_option not in build_script:
         raise SystemExit(f"Configuração de primeiro boot ausente: {boot_option}")
