@@ -174,8 +174,8 @@ if "Finished .*live-config" not in workflow or "Started .*sddm" not in workflow:
     raise SystemExit("O teste QEMU precisa aguardar live-config e SDDM antes de capturar o desktop.")
 if "timeout 5s nc -U -q 1" not in workflow:
     raise SystemExit("As chamadas ao monitor QEMU precisam ter limite para não bloquear as capturas.")
-if "-vga virtio" not in workflow or "-m 4096 -smp 4" not in workflow:
-    raise SystemExit("O teste gráfico QEMU deve oferecer uma GPU virtual com DRM e memória suficiente.")
+if "-vga std" not in workflow or "-m 4096 -smp 4" not in workflow:
+    raise SystemExit("O teste gráfico QEMU deve usar VGA padrão e memória suficiente.")
 if "python3-pil" not in workflow or "Captured display:" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa converter e caracterizar as capturas de tela.")
 if "seq 1 18" not in workflow or "tesseract" not in workflow or "--psm 6" not in workflow or "--psm 11" not in workflow:
@@ -196,11 +196,11 @@ for stable_guard in (
 if "info status\\n" not in workflow or "monitor transcript" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa preservar o estado e a resposta do monitor.")
 if "timeout-minutes: 45" not in workflow:
-    raise SystemExit("A etapa QEMU precisa de tempo suficiente para os três boots e um diagnóstico isolado.")
+    raise SystemExit("A etapa QEMU precisa de tempo suficiente para os três modos de boot.")
 if 'local cpu_model="${QEMU_CPU_MODEL:-max}"' not in workflow or '-cpu "$cpu_model" -m 4096 -smp 4' not in workflow:
     raise SystemExit("O QEMU precisa permitir selecionar explicitamente o modelo de CPU para diagnósticos.")
-if "QEMU_CPU_MODEL='max,-avx2' boot_test bios-no-avx2" not in workflow:
-    raise SystemExit("O workflow precisa preservar um boot diagnóstico com AVX2 mascarado após falha.")
+if "max,-avx2" in workflow or "bios-no-avx2" in workflow:
+    raise SystemExit("O diagnóstico AVX2 antigo, que gerava traps inválidos em Qt, não deve voltar.")
 if "llvmpipe.*segfault|segfault.*llvmpipe" not in workflow or "plasmashell fechou de forma inesperada" not in workflow:
     raise SystemExit("O workflow precisa identificar falha de llvmpipe e crash do plasmashell nos logs.")
 if "Remove reconstructed filesystem from the evidence bundle" not in workflow:
