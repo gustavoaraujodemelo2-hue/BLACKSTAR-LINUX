@@ -8,6 +8,7 @@ on:
       - "scripts/build-base-iso.sh"
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-redact.py"
+      - "scripts/blackstar-bug-report.py"
       - "scripts/blackstar-mr9a-audit.sh"
       - "scripts/blackstar-hw-audit.sh"
       - "build/includes.chroot/**"
