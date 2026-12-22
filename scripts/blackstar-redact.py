@@ -10,6 +10,7 @@ UUID = re.compile(r"(?i)(?<![0-9a-f])[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}
 IPV4 = re.compile(r"(?<![0-9.])(?:[0-9]{1,3}\.){3}[0-9]{1,3}(?![0-9.])")
 IPV6_CANDIDATE = re.compile(r"(?<![0-9A-Fa-f:])[0-9A-Fa-f:]{3,}(?![0-9A-Fa-f:])")
 HOME = re.compile(r"(?<![A-Za-z0-9_.-])/home/[^/\s]+")
+ROOT_PATH = re.compile(r"(?<![A-Za-z0-9_.-])/root(?=/|[\\s]|$)")
 EMAIL = re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b")
 SECRET_ASSIGNMENT = re.compile(
     r"(?i)\b(password|passwd|passphrase|psk|token|access[_-]?token|refresh[_-]?token|"
@@ -45,6 +46,7 @@ for line in sys.stdin:
     line = IPV4.sub("[IP-REDACTED]", line)
     line = IPV6_CANDIDATE.sub(redact_ipv6, line)
     line = HOME.sub("/home/[USER]", line)
+    line = ROOT_PATH.sub("/root/[ROOT]", line)
     line = EMAIL.sub("[EMAIL-REDACTED]", line)
     line = SECRET_ASSIGNMENT.sub(lambda m: m.group(1) + m.group(2) + "[SECRET-REDACTED]", line)
     line = BEARER.sub("Bearer [SECRET-REDACTED]", line)
