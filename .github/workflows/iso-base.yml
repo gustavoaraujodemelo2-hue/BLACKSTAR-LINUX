@@ -252,6 +252,12 @@ jobs:
           grep -q "Exec=plasma-welcome" build-output/inspection/blackstar-welcome.desktop
           grep -q "BLACKSTAR" build-output/inspection/blackstar-welcome.desktop
           echo "Plasma Welcome Center, Wayland session and live-user welcome shortcut verified in the ISO."
+          unsquashfs -cat build-output/inspection/filesystem.squashfs etc/live/config.conf.d/blackstar.conf > build-output/inspection/blackstar-live-config.conf
+          grep -Fxq "LIVE_USERNAME=blackstar" build-output/inspection/blackstar-live-config.conf
+          grep -Fxq "LIVE_LOCALES=pt_BR.UTF-8" build-output/inspection/blackstar-live-config.conf
+          grep -Fxq "LIVE_KEYBOARD_LAYOUTS=br" build-output/inspection/blackstar-live-config.conf
+          grep -Fxq "LIVE_KEYBOARD_VARIANTS=abnt2" build-output/inspection/blackstar-live-config.conf
+          echo "BLACKSTAR user, pt-BR locale and ABNT2 keyboard defaults verified in live-config; no longer passed through GRUB."
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/local/bin/blackstar-test > build-output/inspection/blackstar-test.sh
           grep -q "AUTOMATIC HARDWARE TEST" build-output/inspection/blackstar-test.sh
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-test.desktop | grep -q "Exec=konsole -e /usr/local/bin/blackstar-test"
