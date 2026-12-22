@@ -14,7 +14,7 @@ EMAIL = re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b")
 SECRET_ASSIGNMENT = re.compile(
     r"(?i)\b(password|passwd|passphrase|psk|token|access[_-]?token|refresh[_-]?token|"
     r"api[_-]?key|secret|authorization|cookie)\b(\s*[:=]\s*)"
-    r'("[^"]*"|\'[^\']*\'|[^\s,;]+)'
+    r'(?:[Bb]earer\s+[^\s,;]+|"[^"]*"|\'[^\']*\'|[^\s,;]+)'
 )
 BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]{12,}")
 URL_CREDENTIALS = re.compile(r"(?i)(https?://)[^/@\s:]+:[^/@\s]+@")
