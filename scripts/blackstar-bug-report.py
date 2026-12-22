@@ -85,7 +85,7 @@ def dialog(args: list[str]) -> str | None:
 
 
 def ask_yes_no(message: str) -> bool:
-    return dialog(["--yesno", message, "0", "0"]) is not None
+    return dialog(["--yesno", message]) is not None
 
 
 def redact(text: str, redactor: pathlib.Path) -> str:
@@ -277,19 +277,18 @@ def interactive_data() -> dict[str, str] | None:
     menu_items: list[str] = []
     for key, label in COMPONENTS.items():
         menu_items.extend([key, label])
-    category = dialog(["--menu", "Onde o problema aconteceu?", "0", "0", "0", *menu_items])
+    category = dialog(["--menu", "Onde o problema aconteceu?", *menu_items])
     if category not in COMPONENTS:
         return None
 
-    title = dialog(["--inputbox", "Título curto do problema (obrigatório):", "0", "0"])
+    title = dialog(["--inputbox", "Título curto do problema (obrigatório):"])
     if title is None or not title.strip() or len(title) > 120:
         return None
-    application = dialog(["--inputbox", "Aplicativo ou pacote afetado (opcional):", "0", "0"])
+    application = dialog(["--inputbox", "Aplicativo ou pacote afetado (opcional):"])
     if application is None or len(application) > 120:
         return None
     description = dialog([
         "--inputbox", "O que você estava fazendo e o que aconteceu? (máximo 500 caracteres):",
-        "0", "0",
     ])
     if description is None or not description.strip() or len(description) > 500:
         return None
@@ -305,7 +304,7 @@ def interactive_data() -> dict[str, str] | None:
         timeframe_items.extend([key, label])
     timeframe = dialog([
         "--menu", "Quando o problema aconteceu? Isso limita os logs coletados.",
-        "0", "0", "0", *timeframe_items,
+        *timeframe_items,
     ])
     if timeframe not in TIMEFRAMES:
         return None
@@ -402,12 +401,11 @@ def main() -> int:
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                      start_new_session=True)
                 else:
-                    dialog(["--msgbox", f"Copie este endereço no navegador:\n{issue_url}", "0", "0"])
+                    dialog(["--msgbox", f"Copie este endereço no navegador:\n{issue_url}"])
             dialog([
                 "--msgbox",
                 f"Relatório salvo em:\n{archive}\n\n"
                 "Anexe esse arquivo ao issue do GitHub somente depois de revisá-lo.",
-                "0", "0",
             ])
         else:
             print(archive)
@@ -415,7 +413,7 @@ def main() -> int:
         return 0
     except (OSError, RuntimeError, tarfile.TarError, subprocess.SubprocessError) as exc:
         if not args.batch:
-            dialog(["--sorry", f"Não foi possível criar o relatório:\n{exc}", "0", "0"])
+            dialog(["--sorry", f"Não foi possível criar o relatório:\n{exc}"])
         print(f"BLACKSTAR Bug Reporter: {exc}", file=sys.stderr)
         return 1
     finally:
