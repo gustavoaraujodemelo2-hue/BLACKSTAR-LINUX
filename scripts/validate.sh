@@ -305,9 +305,9 @@ if 'rm -rf "$OUT/provenance/apt-sources-chroot"' not in build_script:
     raise SystemExit("A proveniência APT anterior precisa ser removida antes de copiar os sources atuais.")
 
 workflow_text = Path(".github/workflows/iso-base.yml").read_text()
-if "mkdir -p build-output/provenance" not in workflow_text:
+if 'mkdir -p "$OUTPUT_DIR/provenance"' not in workflow_text:
     raise SystemExit("O diretório de proveniência precisa existir antes do registro da execução.")
-if workflow_text.index("mkdir -p build-output/provenance") > workflow_text.index("> build-output/provenance/source-revision.txt"):
+if workflow_text.index('mkdir -p "$OUTPUT_DIR/provenance"') > workflow_text.index('> "$OUTPUT_DIR/provenance/source-revision.txt"'):
     raise SystemExit("O arquivo source-revision não pode ser escrito antes de criar o diretório provenance.")
 
 iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
