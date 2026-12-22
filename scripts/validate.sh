@@ -163,7 +163,7 @@ for privacy_guard in (
 if "MOUNTPOINTS" in test_script:
     raise SystemExit("Relatório de hardware não deve expor caminhos de montagem.")
 redactor_script = Path("scripts/blackstar-redact.py").read_text()
-for redaction_guard in ("EMAIL", "SECRET_ASSIGNMENT", "SSID", "SERIAL", "HOSTNAME-REDACTED", "MACHINE-ID-REDACTED"):
+for redaction_guard in ("EMAIL", "SECRET_ASSIGNMENT", "SSID", "SERIAL", "HOSTNAME-REDACTED", "MACHINE-ID-REDACTED", "ROOT_PATH", "URL_CREDENTIALS", "[REDACTED-CREDENTIALS]"):
     if redaction_guard not in redactor_script:
         raise SystemExit(f"Redação de privacidade adicional ausente: {redaction_guard}")
 
