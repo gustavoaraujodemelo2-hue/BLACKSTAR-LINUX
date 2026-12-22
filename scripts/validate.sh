@@ -167,6 +167,9 @@ for diagnostic in (
 build_script = Path("scripts/build-base-iso.sh").read_text()
 if '--apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30 -o Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt"' not in build_script:
     raise SystemExit("Política APT estrita e bundle CAInfo explícito não estão aplicados ao live-build.")
+for removed_iso_inspection in ("unsquashfs -no-progress -d", "APT_CHECK=", "filesystem.squashfs", "apt-sources-live"):
+    if removed_iso_inspection in build_script:
+        raise SystemExit(f"Inspeção automática pós-build da ISO deveria ser manual: {removed_iso_inspection}")
 if "-o Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt" not in Path(".github/workflows/iso-base.yml").read_text():
     raise SystemExit("O bootstrap APT não aponta para o bundle de CAs atualizado.")
 bootstrap_stage = build_script.find("lb bootstrap")
