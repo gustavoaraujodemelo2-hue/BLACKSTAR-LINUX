@@ -50,6 +50,8 @@ Não execute instalação em disco: o instalador ainda não faz parte desta ISO.
 
 A ISO inclui os comandos `blackstar-test`, `blackstar-hw-audit` e `blackstar-mr9a-audit`. Eles auxiliam na coleta de informações, mas os relatórios precisam ser revisados antes de compartilhar para evitar divulgar dados pessoais ou identificadores do hardware.
 
+O menu KDE também inclui **BLACKSTAR — Relatar um problema**. Ele pergunta onde/quando ocorreu a falha, coleta journal do sistema/kernel/sessão, serviços com falha, metadados de coredumps e inventário limitado de hardware/pacotes. O resultado é um `.tar.gz` em `~/.local/share/blackstar/bug-reports/`. O pacote usa o redator de privacidade e permissões restritas; revise-o antes de anexar manualmente à issue do GitHub. O aplicativo não envia relatórios automaticamente. Consulte [BUG-REPORTING.md](BUG-REPORTING.md).
+
 ## Evidências obrigatórias
 
 Para cada ISO testada, registrar:
