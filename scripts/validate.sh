@@ -166,6 +166,8 @@ redactor_script = Path("scripts/blackstar-redact.py").read_text()
 for redaction_guard in ("EMAIL", "SECRET_ASSIGNMENT", "SSID", "SERIAL", "HOSTNAME-REDACTED", "MACHINE-ID-REDACTED", "ROOT_PATH", "URL_CREDENTIALS", "[REDACTED-CREDENTIALS]"):
     if redaction_guard not in redactor_script:
         raise SystemExit(f"Redação de privacidade adicional ausente: {redaction_guard}")
+if redactor_script.index("URL_CREDENTIALS.sub") > redactor_script.index("EMAIL.sub"):
+    raise SystemExit("Credenciais em URLs devem ser mascaradas antes da redação de e-mails.")
 
 bug_reporter_script = Path("scripts/blackstar-bug-report.py").read_text()
 for reporter_guard in (
