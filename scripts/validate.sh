@@ -57,6 +57,8 @@ if missing_desktop:
     raise SystemExit("Pacotes KDE ausentes: " + ", ".join(sorted(missing_desktop)))
 
 base = packages("build/packages/base-live.list.chroot")
+if "debian-archive-keyring" not in base:
+    raise SystemExit("Chaveiro oficial Debian ausente do manifesto base.")
 expected_hardware = {
     "intel-microcode", "amd64-microcode", "firmware-iwlwifi", "firmware-realtek",
     "zram-tools", "power-profiles-daemon", "python3-minimal",
@@ -184,6 +186,25 @@ if "cache/bootstrap" not in build_script or "cmp -s" not in build_script:
     raise SystemExit("O bundle CA precisa ser preparado/verificado também no cache bootstrap.")
 if "https://cloudfront.debian.net/debian-security/" not in build_script:
     raise SystemExit("CDN HTTPS Debian para o arquivo de segurança não está configurado.")
+for deb822_guard in (
+    'cat >"$APT_SOURCES_DIR/debian.sources" <<\'EOF\'',
+    "Types: deb deb-src",
+    "URIs: https://deb.debian.org/debian/",
+    "Suites: trixie trixie-updates",
+    "URIs: https://cloudfront.debian.net/debian-security/",
+    "Suites: trixie-security",
+    "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg",
+    'rm -f "$CHROOT_APT/sources.list"',
+    "debian-archive-keyring.gpg",
+):
+    if deb822_guard not in build_script:
+        raise SystemExit(f"Fonte APT deb822 ou chaveiro oficial Debian ausente: {deb822_guard}")
+if not (
+    build_script.index("lb chroot")
+    < build_script.index('cat >"$APT_SOURCES_DIR/debian.sources"')
+    < build_script.index("lb binary")
+):
+    raise SystemExit("As fontes APT deb822 devem ser gravadas depois do chroot e antes da geração da ISO.")
 if "https://security.debian.org/debian-security/" in build_script or "https://deb.debian.org/debian-security/" in build_script:
     raise SystemExit("O mirror de segurança deve usar o endpoint CloudFront definido.")
 for insecure in (
