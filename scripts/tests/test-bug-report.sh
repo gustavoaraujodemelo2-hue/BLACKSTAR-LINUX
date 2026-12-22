@@ -133,6 +133,10 @@ TEST_HOST="$TEST_HOST" BLACKSTAR_REDACT_HOSTNAME="$TEST_HOST" \
 GUI_REPORT="$(find "$GUI_DATA/blackstar/bug-reports" -maxdepth 1 -type f -name 'blackstar-bug-report-*.tar.gz' -print -quit)"
 [[ -s "$GUI_REPORT" ]]
 [[ "$(stat -c '%a' "$GUI_REPORT")" == "600" ]]
+for attempt in {1..20}; do
+    [[ -s "$XDG_OPEN_LOG" ]] && break
+    sleep 0.1
+done
 grep -Fq 'template=bug_report.yml' "$XDG_OPEN_LOG"
 grep -Fq 'application=kwin' "$XDG_OPEN_LOG"
 grep -Fq 'component=' "$XDG_OPEN_LOG"
