@@ -38,7 +38,7 @@ Para cada execução, registrar:
 - Fontes APT efetivamente geradas, incluindo a suite de segurança.
 - Logs completos, tamanho da ISO e SHA-256.
 
-Builds em runners diferentes podem variar enquanto versões e snapshots não forem fixados. Não alegar reprodutibilidade binária sem comparação de hashes em builds independentes.
+O artefato registra o inventário exato de pacotes e fontes usados naquela execução. Builds futuras continuam podendo receber atualizações de segurança e, por isso, podem produzir inventários diferentes. Para reproduzir uma execução antiga, use o Debian Snapshot com timestamp e dependências registrados. Não alegar reprodutibilidade binária sem comparação de hashes em builds independentes.
 
 ## Critérios de aceite
 
@@ -53,4 +53,4 @@ Builds em runners diferentes podem variar enquanto versões e snapshots não for
 - [ ] Rede e armazenamento são testados.
 - [ ] Logs e evidências são registrados na matriz de validação.
 
-Consulte também [TESTING.md](TESTING.md), [VALIDATION-MATRIX.md](VALIDATION-MATRIX.md) e [SECURITY.md](SECURITY.md).
+Consulte também [STABILITY-POLICY.md](STABILITY-POLICY.md), [TESTING.md](TESTING.md), [VALIDATION-MATRIX.md](VALIDATION-MATRIX.md) e [SECURITY.md](SECURITY.md).
