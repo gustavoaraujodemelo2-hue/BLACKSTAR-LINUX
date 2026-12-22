@@ -43,6 +43,7 @@ Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Esse hardware orien
 - [Comparação de bases](docs/BASE-COMPARISON.md)
 - [Checklists mestres](docs/CHECKLISTS.md)
 - [Matriz de validação](docs/VALIDATION-MATRIX.md)
+- [Relatar bugs e revisar relatórios de diagnóstico](docs/BUG-REPORTING.md)
 - [Construção da ISO](docs/BUILDING-ISO.md)
 - [Construção (detalhes e critérios)](docs/BUILDING.md)
 - [Segurança](docs/SECURITY.md)
