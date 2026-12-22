@@ -37,7 +37,7 @@
 Avaliar AppArmor, firewall, serviços ativos, atualizações automáticas, permissões, Secure Boot e política de firmware. Não declarar hardening concluído sem testes.
 
 ## Reporte
-Até existir canal dedicado, reporte vulnerabilidades ao mantenedor em privado. Não publique detalhes exploráveis antes de correção coordenada.
+O aplicativo **BLACKSTAR — Relatar um problema** destina-se a defeitos funcionais e de compatibilidade não sensíveis. Ele gera um pacote de diagnóstico local; o usuário revisa e anexa manualmente a uma issue pública. Não informe vulnerabilidades, credenciais, dados pessoais ou detalhes sensíveis nesse fluxo público. Até existir canal dedicado, reporte vulnerabilidades ao mantenedor em privado. Não publique detalhes exploráveis antes de correção coordenada.
 
 ## Configuração administrativa do GitHub
 

@@ -7,7 +7,7 @@ cd "$ROOT"
 for script in scripts/*.sh scripts/tests/*.sh; do
     bash -n "$script"
 done
-python3 -m py_compile scripts/blackstar-redact.py
+python3 -m py_compile scripts/blackstar-redact.py scripts/blackstar-bug-report.py
 
 python3 - <<'PY'
 from pathlib import Path
@@ -22,6 +22,11 @@ required = [
     "docs/HARDWARE-OPTIMIZATION.md",
     "scripts/blackstar-test.sh",
     "scripts/blackstar-redact.py",
+    "scripts/blackstar-bug-report.py",
+    "scripts/tests/test-bug-report.sh",
+    "docs/BUG-REPORTING.md",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
+    "build/includes.chroot/usr/share/applications/blackstar-bug-report.desktop",
     "scripts/tests/test-privacy-redaction.sh",
     "scripts/blackstar-t495-audit.sh",
     "scripts/blackstar-t495-dolby-detect.sh",
@@ -51,7 +56,7 @@ def packages(path):
     }
 
 desktop = packages("build/packages/desktop.list.chroot")
-expected_desktop = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop"}
+expected_desktop = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop", "kdialog", "xdg-utils"}
 missing_desktop = expected_desktop - desktop
 if missing_desktop:
     raise SystemExit("Pacotes KDE ausentes: " + ", ".join(sorted(missing_desktop)))
@@ -105,6 +110,10 @@ for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
 build_script = Path("scripts/build-base-iso.sh").read_text()
 if 'install -m 0644 "$ROOT/scripts/blackstar-redact.py" config/includes.chroot/usr/local/bin/blackstar-redact.py' not in build_script:
     raise SystemExit("Redator de privacidade não está integrado ao filesystem da ISO.")
+if 'install -m 0755 "$ROOT/scripts/blackstar-bug-report.py" config/includes.chroot/usr/local/bin/blackstar-bug-report' not in build_script:
+    raise SystemExit("Relator de bugs não está integrado ao filesystem da ISO.")
+if 'blackstar-bug-report.desktop' not in build_script:
+    raise SystemExit("Atalho KDE do relator de bugs não está integrado à ISO.")
 if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/usr/local/bin/blackstar-mr9a-audit' not in build_script:
     raise SystemExit("Auditoria MR9A não está integrada ao filesystem da ISO.")
 if 'install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit' not in build_script:
@@ -113,6 +122,8 @@ workflow = Path(".github/workflows/iso-base.yml").read_text()
 for included_audit in ("scripts/blackstar-mr9a-audit.sh", "scripts/blackstar-hw-audit.sh"):
     if included_audit not in workflow:
         raise SystemExit(f"Workflow da ISO não aciona rebuild quando muda: {included_audit}")
+if "scripts/blackstar-bug-report.py" not in workflow:
+    raise SystemExit("Workflow da ISO não aciona rebuild quando o relator de bugs muda.")
 
 mr9a_launcher = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
 if "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" not in mr9a_launcher:
@@ -120,6 +131,9 @@ if "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" not in mr9a_launch
 if "blackstar-mr9a-audit.desktop" not in build_script:
     raise SystemExit("Launcher KDE da auditoria MR9A não está integrado à ISO.")
 
+bug_report_launcher = Path("build/includes.chroot/usr/share/applications/blackstar-bug-report.desktop").read_text()
+if "Exec=/usr/local/bin/blackstar-bug-report" not in bug_report_launcher:
+    raise SystemExit("Atalho KDE do relator de bugs inválido.")
 desktop_entry = Path("build/includes.chroot/usr/share/applications/blackstar-test.desktop").read_text()
 if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
     raise SystemExit("Launcher gráfico do teste automático inválido.")
@@ -148,6 +162,31 @@ for privacy_guard in (
         raise SystemExit(f"Proteção de privacidade ausente: {privacy_guard}")
 if "MOUNTPOINTS" in test_script:
     raise SystemExit("Relatório de hardware não deve expor caminhos de montagem.")
+redactor_script = Path("scripts/blackstar-redact.py").read_text()
+for redaction_guard in ("EMAIL", "SECRET_ASSIGNMENT", "SSID", "SERIAL", "HOSTNAME-REDACTED", "MACHINE-ID-REDACTED", "ROOT_PATH", "URL_CREDENTIALS", "[REDACTED-CREDENTIALS]"):
+    if redaction_guard not in redactor_script:
+        raise SystemExit(f"Redação de privacidade adicional ausente: {redaction_guard}")
+if redactor_script.index("URL_CREDENTIALS.sub") > redactor_script.index("EMAIL.sub"):
+    raise SystemExit("Credenciais em URLs devem ser mascaradas antes da redação de e-mails.")
+
+bug_reporter_script = Path("scripts/blackstar-bug-report.py").read_text()
+for reporter_guard in (
+    'journalctl', '--priority=warning', '--lines=',
+    '--dmesg', 'coredumpctl', 'systemctl", "--failed',
+    'pkexec', 'tarfile.open', 'info.uname = ""',
+    'info.gname = ""', 'os.chmod(archive, 0o600)',
+    'ISSUE_TEMPLATE = "bug_report.yml"',
+    'urllib.parse.urlencode', 'não envia este arquivo automaticamente',
+):
+    if reporter_guard not in bug_reporter_script:
+        raise SystemExit(f"Coleta/privacidade do relator de bugs incompleta: {reporter_guard}")
+for forbidden_network in ("urllib.request", "requests.", "urlopen(", "http.client", "socket.create_connection"):
+    if forbidden_network in bug_reporter_script:
+        raise SystemExit(f"Envio de rede direto não permitido no relator: {forbidden_network}")
+issue_form = Path(".github/ISSUE_TEMPLATE/bug_report.yml").read_text()
+for issue_field in ("id: component", "id: application", "id: timeframe", "id: description", "id: steps", "type: upload", "id: diagnostic", "id: screenshot"):
+    if issue_field not in issue_form:
+        raise SystemExit(f"Campo do formulário de bugs ausente: {issue_field}")
 
 for diagnostic in (
     'VERSION="1.3"',
@@ -291,11 +330,12 @@ for removed_iso_inspection in ("sbsigntool", "sbverify --list", "unsquashfs", "m
     if removed_iso_inspection in iso_workflow:
         raise SystemExit(f"Inspeção automatizada da ISO deveria ser manual: {removed_iso_inspection}")
 
-print("Validação estrutural, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE e auditorias T495 aprovadas.")
+print("Validação estrutural, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE, auditorias e relator de bugs aprovados.")
 PY
 
 bash scripts/tests/test-privacy-redaction.sh
 bash scripts/tests/test-t495-audit-privacy.sh
 bash scripts/tests/test-t495-dolby-detect.sh
+bash scripts/tests/test-bug-report.sh
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance

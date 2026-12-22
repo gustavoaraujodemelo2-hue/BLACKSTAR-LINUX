@@ -6,3 +6,5 @@ plasma-desktop
 kwin-wayland
 xserver-xorg
 konsole
+kdialog
+xdg-utils
