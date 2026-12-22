@@ -182,7 +182,7 @@ for forbidden_network in ("urllib.request", "requests.", "urlopen(", "http.clien
     if forbidden_network in bug_reporter_script:
         raise SystemExit(f"Envio de rede direto não permitido no relator: {forbidden_network}")
 issue_form = Path(".github/ISSUE_TEMPLATE/bug_report.yml").read_text()
-for issue_field in ("id: component", "id: application", "id: timeframe", "id: description", "id: steps"):
+for issue_field in ("id: component", "id: application", "id: timeframe", "id: description", "id: steps", "type: upload", "id: diagnostic"):
     if issue_field not in issue_form:
         raise SystemExit(f"Campo do formulário de bugs ausente: {issue_field}")
 
