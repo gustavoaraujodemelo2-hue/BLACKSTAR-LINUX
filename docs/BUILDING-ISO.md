@@ -43,6 +43,8 @@ Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve consider
 
 Depois que o live-build termina de instalar os pacotes no chroot, o script grava as fontes APT finais em `/etc/apt/sources.list.d/debian.sources`, usando o formato deb822 recomendado nas notas de lançamento do Debian 13. O arquivo separa o arquivo principal (`trixie` e `trixie-updates`) do repositório de segurança (`trixie-security`) e declara explicitamente `Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg`. As entradas incluem `deb` e `deb-src`, mantendo o suporte a fontes de pacotes já habilitado no live-build.
 
+A configuração é aplicada após `lb chroot` e `lb installer`, antes de `lb binary_chroot`. O script cria explicitamente esse snapshot, valida as fontes dentro de `$WORK/chroot/chroot` e registra a proveniência a partir dessa mesma raiz. Durante `lb binary`, o live-build pode recriar fontes tradicionais no chroot de trabalho para executar tarefas internas; isso não altera o snapshot já criado, que é a raiz usada para gerar o sistema live.
+
 O repositório de segurança permanece no CDN oficial Debian via CloudFront. A documentação do próprio Debian informa que esse serviço entrega o conteúdo de segurança de `security.debian.org`; a conexão continua em HTTPS e a validação de assinaturas APT permanece ativa. O manifesto base inclui explicitamente `debian-archive-keyring` para disponibilizar a chave usada por `Signed-By`.
 
 Referências oficiais:
