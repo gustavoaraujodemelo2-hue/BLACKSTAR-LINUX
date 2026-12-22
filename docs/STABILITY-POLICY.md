@@ -38,13 +38,12 @@ Preservar a última combinação do BLACKSTAR validada em hardware, reduzir regr
 ### Para cada ISO candidata
 - Build completo e APT atualizado com `trixie-security`.
 - Inventário de pacotes, fontes APT, configuração live-build e proveniência preservados como artefatos.
-- SHA-256 verificado.
-- Inspeção do conteúdo da ISO e dos carregadores EFI.
-- Boot BIOS, UEFI e Secure Boot em VM, com logs preservados.
-- Teste da sessão gráfica Plasma separado do teste de boot até userspace.
-- Teste físico antes de classificar como release estável: boot, instalação, reinicialização, desligamento, GPU, rede, armazenamento, áudio e periféricos no hardware de referência disponível.
+- SHA-256 gerado no build e conferido manualmente no computador após download.
+- O único teste funcional automático da ISO é o smoke test de boot BIOS, UEFI e Secure Boot em QEMU, até userspace/login, com logs preservados.
+- Todas as demais verificações de conteúdo, pacotes, sessão Plasma, drivers e periféricos são realizadas pelo responsável no computador físico, seguindo `docs/TESTING.md`.
+- Teste físico antes de classificar como release estável: boot, sessão live, reinicialização, desligamento, GPU, rede, armazenamento, áudio e periféricos. Não exigir teste de instalação enquanto a ISO não incluir instalador.
 
-Uma aprovação em VM não certifica compatibilidade física. Um build bem-sucedido não certifica sessão gráfica ou instalação.
+Uma aprovação em VM não certifica compatibilidade física. Um build bem-sucedido não certifica sessão gráfica ou instalação. A automação reduzida não deve ser ampliada com novos testes funcionais da ISO sem decisão explícita; o padrão é manter apenas o smoke test de boot.
 
 ## Promoção e rollback
 
