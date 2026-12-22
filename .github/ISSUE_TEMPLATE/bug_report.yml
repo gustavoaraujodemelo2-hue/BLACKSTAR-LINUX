@@ -1,0 +1,83 @@
+name: Relatar um problema
+description: Reporte uma falha do BLACKSTAR-LINUX com informações úteis para diagnóstico.
+title: "[Bug]: "
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar a melhorar o BLACKSTAR-LINUX.
+        Revise os dados coletados antes de publicar. Nunca anexe senhas, tokens, chaves privadas ou arquivos pessoais.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Onde ocorreu o problema?
+      options:
+        - Inicialização / GRUB / Secure Boot
+        - KDE Plasma / área de trabalho
+        - Vídeo / GPU / drivers
+        - Áudio / microfone
+        - Rede / Wi-Fi / Bluetooth
+        - Discos / USB / armazenamento
+        - Pacotes / atualizações Debian
+        - Instalação / mídia live
+        - Aplicativo
+        - Outro hardware / periféricos
+        - Outro / não sei identificar
+    validations:
+      required: true
+  - type: input
+    id: application
+    attributes:
+      label: Aplicativo ou pacote afetado
+      description: Informe o nome do aplicativo/pacote ou deixe em branco.
+      placeholder: "Ex.: plasma-workspace, kwin, NetworkManager"
+    validations:
+      required: false
+  - type: dropdown
+    id: timeframe
+    attributes:
+      label: Quando aconteceu?
+      options:
+        - Última hora
+        - Últimas 24 horas
+        - Inicialização atual
+        - Inicialização anterior
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: O que aconteceu?
+      description: Descreva o resultado observado e o que você esperava que acontecesse.
+      placeholder: "Ao abrir o menu de aplicativos, a área de trabalho congelou..."
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Como reproduzir?
+      description: Liste os passos, se souber.
+      placeholder: |
+        1. Iniciar a sessão live.
+        2. Abrir...
+        3. O problema acontece...
+    validations:
+      required: false
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: false
+  - type: textarea
+    id: actual
+    attributes:
+      label: Resultado observado
+    validations:
+      required: false
+  - type: markdown
+    attributes:
+      value: |
+        **Anexe o diagnóstico, se disponível:** arraste o arquivo `blackstar-bug-report-*.tar.gz` gerado pelo aplicativo BLACKSTAR — Relatar um problema para a área de anexos desta issue.
+        O aplicativo não envia o pacote automaticamente. Revise o conteúdo e confirme que deseja compartilhá-lo.
