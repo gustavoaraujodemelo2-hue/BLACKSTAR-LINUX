@@ -1,0 +1,52 @@
+# Protótipo do instalador gráfico BLACKSTAR
+
+## Estado
+
+Esta é uma avaliação experimental, não um instalador aprovado para uso geral. A ISO padrão continua sem instalador e continua usando o mesmo fluxo de boot. O perfil `calamares` só é ativado manualmente no workflow **Build base ISO (experimental)**.
+
+## Por que começar pelo Calamares
+
+O Debian Stable/Trixie publica o pacote `calamares` e o pacote oficial `calamares-settings-debian`. O primeiro fornece a infraestrutura do instalador; o segundo fornece configurações, integração de mídia live e scripts Debian para instalações EFI. A própria documentação do Debian descreve suas imagens live de instalação KDE como imagens que incluem Calamares, e o pacote de configurações diz explicitamente que também serve de exemplo para distribuições derivadas.
+
+Fontes oficiais consultadas:
+- [Debian — Live install images](https://www.debian.org/CD/live/index.html)
+- [Debian Trixie — pacote calamares](https://packages.debian.org/trixie/amd64/calamares)
+- [Debian Trixie — pacote calamares-settings-debian](https://packages.debian.org/trixie/utils/calamares-settings-debian)
+- [Calamares — documentação de particionamento](https://calamares.io/docs/partitions/)
+- [Calamares — recomendações de configuração da distribuição](https://calamares.euroquis.nl/docs/deploy-configuration/)
+
+A versão dos pacotes não é fixada manualmente: o APT usa somente os repositórios Debian Trixie já configurados, com TLS e verificação de assinaturas ativos. A proveniência registra as versões exatas resolvidas em cada build.
+
+## Implementação isolada
+
+- `BLACKSTAR_INSTALLER_PROFILE=none` permanece o padrão para builds automáticos e manuais.
+- `BLACKSTAR_INSTALLER_PROFILE=calamares` adiciona somente o manifesto opcional `build/packages/installer-calamares.list.chroot`.
+- O perfil usa `calamares` e `calamares-settings-debian`, sem repositórios de terceiros.
+- A opção live-build `--debian-installer false` permanece inalterada; Calamares é uma aplicação da sessão live, não o Debian Installer.
+- O protótipo usa workspace, diretório de saída, nome de ISO e proveniência próprios. A ISO base não é sobrescrita.
+- O atalho exibe o nome BLACKSTAR, mas o conjunto de configurações, módulos e branding ainda é o fornecido pelo Debian. Não apresentar o protótipo como instalador final da distribuição.
+
+A documentação do Calamares recomenda manter as configurações específicas de cada distribuição separadas do próprio programa. Por isso, esta primeira etapa não altera os arquivos de configuração fornecidos pelo Debian; primeiro precisamos testar o fluxo instalado e auditar todos os módulos. O branding BLACKSTAR será uma etapa posterior, depois da validação funcional.
+
+## Como gerar
+
+Depois que a PR for integrada à `main`, abra **Actions → Build base ISO (experimental) → Run workflow** e selecione `calamares` em **Perfil experimental do instalador**. O build automático por push continua selecionando `none`.
+
+O artefato separado terá o nome `blackstar-linux-calamares-installer-prototype-amd64`. Ele inclui ISO, SHA-256, manifesto, fontes APT, logs e proveniência. O build e o teste QEMU existente verificam a construção e a inicialização BIOS/UEFI/Secure Boot; ainda não executam uma instalação automática.
+
+## Segurança e critérios de aprovação
+
+**Não executar a instalação em disco físico nesta fase.** Para testar, inicialize o artefato em uma máquina virtual com um disco virtual descartável de pelo menos 40 GiB. Não passe discos do host para a VM.
+
+A primeira aprovação exige instalação completa em disco virtual GPT/UEFI, primeiro boot, login Plasma, rede, Discover e atualização APT. Testes separados devem cobrir BIOS/Legacy e Secure Boot após a instalação, sem inferir esses resultados a partir do boot da mídia live.
+
+Antes de qualquer adoção final, revisar:
+- particionamento automático, manual e detecção de outros sistemas;
+- instalação do GRUB em UEFI e BIOS;
+- Secure Boot e chaves/assinaturas do bootloader instalado;
+- fontes APT e atualização do sistema instalado;
+- remoção de componentes exclusivos da sessão live;
+- logs e comportamento após cancelamento/falha;
+- criptografia, somente em etapa posterior e com novos testes dedicados.
+
+Não habilitar instalação lado a lado com Windows nem criptografia para distribuição pública antes dos testes dedicados. Só depois de todos os itens aprovados escolheremos entre Calamares, Debian Installer ou outra alternativa. A ISO padrão e o boot existente ficam preservados até essa decisão.

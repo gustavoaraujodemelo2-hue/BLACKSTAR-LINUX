@@ -2,8 +2,24 @@
 set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-WORK="$ROOT/.build-base-work"
-OUT="$ROOT/build-output"
+INSTALLER_PROFILE="${BLACKSTAR_INSTALLER_PROFILE:-none}"
+
+case "$INSTALLER_PROFILE" in
+    none)
+        WORK="$ROOT/.build-base-work"
+        OUT="$ROOT/build-output"
+        ISO_NAME="blackstar-linux-base-amd64-experimental.iso"
+        ;;
+    calamares)
+        WORK="$ROOT/.build-calamares-work"
+        OUT="$ROOT/build-output-calamares"
+        ISO_NAME="blackstar-linux-calamares-installer-prototype-amd64.iso"
+        ;;
+    *)
+        echo "Perfil de instalador inválido: $INSTALLER_PROFILE (opções: none, calamares)." >&2
+        exit 2
+        ;;
+esac
 
 if [[ "$EUID" -ne 0 ]]; then
     echo "Execute como root: sudo bash scripts/build-base-iso.sh" >&2
@@ -19,12 +35,13 @@ done
 
 rm -rf "$WORK"
 mkdir -p "$WORK" "$OUT" "$OUT/provenance"
-rm -f "$OUT/blackstar-linux-base-amd64-experimental.iso" "$OUT/SHA256SUMS"
+rm -f "$OUT/$ISO_NAME" "$OUT/SHA256SUMS"
 : >"$OUT/build-base.log"
 exec > >(tee -a "$OUT/build-base.log") 2>&1
 
 cd "$WORK"
 
+echo "Perfil de instalador selecionado: $INSTALLER_PROFILE"
 echo "Configurando live-build para Debian Trixie amd64..."
 lb config noauto --ignore-system-defaults \
     --mode debian \
@@ -52,6 +69,10 @@ cp "$ROOT/build/packages/desktop.list.chroot" config/package-lists/blackstar-des
 cp "$ROOT/build/packages/amd.list.chroot" config/package-lists/blackstar-amd.list.chroot
 
 mkdir -p config/includes.chroot/usr/local/bin config/includes.chroot/usr/share/applications
+if [[ "$INSTALLER_PROFILE" == "calamares" ]]; then
+    cp "$ROOT/build/packages/installer-calamares.list.chroot" config/package-lists/blackstar-installer.list.chroot
+    install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/calamares-install-debian.desktop" config/includes.chroot/usr/share/applications/calamares-install-debian.desktop
+fi
 install -m 0755 "$ROOT/scripts/blackstar-test.sh" config/includes.chroot/usr/local/bin/blackstar-test
 install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit
 install -m 0644 "$ROOT/scripts/blackstar-redact.py" config/includes.chroot/usr/local/bin/blackstar-redact.py
@@ -185,6 +206,7 @@ echo "Registrando proveniência e inventário exato de pacotes do snapshot live.
 {
     printf 'build_utc='
     date -u +'%Y-%m-%dT%H:%M:%SZ'
+    printf 'installer_profile=%s\n' "$INSTALLER_PROFILE"
     printf 'architecture='
     dpkg --print-architecture
     printf 'debian_version=%s\n' "$DEBIAN_VERSION"
@@ -220,12 +242,12 @@ if [[ -z "$iso" ]]; then
     exit 1
 fi
 
-install -m 0644 "$iso" "$OUT/blackstar-linux-base-amd64-experimental.iso"
+install -m 0644 "$iso" "$OUT/$ISO_NAME"
 (
     cd "$OUT"
-    sha256sum blackstar-linux-base-amd64-experimental.iso >SHA256SUMS
+    sha256sum "$ISO_NAME" >SHA256SUMS
 )
 
 echo "Build e verificações de repositório concluídos."
-ls -lh "$OUT/blackstar-linux-base-amd64-experimental.iso" "$OUT/SHA256SUMS"
+ls -lh "$OUT/$ISO_NAME" "$OUT/SHA256SUMS"
 cat "$OUT/SHA256SUMS"

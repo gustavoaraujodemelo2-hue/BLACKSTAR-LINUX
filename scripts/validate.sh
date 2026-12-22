@@ -41,6 +41,10 @@ required = [
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
     "build/packages/amd.list.chroot",
+    "build/packages/installer-calamares.list.chroot",
+    "build/includes.chroot/usr/share/applications/calamares-install-debian.desktop",
+    "scripts/tests/test-installer-profile.sh",
+    "docs/INSTALLER-PROTOTYPE.md",
     ".github/workflows/validate.yml",
     ".github/workflows/iso-base.yml",
 ]
@@ -80,6 +84,13 @@ expected_amd = {"firmware-amd-graphics", "mesa-vulkan-drivers", "libgl1-mesa-dri
 if expected_amd - amd:
     raise SystemExit("Manifesto AMD incompleto: " + ", ".join(sorted(expected_amd - amd)))
 
+installer = packages("build/packages/installer-calamares.list.chroot")
+expected_installer = {"calamares", "calamares-settings-debian"}
+if expected_installer - installer:
+    raise SystemExit("Perfil Calamares incompleto: " + ", ".join(sorted(expected_installer - installer)))
+if installer & (base | desktop | amd):
+    raise SystemExit("Calamares deve permanecer fora dos manifestos padrão.")
+
 
 for path in (
     "scripts/blackstar-hw-audit.sh",
@@ -108,7 +119,19 @@ for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
         raise SystemExit(f"Operação proibida encontrada na auditoria MR9A: {forbidden}")
 
 build_script = Path("scripts/build-base-iso.sh").read_text()
-if 'install -m 0644 "$ROOT/scripts/blackstar-redact.py" config/includes.chroot/usr/local/bin/blackstar-redact.py' not in build_script:
+for installer_guard in (
+    'INSTALLER_PROFILE="${BLACKSTAR_INSTALLER_PROFILE:-none}"',
+    'WORK="$ROOT/.build-calamares-work"',
+    'OUT="$ROOT/build-output-calamares"',
+    'blackstar-linux-calamares-installer-prototype-amd64.iso',
+    'installer-calamares.list.chroot',
+    'calamares-install-debian.desktop',
+    '--debian-installer false',
+    'installer_profile=%s',
+):
+    if installer_guard not in build_script:
+        raise SystemExit(f"Perfil de instalador isolado ou registro de proveniência ausente: {installer_guard}")
+if 'install -m 0644 "$ROOT/scripts/blackstar-redact.py"' config/includes.chroot/usr/local/bin/blackstar-redact.py' not in build_script:
     raise SystemExit("Redator de privacidade não está integrado ao filesystem da ISO.")
 if 'install -m 0755 "$ROOT/scripts/blackstar-bug-report.py" config/includes.chroot/usr/local/bin/blackstar-bug-report' not in build_script:
     raise SystemExit("Relator de bugs não está integrado ao filesystem da ISO.")
@@ -183,6 +206,16 @@ for reporter_guard in (
 for forbidden_network in ("urllib.request", "requests.", "urlopen(", "http.client", "socket.create_connection"):
     if forbidden_network in bug_reporter_script:
         raise SystemExit(f"Envio de rede direto não permitido no relator: {forbidden_network}")
+installer_launcher = Path("build/includes.chroot/usr/share/applications/calamares-install-debian.desktop").read_text()
+for launcher_guard in (
+    "Name=Instalar BLACKSTAR (protótipo)",
+    "Exec=calamares-install-debian",
+    "TryExec=calamares-install-debian",
+    "disco virtual descartável",
+):
+    if launcher_guard not in installer_launcher:
+        raise SystemExit(f"Launcher experimental do instalador inválido: {launcher_guard}")
+
 issue_form = Path(".github/ISSUE_TEMPLATE/bug_report.yml").read_text()
 for issue_field in ("id: component", "id: application", "id: timeframe", "id: description", "id: steps", "type: upload", "id: diagnostic", "id: screenshot"):
     if issue_field not in issue_form:
@@ -312,6 +345,16 @@ for unsafe in ('exec > >(tee "$REPORT")', 'touch "$REPORT"', 'REPORT="/tmp/'):
     if unsafe in t495_audit:
         raise SystemExit(f"Escrita insegura de relatório T495 detectada: {unsafe}")
 iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
+for installer_workflow_guard in (
+    "installer_profile:",
+    "default: none",
+    "options:",
+    "- calamares",
+    "BLACKSTAR_INSTALLER_PROFILE",
+    "build-output-calamares",
+):
+    if installer_workflow_guard not in iso_workflow:
+        raise SystemExit(f"Opção de build experimental do Calamares ausente: {installer_workflow_guard}")
 if "pull_request:" in iso_workflow:
     raise SystemExit("Build privilegiado da ISO não pode executar em pull_request.")
 
@@ -337,5 +380,6 @@ bash scripts/tests/test-privacy-redaction.sh
 bash scripts/tests/test-t495-audit-privacy.sh
 bash scripts/tests/test-t495-dolby-detect.sh
 bash scripts/tests/test-bug-report.sh
+bash scripts/tests/test-installer-profile.sh
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance

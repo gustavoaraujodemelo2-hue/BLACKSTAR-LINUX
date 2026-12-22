@@ -2,6 +2,8 @@
 
 ## Escopo
 
+A avaliação opt-in do instalador gráfico está documentada em [INSTALLER-PROTOTYPE.md](INSTALLER-PROTOTYPE.md). O perfil Calamares é experimental e não altera a ISO padrão.
+
 A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pacote oficial `task-kde-desktop`, com SDDM, Plasma Workspace/Desktop, KWin Wayland e Xorg. A imagem continua experimental e não inclui instalador gráfico.
 
 O projeto acompanha a série Debian Stable Trixie, sem fixar uma atualização pontual. Em 22 de dezembro de 2026, o Debian Project lista a versão 13.8, publicada em 21 de novembro de 2026, como atualização estável mais recente. Builds posteriores continuam usando as suites oficiais `trixie`, `trixie-updates` e `trixie-security`, recebendo as atualizações publicadas nos repositórios.
@@ -11,8 +13,11 @@ O projeto acompanha a série Debian Stable Trixie, sem fixar uma atualização p
 1. Abra Actions.
 2. Selecione **Build base ISO (experimental)**.
 3. Clique em **Run workflow** na branch `main`.
-4. Aguarde o job de build e o teste de inicialização terminarem.
-5. Baixe o artefato `blackstar-linux-base-amd64-experimental`, que contém a ISO, `SHA256SUMS`, logs, configuração live-build e proveniência.
+4. Escolha `none` em **Perfil experimental do instalador** para gerar a ISO normal (padrão). Escolha `calamares` somente para gerar a imagem separada de protótipo.
+5. Aguarde o job de build e o teste de inicialização terminarem.
+6. Baixe o artefato correspondente. A opção `none` gera `blackstar-linux-base-amd64-experimental`; a opção `calamares` gera `blackstar-linux-calamares-installer-prototype-amd64`. Ambos contêm ISO, `SHA256SUMS`, logs, configuração live-build e proveniência.
+
+O gatilho automático por push na `main` sempre usa o perfil `none`. O protótipo Calamares nunca é incluído por acidente na ISO normal.
 
 O CI foi deliberadamente reduzido a **um único teste funcional da ISO**: iniciar em QEMU até alcançar userspace/login nos modos BIOS, UEFI e UEFI Secure Boot. O teste usa firmware OVMF, chaves Microsoft provisionadas e Q35/SMM na modalidade Secure Boot. Ele verifica somente a capacidade básica de inicialização virtual; não comprova sessão Plasma funcional nem compatibilidade com o firmware/hardware do seu computador.
 

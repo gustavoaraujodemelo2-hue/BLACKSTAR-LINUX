@@ -46,7 +46,28 @@ A verificação de APT durante o build é uma proteção de segurança da constr
 
 Não execute instalação em disco: o instalador ainda não faz parte desta ISO. Não marque itens como aprovados por causa de um teste em VM ou em outro computador.
 
+## Testar o protótipo do instalador
+
+O perfil `calamares` é opcional e experimental. Ele não está presente na ISO normal. Para gerar a imagem separada, execute manualmente **Build base ISO (experimental)** na branch `main` e escolha `calamares`. O CI verifica somente o boot BIOS/UEFI/Secure Boot; isso **não** comprova que o instalador consegue concluir uma instalação.
+
+Faça toda a avaliação em QEMU/KVM ou outra máquina virtual com um disco virtual descartável de pelo menos 40 GiB e sem discos físicos passados para a VM. Não use o disco do computador real, não selecione partições reais e não execute as opções de apagar disco ou particionamento manual em hardware físico.
+
+Checklist exclusivo do protótipo:
+- [ ] O atalho **Instalar BLACKSTAR (protótipo)** aparece no menu KDE.
+- [ ] O Calamares abre e identifica o disco virtual correto.
+- [ ] O idioma, teclado, fuso horário e criação de usuário podem ser configurados.
+- [ ] A instalação em disco virtual GPT/UEFI termina sem erro.
+- [ ] O sistema instalado inicia novamente em UEFI.
+- [ ] O sistema instalado inicia em BIOS/Legacy, se esse modo for mantido.
+- [ ] O boot do sistema instalado com Secure Boot é testado separadamente; não presumir que o boot da mídia live valida o bootloader instalado.
+- [ ] KDE Plasma, Discover, rede, áudio e atualização APT funcionam no sistema instalado.
+- [ ] Os logs do Calamares e os erros do primeiro boot são revisados.
+
+Ainda não testar instalação ao lado do Windows nem criptografia até o primeiro ciclo simples de instalação/boot ser aprovado. Para qualquer teste de coexistência, use uma VM exclusiva com snapshot e um Windows virtual descartável. A configuração/branding atual do Calamares vem do pacote oficial Debian; a identidade gráfica final do BLACKSTAR e a revisão de todos os módulos continuam pendentes.
+
 ## Diagnóstico disponível na sessão live
+
+O procedimento separado para o protótipo opcional do instalador está em [INSTALLER-PROTOTYPE.md](INSTALLER-PROTOTYPE.md). A validação do boot da ISO não equivale à validação da instalação em disco virtual.
 
 A ISO inclui os comandos `blackstar-test`, `blackstar-hw-audit` e `blackstar-mr9a-audit`. Eles auxiliam na coleta de informações, mas os relatórios precisam ser revisados antes de compartilhar para evitar divulgar dados pessoais ou identificadores do hardware.
 
