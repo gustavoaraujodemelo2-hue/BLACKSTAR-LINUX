@@ -153,7 +153,7 @@ for setting in ("[Autologin]", "User=blackstar", "Session=plasma.desktop", "Relo
         raise SystemExit(f"Configuração SDDM de primeiro boot ausente: {setting}")
 live_config_path = Path("build/includes.chroot/etc/live/config.conf.d/blackstar.conf")
 live_config = live_config_path.read_text()
-for setting in ("LIVE_USERNAME=blackstar", "LIVE_LOCALES=pt_BR.UTF-8", "LIVE_KEYBOARD_LAYOUTS=br", "LIVE_KEYBOARD_VARIANTS=abnt2"):
+for setting in ("LIVE_USERNAME=blackstar", "LIVE_LOCALES=pt_BR.UTF-8", "LIVE_KEYBOARD_MODEL=pc105", "LIVE_KEYBOARD_LAYOUTS=br", "LIVE_KEYBOARD_VARIANTS=abnt2"):
     if setting not in live_config:
         raise SystemExit(f"Configuração live-config ausente: {setting}")
 if 'install -m 0644 "$ROOT/build/includes.chroot/etc/live/config.conf.d/blackstar.conf" config/includes.chroot/etc/live/config.conf.d/blackstar.conf' not in build_script:
@@ -182,6 +182,16 @@ if "seq 1 18" not in workflow or "tesseract" not in workflow or "--psm 6" not in
     raise SystemExit("O teste gráfico QEMU precisa aguardar o desktop e analisar capturas em mais de um modo OCR.")
 if 'grep -qi \'BLACKSTAR\' "$capture_ocr"' not in workflow or 'grep -qi \'INICIAR\' "$capture_ocr"' not in workflow:
     raise SystemExit("A aprovação gráfica precisa encontrar BLACKSTAR e INICIAR na mesma captura.")
+for stable_guard in (
+    "local stable_welcome_frames=0",
+    "stable_welcome_frames=$((stable_welcome_frames + 1))",
+    '[[ "$stable_welcome_frames" -ge 3 ]]',
+    "Gerenciador de falhas.*plasmashell",
+    "plasmashell fechou de forma inesperada",
+    'grep -Eqi \'llvmpipe.*segfault|segfault.*llvmpipe\' "$serial_log"',
+):
+    if stable_guard not in workflow:
+        raise SystemExit(f"Validação gráfica estável incompleta: {stable_guard}")
 if "info status\\n" not in workflow or "monitor transcript" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa preservar o estado e a resposta do monitor.")
 if "timeout-minutes: 45" not in workflow:
