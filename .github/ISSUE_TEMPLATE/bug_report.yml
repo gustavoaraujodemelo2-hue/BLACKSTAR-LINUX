@@ -76,8 +76,10 @@ body:
       label: Resultado observado
     validations:
       required: false
-  - type: markdown
+  - type: upload
+    id: diagnostic
     attributes:
-      value: |
-        **Anexe o diagnóstico, se disponível:** arraste o arquivo `blackstar-bug-report-*.tar.gz` gerado pelo aplicativo BLACKSTAR — Relatar um problema para a área de anexos desta issue.
-        O aplicativo não envia o pacote automaticamente. Revise o conteúdo e confirme que deseja compartilhá-lo.
+      label: Pacote de diagnóstico BLACKSTAR (opcional)
+      description: |
+        Depois de revisar o conteúdo do arquivo, anexe aqui o pacote `blackstar-bug-report-*.tar.gz` gerado pelo aplicativo BLACKSTAR — Relatar um problema.
+        O aplicativo não envia o pacote automaticamente.
