@@ -188,7 +188,7 @@ jobs:
             netcat-openbsd \
             tesseract-ocr
 
-      - name: Boot-test only: BIOS, UEFI and Secure Boot startup in QEMU
+      - name: Boot test only - BIOS, UEFI and Secure Boot in QEMU
         shell: bash
         run: |
           set -Eeuo pipefail
