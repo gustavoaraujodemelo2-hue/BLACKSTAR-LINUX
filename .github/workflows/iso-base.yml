@@ -255,9 +255,10 @@ jobs:
           unsquashfs -cat build-output/inspection/filesystem.squashfs etc/live/config.conf.d/blackstar.conf > build-output/inspection/blackstar-live-config.conf
           grep -Fxq "LIVE_USERNAME=blackstar" build-output/inspection/blackstar-live-config.conf
           grep -Fxq "LIVE_LOCALES=pt_BR.UTF-8" build-output/inspection/blackstar-live-config.conf
+          grep -Fxq "LIVE_KEYBOARD_MODEL=pc105" build-output/inspection/blackstar-live-config.conf
           grep -Fxq "LIVE_KEYBOARD_LAYOUTS=br" build-output/inspection/blackstar-live-config.conf
           grep -Fxq "LIVE_KEYBOARD_VARIANTS=abnt2" build-output/inspection/blackstar-live-config.conf
-          echo "BLACKSTAR user, pt-BR locale and ABNT2 keyboard defaults verified in live-config; no longer passed through GRUB."
+          echo "BLACKSTAR user, pt-BR locale, PC105 model and ABNT2 keyboard defaults verified in live-config; no longer passed through GRUB."
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/local/bin/blackstar-test > build-output/inspection/blackstar-test.sh
           grep -q "AUTOMATIC HARDWARE TEST" build-output/inspection/blackstar-test.sh
           unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-test.desktop | grep -q "Exec=konsole -e /usr/local/bin/blackstar-test"
@@ -370,6 +371,7 @@ jobs:
             if [[ "$live_desktop_ready" -eq 1 ]]; then
               echo "${mode} completed live-config and started SDDM; checking the graphical Plasma desktop..."
               local ui_attempt=0
+              local stable_welcome_frames=0
               for ui_attempt in $(seq 1 18); do
                 sleep 10
                 screenshot="$LOGDIR/qemu-${mode}.screen-${ui_attempt}.ppm"
@@ -407,18 +409,32 @@ jobs:
                   else
                     echo "Capture ${ui_attempt} could not be decoded as an image." >> "$monitor_log"
                   fi
+                  if grep -Eqi 'plasmashell.*Gerenciador de falhas|Gerenciador de falhas.*plasmashell|plasmashell fechou de forma inesperada|plasmashell.*crashed unexpectedly' "$capture_ocr"; then
+                    echo "DIAGNOSTIC: a Plasma shell crash dialog appeared during ${mode}; refusing to accept a visible stale desktop shortcut." >&2
+                    break
+                  fi
+                  if grep -Eqi 'llvmpipe.*segfault|segfault.*llvmpipe' "$serial_log"; then
+                    echo "DIAGNOSTIC: llvmpipe reported a worker segmentation fault during ${mode}; refusing graphical validation." >&2
+                    break
+                  fi
                   if grep -qi 'BLACKSTAR' "$capture_ocr" && grep -qi 'INICIAR' "$capture_ocr"; then
-                    echo "${mode} displayed the Plasma desktop with the BLACKSTAR welcome shortcut."
-                    kill "$pid" 2>/dev/null || true
-                    wait "$pid" 2>/dev/null || true
-                    return 0
+                    stable_welcome_frames=$((stable_welcome_frames + 1))
+                    echo "${mode} stable welcome capture: ${stable_welcome_frames}/3."
+                    if [[ "$stable_welcome_frames" -ge 3 ]]; then
+                      echo "${mode} kept the Plasma desktop and BLACKSTAR welcome shortcut visible in three consecutive captures."
+                      kill "$pid" 2>/dev/null || true
+                      wait "$pid" 2>/dev/null || true
+                      return 0
+                    fi
+                  else
+                    stable_welcome_frames=0
                   fi
                 fi
                 if ! kill -0 "$pid" 2>/dev/null; then
                   break
                 fi
               done
-              echo "${mode} completed live-config and started SDDM, but the BLACKSTAR shortcut was not detected."
+              echo "${mode} did not produce three consecutive stable Plasma captures with the BLACKSTAR welcome shortcut."
             else
               echo "${mode} did not complete live-config and start SDDM within 300 seconds."
             fi
