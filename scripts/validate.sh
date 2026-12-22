@@ -393,7 +393,7 @@ for secure_boot_guard in (
     "OVMF_VARS_4M.ms.fd",
     "q35,smm=on,accel=tcg",
     "driver=cfi.pflash01,property=secure,value=on",
-    "boot_test uefi-secure",
+    "run_mode uefi-secure",
 ):
     if secure_boot_guard not in iso_workflow:
         raise SystemExit(f"Validação UEFI Secure Boot ausente no workflow ISO: {secure_boot_guard}")
