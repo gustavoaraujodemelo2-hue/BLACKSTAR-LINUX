@@ -113,18 +113,25 @@ echo "Construindo o sistema live com as etapas oficiais do live-build..."
 lb chroot
 lb installer
 
-echo "Configurando as fontes APT finais no formato deb822 recomendado pelo Debian Trixie..."
-CHROOT_APT="$WORK/chroot/etc/apt"
-APT_SOURCES_DIR="$CHROOT_APT/sources.list.d"
-DEBIAN_KEYRING="$WORK/chroot/usr/share/keyrings/debian-archive-keyring.gpg"
-if [[ ! -s "$DEBIAN_KEYRING" ]]; then
-    echo "ERRO: chaveiro oficial debian-archive-keyring ausente do sistema live." >&2
+echo "Criando o snapshot final do sistema live com live-build..."
+lb binary_chroot
+
+LIVE_ROOT="$WORK/chroot/chroot"
+LIVE_ROOT_APT="$LIVE_ROOT/etc/apt"
+LIVE_APT_SOURCES_DIR="$LIVE_ROOT_APT/sources.list.d"
+LIVE_DEBIAN_KEYRING="$LIVE_ROOT/usr/share/keyrings/debian-archive-keyring.gpg"
+LIVE_OS_RELEASE="$LIVE_ROOT/etc/os-release"
+LIVE_DEBIAN_VERSION_FILE="$LIVE_ROOT/etc/debian_version"
+
+echo "Configurando as fontes APT Deb822 diretamente no snapshot final..."
+if [[ ! -s "$LIVE_DEBIAN_KEYRING" ]]; then
+    echo "ERRO: chaveiro oficial debian-archive-keyring ausente do snapshot live." >&2
     exit 1
 fi
-mkdir -p "$APT_SOURCES_DIR"
-rm -f "$CHROOT_APT/sources.list"
-find "$APT_SOURCES_DIR" -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) -delete
-cat >"$APT_SOURCES_DIR/debian.sources" <<'EOF'
+mkdir -p "$LIVE_APT_SOURCES_DIR"
+rm -f "$LIVE_ROOT_APT/sources.list"
+find "$LIVE_APT_SOURCES_DIR" -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) -delete
+cat >"$LIVE_APT_SOURCES_DIR/debian.sources" <<'EOF'
 Types: deb deb-src
 URIs: https://deb.debian.org/debian/
 Suites: trixie trixie-updates
@@ -137,17 +144,25 @@ Suites: trixie-security
 Components: main contrib non-free non-free-firmware
 Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 EOF
-chmod 0644 "$APT_SOURCES_DIR/debian.sources"
+chmod 0644 "$LIVE_APT_SOURCES_DIR/debian.sources"
 
-echo "Criando o snapshot final do sistema live com live-build..."
-lb binary_chroot
+echo "Verificando identidade Debian e fontes APT no snapshot que será usado na ISO..."
+if [[ ! -s "$LIVE_OS_RELEASE" ]] ||
+    ! grep -Fqx 'ID=debian' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'VERSION_ID="13"' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'VERSION_CODENAME=trixie' "$LIVE_OS_RELEASE" ||
+    [[ ! -s "$LIVE_DEBIAN_VERSION_FILE" ]]; then
+    echo "ERRO: o snapshot não corresponde ao Debian 13 Trixie esperado." >&2
+    cat "$LIVE_OS_RELEASE" 2>/dev/null || true
+    cat "$LIVE_DEBIAN_VERSION_FILE" 2>/dev/null || true
+    exit 1
+fi
+DEBIAN_VERSION="$(tr -d '\r\n' <"$LIVE_DEBIAN_VERSION_FILE")"
+if [[ ! "$DEBIAN_VERSION" =~ ^13(\.[0-9]+)?$ ]]; then
+    echo "ERRO: versão Debian inesperada no snapshot: $DEBIAN_VERSION" >&2
+    exit 1
+fi
 
-LIVE_ROOT="$WORK/chroot/chroot"
-LIVE_ROOT_APT="$LIVE_ROOT/etc/apt"
-LIVE_APT_SOURCES_DIR="$LIVE_ROOT_APT/sources.list.d"
-LIVE_DEBIAN_KEYRING="$LIVE_ROOT/usr/share/keyrings/debian-archive-keyring.gpg"
-
-echo "Verificando as fontes APT no snapshot que será usado na ISO..."
 if [[ ! -d "$LIVE_ROOT" ]] ||
     [[ -e "$LIVE_ROOT_APT/sources.list" ]] ||
     [[ ! -s "$LIVE_APT_SOURCES_DIR/debian.sources" ]] ||
@@ -170,6 +185,13 @@ echo "Registrando proveniência e inventário exato de pacotes do snapshot live.
     date -u +'%Y-%m-%dT%H:%M:%SZ'
     printf 'architecture='
     dpkg --print-architecture
+    printf 'debian_version=%s\n' "$DEBIAN_VERSION"
+    printf 'debian_id='
+    sed -n 's/^ID=//p' "$LIVE_OS_RELEASE"
+    printf 'debian_version_id='
+    sed -n 's/^VERSION_ID=//p' "$LIVE_OS_RELEASE"
+    printf 'debian_codename='
+    sed -n 's/^VERSION_CODENAME=//p' "$LIVE_OS_RELEASE"
     printf 'base-files_version='
     chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Version}\n' base-files
     printf 'live_build='
