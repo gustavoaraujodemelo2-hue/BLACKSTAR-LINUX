@@ -22,6 +22,8 @@ Preservar a última combinação do BLACKSTAR validada em hardware, reduzir regr
 ## Atualizações e snapshots
 
 - Builds de desenvolvimento usam Debian Stable (Trixie) e seus repositórios oficiais, incluindo `trixie-security`, com TLS e verificação de assinaturas APT obrigatórios.
+- Não fixar a série a uma atualização pontual (por exemplo, `13.8`): acompanhar as suites `trixie`, `trixie-updates` e `trixie-security` permite receber as correções estáveis publicadas pelo Debian. Registrar a atualização pontual efetiva em cada build, junto à identidade `ID=debian`, `VERSION_ID=13` e `VERSION_CODENAME=trixie`.
+- Na revisão de 22 de dezembro de 2026, Debian 13.8 é a atualização Stable mais recente (lançada em 21 de novembro de 2026). Manter Trixie como base até que o Debian publique uma nova versão Stable e a migração seja avaliada em PR separada; não migrar automaticamente para `testing`/Forky.
 - Cada build registra commit, execução, versões das ferramentas, fontes APT e inventário completo de pacotes com versões.
 - O manifesto registra o estado efetivamente instalado; ele não fixa automaticamente futuras compilações.
 - Para investigar ou reproduzir uma build antiga, usar Debian Snapshot com um timestamp e versões de dependências explicitamente registrados. Não fixar permanentemente a imagem publicada em um snapshot antigo: isso impediria receber correções de segurança.

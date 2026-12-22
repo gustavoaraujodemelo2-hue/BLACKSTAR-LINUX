@@ -4,6 +4,8 @@
 
 A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pacote oficial `task-kde-desktop`, com SDDM, Plasma Workspace/Desktop, KWin Wayland e Xorg. A imagem continua experimental e não inclui instalador gráfico.
 
+O projeto acompanha a série Debian Stable Trixie, sem fixar uma atualização pontual. Em 22 de dezembro de 2026, o Debian Project lista a versão 13.8, publicada em 21 de novembro de 2026, como atualização estável mais recente. Builds posteriores continuam usando as suites oficiais `trixie`, `trixie-updates` e `trixie-security`, recebendo as atualizações publicadas nos repositórios.
+
 ## Build pelo GitHub Actions
 
 1. Abra Actions.
@@ -33,7 +35,7 @@ Compare o hash calculado com a linha correspondente em `SHA256SUMS`. No Linux, u
 
 O job de build registra a configuração DNS do runner e do chroot e testa por HTTPS o caminho do índice `trixie-security`. O arquivo principal usa `https://deb.debian.org/debian/`; o índice de segurança usa `https://cloudfront.debian.net/debian-security/`, CDN Debian via CloudFront. O APT recebe explicitamente `Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt` no bootstrap e nas chamadas internas do live-build.
 
-O script executa `lb bootstrap`, prepara e confere o bundle de CAs e só então inicia `lb chroot`, `lb installer`, `lb binary` e `lb source`. A validação de certificado (peer e hostname) e as assinaturas dos metadados/pacotes permanecem obrigatórias. A atualização APT usa retries, timeout explícito, IPv4 forçado e `APT::Update::Error-Mode=any`; índices incompletos reprovam o build.
+O script executa `lb bootstrap`, prepara e confere o bundle de CAs e só então inicia `lb chroot` e `lb installer`. Em seguida, `lb binary_chroot` cria a cópia do sistema que será usada como raiz live; somente nessa cópia final o script grava `debian.sources` em Deb822, valida a identidade Debian 13 Trixie e registra a proveniência. As etapas `lb binary` e `lb source` geram então a mídia. Separar a configuração final do chroot temporário evita que fontes Deb822 e as fontes transitórias recriadas pelo live-build sejam lidas juntas durante tarefas internas do build. A validação de certificado (peer e hostname) e as assinaturas dos metadados/pacotes permanecem obrigatórias. A atualização APT usa retries, timeout explícito, IPv4 forçado e `APT::Update::Error-Mode=any`; índices incompletos reprovam o build.
 
 O script mantém a suite `trixie-security` e o endpoint oficial de segurança na configuração do live-build. O conteúdo final da ISO não é extraído nem inspecionado automaticamente; sua conferência será feita no computador físico. As verificações APT são salvaguardas de segurança do processo de construção, não uma bateria de testes funcionais da ISO. Em caso de falha de APT/build, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
 
@@ -43,7 +45,9 @@ Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve consider
 
 Depois que o live-build termina de instalar os pacotes no chroot, o script grava as fontes APT finais em `/etc/apt/sources.list.d/debian.sources`, usando o formato deb822 recomendado nas notas de lançamento do Debian 13. O arquivo separa o arquivo principal (`trixie` e `trixie-updates`) do repositório de segurança (`trixie-security`) e declara explicitamente `Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg`. As entradas incluem `deb` e `deb-src`, mantendo o suporte a fontes de pacotes já habilitado no live-build.
 
-A configuração é aplicada após `lb chroot` e `lb installer`, antes de `lb binary_chroot`. O script cria explicitamente esse snapshot, valida as fontes dentro de `$WORK/chroot/chroot` e registra a proveniência a partir dessa mesma raiz. Durante `lb binary`, o live-build pode recriar fontes tradicionais no chroot de trabalho para executar tarefas internas; isso não altera o snapshot já criado, que é a raiz usada para gerar o sistema live.
+Depois de `lb binary_chroot`, o script grava o arquivo no caminho `/etc/apt/sources.list.d/debian.sources` dentro da raiz copiada `$WORK/chroot/chroot`. Essa é a árvore usada para gerar a imagem live. O chroot temporário continua com as fontes transitórias que o live-build administra, sem carregar uma segunda configuração Deb822 e sem emitir avisos de índices duplicados.
+
+O build registra `debian_version` (por exemplo, `13.8`), `ID=debian`, `VERSION_ID=13`, `VERSION_CODENAME=trixie` e a versão instalada de `base-files` em `provenance/build-environment.txt`. O script interrompe a geração se a raiz live não identificar Debian 13 Trixie; isso não fixa a atualização pontual e permite receber versões de correção posteriores dentro da série 13.
 
 O repositório de segurança permanece no CDN oficial Debian via CloudFront. A documentação do próprio Debian informa que esse serviço entrega o conteúdo de segurança de `security.debian.org`; a conexão continua em HTTPS e a validação de assinaturas APT permanece ativa. O manifesto base inclui explicitamente `debian-archive-keyring` para disponibilizar a chave usada por `Signed-By`.
 
