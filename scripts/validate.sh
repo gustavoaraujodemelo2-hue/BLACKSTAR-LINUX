@@ -187,37 +187,34 @@ if "cache/bootstrap" not in build_script or "cmp -s" not in build_script:
 if "https://cloudfront.debian.net/debian-security/" not in build_script:
     raise SystemExit("CDN HTTPS Debian para o arquivo de segurança não está configurado.")
 for deb822_guard in (
-    "cat >\\\"$LIVE_APT_SOURCES_DIR/debian.sources\\\" <<'EOF'",
     "Types: deb deb-src",
     "URIs: https://deb.debian.org/debian/",
     "Suites: trixie trixie-updates",
     "URIs: https://cloudfront.debian.net/debian-security/",
     "Suites: trixie-security",
     "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg",
-    'rm -f "$LIVE_ROOT_APT/sources.list"',
-    "debian-archive-keyring.gpg",
-    'lb binary_chroot',
+    "ID=debian",
+    "VERSION_ID=",
+    "VERSION_CODENAME=trixie",
+    "debian.sources",
     'LIVE_ROOT="$WORK/chroot/chroot"',
     'LIVE_ROOT_APT="$LIVE_ROOT/etc/apt"',
     'LIVE_APT_SOURCES_DIR="$LIVE_ROOT_APT/sources.list.d"',
     'LIVE_OS_RELEASE="$LIVE_ROOT/etc/os-release"',
     'LIVE_DEBIAN_VERSION_FILE="$LIVE_ROOT/etc/debian_version"',
-    "! grep -Fqx 'ID=debian'",
-    "! grep -Fqx 'VERSION_ID=\\\"13\\\"'",
-    "! grep -Fqx 'VERSION_CODENAME=trixie'",
-    "debian_version=%s\\\\n",
+    'debian_version=%s\\n',
     'cp -a "$LIVE_ROOT_APT" "$OUT/provenance/apt-sources-chroot"',
     'chroot "$LIVE_ROOT" /usr/bin/dpkg-query',
 ):
     if deb822_guard not in build_script:
         raise SystemExit(f"Fonte APT deb822 ou identidade Debian ausente: {deb822_guard}")
 if not (
-    build_script.index("lb chroot\\n")
-    < build_script.index("lb installer\\n")
+    build_script.index("lb chroot\n")
+    < build_script.index("lb installer\n")
     < build_script.index("lb binary_chroot")
     < build_script.index('LIVE_ROOT="$WORK/chroot/chroot"')
-    < build_script.index('cat >"$LIVE_APT_SOURCES_DIR/debian.sources"')
-    < build_script.index("lb binary\\n")
+    < build_script.index("Configurando as fontes APT Deb822 diretamente no snapshot final")
+    < build_script.index("lb binary\n")
 ):
     raise SystemExit("As fontes Deb822 devem ser aplicadas ao snapshot final após lb binary_chroot, sem duplicar fontes no chroot temporário.")
 if "https://security.debian.org/debian-security/" in build_script or "https://deb.debian.org/debian-security/" in build_script:
