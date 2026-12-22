@@ -9,7 +9,7 @@ BIN="$TMP/bin"
 OUT="$TMP/reports"
 mkdir -p "$BIN" "$OUT"
 chmod 700 "$BIN" "$OUT"
-TEST_HOST="$(hostname)"
+TEST_HOST="bug-report-host-fixture"
 
 cat >"$BIN/journalctl" <<'MOCK'
 #!/usr/bin/env bash
@@ -18,7 +18,7 @@ MOCK
 chmod 700 "$BIN/journalctl"
 
 REPORT="$(
-    TEST_HOST="$TEST_HOST" PATH="$BIN:$PATH" python3 "$ROOT/scripts/blackstar-bug-report.py" \
+    TEST_HOST="$TEST_HOST" BLACKSTAR_REDACT_HOSTNAME="$TEST_HOST" PATH="$BIN:$PATH" python3 "$ROOT/scripts/blackstar-bug-report.py" \
         --batch \
         --category graphics \
         --title "Falha de renderização de teste" \
