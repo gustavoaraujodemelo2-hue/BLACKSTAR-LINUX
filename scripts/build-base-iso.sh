@@ -111,14 +111,45 @@ fi
 
 echo "Construindo o sistema live com as etapas oficiais do live-build..."
 lb chroot
+
+echo "Configurando as fontes APT finais no formato deb822 recomendado pelo Debian Trixie..."
+CHROOT_APT="$WORK/chroot/etc/apt"
+APT_SOURCES_DIR="$CHROOT_APT/sources.list.d"
+DEBIAN_KEYRING="$WORK/chroot/usr/share/keyrings/debian-archive-keyring.gpg"
+if [[ ! -s "$DEBIAN_KEYRING" ]]; then
+    echo "ERRO: chaveiro oficial debian-archive-keyring ausente do sistema live." >&2
+    exit 1
+fi
+mkdir -p "$APT_SOURCES_DIR"
+rm -f "$CHROOT_APT/sources.list"
+find "$APT_SOURCES_DIR" -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) -delete
+cat >"$APT_SOURCES_DIR/debian.sources" <<'EOF'
+Types: deb deb-src
+URIs: https://deb.debian.org/debian/
+Suites: trixie trixie-updates
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb deb-src
+URIs: https://cloudfront.debian.net/debian-security/
+Suites: trixie-security
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+chmod 0644 "$APT_SOURCES_DIR/debian.sources"
+
 lb installer
 lb binary
 lb source
 
 echo "Verificando fontes APT no sistema construído..."
-CHROOT_APT="$WORK/chroot/etc/apt"
-if [[ ! -d "$CHROOT_APT" ]] || ! grep -RqsE 'trixie-security' "$CHROOT_APT" || ! grep -RqsF 'cloudfront.debian.net/debian-security' "$CHROOT_APT"; then
-    echo "ERRO: suite trixie-security ou hostname CloudFront Debian não foi encontrado nas fontes APT do chroot." >&2
+if [[ -e "$CHROOT_APT/sources.list" ]] || [[ ! -s "$APT_SOURCES_DIR/debian.sources" ]] ||
+    ! grep -Fqx 'URIs: https://deb.debian.org/debian/' "$APT_SOURCES_DIR/debian.sources" ||
+    ! grep -Fqx 'Suites: trixie trixie-updates' "$APT_SOURCES_DIR/debian.sources" ||
+    ! grep -Fqx 'URIs: https://cloudfront.debian.net/debian-security/' "$APT_SOURCES_DIR/debian.sources" ||
+    ! grep -Fqx 'Suites: trixie-security' "$APT_SOURCES_DIR/debian.sources" ||
+    ! grep -Fqx 'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' "$APT_SOURCES_DIR/debian.sources"; then
+    echo "ERRO: as fontes APT finais não estão no formato deb822 esperado para Debian Trixie." >&2
     find "$CHROOT_APT" -maxdepth 3 -type f -print 2>/dev/null || true
     exit 1
 fi
