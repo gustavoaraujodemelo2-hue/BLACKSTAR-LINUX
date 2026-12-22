@@ -174,8 +174,17 @@ if "Finished .*live-config" not in workflow or "Started .*sddm" not in workflow:
     raise SystemExit("O teste QEMU precisa aguardar live-config e SDDM antes de capturar o desktop.")
 if "timeout 5s nc -U -q 1" not in workflow:
     raise SystemExit("As chamadas ao monitor QEMU precisam ter limite para não bloquear as capturas.")
-if "-vga std" not in workflow or "-m 4096 -smp 4" not in workflow:
+if "-vga std" not in workflow or "-m 4096" not in workflow:
     raise SystemExit("O teste gráfico QEMU deve usar VGA padrão e memória suficiente.")
+if (
+    'qemu_smp:\\n' not in workflow
+    or 'default: "1"' not in workflow
+    or 'options: ["1", "4"]' not in workflow
+    or 'QEMU_SMP: ${{ inputs.qemu_smp || \'4\' }}' not in workflow
+    or 'local qemu_smp="${QEMU_SMP:-4}"' not in workflow
+    or '-cpu "$cpu_model" -m 4096 -smp "$qemu_smp"' not in workflow
+):
+    raise SystemExit("O teste QEMU precisa permitir diagnóstico com 1 vCPU e validação normal com 4 vCPUs.")
 if "python3-pil" not in workflow or "Captured display:" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa converter e caracterizar as capturas de tela.")
 if "seq 1 18" not in workflow or "tesseract" not in workflow or "--psm 6" not in workflow or "--psm 11" not in workflow:
@@ -197,8 +206,8 @@ if "info status\\n" not in workflow or "monitor transcript" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa preservar o estado e a resposta do monitor.")
 if "timeout-minutes: 45" not in workflow:
     raise SystemExit("A etapa QEMU precisa de tempo suficiente para os três modos de boot.")
-if 'local cpu_model="${QEMU_CPU_MODEL:-max}"' not in workflow or '-cpu "$cpu_model" -m 4096 -smp 4' not in workflow:
-    raise SystemExit("O QEMU precisa permitir selecionar explicitamente o modelo de CPU para diagnósticos.")
+if 'local cpu_model="${QEMU_CPU_MODEL:-max}"' not in workflow or 'local qemu_smp="${QEMU_SMP:-4}"' not in workflow:
+    raise SystemExit("O QEMU precisa permitir selecionar explicitamente CPU e quantidade de vCPUs para diagnósticos.")
 if "max,-avx2" in workflow or "bios-no-avx2" in workflow:
     raise SystemExit("O diagnóstico AVX2 antigo, que gerava traps inválidos em Qt, não deve voltar.")
 if "llvmpipe.*segfault|segfault.*llvmpipe" not in workflow or "plasmashell fechou de forma inesperada" not in workflow:
