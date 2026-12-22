@@ -3,7 +3,7 @@
 Distribuição Linux comunitária em desenvolvimento, com foco em desempenho mensurável, segurança, compatibilidade e manutenção sustentável.
 
 > **Estado:** protótipo experimental. Ainda não é uma ISO de produção.
-> **Base provisória:** Debian 13 (Trixie), amd64; o manifesto KDE está integrado, mas a sessão gráfica ainda não foi validada.
+> **Base:** Debian 13 (Trixie), amd64. A ISO #24 foi instalada e considerada funcional pelo usuário em seu computador; novas compilações ainda precisam repetir a validação.
 
 ## Objetivos
 - Construir uma ISO live x86-64 baseada inicialmente em Debian 13.
@@ -14,15 +14,15 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 - Manter atualizações seguras e rastreáveis.
 
 ## Estado real
-- [x] Build da ISO-base experimental concluído na `main` no commit `60bdbe9`; execução [50699881606](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606) aprovada.
+- [x] ISO #24 aprovada no workflow [50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262); o usuário confirmou instalação e funcionamento normal em hardware físico.
 - [x] APT do Debian Trixie, incluindo `trixie-security`, executado com HTTPS, validação TLS e verificação de assinaturas.
 - [x] SHA-256, estrutura El Torito, SquashFS Debian 13 e manifesto de pacotes KDE/firmware verificados.
-- [x] Boot BIOS e UEFI alcançaram userspace/login no QEMU na execução [50699881606](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606).
-- [x] Validação estrutural [50699881322](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881322) e CodeQL (Actions/Python) [50699880736](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699880736) aprovados.
+- [x] Boot BIOS, UEFI e Secure Boot testados na validação da ISO #24; isso não substitui novos testes físicos para cada ISO.
+- [x] Conteúdo do repositório restaurado à árvore da ISO #24 na integração [PR #43](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/43).
 - [x] Auditoria geral de hardware e auditoria MR9A incluídas na ISO live.
-- [ ] Sessão gráfica Wayland/X11 validada em VM e hardware; o teste atual confirma o boot até userspace/login, não uma sessão Plasma interativa.
+- [ ] Revalidar a sessão gráfica e os periféricos em cada nova ISO candidata; a validação física da #24 não transfere automaticamente para builds futuras.
 - [ ] Instalador, drivers e jogos validados em hardware físico.
-- [ ] Primeira release estável.
+- [ ] Primeira release estável, após cumprir os portões da [política de estabilidade](docs/STABILITY-POLICY.md).
 
 Criar um workflow ou arquivo não equivale a concluir a validação funcional. O trabalho ThinkPad T495 é pesquisa/diagnóstico apenas; nenhum suporte físico nem processamento Dolby está certificado. Consulte [ROADMAP.md](ROADMAP.md), [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md) e os planos específicos do T495.
 
@@ -35,6 +35,9 @@ A arquitetura provisória e os critérios de decisão estão em [docs/ARCHITECTU
 
 ## Hardware de referência
 Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Esse hardware orienta benchmarks, mas não limita a compatibilidade da edição Universal.
+
+## Estabilidade e releases
+- [Política de estabilidade, atualizações e releases](docs/STABILITY-POLICY.md)
 
 ## Documentação
 - [Comparação de bases](docs/BASE-COMPARISON.md)
