@@ -2,6 +2,11 @@ name: Build base ISO (experimental)
 
 on:
   workflow_dispatch:
+    inputs:
+      source_run_id:
+        description: "Existing workflow run containing the ISO artifact to inspect on this branch"
+        required: false
+        type: string
   push:
     branches: [main]
     paths:
@@ -18,6 +23,7 @@ on:
       - ".github/workflows/iso-base.yml"
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -26,7 +32,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/fix/live-config-keyboard-and-plasma-validation')
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     steps:
@@ -169,14 +175,32 @@ jobs:
   validate-vm:
     name: Inspect ISO and boot-test BIOS/UEFI with QEMU
     needs: build
+    if: |
+      always() &&
+      (
+        (github.ref == 'refs/heads/main' && needs.build.result == 'success') ||
+        (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main' && inputs.source_run_id != '')
+      )
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - name: Download ISO artifact from build job
+      - name: Validate source build run ID
+        if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+        env:
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+        run: |
+          if [[ ! "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "Provide the numeric run ID of an existing ISO build artifact." >&2
+            exit 1
+          fi
+
+      - name: Download ISO artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: blackstar-linux-base-amd64-experimental
           path: build-output
+          run-id: ${{ inputs.source_run_id || github.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install ISO inspection and virtualization tools
         run: |
@@ -331,7 +355,9 @@ jobs:
             qemu-system-x86_64 \
               -machine "$machine" \
               -cpu "$cpu_model" -m 4096 -smp 4 \
-              -vga virtio \
+              # Legacy VGA avoids the known KWin/Wayland + llvmpipe crash seen with QEMU virtio video.
+              # See KDE Bug 519914: https://bugs.kde.org/show_bug.cgi?id=519914
+              -vga std \
               -cdrom "$ISO" -boot order=d \
               -vnc 127.0.0.1:1 \
               -serial "file:$serial_log" \
@@ -499,12 +525,9 @@ jobs:
 
           if [[ "$failures" -gt 0 ]]; then
             echo "$failures primary VM boot validation mode(s) failed."
-            echo "Running one diagnostic BIOS boot with AVX2 masked; this does not change the ISO or its installed settings."
-            QEMU_CPU_MODEL='max,-avx2' boot_test bios-no-avx2 || \
-              echo "AVX2-masked diagnostic boot did not validate the welcome shortcut; inspect its serial and screenshot evidence."
             exit 1
           fi
-          echo "BIOS, UEFI and UEFI Secure Boot all reached the Debian userspace/login marker."
+          echo "BIOS, UEFI and UEFI Secure Boot all reached a stable Plasma desktop with the BLACKSTAR welcome shortcut."
 
       - name: Remove reconstructed filesystem from the evidence bundle
         if: always()
