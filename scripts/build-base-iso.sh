@@ -5,20 +5,20 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 INSTALLER_PROFILE="${BLACKSTAR_INSTALLER_PROFILE:-none}"
 
 case "$INSTALLER_PROFILE" in
-    none)
-        WORK="$ROOT/.build-base-work"
-        OUT="$ROOT/build-output"
-        ISO_NAME="blackstar-linux-base-amd64-experimental.iso"
-        ;;
-    calamares)
-        WORK="$ROOT/.build-calamares-work"
-        OUT="$ROOT/build-output-calamares"
-        ISO_NAME="blackstar-linux-calamares-installer-prototype-amd64.iso"
-        ;;
-    *)
-        echo "Perfil de instalador inválido: $INSTALLER_PROFILE (opções: none, calamares)." >&2
-        exit 2
-        ;;
+none)
+    WORK="$ROOT/.build-base-work"
+    OUT="$ROOT/build-output"
+    ISO_NAME="blackstar-linux-base-amd64-experimental.iso"
+    ;;
+calamares)
+    WORK="$ROOT/.build-calamares-work"
+    OUT="$ROOT/build-output-calamares"
+    ISO_NAME="blackstar-linux-calamares-installer-prototype-amd64.iso"
+    ;;
+*)
+    echo "Perfil de instalador inválido: $INSTALLER_PROFILE (opções: none, calamares)." >&2
+    exit 2
+    ;;
 esac
 
 if [[ "$EUID" -ne 0 ]]; then
