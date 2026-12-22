@@ -429,6 +429,8 @@ jobs:
                   else
                     stable_welcome_frames=0
                   fi
+                else
+                  stable_welcome_frames=0
                 fi
                 if ! kill -0 "$pid" 2>/dev/null; then
                   break
