@@ -13,10 +13,11 @@ O script-base solicita o repositório de segurança e exige a verificação APT.
 3. Execute **Run workflow** na branch `main`.
 4. Inspecione o log completo, especialmente configuração de fontes APT, atualização de índices e etapa de geração da ISO.
 5. Baixe o artefato `blackstar-linux-base-amd64-experimental` apenas se o job concluir.
-6. Verifique o SHA-256 usando o arquivo `SHA256SUMS`.
-7. Registre o link da execução, commit, resultado e evidências em `docs/VALIDATION-MATRIX.md`.
+6. Baixe também `SHA256SUMS` e confira o hash localmente. No Windows PowerShell: `(Get-FileHash .\\blackstar-linux-base-amd64-experimental.iso -Algorithm SHA256).Hash`. Compare o resultado com o valor de `SHA256SUMS`.
+7. Inicie a ISO no seu computador e execute o checklist físico de `docs/TESTING.md`.
+8. Registre o link da execução, commit, SHA-256, hardware, resultado e evidências em `docs/VALIDATION-MATRIX.md`.
 
-O upload de um artefato não comprova boot, integridade após download, segurança ou compatibilidade física.
+O único teste funcional automatizado da ISO é o boot smoke-test QEMU em BIOS, UEFI e UEFI Secure Boot até userspace/login. Não há inspeção automatizada de SquashFS, lista de pacotes ou aplicações. O workflow gera checksum e proveniência; a conferência do hash baixado e os demais testes funcionais ficam no seu computador. O build ainda exige APT seguro e repositório Debian de segurança.
 
 ## Build manual
 
@@ -47,10 +48,9 @@ O artefato registra o inventário exato de pacotes e fontes usados naquela execu
 - [ ] Atualização dos índices e verificação de assinaturas APT passam.
 - [ ] Build termina sem erro.
 - [ ] ISO e SHA256SUMS são gerados.
-- [ ] SHA-256 confere após download.
-- [ ] Boot UEFI é validado em VM.
-- [ ] Suporte BIOS é validado ou declarado fora do escopo.
-- [ ] Rede e armazenamento são testados.
+- [ ] O único teste automático da ISO: boot QEMU BIOS, UEFI e Secure Boot alcança userspace/login.
+- [ ] SHA-256 confere no computador após download.
+- [ ] Sessão Plasma, rede, armazenamento, GPU, áudio e periféricos são testados no hardware físico.
 - [ ] Logs e evidências são registrados na matriz de validação.
 
 Consulte também [STABILITY-POLICY.md](STABILITY-POLICY.md), [TESTING.md](TESTING.md), [VALIDATION-MATRIX.md](VALIDATION-MATRIX.md) e [SECURITY.md](SECURITY.md).
