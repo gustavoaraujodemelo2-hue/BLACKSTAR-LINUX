@@ -131,7 +131,7 @@ for installer_guard in (
 ):
     if installer_guard not in build_script:
         raise SystemExit(f"Perfil de instalador isolado ou registro de proveniência ausente: {installer_guard}")
-if 'install -m 0644 "$ROOT/scripts/blackstar-redact.py"' config/includes.chroot/usr/local/bin/blackstar-redact.py' not in build_script:
+if 'install -m 0644 "$ROOT/scripts/blackstar-redact.py" config/includes.chroot/usr/local/bin/blackstar-redact.py' not in build_script:
     raise SystemExit("Redator de privacidade não está integrado ao filesystem da ISO.")
 if 'install -m 0755 "$ROOT/scripts/blackstar-bug-report.py" config/includes.chroot/usr/local/bin/blackstar-bug-report' not in build_script:
     raise SystemExit("Relator de bugs não está integrado ao filesystem da ISO.")

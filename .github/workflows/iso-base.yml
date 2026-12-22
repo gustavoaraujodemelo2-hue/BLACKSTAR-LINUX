@@ -24,7 +24,6 @@ on:
       - "build/packages/base-live.list.chroot"
       - "build/packages/desktop.list.chroot"
       - "build/packages/amd.list.chroot"
-      - "build/packages/installer-calamares.list.chroot"
       - ".github/workflows/iso-base.yml"
 
 permissions:
