@@ -294,7 +294,6 @@ def interactive_data() -> dict[str, str] | None:
         return None
     steps = dialog([
         "--inputbox", "Passos para reproduzir o problema (opcional; máximo 500 caracteres):",
-        "0", "0",
     ])
     if steps is None or len(steps) > 500:
         return None
