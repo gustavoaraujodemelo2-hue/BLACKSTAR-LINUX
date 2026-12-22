@@ -10,7 +10,7 @@ if [[ "$EUID" -ne 0 ]]; then
     exit 1
 fi
 
-for cmd in lb xorriso debootstrap unsquashfs sha256sum; do
+for cmd in lb xorriso debootstrap sha256sum chroot dpkg-query; do
     command -v "$cmd" >/dev/null || {
         echo "Dependência ausente: $cmd" >&2
         exit 1
@@ -18,7 +18,7 @@ for cmd in lb xorriso debootstrap unsquashfs sha256sum; do
 done
 
 rm -rf "$WORK"
-mkdir -p "$WORK" "$OUT"
+mkdir -p "$WORK" "$OUT" "$OUT/provenance"
 rm -f "$OUT/blackstar-linux-base-amd64-experimental.iso" "$OUT/SHA256SUMS"
 : >"$OUT/build-base.log"
 exec > >(tee -a "$OUT/build-base.log") 2>&1
@@ -123,20 +123,26 @@ if [[ ! -d "$CHROOT_APT" ]] || ! grep -RqsE 'trixie-security' "$CHROOT_APT" || !
     exit 1
 fi
 
-FILESYSTEM="$WORK/binary/live/filesystem.squashfs"
-if [[ ! -f "$FILESYSTEM" ]]; then
-    echo "ERRO: filesystem.squashfs não foi encontrado." >&2
-    exit 1
-fi
-
-APT_CHECK="$WORK/apt-source-check"
-mkdir -p "$APT_CHECK"
-unsquashfs -no-progress -d "$APT_CHECK" "$FILESYSTEM" etc/apt
-if [[ ! -d "$APT_CHECK/etc/apt" ]] || ! grep -RqsE 'trixie-security' "$APT_CHECK/etc/apt" || ! grep -RqsF 'cloudfront.debian.net/debian-security' "$APT_CHECK/etc/apt"; then
-    echo "ERRO: suite trixie-security ou hostname CloudFront Debian não está presente nas fontes APT da imagem live final." >&2
-    find "$APT_CHECK/etc/apt" -maxdepth 3 -type f -print 2>/dev/null || true
-    exit 1
-fi
+echo "Registrando proveniência e inventário exato de pacotes..."
+{
+    printf 'build_utc='
+    date -u +'%Y-%m-%dT%H:%M:%SZ'
+    printf 'architecture='
+    dpkg --print-architecture
+    printf 'base-files_version='
+    chroot "$WORK/chroot" /usr/bin/dpkg-query -W -f='${Version}\n' base-files
+    printf 'live_build='
+    lb --version | head -n 1
+    printf 'debootstrap='
+    debootstrap --version 2>&1 | head -n 1
+    printf 'xorriso='
+    xorriso -version 2>&1 | head -n 1
+} >"$OUT/provenance/build-environment.txt"
+chroot "$WORK/chroot" /usr/bin/dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | LC_ALL=C sort >"$OUT/provenance/package-manifest.tsv"
+rm -rf "$OUT/provenance/apt-sources-chroot"
+cp -a "$CHROOT_APT" "$OUT/provenance/apt-sources-chroot"
+test -s "$OUT/provenance/package-manifest.tsv"
+test -s "$OUT/provenance/build-environment.txt"
 
 iso="$(find "$WORK" -maxdepth 1 -type f -name '*.iso' -print -quit)"
 if [[ -z "$iso" ]]; then

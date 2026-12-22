@@ -108,10 +108,9 @@ if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chro
 if 'install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit' not in build_script:
     raise SystemExit("Auditoria geral de hardware não está integrada ao filesystem da ISO.")
 workflow = Path(".github/workflows/iso-base.yml").read_text()
-if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
-    raise SystemExit("Workflow da ISO não acompanha/verifica a auditoria MR9A.")
-if "usr/local/bin/blackstar-hw-audit" not in workflow:
-    raise SystemExit("Workflow da ISO não verifica a auditoria geral de hardware.")
+for included_audit in ("scripts/blackstar-mr9a-audit.sh", "scripts/blackstar-hw-audit.sh"):
+    if included_audit not in workflow:
+        raise SystemExit(f"Workflow da ISO não aciona rebuild quando muda: {included_audit}")
 
 mr9a_launcher = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
 if "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" not in mr9a_launcher:
@@ -168,6 +167,9 @@ for diagnostic in (
 build_script = Path("scripts/build-base-iso.sh").read_text()
 if '--apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30 -o Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt"' not in build_script:
     raise SystemExit("Política APT estrita e bundle CAInfo explícito não estão aplicados ao live-build.")
+for removed_iso_inspection in ("unsquashfs -no-progress -d", "APT_CHECK=", "filesystem.squashfs", "apt-sources-live"):
+    if removed_iso_inspection in build_script:
+        raise SystemExit(f"Inspeção automática pós-build da ISO deveria ser manual: {removed_iso_inspection}")
 if "-o Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt" not in Path(".github/workflows/iso-base.yml").read_text():
     raise SystemExit("O bootstrap APT não aponta para o bundle de CAs atualizado.")
 bootstrap_stage = build_script.find("lb bootstrap")
@@ -194,6 +196,14 @@ for insecure in (
         raise SystemExit(f"Configuração APT/TLS insegura detectada: {insecure}")
 if "blackstar-amd.list.chroot" not in build_script:
     raise SystemExit("Manifesto de pacotes AMD não está integrado ao build.")
+if 'rm -rf "$OUT/provenance/apt-sources-chroot"' not in build_script:
+    raise SystemExit("A proveniência APT anterior precisa ser removida antes de copiar os sources atuais.")
+
+workflow_text = Path(".github/workflows/iso-base.yml").read_text()
+if "mkdir -p build-output/provenance" not in workflow_text:
+    raise SystemExit("O diretório de proveniência precisa existir antes do registro da execução.")
+if workflow_text.index("mkdir -p build-output/provenance") > workflow_text.index("> build-output/provenance/source-revision.txt"):
+    raise SystemExit("O arquivo source-revision não pode ser escrito antes de criar o diretório provenance.")
 
 iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
 for tls_guard in (
@@ -233,19 +243,20 @@ iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
 if "pull_request:" in iso_workflow:
     raise SystemExit("Build privilegiado da ISO não pode executar em pull_request.")
 
-for secure_boot_guard in (
-    "sbsigntool",
-    "mtools",
-    "El Torito img path",
-    "sbverify --list",
+for boot_guard in (
+    "boot_test bios",
+    "boot_test uefi ",
     "OVMF_CODE_4M.ms.fd",
     "OVMF_VARS_4M.ms.fd",
     "q35,smm=on,accel=tcg",
     "driver=cfi.pflash01,property=secure,value=on",
     "boot_test uefi-secure",
 ):
-    if secure_boot_guard not in iso_workflow:
-        raise SystemExit(f"Validação UEFI Secure Boot ausente no workflow ISO: {secure_boot_guard}")
+    if boot_guard not in iso_workflow:
+        raise SystemExit(f"Teste de inicialização BIOS/UEFI/Secure Boot ausente no workflow ISO: {boot_guard}")
+for removed_iso_inspection in ("sbsigntool", "sbverify --list", "unsquashfs", "mtools", "sha256sum --check"):
+    if removed_iso_inspection in iso_workflow:
+        raise SystemExit(f"Inspeção automatizada da ISO deveria ser manual: {removed_iso_inspection}")
 
 print("Validação estrutural, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE e auditorias T495 aprovadas.")
 PY

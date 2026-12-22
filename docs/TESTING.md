@@ -1,78 +1,65 @@
 # Testes e critérios de aceite
 
-## Princípio
+## Escopo da automação
 
-Cada resultado deve ter evidência verificável. Um arquivo de configuração presente não comprova que a funcionalidade funciona. Build concluído não comprova boot; boot em VM não comprova suporte a hardware físico.
+A automação da ISO foi intencionalmente reduzida para evitar testes virtuais que não representam seu computador:
 
-## Níveis de teste
+- **Validate repository:** continua verificando sintaxe, formatação, estrutura e testes dos scripts do repositório.
+- **CodeQL:** continua analisando o código e os workflows.
+- **Build ISO:** continua construindo a imagem, exigindo APT com TLS/verificação de assinaturas e o repositório Debian `trixie-security`, gerando SHA-256 e registrando proveniência.
+- **Único teste funcional automático da ISO:** iniciar a imagem no QEMU até alcançar o marcador Debian de userspace/login, nos modos BIOS, UEFI e UEFI Secure Boot.
 
-1. **Estático:** sintaxe shell, YAML, estrutura e consistência documental.
-2. **Build:** geração da ISO e preservação dos logs.
-3. **Integridade:** checksum calculado e conferido após download.
-4. **VM:** boot, rede, armazenamento, sessão live e instalação quando houver instalador.
-5. **Hardware:** GPU, áudio, Wi-Fi/Ethernet, suspensão e dispositivos físicos.
-6. **Performance:** benchmarks repetíveis contra baseline equivalente.
-7. **Release:** atualização, recuperação, segurança, licenças e documentação.
+O teste QEMU não valida Plasma, instalador, rede real, áudio, GPU física, suspensão, periféricos nem desempenho. Essas verificações serão feitas pelo responsável no computador físico. Não confundir um boot bem-sucedido com a aprovação completa da ISO.
 
-## Checklist de validação da ISO-base
+A verificação de APT durante o build é uma proteção de segurança da construção, não um teste funcional adicional da ISO. O arquivo SHA256SUMS é gerado automaticamente, mas a conferência após o download passa a ser manual.
 
-- [ ] Script de build revisado e sem opção que desabilite segurança.
-- [ ] Suite `trixie-security` presente nos sources efetivamente gerados.
-- [ ] Atualização APT e verificação de assinaturas concluídas.
-- [ ] Workflow `Build base ISO (experimental)` concluído.
-- [ ] Log de build revisado.
-- [ ] ISO e SHA256SUMS publicados como artefato.
-- [ ] SHA-256 conferido após download.
-- [ ] Inspeção da estrutura ISO e filesystem SquashFS concluída no workflow.
-- [ ] Manifesto dpkg confirma KDE Plasma, SDDM e componentes obrigatórios.
-- [ ] Sessão Plasma Wayland iniciada e testada interativamente.
-- [ ] X11 avaliado para compatibilidade.
-- [ ] Boot BIOS e UEFI smoke-test em QEMU concluído com marcador de userspace/login.
-- [ ] Boot UEFI em VM concluído.
-- [ ] Boot BIOS testado ou suporte explicitamente delimitado.
-- [ ] Rede e armazenamento validados.
+## Procedimento de teste no computador físico
 
-## Checklist do desktop
+1. Baixe o artefato `blackstar-linux-base-amd64-experimental` e extraia a ISO e o arquivo `SHA256SUMS`.
+2. No Windows PowerShell, calcule o hash:
+   ```powershell
+   (Get-FileHash .\blackstar-linux-base-amd64-experimental.iso -Algorithm SHA256).Hash
+   Get-Content .\SHA256SUMS
+   ```
+   Compare os 64 caracteres do hash calculado com o valor listado no arquivo. Não teste uma ISO cujo hash não corresponda.
+3. Grave a ISO em um pendrive usando uma ferramenta de gravação de imagens e inicialize o computador pelo USB. Não escolha instalação em disco; a imagem atual é live e não inclui instalador gráfico.
+4. Teste primeiro o modo de firmware que você usa normalmente. Registre se iniciou em UEFI, BIOS/Legacy (se disponível) e com Secure Boot ativado (se aplicável).
+5. Aguarde a tela de login/desktop e teste a sessão live. Não considere apenas o menu de boot como inicialização concluída.
+6. Faça os testes da lista abaixo e registre falhas, mensagens e comportamento observado.
 
-- [ ] SDDM apresenta o login esperado no modo live.
-- [ ] KDE Plasma instalado e inicia corretamente.
-- [ ] Sessão Wayland validada.
-- [ ] X11 avaliado para compatibilidade.
-- [ ] NetworkManager, áudio e serviços essenciais funcionam.
-- [ ] Atualização do sistema funciona.
-- [ ] Consumo em idle e sob carga medido.
-- [ ] Falhas de sessão e recuperação documentadas.
+## Checklist físico da ISO
 
-## Checklist de hardware
+- [ ] Hash SHA-256 da ISO confere com `SHA256SUMS`.
+- [ ] Inicializa pelo pendrive em UEFI no computador de referência.
+- [ ] Inicializa em BIOS/Legacy, caso o computador ofereça esse modo.
+- [ ] Inicializa com Secure Boot ativado, caso seja compatível e esteja habilitado no firmware.
+- [ ] SDDM aparece sem tela preta ou ciclo de login.
+- [ ] KDE Plasma abre e permanece estável durante uso normal.
+- [ ] Resolução, monitor e aceleração gráfica funcionam.
+- [ ] Teclado, mouse, USB e dispositivos de armazenamento são reconhecidos.
+- [ ] Ethernet e Wi-Fi conectam à rede.
+- [ ] Áudio de saída e microfone funcionam.
+- [ ] Navegador e aplicativos incluídos abrem normalmente.
+- [ ] Reinicialização e desligamento funcionam.
+- [ ] Suspensão/retomada testadas, se aplicável.
+- [ ] Ferramentas de diagnóstico incluídas executadas e relatórios revisados.
 
-- [ ] Microcode e CPU identificados.
-- [ ] AMDGPU e firmware carregados na RX 6600.
-- [ ] OpenGL/Mesa validados.
-- [ ] Vulkan/RADV validados.
-- [ ] Aceleração de vídeo testada.
-- [ ] Áudio, rede, NVMe/SATA e suspensão testados.
-- [ ] Segundo conjunto de hardware avaliado para compatibilidade.
+Não execute instalação em disco: o instalador ainda não faz parte desta ISO. Não marque itens como aprovados por causa de um teste em VM ou em outro computador.
 
-## Checklist de performance
+## Diagnóstico disponível na sessão live
 
-- [ ] Baseline e versão de software registrados.
-- [ ] Mesma resolução, preset e cena usados na comparação.
-- [ ] Múltiplas execuções realizadas.
-- [ ] Média, mediana e dispersão registradas.
-- [ ] FPS e frametimes, incluindo 1% low e 0,1% low quando disponíveis.
-- [ ] Temperatura, clocks e perfil de energia registrados.
-- [ ] Reversão do ajuste documentada.
-- [ ] Nenhuma proteção ou atualização de segurança removida.
+A ISO inclui os comandos `blackstar-test`, `blackstar-hw-audit` e `blackstar-mr9a-audit`. Eles auxiliam na coleta de informações, mas os relatórios precisam ser revisados antes de compartilhar para evitar divulgar dados pessoais ou identificadores do hardware.
 
 ## Evidências obrigatórias
 
-Para cada item concluído, registrar na matriz:
-- Estado: pendente, bloqueado, aprovado ou reprovado.
-- Commit/versão testada.
-- Ambiente e hardware.
-- Data.
-- Comando ou procedimento.
-- Link para log, artefato ou relatório.
-- Observações e limitações.
+Para cada ISO testada, registrar:
+- Commit, número/link da execução do GitHub Actions e versão/hash da ISO.
+- Data, modelo de CPU/GPU, placa-mãe e versão do firmware.
+- Modo de inicialização (UEFI/BIOS) e estado do Secure Boot.
+- Estado: pendente, aprovado, reprovado ou não aplicável.
+- Procedimento, resultado e observações.
+- Logs ou relatórios relevantes, com dados pessoais removidos.
 
-Não marcar um item como aprovado apenas com base em intenção, configuração escrita ou resultado de outra máquina.
+## Testes posteriores à fase live
+
+Instalação, atualização do sistema instalado, recuperação, estabilidade prolongada, benchmarks, Steam/Proton e compatibilidade com outros computadores continuam pendentes até existir o escopo correspondente e evidência física. A ausência de teste não deve ser descrita como aprovação.
