@@ -11,6 +11,7 @@ python3 -m py_compile scripts/blackstar-redact.py
 
 python3 - <<'PY'
 from pathlib import Path
+import subprocess
 
 required = [
     "README.md",
@@ -168,6 +169,28 @@ blackstar_welcome = Path("build/includes.chroot/etc/skel/Desktop/blackstar-welco
 if "Exec=plasma-welcome" not in blackstar_welcome or "BLACKSTAR - INICIAR AQUI" not in blackstar_welcome:
     raise SystemExit("Atalho BLACKSTAR de boas-vindas inválido.")
 workflow = Path(".github/workflows/iso-base.yml").read_text()
+vm_step_marker = "      - name: Boot-test BIOS, UEFI and Secure Boot in QEMU\n"
+if vm_step_marker not in workflow:
+    raise SystemExit("Etapa QEMU não encontrada no workflow ISO.")
+vm_run_start = workflow.index("        run: |\n", workflow.index(vm_step_marker)) + len("        run: |\n")
+vm_next_step = workflow.find("\n      - name: ", vm_run_start)
+if vm_next_step < 0:
+    raise SystemExit("Não foi possível delimitar o script Bash da etapa QEMU.")
+vm_script_lines = []
+for line in workflow[vm_run_start:vm_next_step].splitlines():
+    if line.startswith("          "):
+        vm_script_lines.append(line[10:])
+    elif line.strip():
+        raise SystemExit("Indentação inesperada no script Bash embutido do QEMU.")
+vm_syntax = subprocess.run(
+    ["bash", "-n"],
+    input="\n".join(vm_script_lines) + "\n",
+    text=True,
+    capture_output=True,
+    check=False,
+)
+if vm_syntax.returncode:
+    raise SystemExit("Sintaxe Bash inválida no workflow QEMU: " + vm_syntax.stderr)
 if "grep -qi 'BLACKSTAR'" not in workflow or "grep -qi 'INICIAR'" not in workflow:
     raise SystemExit("O teste QEMU precisa detectar o atalho BLACKSTAR no desktop, não apenas a tela de login.")
 if "Finished .*live-config" not in workflow or "Started .*sddm" not in workflow:
