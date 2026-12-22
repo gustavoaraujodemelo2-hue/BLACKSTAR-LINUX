@@ -4,7 +4,7 @@
 
 O único fluxo de construção tratado como referência para a ISO-base experimental é `.github/workflows/iso-base.yml`, que executa `scripts/build-base-iso.sh`. O fluxo legado foi removido para evitar builds concorrentes com opções diferentes. Use somente o workflow `.github/workflows/iso-base.yml`.
 
-O script-base solicita o repositório de segurança e exige a verificação APT. **Não considerar a imagem apta para distribuição** até a suite `trixie-security` ser confirmada nos sources gerados e o build ser executado com atualização e verificação APT bem-sucedidas.
+O script-base usa Debian 13 Trixie (Stable), solicita o repositório oficial de segurança e exige a verificação APT. A configuração Deb822 é gravada somente na cópia live final, depois de `lb binary_chroot`, evitando fontes duplicadas na raiz temporária do `live-build`. **Não considerar a imagem apta para distribuição** até a suite `trixie-security` ser confirmada nos sources gerados e o build ser executado com atualização e verificação APT bem-sucedidas.
 
 ## Build automatizada
 
@@ -36,10 +36,11 @@ Para cada execução, registrar:
 - Data e identificador do workflow.
 - Suite e arquitetura.
 - Versões de live-build, debootstrap e ferramentas relevantes.
+- Identidade exata do sistema live: `/etc/debian_version`, `ID`, `VERSION_ID`, `VERSION_CODENAME` e versão de `base-files`.
 - Fontes APT efetivamente geradas, incluindo a suite de segurança.
 - Logs completos, tamanho da ISO e SHA-256.
 
-O artefato registra o inventário exato de pacotes e fontes usados naquela execução. Builds futuras continuam podendo receber atualizações de segurança e, por isso, podem produzir inventários diferentes. Para reproduzir uma execução antiga, use o Debian Snapshot com timestamp e dependências registrados. Não alegar reprodutibilidade binária sem comparação de hashes em builds independentes.
+O artefato registra a versão Debian pontual e a identidade `Debian 13 Trixie`, além do inventário exato de pacotes e fontes usados naquela execução. Builds futuras continuam podendo receber atualizações de segurança e, por isso, podem produzir inventários diferentes. Para reproduzir uma execução antiga, use o Debian Snapshot com timestamp e dependências registrados. Não alegar reprodutibilidade binária sem comparação de hashes em builds independentes.
 
 ## Critérios de aceite
 
