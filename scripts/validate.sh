@@ -297,6 +297,15 @@ if "blackstar-amd.list.chroot" not in build_script:
     raise SystemExit("Manifesto de pacotes AMD não está integrado ao build.")
 
 iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
+iso_workflow_lines = iso_workflow.splitlines()
+for index, line in enumerate(iso_workflow_lines[:-1]):
+    if line.rstrip().endswith("\\") and iso_workflow_lines[index + 1].lstrip().startswith("#"):
+        raise SystemExit(
+            "Comentário dentro de comando Bash com continuação por barra invertida "
+            f"em .github/workflows/iso-base.yml:{index + 1}; mova o comentário para antes do comando."
+        )
+if '-no-reboot -d guest_errors -D "$debug_log" "$@" &' not in iso_workflow:
+    raise SystemExit("O processo QEMU precisa ser iniciado em segundo plano para permitir monitoramento e timeout.")
 for tls_guard in (
     "update-ca-certificates --fresh",
     "https://cloudfront.debian.net/debian-security/dists/trixie-security/InRelease",
