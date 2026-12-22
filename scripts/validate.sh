@@ -187,7 +187,7 @@ if "cache/bootstrap" not in build_script or "cmp -s" not in build_script:
 if "https://cloudfront.debian.net/debian-security/" not in build_script:
     raise SystemExit("CDN HTTPS Debian para o arquivo de segurança não está configurado.")
 for deb822_guard in (
-    'cat >"$LIVE_APT_SOURCES_DIR/debian.sources" <<\\'EOF\\'',
+    "cat >\\\"$LIVE_APT_SOURCES_DIR/debian.sources\\\" <<'EOF'",
     "Types: deb deb-src",
     "URIs: https://deb.debian.org/debian/",
     "Suites: trixie trixie-updates",
@@ -203,9 +203,9 @@ for deb822_guard in (
     'LIVE_OS_RELEASE="$LIVE_ROOT/etc/os-release"',
     'LIVE_DEBIAN_VERSION_FILE="$LIVE_ROOT/etc/debian_version"',
     "! grep -Fqx 'ID=debian'",
-    "! grep -Fqx 'VERSION_ID="13"'",
+    "! grep -Fqx 'VERSION_ID=\\\"13\\\"'",
     "! grep -Fqx 'VERSION_CODENAME=trixie'",
-    'debian_version=%s\\n',
+    "debian_version=%s\\\\n",
     'cp -a "$LIVE_ROOT_APT" "$OUT/provenance/apt-sources-chroot"',
     'chroot "$LIVE_ROOT" /usr/bin/dpkg-query',
 ):
