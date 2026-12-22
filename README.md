@@ -16,7 +16,7 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 ## Estado real
 - [x] ISO #24 aprovada no workflow [50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262); o usuário confirmou instalação e funcionamento normal em hardware físico.
 - [x] APT do Debian Trixie, incluindo `trixie-security`, executado com HTTPS, validação TLS e verificação de assinaturas.
-- [x] SHA-256, estrutura El Torito, SquashFS Debian 13 e manifesto de pacotes KDE/firmware verificados.
+- [x] Na validação histórica da ISO #24: SHA-256, estrutura El Torito, SquashFS Debian 13 e manifesto de pacotes KDE/firmware verificados. Para novas ISOs, os testes funcionais além do boot serão executados no computador físico.
 - [x] Boot BIOS, UEFI e Secure Boot testados na validação da ISO #24; isso não substitui novos testes físicos para cada ISO.
 - [x] Conteúdo do repositório restaurado à árvore da ISO #24 na integração [PR #43](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/43).
 - [x] Auditoria geral de hardware e auditoria MR9A incluídas na ISO live.
