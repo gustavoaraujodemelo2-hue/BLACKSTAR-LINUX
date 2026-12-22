@@ -35,7 +35,7 @@ O job de build registra a configuração DNS do runner e do chroot e testa por H
 
 O script executa `lb bootstrap`, prepara e confere o bundle de CAs e só então inicia `lb chroot`, `lb installer`, `lb binary` e `lb source`. A validação de certificado (peer e hostname) e as assinaturas dos metadados/pacotes permanecem obrigatórias. A atualização APT usa retries, timeout explícito, IPv4 forçado e `APT::Update::Error-Mode=any`; índices incompletos reprovam o build.
 
-O script mantém a suite `trixie-security` e o endpoint oficial de segurança nas fontes APT do chroot e no sistema live gerado. Essas verificações são salvaguardas de segurança do processo de construção, não uma bateria adicional de testes funcionais. Em caso de falha, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
+O script mantém a suite `trixie-security` e o endpoint oficial de segurança na configuração do live-build e verifica as fontes APT geradas para o chroot. O conteúdo final da ISO não é extraído nem inspecionado automaticamente; sua conferência será feita no computador físico. As verificações APT são salvaguardas de segurança do processo de construção, não uma bateria de testes funcionais da ISO. Em caso de falha de APT/build, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
 
 Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
 
