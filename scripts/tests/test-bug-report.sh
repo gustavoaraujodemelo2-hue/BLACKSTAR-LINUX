@@ -71,4 +71,78 @@ with tarfile.open(archive, "r:gz") as bundle:
 print("Bug reporter collected bounded logs and redacted privacy fixtures.")
 PY
 
+
+# Exercise the KDE flow with a fake KDialog and verify the issue form URL.
+cat >"$BIN/kdialog" <<'MOCK'
+#!/usr/bin/env bash
+printf '%q ' "$@" >>"$KDL_LOG"
+printf '\n' >>"$KDL_LOG"
+for arg in "$@"; do
+    if [[ "$arg" == "0" ]]; then
+        echo "Unexpected zero geometry argument passed to KDialog." >&2
+        exit 90
+    fi
+done
+case "\${3:-}" in
+    --menu)
+        case "\${4:-}" in
+            "Onde o problema aconteceu?") printf '%s\n' graphics ;;
+            "Quando o problema aconteceu? Isso limita os logs coletados.") printf '%s\n' day ;;
+            *) exit 91 ;;
+        esac
+        ;;
+    --inputbox)
+        case "\${4:-}" in
+            "Título curto do problema (obrigatório):") printf '%s\n' "Falha GUI de teste" ;;
+            "Aplicativo ou pacote afetado (opcional):") printf '%s\n' "kwin" ;;
+            "O que você estava fazendo e o que aconteceu? (máximo 500 caracteres):") printf '%s\n' "Tela preta no compositor." ;;
+            "Passos para reproduzir o problema (opcional; máximo 500 caracteres):") printf '%s\n' "Abrir o menu." ;;
+            *) exit 92 ;;
+        esac
+        ;;
+    --yesno)
+        count="$(cat "$KDL_YES_COUNT" 2>/dev/null || printf '0')"
+        count=$((count + 1))
+        printf '%s\n' "$count" >"$KDL_YES_COUNT"
+        # No to opening the folder; yes to opening the GitHub issue form.
+        [[ "$count" -eq 1 ]] && exit 1
+        exit 0
+        ;;
+    --textbox|--msgbox)
+        exit 0
+        ;;
+    *)
+        exit 93
+        ;;
+esac
+MOCK
+cat >"$BIN/xdg-open" <<'MOCK'
+#!/usr/bin/env bash
+printf '%s\n' "$1" >>"$XDG_OPEN_LOG"
+MOCK
+chmod 700 "$BIN/kdialog" "$BIN/xdg-open"
+
+GUI_DATA="$TMP/gui-data"
+mkdir -p "$GUI_DATA"
+KDL_LOG="$TMP/kdialog.log"
+KDL_YES_COUNT="$TMP/kdialog-yes-count"
+XDG_OPEN_LOG="$TMP/xdg-open.log"
+export KDL_LOG KDL_YES_COUNT XDG_OPEN_LOG
+TEST_HOST="$TEST_HOST" BLACKSTAR_REDACT_HOSTNAME="$TEST_HOST" \
+    XDG_DATA_HOME="$GUI_DATA" PATH="$BIN:$PATH" \
+    python3 "$ROOT/scripts/blackstar-bug-report.py"
+GUI_REPORT="$(find "$GUI_DATA/blackstar/bug-reports" -maxdepth 1 -type f -name 'blackstar-bug-report-*.tar.gz' -print -quit)"
+[[ -s "$GUI_REPORT" ]]
+[[ "$(stat -c '%a' "$GUI_REPORT")" == "600" ]]
+grep -Fq 'template=bug_report.yml' "$XDG_OPEN_LOG"
+grep -Fq 'application=kwin' "$XDG_OPEN_LOG"
+grep -Fq 'component=' "$XDG_OPEN_LOG"
+grep -Fq -- '--menu' "$KDL_LOG"
+if grep -Fq ' 0 ' "$KDL_LOG"; then
+    echo "KDialog received an invalid zero placeholder argument." >&2
+    exit 1
+fi
+
+echo "KDE dialog flow, GitHub issue URL prefill and manual review flow passed."
+
 echo "BLACKSTAR bug reporter archive and privacy test passed."
