@@ -93,7 +93,7 @@ def redact(text: str, redactor: pathlib.Path) -> str:
     if not redactor.is_file():
         raise RuntimeError("O redator de privacidade do BLACKSTAR não foi encontrado.")
     env = os.environ.copy()
-    env["BLACKSTAR_REDACT_HOSTNAME"] = os.uname().nodename
+    env["BLACKSTAR_REDACT_HOSTNAME"] = os.environ.get("BLACKSTAR_REDACT_HOSTNAME") or os.uname().nodename
     result = subprocess.run(
         [sys.executable, str(redactor)], input=text,
         stdout=subprocess.PIPE, stderr=subprocess.PIPE,
@@ -202,7 +202,7 @@ def collect_report(root: pathlib.Path, redactor: pathlib.Path, timeframe: str,
         ("hardware/storage-layout.txt", ["lsblk", "-o", "NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE"]),
         ("hardware/usb-devices.txt", ["lsusb"]),
         ("system/failed-services.txt", ["systemctl", "--failed", "--no-pager", "--plain"]),
-        ("system/recent-coredumps-metadata.txt", ["coredumpctl", "list", "--no-pager", "--no-legend"]),
+        ("system/recent-coredumps-metadata.txt", ["coredumpctl", "list", "--no-pager", "--no-legend", "--since=" + ("1 hour ago" if timeframe == "hour" else "24 hours ago")]),
         ("system/packages-and-versions.tsv", ["dpkg-query", "-W", "-f=" + package_format]),
     ]
     for relative, command in commands:
