@@ -352,11 +352,11 @@ jobs:
             rm -f "$serial_log" "$debug_log" "$ocr_log" "$monitor" "$monitor_log" "$LOGDIR/qemu-${mode}.screen-"*
             echo "Starting ${mode} live-ISO boot test with serial and VGA capture (CPU model: $cpu_model)..."
 
+            # Legacy VGA avoids the known KWin/Wayland + llvmpipe crash seen with QEMU virtio video.
+            # See KDE Bug 519914: https://bugs.kde.org/show_bug.cgi?id=519914
             qemu-system-x86_64 \
               -machine "$machine" \
               -cpu "$cpu_model" -m 4096 -smp 4 \
-              # Legacy VGA avoids the known KWin/Wayland + llvmpipe crash seen with QEMU virtio video.
-              # See KDE Bug 519914: https://bugs.kde.org/show_bug.cgi?id=519914
               -vga std \
               -cdrom "$ISO" -boot order=d \
               -vnc 127.0.0.1:1 \
