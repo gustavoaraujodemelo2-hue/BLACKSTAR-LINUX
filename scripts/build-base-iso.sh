@@ -144,8 +144,8 @@ echo "Registrando proveniência e inventário exato de pacotes..."
     date -u +'%Y-%m-%dT%H:%M:%SZ'
     printf 'architecture='
     dpkg --print-architecture
-    printf 'distribution='
-    chroot "$WORK/chroot" /usr/bin/dpkg-query -W -f='${Version}\n' base-files 2>/dev/null | head -n 1 | sed 's/^/base-files_version=/'
+    printf 'base-files_version='
+    chroot "$WORK/chroot" /usr/bin/dpkg-query -W -f='${Version}\n' base-files
     printf 'live_build='
     lb --version | head -n 1
     printf 'debootstrap='
