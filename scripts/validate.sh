@@ -184,6 +184,7 @@ if 'grep -qi \'BLACKSTAR\' "$capture_ocr"' not in workflow or 'grep -qi \'INICIA
     raise SystemExit("A aprovação gráfica precisa encontrar BLACKSTAR e INICIAR na mesma captura.")
 for stable_guard in (
     "local stable_welcome_frames=0",
+    "stable_welcome_frames=0",
     "stable_welcome_frames=$((stable_welcome_frames + 1))",
     '[[ "$stable_welcome_frames" -ge 3 ]]',
     "Gerenciador de falhas.*plasmashell",
