@@ -71,7 +71,6 @@ with tarfile.open(archive, "r:gz") as bundle:
 print("Bug reporter collected bounded logs and redacted privacy fixtures.")
 PY
 
-
 # Exercise the KDE flow with a fake KDialog and verify the issue form URL.
 cat >"$BIN/kdialog" <<'MOCK'
 #!/usr/bin/env bash
