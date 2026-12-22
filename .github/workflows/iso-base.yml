@@ -7,6 +7,12 @@ on:
         description: "Existing workflow run containing the ISO artifact to inspect on this branch"
         required: false
         type: string
+      qemu_smp:
+        description: "QEMU virtual CPU count for the diagnostic boot (use 1 to isolate llvmpipe threading; use 4 for normal validation)"
+        required: false
+        type: choice
+        default: "1"
+        options: ["1", "4"]
   push:
     branches: [main]
     paths:
@@ -324,11 +330,14 @@ jobs:
           echo "UEFI fallback loader and GRUB EFI signatures are present."
       - name: Boot-test BIOS, UEFI and Secure Boot in QEMU
         shell: bash
+        env:
+          QEMU_SMP: ${{ inputs.qemu_smp || '4' }}
         run: |
           set -Eeuo pipefail
           ISO="$GITHUB_WORKSPACE/build-output/blackstar-linux-base-amd64-experimental.iso"
           LOGDIR="$GITHUB_WORKSPACE/build-output/vm-logs"
           mkdir -p "$LOGDIR"
+          printf 'QEMU_CPU_MODEL=%s\nQEMU_SMP=%s\n' "${QEMU_CPU_MODEL:-max}" "${QEMU_SMP:-4}" | tee "$LOGDIR/qemu-config.txt"
 
           boot_test() {
             local mode="$1"
@@ -345,18 +354,23 @@ jobs:
             local i=0
             local machine="accel=tcg"
             local cpu_model="${QEMU_CPU_MODEL:-max}"
+            local qemu_smp="${QEMU_SMP:-4}"
+            if [[ "$qemu_smp" != "1" && "$qemu_smp" != "4" ]]; then
+              echo "Unsupported QEMU vCPU count: $qemu_smp (allowed: 1 or 4)." >&2
+              return 1
+            fi
             if [[ "$mode" == "uefi-secure" ]]; then
               machine="q35,smm=on,accel=tcg"
             fi
 
             rm -f "$serial_log" "$debug_log" "$ocr_log" "$monitor" "$monitor_log" "$LOGDIR/qemu-${mode}.screen-"*
-            echo "Starting ${mode} live-ISO boot test with serial and VGA capture (CPU model: $cpu_model)..."
+            echo "Starting ${mode} live-ISO boot test with serial and VGA capture (CPU model: $cpu_model; vCPUs: $qemu_smp)..."
 
             # Legacy VGA avoids the known KWin/Wayland + llvmpipe crash seen with QEMU virtio video.
             # See KDE Bug 519914: https://bugs.kde.org/show_bug.cgi?id=519914
             qemu-system-x86_64 \
               -machine "$machine" \
-              -cpu "$cpu_model" -m 4096 -smp 4 \
+              -cpu "$cpu_model" -m 4096 -smp "$qemu_smp" \
               -vga std \
               -cdrom "$ISO" -boot order=d \
               -vnc 127.0.0.1:1 \
