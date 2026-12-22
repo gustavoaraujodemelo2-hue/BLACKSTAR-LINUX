@@ -1,7 +1,7 @@
 # ISO live experimental
 
 ## Escopo
-A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pacote de tarefas oficial `task-kde-desktop`, com SDDM, Plasma Workspace/Desktop, KWin Wayland e Xorg. A sessão live configura o usuário temporário `blackstar`, pt-BR, teclado brasileiro ABNT2, autologin SDDM para a sessão Wayland `plasma.desktop` e o KDE Plasma Welcome Center. A imagem continua experimental; Calamares ainda não foi integrado e não há instalador gráfico disponível.
+A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pacote de tarefas oficial `task-kde-desktop`, com SDDM, Plasma Workspace/Desktop, KWin Wayland e Xorg. A imagem continua experimental e não inclui instalador gráfico.
 
 ## Build pelo GitHub Actions
 1. Abra Actions.
@@ -11,9 +11,7 @@ A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pac
 5. Baixe o artefato blackstar-linux-base-amd64-experimental.
 6. Confira o SHA-256 com SHA256SUMS.
 
-O workflow também verifica a configuração de autologin do SDDM para `blackstar`/`plasma.desktop`, bem como no manifesto dpkg do SquashFS a presença de `task-kde-desktop`, `sddm`, `plasma-workspace`, `plasma-desktop`, `plasma-discover`, `plasma-welcome`, `packagekit`, `user-setup`, `locales`, `keyboard-configuration`, `console-setup`, os pacotes de interface/ajuda/dicionários pt-BR do Firefox e LibreOffice, Firefox ESR, LibreOffice Writer/Calc/Impress, Dolphin, Okular, Ark, Gwenview, Spectacle, VLC, firmware AMD/rede e os comandos de auditoria incluídos. A inspeção confirma a sessão Wayland `plasma.desktop` e o atalho `BLACKSTAR - INICIAR AQUI` no perfil do usuário live. A inclusão dos pacotes de localização não substitui o teste visual dos aplicativos numa sessão Plasma. O Discover é o centro gráfico inicial para o catálogo Debian via PackageKit/APT; nenhuma origem Flatpak de terceiros é ativada automaticamente.
-
-Os padrões do usuário live, idioma pt-BR e teclado ABNT2 são definidos em `build/includes.chroot/etc/live/config.conf.d/blackstar.conf`, lidos pelo `live-config`; por isso não precisam ser repetidos na linha do GRUB. A linha padrão mantém apenas `boot=live components console=tty0 console=ttyS0,115200n8`: o console local preserva mensagens de recuperação e o serial alimenta os logs dos testes QEMU. Foram retirados `keyboard-model=pc105`, `earlycon`, `systemd.show_status=1` e `loglevel=7`; usuário, locale e teclado são conferidos no SquashFS antes do boot.
+O workflow também verifica no manifesto dpkg do SquashFS a presença de `task-kde-desktop`, `sddm`, `plasma-workspace`, `plasma-desktop`, firmware AMD/rede e os comandos de auditoria incluídos.
 
 A inspeção automatizada também extrai a imagem EFI El Torito, verifica a presença de assinaturas Authenticode nos carregadores `BOOTX64.EFI` e `GRUBX64.EFI` com `sbverify`, e tenta iniciar a ISO em QEMU/OVMF com Secure Boot ativo (firmware `OVMF_CODE_4M.ms.fd` e variáveis `OVMF_VARS_4M.ms.fd` com chaves Microsoft provisionadas). O teste usa Q35 com SMM e pflash protegido. Quando aprovado, o resultado comprova a cadeia de boot no ambiente virtual configurado; não substitui teste de Secure Boot em firmware físico.
 
@@ -23,7 +21,7 @@ O workflow registra a configuração DNS do runner e do chroot e testa por HTTPS
 Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite a verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
 
 ## Conteúdo
-Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmware AMD, Mesa/RADV, KDE Plasma com SDDM, Wayland e Xorg, e KDE Discover para gerenciamento gráfico de software.
+Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmware AMD, Mesa/RADV e KDE Plasma com SDDM, Wayland e Xorg.
 
 ## Segurança
 O repositório de segurança Debian permanece habilitado por `--security true`, com verificação de assinaturas APT. O script confere a configuração gerada e exige tanto `trixie-security` quanto o hostname `cloudfront.debian.net/debian-security` no chroot e nas fontes APT extraídas do filesystem live. Se a suite estiver ausente, o build falha e nenhum artefato ISO é publicado. A validação real depende do resultado do workflow. A existência de um checksum não prova que a imagem seja segura nem inicializável.
@@ -35,7 +33,7 @@ Consulte `docs/HARDWARE-OPTIMIZATION.md` para auditar CPU/GPU/RAM e executar os 
 A ISO inclui os comandos `blackstar-test`, `blackstar-hw-audit` e `blackstar-mr9a-audit`, além do atalho **BLACKSTAR Hardware Test** no menu de aplicativos. Execute o comando no terminal ou abra o atalho; o relatório será salvo no diretório pessoal. Consulte `docs/HARDWARE-OPTIMIZATION.md` para a lista de verificações e limitações. A suíte é não destrutiva e não substitui testes físicos de áudio, suspensão/retomada, estabilidade prolongada ou desempenho em jogos.
 
 ## Ainda não incluído ou não validado
-Instalador gráfico e instalação em disco, testes físicos de GPU/áudio/suspensão e perfil Performance. O boot gráfico passa a ser verificado separadamente na etapa QEMU por meio de captura de tela e OCR do atalho de boas-vindas; isso não substitui um teste físico.
+Instalador gráfico, sessão Plasma interativa, autologin live, testes físicos de GPU/áudio/suspensão e perfil Performance.
 
 ## Critérios de aceite
 - [ ] Workflow termina com sucesso.

@@ -10,7 +10,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 
 ## 02 — Arquitetura
 - [x] Registrar Debian 13 amd64 como base provisória.
-- [x] Definir perfis Universal e Performance sobre uma base comum; ambos deixam serviços zRAM/swap inalterados e só solicitam o modo de energia anunciado pelo sistema.
+- [x] Definir perfis Universal e Performance sobre uma base comum.
 - [x] Documentar critérios de comparação Debian, Ubuntu LTS e Fedora.
 - [ ] Aprovar base definitiva após protótipos e validação.
 - [ ] Definir política de kernel, Mesa, firmware e repositórios.
@@ -23,7 +23,6 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [x] Construir ISO experimental no Actions.
 - [x] Verificar artefato, checksum e logs.
 - [x] Inicializar em VM BIOS e UEFI e alcançar userspace/login.
-- [x] Verificar assinaturas EFI e inicializar com Secure Boot em QEMU/OVMF; firmware físico permanece pendente.
 - [ ] Testar rede, armazenamento e sessão live.
 
 ## 04 — Protótipos comparativos
@@ -64,46 +63,33 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [x] Definir KDE Plasma como desktop do protótipo Debian.
 - [x] Criar manifesto de pacotes KDE, SDDM, Wayland e Xorg.
 - [x] Integrar o manifesto ao build automatizado.
-- [x] Construir ISO e verificar os pacotes KDE no SquashFS.
-
-- [ ] Validar login e sessão Plasma Wayland em VM e hardware representativo.
-- [ ] Validar autologin SDDM para `blackstar`/`plasma.desktop`, pt-BR/ABNT2, Plasma Welcome Center e atalho visível no desktop por meio do teste de tela QEMU.
-- [ ] Avaliar X11 para compatibilidade e documentar a escolha padrão.
-- [ ] Configurar desktop familiar: painel inferior, menu, favoritos, bandeja, notificações e atalhos; identidade visual própria, sem copiar recursos proprietários.
-- [ ] Validar rede, som, brilho, resolução, Bluetooth, impressoras, touchpad e USB pela interface gráfica.
-- [ ] Medir consumo e responsividade sem prejudicar a usabilidade.
-- [x] Selecionar Calamares como framework candidato e documentar configuração, identidade e critérios de segurança em [docs/INSTALLER.md](docs/INSTALLER.md).
-- [ ] Integrar configuração Calamares própria do BLACKSTAR, com confirmação antes de gravações e sem branding Debian.
-- [ ] Validar instalação em discos virtuais descartáveis UEFI/BIOS, criação de usuário, idioma, teclado e fuso horário.
-- [ ] Testar cancelamento antes da confirmação final e provar que nenhum disco é alterado.
-- [ ] Validar KDE Plasma Welcome Center e atalho `BLACKSTAR - INICIAR AQUI`, garantindo que possa ser ignorado e reaberto.
+- [ ] Construir e validar ISO com os pacotes KDE instalados.
+- [ ] Validar login e sessão Plasma Wayland em VM.
+- [ ] Avaliar X11 para compatibilidade.
+- [ ] Medir consumo e responsividade.
+- [ ] Avaliar Calamares e alternativas.
+- [ ] Validar instalação em disco virtual descartável.
 
 ## 09 — Aplicativos
-- [x] Incluir o conjunto inicial de aplicativos comuns via `task-kde-desktop` (Firefox ESR, LibreOffice Writer/Calc/Impress, Dolphin, Okular, VLC, Ark, Gwenview e Spectacle), com os pacotes de idioma/dicionários pt-BR adicionados no manifesto.
-- [x] Integrar KDE Discover e PackageKit/APT à ISO e verificar os binários/pacotes no SquashFS.
-- [ ] Testar em sessão Plasma real a pesquisa, instalação, atualização e remoção de aplicativos pelo Discover sem terminal.
-- [ ] Definir política de fontes que mostre a origem dos aplicativos, mantenha as assinaturas e comece pelos repositórios Debian oficiais.
-- [ ] Avaliar Flatpak/Flathub como fonte opcional, incluindo permissões, manutenção e atualizações; não habilitar por padrão sem essa revisão.
-- [ ] Integrar atualizações gráficas do sistema e aplicativos com avisos claros de reinicialização.
-- [ ] Validar Wine/Bottles e Proton apenas para aplicativos/jogos escolhidos; publicar uma matriz real de compatibilidade, sem prometer execução universal de .exe.
+- [ ] Definir conjunto mínimo.
+- [ ] Avaliar Flatpak/Flathub e política de remotes.
 - [ ] Validar Steam/Proton e bibliotecas 32-bit.
-- [ ] Evitar duplicação de bibliotecas e de mecanismos de atualização.
-- [ ] Medir tamanho da ISO e impacto no primeiro uso.
+- [ ] Evitar duplicação de bibliotecas.
+- [ ] Medir tamanho da ISO.
 
 ## 10 — Segurança
 - [ ] Definir atualizações e repositórios confiáveis.
-- [x] Verificar assinaturas dos carregadores EFI e boot UEFI Secure Boot em QEMU.
-- [ ] Validar Secure Boot, AppArmor e firewall no sistema instalado e em firmware físico.
+- [ ] Validar AppArmor, firewall e Secure Boot.
 - [ ] Revisar serviços e permissões.
 - [ ] Verificar proveniência e checksums.
 - [ ] Definir assinatura de artefatos e reporte de vulnerabilidades.
 
 ## 11 — CI/CD
-- [x] Validar YAML e scripts em PRs.
-- [x] Fixar actions por SHA completo nos workflows.
+- [ ] Validar YAML e scripts em PRs.
+- [ ] Fixar actions por SHA nos workflows de release.
 - [ ] Construir ISO sob demanda e em tags.
-- [x] Guardar logs, artefatos e evidências dos testes.
-- [x] Gerar e conferir SHA-256 da ISO.
+- [ ] Guardar logs e artefatos.
+- [ ] Gerar SHA-256.
 - [ ] Publicar release após aprovação.
 
 ## 12 — Testes e benchmarks
@@ -142,13 +128,6 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Não implementar ativação automática nem escrever em diretórios EasyEffects por padrão.
 - [ ] Validar clipping, headroom, latência, consumo e saídas externas em T495 físico.
 - [ ] Não declarar equivalência com Dolby APO nem compatibilidade de áudio sem teste auditivo controlado.
-
-## 17 — Experiência simples para quem vem do Windows
-- [x] Definir a direção de produto e critérios de usabilidade em [docs/USER-EXPERIENCE.md](docs/USER-EXPERIENCE.md).
-- [ ] Garantir que instalação, primeira configuração, rede, som, tela, arquivos, aplicativos e atualização possam ser feitos graficamente.
-- [ ] Testar os fluxos essenciais com pessoas sem experiência em Linux e corrigir bloqueios de usabilidade.
-- [ ] Criar ajuda contextual, diagnóstico compreensível e procedimento de recuperação testado.
-- [ ] Não declarar a experiência pronta antes de cumprir os critérios de aceite do documento.
 
 ## Critério geral
 Uma tarefa só pode ser marcada [x] quando houver evidência verificável: teste, log, benchmark, revisão ou release.

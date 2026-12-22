@@ -7,12 +7,12 @@
 - Storage, motherboard, firmware, cooling and display are not yet confirmed.
 
 ## Policy
-Universal is the default and requests the balanced power mode only when the platform advertises it. Performance is opt-in and requests the performance power mode only when the platform advertises it. Neither profile enables, disables, starts or stops zRAM/swap services; this avoids changing a service whose prior state the profile cannot safely infer. Manage zRAM separately and record its original state before making manual changes. Profiles do not overclock, undervolt, force CPU governors, change boot parameters, disable security, or apply speculative sysctl tweaks.
+Universal is the default and preserves kernel, scheduler, firmware and memory defaults. Performance is opt-in and only requests a performance power mode when the platform advertises it. It may enable the zram-tools service when installed. It does not overclock, undervolt, force CPU governors, change boot parameters, disable security, or apply speculative sysctl tweaks.
 
 The Xeon and RX 6600 remain supported by the generic amd64 build. Never compile distribution binaries with -march=native.
 
 ## Included tools
-Intel microcode, AMD graphics firmware, Mesa/Vulkan diagnostics, PCI and sensor tools, zram-tools, power-profiles-daemon, `blackstar-apply-profile`, sysbench and the automatic hardware test suite. zram-tools is available for separate, explicit administration; the profile script does not activate its service. Intel microcode is loaded only on matching Intel CPUs. Debian package verification remains enabled.
+Intel microcode, AMD graphics firmware, Mesa/Vulkan diagnostics, PCI and sensor tools, zram-tools, power-profiles-daemon, sysbench and the automatic hardware test suite. Intel microcode is loaded only on matching Intel CPUs. Debian package verification remains enabled.
 
 ## Automatic hardware test
 The live ISO installs `blackstar-test`, `blackstar-hw-audit` and `blackstar-mr9a-audit`, plus a KDE application-menu entry named **BLACKSTAR Hardware Test**.
@@ -33,20 +33,16 @@ Diagnostic output is passed through `scripts/blackstar-redact.py`, which masks M
 
 ## Other commands
 Hardware inventory:
-    sudo blackstar-hw-audit hardware-audit.txt
+    sudo bash scripts/blackstar-hw-audit.sh hardware-audit.txt
 
-Preview the optional profile from the live ISO:
-    blackstar-apply-profile performance
+Preview:
+    bash scripts/blackstar-apply-profile.sh performance
 
-Apply it:
-    sudo blackstar-apply-profile performance --apply
+Apply optional profile:
+    sudo bash scripts/blackstar-apply-profile.sh performance --apply
 
-Return to balanced (the profile changes only the advertised power mode):
-    sudo blackstar-apply-profile universal --apply
-
-When working from a source checkout rather than the live ISO, invoke the same script with `bash scripts/blackstar-apply-profile.sh`.
-
-The profiles deliberately leave zRAM/swap services untouched. To manage zRAM, use the distribution's documented service procedure separately and note its previous enabled/active state; switching profiles will not undo manual service changes.
+Return to balanced:
+    sudo bash scripts/blackstar-apply-profile.sh universal --apply
 
 CPU and memory tests:
     bash scripts/blackstar-benchmark.sh 30 20
