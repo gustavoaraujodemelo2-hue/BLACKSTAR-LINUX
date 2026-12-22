@@ -180,11 +180,11 @@ if (
     '      qemu_smp:' not in workflow
     or 'default: "1"' not in workflow
     or 'options: ["1", "4"]' not in workflow
-    or 'QEMU_SMP: ${{ inputs.qemu_smp || \'4\' }}' not in workflow
+    or 'QEMU_SMP: ${{ github.ref == \'refs/heads/main\' && \'4\' || inputs.qemu_smp || \'1\' }}' not in workflow
     or 'local qemu_smp="${QEMU_SMP:-4}"' not in workflow
     or '-cpu "$cpu_model" -m 4096 -smp "$qemu_smp"' not in workflow
 ):
-    raise SystemExit("O teste QEMU precisa permitir diagnóstico com 1 vCPU e validação normal com 4 vCPUs.")
+    raise SystemExit("O teste QEMU precisa permitir diagnóstico com 1 vCPU em branches e impor 4 vCPUs em main.")
 if "python3-pil" not in workflow or "Captured display:" not in workflow:
     raise SystemExit("O teste gráfico QEMU precisa converter e caracterizar as capturas de tela.")
 if "seq 1 18" not in workflow or "tesseract" not in workflow or "--psm 6" not in workflow or "--psm 11" not in workflow:
@@ -198,7 +198,7 @@ for stable_guard in (
     '[[ "$stable_welcome_frames" -ge 3 ]]',
     "Gerenciador de falhas.*plasmashell",
     "plasmashell fechou de forma inesperada",
-    'grep -Eqi \'llvmpipe.*segfault|segfault.*llvmpipe\' "$serial_log"',
+    "llvmpipe.*segfault|segfault.*llvmpipe",
 ):
     if stable_guard not in workflow:
         raise SystemExit(f"Validação gráfica estável incompleta: {stable_guard}")
@@ -214,6 +214,22 @@ if "llvmpipe.*segfault|segfault.*llvmpipe" not in workflow or "plasmashell fecho
     raise SystemExit("O workflow precisa identificar falha de llvmpipe e crash do plasmashell nos logs.")
 if "Remove reconstructed filesystem from the evidence bundle" not in workflow:
     raise SystemExit("O artefato de diagnóstico deve excluir a cópia expandida do SquashFS.")
+for diagnostic_guard in (
+    "boot_failures=0",
+    "graphics_passes=0",
+    "graphics_inconclusive=0",
+    "graphics_failures=0",
+    "return 2",
+    "return 3",
+    "QEMU recorded a llvmpipe/Qt/QML rendering-process fault",
+    "$GITHUB_STEP_SUMMARY",
+):
+    if diagnostic_guard not in workflow:
+        raise SystemExit(f"Separação entre boot e diagnóstico gráfico QEMU ausente: {diagnostic_guard}")
+if 'if [[ "$boot_failures" -gt 0 || "$graphics_failures" -gt 0 ]]' not in workflow:
+    raise SystemExit("Falha gráfica inconclusiva do QEMU não pode ser tratada como aprovação ou falha de boot.")
+if "failures=$((failures + 1))" in workflow:
+    raise SystemExit("Os contadores do workflow QEMU precisam separar boot de diagnóstico gráfico.")
 if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
     raise SystemExit("Workflow da ISO não acompanha/verifica a auditoria MR9A.")
 if "usr/local/bin/blackstar-hw-audit" not in workflow:
