@@ -15,6 +15,7 @@ import urllib.parse
 
 REPOSITORY = "gustavoaraujodemelo2-hue/BLACKSTAR-LINUX"
 ISSUE_TEMPLATE = "bug_report.yml"
+JOURNALCTL = shutil.which("journalctl") or "/usr/bin/journalctl"
 MAX_CAPTURE_BYTES = 2 * 1024 * 1024
 MAX_JOURNAL_LINES = 1200
 
@@ -120,7 +121,7 @@ def capture(root: pathlib.Path, relative: str, args: list[str],
 
 
 def journal_args(timeframe: str, kernel: bool = False) -> list[str]:
-    args = ["/usr/bin/journalctl", "--no-pager", "--output=short-iso-precise",
+    args = [JOURNALCTL, "--no-pager", "--output=short-iso-precise",
             "--priority=warning", f"--lines={MAX_JOURNAL_LINES}"]
     if kernel:
         args.append("--dmesg")
@@ -207,7 +208,7 @@ def collect_report(root: pathlib.Path, redactor: pathlib.Path, timeframe: str,
     for relative, command in commands:
         capture(root, relative, command, redactor, timeout=30)
 
-    user_args = ["/usr/bin/journalctl", "--user", "--no-pager",
+    user_args = [JOURNALCTL, "--user", "--no-pager",
                  "--output=short-iso-precise", "--priority=warning",
                  f"--lines={MAX_JOURNAL_LINES}"]
     user_args.extend(TIMEFRAMES[timeframe][1])
