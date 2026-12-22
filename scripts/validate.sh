@@ -177,7 +177,7 @@ if "timeout 5s nc -U -q 1" not in workflow:
 if "-vga std" not in workflow or "-m 4096" not in workflow:
     raise SystemExit("O teste gráfico QEMU deve usar VGA padrão e memória suficiente.")
 if (
-    'qemu_smp:\\n' not in workflow
+    '      qemu_smp:' not in workflow
     or 'default: "1"' not in workflow
     or 'options: ["1", "4"]' not in workflow
     or 'QEMU_SMP: ${{ inputs.qemu_smp || \'4\' }}' not in workflow
