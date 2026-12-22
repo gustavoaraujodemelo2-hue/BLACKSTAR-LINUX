@@ -51,7 +51,15 @@ if [[ "$PROFILE" == "universal" ]]; then
     echo "Universal keeps firmware, kernel, scheduler and memory defaults."
 else
     apply_power_profile performance
-    echo "zRAM and swap services are left unchanged by this profile."
+    if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files zramswap.service --no-legend 2>/dev/null | grep -q zramswap.service; then
+        if [[ "$MODE" == "--apply" ]]; then
+            systemctl enable --now zramswap.service
+        else
+            echo "PLAN: enable and start zramswap.service."
+        fi
+    else
+        echo "SKIP: zramswap.service unavailable; no swap configuration changed."
+    fi
     echo "No fixed CPU governor is forced; the platform power daemon remains in control."
 fi
 

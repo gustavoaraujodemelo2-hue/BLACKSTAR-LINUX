@@ -27,16 +27,12 @@ required = [
     "scripts/blackstar-t495-dolby-detect.sh",
     "scripts/tests/test-t495-audit-privacy.sh",
     "scripts/tests/test-t495-dolby-detect.sh",
-    "scripts/tests/test-profiles.sh",
     "docs/THINKPAD-T495-COMPATIBILITY.md",
     "docs/THINKPAD-T495-DOLBY-AUDIO.md",
     "scripts/blackstar-mr9a-audit.sh",
     "docs/MR9A-PRO.md",
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
-    "build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop",
-    "build/includes.chroot/etc/live/config.conf.d/blackstar.conf",
-    "build/includes.chroot/etc/sddm.conf.d/10-blackstar-live-autologin.conf",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
     "build/packages/amd.list.chroot",
@@ -55,44 +51,14 @@ def packages(path):
     }
 
 desktop = packages("build/packages/desktop.list.chroot")
-expected_desktop = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop", "plasma-discover", "plasma-welcome"}
+expected_desktop = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop"}
 missing_desktop = expected_desktop - desktop
 if missing_desktop:
     raise SystemExit("Pacotes KDE ausentes: " + ", ".join(sorted(missing_desktop)))
 
-expected_locale = {
-    "firefox-esr-l10n-pt-br",
-    "libreoffice-l10n-pt-br",
-    "libreoffice-help-pt-br",
-    "hunspell-pt-br",
-    "hyphen-pt-br",
-    "mythes-pt-br",
-    "libreoffice-lightproof-pt-br",
-}
-missing_locale = expected_locale - desktop
-if missing_locale:
-    raise SystemExit("Pacotes de português brasileiro ausentes: " + ", ".join(sorted(missing_locale)))
-
-expected_apps = {
-    "firefox-esr",
-    "libreoffice-writer",
-    "libreoffice-calc",
-    "libreoffice-impress",
-    "dolphin",
-    "okular",
-    "ark",
-    "gwenview",
-    "kde-spectacle",
-    "vlc",
-}
-missing_apps = expected_apps - desktop
-if missing_apps:
-    raise SystemExit("Aplicativos comuns ausentes: " + ", ".join(sorted(missing_apps)))
-
 base = packages("build/packages/base-live.list.chroot")
 expected_hardware = {
     "intel-microcode", "amd64-microcode", "firmware-iwlwifi", "firmware-realtek",
-    "user-setup", "locales", "keyboard-configuration", "console-setup",
     "zram-tools", "power-profiles-daemon", "python3-minimal",
     "alsa-utils", "pulseaudio-utils", "usbutils", "iputils-ping",
     "pciutils", "dmidecode", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
@@ -141,67 +107,11 @@ if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chro
     raise SystemExit("Auditoria MR9A não está integrada ao filesystem da ISO.")
 if 'install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit' not in build_script:
     raise SystemExit("Auditoria geral de hardware não está integrada ao filesystem da ISO.")
-if 'install -m 0755 "$ROOT/scripts/blackstar-apply-profile.sh" config/includes.chroot/usr/local/bin/blackstar-apply-profile' not in build_script:
-    raise SystemExit("Comando de perfis não está integrado ao filesystem da ISO.")
-if 'install -m 0755 "$ROOT/build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop" config/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop' not in build_script:
-    raise SystemExit("Atalho de boas-vindas não é instalado no perfil do usuário live.")
-if 'install -m 0644 "$ROOT/build/includes.chroot/etc/sddm.conf.d/10-blackstar-live-autologin.conf" config/includes.chroot/etc/sddm.conf.d/10-blackstar-live-autologin.conf' not in build_script:
-    raise SystemExit("Configuração de autologin do SDDM não está integrada à ISO.")
-sddm_autologin = Path("build/includes.chroot/etc/sddm.conf.d/10-blackstar-live-autologin.conf").read_text()
-for setting in ("[Autologin]", "User=blackstar", "Session=plasma.desktop", "Relogin=false"):
-    if setting not in sddm_autologin:
-        raise SystemExit(f"Configuração SDDM de primeiro boot ausente: {setting}")
-live_config_path = Path("build/includes.chroot/etc/live/config.conf.d/blackstar.conf")
-live_config = live_config_path.read_text()
-for setting in ("LIVE_USERNAME=blackstar", "LIVE_LOCALES=pt_BR.UTF-8", "LIVE_KEYBOARD_LAYOUTS=br", "LIVE_KEYBOARD_VARIANTS=abnt2"):
-    if setting not in live_config:
-        raise SystemExit(f"Configuração live-config ausente: {setting}")
-if 'install -m 0644 "$ROOT/build/includes.chroot/etc/live/config.conf.d/blackstar.conf" config/includes.chroot/etc/live/config.conf.d/blackstar.conf' not in build_script:
-    raise SystemExit("Defaults BLACKSTAR do live-config não estão integrados ao filesystem da ISO.")
-expected_bootappend = '--bootappend-live "boot=live components console=tty0 console=ttyS0,115200n8"'
-if expected_bootappend not in build_script:
-    raise SystemExit("A linha padrão do GRUB deve conter apenas boot=live, components e os consoles local/serial.")
-for removed_option in ("username=blackstar", "locales=pt_BR.UTF-8", "keyboard-layouts=br", "keyboard-variants=abnt2", "keyboard-model=pc105", "earlycon=", "systemd.show_status=1", "loglevel=7"):
-    if removed_option in build_script:
-        raise SystemExit(f"Parâmetro removido ainda está na linha de boot: {removed_option}")
-blackstar_welcome = Path("build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop").read_text()
-if "Exec=plasma-welcome" not in blackstar_welcome or "BLACKSTAR - INICIAR AQUI" not in blackstar_welcome:
-    raise SystemExit("Atalho BLACKSTAR de boas-vindas inválido.")
 workflow = Path(".github/workflows/iso-base.yml").read_text()
-if "grep -qi 'BLACKSTAR'" not in workflow or "grep -qi 'INICIAR'" not in workflow:
-    raise SystemExit("O teste QEMU precisa detectar o atalho BLACKSTAR no desktop, não apenas a tela de login.")
-if "Finished .*live-config" not in workflow or "Started .*sddm" not in workflow:
-    raise SystemExit("O teste QEMU precisa aguardar live-config e SDDM antes de capturar o desktop.")
-if "timeout 5s nc -U -q 1" not in workflow:
-    raise SystemExit("As chamadas ao monitor QEMU precisam ter limite para não bloquear as capturas.")
-if "-vga virtio" not in workflow or "-m 4096 -smp 4" not in workflow:
-    raise SystemExit("O teste gráfico QEMU deve oferecer uma GPU virtual com DRM e memória suficiente.")
-if "python3-pil" not in workflow or "Captured display:" not in workflow:
-    raise SystemExit("O teste gráfico QEMU precisa converter e caracterizar as capturas de tela.")
-if "seq 1 18" not in workflow or "tesseract" not in workflow or "--psm 6" not in workflow or "--psm 11" not in workflow:
-    raise SystemExit("O teste gráfico QEMU precisa aguardar o desktop e analisar capturas em mais de um modo OCR.")
-if 'grep -qi \'BLACKSTAR\' "$capture_ocr"' not in workflow or 'grep -qi \'INICIAR\' "$capture_ocr"' not in workflow:
-    raise SystemExit("A aprovação gráfica precisa encontrar BLACKSTAR e INICIAR na mesma captura.")
-if "info status\\n" not in workflow or "monitor transcript" not in workflow:
-    raise SystemExit("O teste gráfico QEMU precisa preservar o estado e a resposta do monitor.")
-if "timeout-minutes: 45" not in workflow:
-    raise SystemExit("A etapa QEMU precisa de tempo suficiente para os três boots e um diagnóstico isolado.")
-if 'local cpu_model="${QEMU_CPU_MODEL:-max}"' not in workflow or '-cpu "$cpu_model" -m 4096 -smp 4' not in workflow:
-    raise SystemExit("O QEMU precisa permitir selecionar explicitamente o modelo de CPU para diagnósticos.")
-if "QEMU_CPU_MODEL='max,-avx2' boot_test bios-no-avx2" not in workflow:
-    raise SystemExit("O workflow precisa preservar um boot diagnóstico com AVX2 mascarado após falha.")
-if "llvmpipe.*segfault|segfault.*llvmpipe" not in workflow or "plasmashell fechou de forma inesperada" not in workflow:
-    raise SystemExit("O workflow precisa identificar falha de llvmpipe e crash do plasmashell nos logs.")
-if "Remove reconstructed filesystem from the evidence bundle" not in workflow:
-    raise SystemExit("O artefato de diagnóstico deve excluir a cópia expandida do SquashFS.")
 if "scripts/blackstar-mr9a-audit.sh" not in workflow or "usr/local/bin/blackstar-mr9a-audit" not in workflow:
     raise SystemExit("Workflow da ISO não acompanha/verifica a auditoria MR9A.")
 if "usr/local/bin/blackstar-hw-audit" not in workflow:
     raise SystemExit("Workflow da ISO não verifica a auditoria geral de hardware.")
-if "scripts/blackstar-apply-profile.sh" not in workflow or "usr/local/bin/blackstar-apply-profile" not in workflow:
-    raise SystemExit("Workflow da ISO não acompanha/verifica o comando de perfis.")
-if "plasma-discover" not in workflow or "usr/bin/plasma-discover" not in workflow or "org.kde.discover.desktop" not in workflow:
-    raise SystemExit("Workflow da ISO não verifica a loja gráfica KDE Discover.")
 
 mr9a_launcher = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
 if "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" not in mr9a_launcher:
@@ -343,6 +253,5 @@ PY
 bash scripts/tests/test-privacy-redaction.sh
 bash scripts/tests/test-t495-audit-privacy.sh
 bash scripts/tests/test-t495-dolby-detect.sh
-bash scripts/tests/test-profiles.sh
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance

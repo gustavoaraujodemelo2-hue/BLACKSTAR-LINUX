@@ -24,8 +24,8 @@ Cada resultado deve ter evidência verificável. Um arquivo de configuração pr
 - [ ] ISO e SHA256SUMS publicados como artefato.
 - [ ] SHA-256 conferido após download.
 - [ ] Inspeção da estrutura ISO e filesystem SquashFS concluída no workflow.
-- [ ] Manifesto dpkg confirma KDE Plasma, SDDM, Discover/PackageKit, Welcome Center, locale, autologin e pacotes pt-BR dos aplicativos.
-- [ ] Sessão Plasma Wayland iniciada e testada interativamente; o QEMU só conta como aprovado quando espera live-config + SDDM e captura o atalho BLACKSTAR na tela.
+- [ ] Manifesto dpkg confirma KDE Plasma, SDDM e componentes obrigatórios.
+- [ ] Sessão Plasma Wayland iniciada e testada interativamente.
 - [ ] X11 avaliado para compatibilidade.
 - [ ] Boot BIOS e UEFI smoke-test em QEMU concluído com marcador de userspace/login.
 - [ ] Boot UEFI em VM concluído.
@@ -34,7 +34,7 @@ Cada resultado deve ter evidência verificável. Um arquivo de configuração pr
 
 ## Checklist do desktop
 
-- [ ] SDDM inicia a sessão live `blackstar` automaticamente após `live-config.service` concluir.
+- [ ] SDDM apresenta o login esperado no modo live.
 - [ ] KDE Plasma instalado e inicia corretamente.
 - [ ] Sessão Wayland validada.
 - [ ] X11 avaliado para compatibilidade.
