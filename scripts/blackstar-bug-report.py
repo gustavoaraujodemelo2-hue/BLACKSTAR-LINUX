@@ -222,7 +222,7 @@ def collect_report(root: pathlib.Path, redactor: pathlib.Path, timeframe: str,
         (pathlib.Path("/var/log/boot.log"), "logs/boot.log"),
     ):
         try:
-            if source.is_file() and source.stat().st_size <= MAX_CAPTURE_BYTES:
+            if source.is_file() and not source.is_symlink() and source.stat().st_size <= MAX_CAPTURE_BYTES:
                 write_text(root, relative, source.read_text(errors="replace"), redactor)
         except OSError:
             continue
