@@ -112,25 +112,66 @@ fi
 echo "Construindo o sistema live com as etapas oficiais do live-build..."
 lb chroot
 lb installer
-lb binary
-lb source
 
-echo "Verificando fontes APT no sistema construído..."
+echo "Configurando as fontes APT finais no formato deb822 recomendado pelo Debian Trixie..."
 CHROOT_APT="$WORK/chroot/etc/apt"
-if [[ ! -d "$CHROOT_APT" ]] || ! grep -RqsE 'trixie-security' "$CHROOT_APT" || ! grep -RqsF 'cloudfront.debian.net/debian-security' "$CHROOT_APT"; then
-    echo "ERRO: suite trixie-security ou hostname CloudFront Debian não foi encontrado nas fontes APT do chroot." >&2
-    find "$CHROOT_APT" -maxdepth 3 -type f -print 2>/dev/null || true
+APT_SOURCES_DIR="$CHROOT_APT/sources.list.d"
+DEBIAN_KEYRING="$WORK/chroot/usr/share/keyrings/debian-archive-keyring.gpg"
+if [[ ! -s "$DEBIAN_KEYRING" ]]; then
+    echo "ERRO: chaveiro oficial debian-archive-keyring ausente do sistema live." >&2
+    exit 1
+fi
+mkdir -p "$APT_SOURCES_DIR"
+rm -f "$CHROOT_APT/sources.list"
+find "$APT_SOURCES_DIR" -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) -delete
+cat >"$APT_SOURCES_DIR/debian.sources" <<'EOF'
+Types: deb deb-src
+URIs: https://deb.debian.org/debian/
+Suites: trixie trixie-updates
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb deb-src
+URIs: https://cloudfront.debian.net/debian-security/
+Suites: trixie-security
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+chmod 0644 "$APT_SOURCES_DIR/debian.sources"
+
+echo "Criando o snapshot final do sistema live com live-build..."
+lb binary_chroot
+
+LIVE_ROOT="$WORK/chroot/chroot"
+LIVE_ROOT_APT="$LIVE_ROOT/etc/apt"
+LIVE_APT_SOURCES_DIR="$LIVE_ROOT_APT/sources.list.d"
+LIVE_DEBIAN_KEYRING="$LIVE_ROOT/usr/share/keyrings/debian-archive-keyring.gpg"
+
+echo "Verificando as fontes APT no snapshot que será usado na ISO..."
+if [[ ! -d "$LIVE_ROOT" ]] ||
+    [[ -e "$LIVE_ROOT_APT/sources.list" ]] ||
+    [[ ! -s "$LIVE_APT_SOURCES_DIR/debian.sources" ]] ||
+    [[ ! -s "$LIVE_DEBIAN_KEYRING" ]] ||
+    ! grep -Fqx 'Types: deb deb-src' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
+    ! grep -Fqx 'URIs: https://deb.debian.org/debian/' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
+    ! grep -Fqx 'Suites: trixie trixie-updates' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
+    ! grep -Fqx 'URIs: https://cloudfront.debian.net/debian-security/' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
+    ! grep -Fqx 'Suites: trixie-security' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
+    ! grep -Fqx 'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
+    find "$LIVE_APT_SOURCES_DIR" -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) ! -name 'debian.sources' -print -quit | grep -q .; then
+    echo "ERRO: o snapshot final não contém somente as fontes APT deb822 esperadas para Debian Trixie." >&2
+    find "$LIVE_ROOT_APT" -maxdepth 3 -type f -print 2>/dev/null || true
     exit 1
 fi
 
-echo "Registrando proveniência e inventário exato de pacotes..."
+echo "Registrando proveniência e inventário exato de pacotes do snapshot live..."
 {
     printf 'build_utc='
     date -u +'%Y-%m-%dT%H:%M:%SZ'
     printf 'architecture='
     dpkg --print-architecture
     printf 'base-files_version='
-    chroot "$WORK/chroot" /usr/bin/dpkg-query -W -f='${Version}\n' base-files
+    chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Version}\n' base-files
     printf 'live_build='
     lb --version | head -n 1
     printf 'debootstrap='
@@ -138,11 +179,16 @@ echo "Registrando proveniência e inventário exato de pacotes..."
     printf 'xorriso='
     xorriso -version 2>&1 | head -n 1
 } >"$OUT/provenance/build-environment.txt"
-chroot "$WORK/chroot" /usr/bin/dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | LC_ALL=C sort >"$OUT/provenance/package-manifest.tsv"
+chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | LC_ALL=C sort >"$OUT/provenance/package-manifest.tsv"
 rm -rf "$OUT/provenance/apt-sources-chroot"
-cp -a "$CHROOT_APT" "$OUT/provenance/apt-sources-chroot"
+cp -a "$LIVE_ROOT_APT" "$OUT/provenance/apt-sources-chroot"
 test -s "$OUT/provenance/package-manifest.tsv"
 test -s "$OUT/provenance/build-environment.txt"
+test -s "$OUT/provenance/apt-sources-chroot/sources.list.d/debian.sources"
+
+echo "Gerando a imagem a partir do snapshot já conferido..."
+lb binary
+lb source
 
 iso="$(find "$WORK" -maxdepth 1 -type f -name '*.iso' -print -quit)"
 if [[ -z "$iso" ]]; then
