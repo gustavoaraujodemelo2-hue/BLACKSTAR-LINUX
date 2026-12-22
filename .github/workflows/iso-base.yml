@@ -45,7 +45,7 @@ jobs:
         shell: bash
         run: |
           set -Eeuo pipefail
-          mkdir -p build-output
+          mkdir -p build-output/provenance
           printf "commit=%s\nref=%s\nrun_id=%s\nrun_attempt=%s\n" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" > build-output/provenance/source-revision.txt
           exec > >(tee -a "$GITHUB_WORKSPACE/build-output/bootstrap-and-build.log") 2>&1
           CHROOT="${RUNNER_TEMP}/blackstar-debian-trixie"
