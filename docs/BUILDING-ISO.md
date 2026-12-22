@@ -1,56 +1,60 @@
 # ISO live experimental
 
 ## Escopo
-A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pacote de tarefas oficial `task-kde-desktop`, com SDDM, Plasma Workspace/Desktop, KWin Wayland e Xorg. A imagem continua experimental e não inclui instalador gráfico.
+
+A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pacote oficial `task-kde-desktop`, com SDDM, Plasma Workspace/Desktop, KWin Wayland e Xorg. A imagem continua experimental e não inclui instalador gráfico.
 
 ## Build pelo GitHub Actions
+
 1. Abra Actions.
 2. Selecione **Build base ISO (experimental)**.
-3. Clique em **Run workflow** na branch principal.
-4. Aguarde a conclusão.
-5. Baixe o artefato blackstar-linux-base-amd64-experimental.
-6. Confira o SHA-256 com SHA256SUMS.
+3. Clique em **Run workflow** na branch `main`.
+4. Aguarde o job de build e o teste de inicialização terminarem.
+5. Baixe o artefato `blackstar-linux-base-amd64-experimental`, que contém a ISO, `SHA256SUMS`, logs, configuração live-build e proveniência.
 
-O workflow também verifica no manifesto dpkg do SquashFS a presença de `task-kde-desktop`, `sddm`, `plasma-workspace`, `plasma-desktop`, firmware AMD/rede e os comandos de auditoria incluídos.
+O CI foi deliberadamente reduzido a **um único teste funcional da ISO**: iniciar em QEMU até alcançar userspace/login nos modos BIOS, UEFI e UEFI Secure Boot. O teste usa firmware OVMF, chaves Microsoft provisionadas e Q35/SMM na modalidade Secure Boot. Ele verifica somente a capacidade básica de inicialização virtual; não comprova sessão Plasma funcional nem compatibilidade com o firmware/hardware do seu computador.
 
-A inspeção automatizada também extrai a imagem EFI El Torito, verifica a presença de assinaturas Authenticode nos carregadores `BOOTX64.EFI` e `GRUBX64.EFI` com `sbverify`, e tenta iniciar a ISO em QEMU/OVMF com Secure Boot ativo (firmware `OVMF_CODE_4M.ms.fd` e variáveis `OVMF_VARS_4M.ms.fd` com chaves Microsoft provisionadas). O teste usa Q35 com SMM e pflash protegido. Quando aprovado, o resultado comprova a cadeia de boot no ambiente virtual configurado; não substitui teste de Secure Boot em firmware físico.
+Não são mais executados automaticamente testes de conteúdo SquashFS, lista de pacotes KDE/firmware, atalhos, estrutura El Torito, assinaturas EFI isoladas, rede, sessão gráfica ou dispositivos. Faça essas verificações no seu computador usando [TESTING.md](TESTING.md) e registre os resultados em [VALIDATION-MATRIX.md](VALIDATION-MATRIX.md).
 
-## Diagnóstico de rede e APT
-O workflow registra a configuração DNS do runner e do chroot e testa por HTTPS o caminho exato do índice `trixie-security`. O arquivo principal usa `https://deb.debian.org/debian/`; o índice de segurança usa `https://cloudfront.debian.net/debian-security/`, o CDN Debian via CloudFront que publica conteúdo de segurança originado em `security.debian.org`. Essa rota alternativa é documentada pelo Debian e mantém HTTPS. O APT recebe explicitamente `Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt` no bootstrap e nas chamadas internas do live-build. O script executa `lb bootstrap` primeiro, copia o bundle atualizado para o chroot gerado e para `cache/bootstrap` quando disponível, confere os arquivos e só então inicia `lb chroot`, `lb installer`, `lb binary` e `lb source`. Isso prepara tanto o primeiro APT interno quanto o chroot externo recriado na fase binary. A validação do certificado do servidor (peer e hostname) e as assinaturas dos metadados/pacotes continuam obrigatórias; nenhuma opção de TLS ou assinatura é relaxada. A atualização APT usa tentativas adicionais, timeout explícito, IPv4 forçado e `APT::Update::Error-Mode=any`; índices incompletos reprovam o build. O hostname CloudFront e o uso de HTTPS são conferidos na configuração live-build e nas fontes APT geradas no chroot e no SquashFS. Em caso de falha, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico. Referência: [Debian Mirrors via CloudFront](https://cloudfront.debian.net/), que documenta o caminho HTTPS `/debian-security/` como cache de `security.debian.org`.
+## Conferir o SHA-256 no computador
 
-Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite a verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
+O build gera `SHA256SUMS`, mas a conferência após baixar é manual.
 
-## Conteúdo
-Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmware AMD, Mesa/RADV e KDE Plasma com SDDM, Wayland e Xorg.
+No Windows PowerShell, na pasta onde estão os dois arquivos:
 
-## Segurança
-O repositório de segurança Debian permanece habilitado por `--security true`, com verificação de assinaturas APT. O script confere a configuração gerada e exige tanto `trixie-security` quanto o hostname `cloudfront.debian.net/debian-security` no chroot e nas fontes APT extraídas do filesystem live. Se a suite estiver ausente, o build falha e nenhum artefato ISO é publicado. A validação real depende do resultado do workflow. A existência de um checksum não prova que a imagem seja segura nem inicializável.
+```powershell
+(Get-FileHash .\blackstar-linux-base-amd64-experimental.iso -Algorithm SHA256).Hash
+Get-Content .\SHA256SUMS
+```
 
-## Perfis e auditoria de hardware
-Consulte `docs/HARDWARE-OPTIMIZATION.md` para auditar CPU/GPU/RAM e executar os perfis Universal ou Performance. O perfil Performance é opt-in e não força overclock, undervolt ou parâmetros de kernel. Os benchmarks precisam ser executados no hardware de referência; runners GitHub não representam o Xeon/RX 6600.
+Compare o hash calculado com a linha correspondente em `SHA256SUMS`. No Linux, use `sha256sum --check SHA256SUMS`. Não inicialize nem distribua uma ISO cujo hash seja divergente.
 
-## Teste automático no sistema live
-A ISO inclui os comandos `blackstar-test`, `blackstar-hw-audit` e `blackstar-mr9a-audit`, além do atalho **BLACKSTAR Hardware Test** no menu de aplicativos. Execute o comando no terminal ou abra o atalho; o relatório será salvo no diretório pessoal. Consulte `docs/HARDWARE-OPTIMIZATION.md` para a lista de verificações e limitações. A suíte é não destrutiva e não substitui testes físicos de áudio, suspensão/retomada, estabilidade prolongada ou desempenho em jogos.
+## Diagnóstico de rede e APT durante o build
 
-## Ainda não incluído ou não validado
-Instalador gráfico, sessão Plasma interativa, autologin live, testes físicos de GPU/áudio/suspensão e perfil Performance.
+O job de build registra a configuração DNS do runner e do chroot e testa por HTTPS o caminho do índice `trixie-security`. O arquivo principal usa `https://deb.debian.org/debian/`; o índice de segurança usa `https://cloudfront.debian.net/debian-security/`, CDN Debian via CloudFront. O APT recebe explicitamente `Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt` no bootstrap e nas chamadas internas do live-build.
 
-## Critérios de aceite
-- [ ] Workflow termina com sucesso.
-- [ ] Atualização dos índices Debian e repositório de segurança funciona.
-- [ ] ISO e SHA256SUMS são publicados.
-- [ ] Hash confere após download.
-- [ ] Pacotes KDE obrigatórios estão instalados no SquashFS.
-- [ ] ISO inicia em VM BIOS e UEFI e alcança userspace.
-- [ ] Sessão Plasma Wayland inicia e permite interação.
-- [ ] Sessão X11 é avaliada para compatibilidade.
-- [ ] Boot BIOS legado é testado ou explicitamente declarado não suportado.
-- [ ] Rede e armazenamento são detectados.
-- [ ] Logs são revisados antes da próxima etapa.
+O script executa `lb bootstrap`, prepara e confere o bundle de CAs e só então inicia `lb chroot`, `lb installer`, `lb binary` e `lb source`. A validação de certificado (peer e hostname) e as assinaturas dos metadados/pacotes permanecem obrigatórias. A atualização APT usa retries, timeout explícito, IPv4 forçado e `APT::Update::Error-Mode=any`; índices incompletos reprovam o build.
+
+O script mantém a suite `trixie-security` e o endpoint oficial de segurança nas fontes APT do chroot e no sistema live gerado. Essas verificações são salvaguardas de segurança do processo de construção, não uma bateria adicional de testes funcionais. Em caso de falha, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
+
+Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
+
+## Conteúdo e ferramentas da sessão live
+
+A imagem inclui Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmware AMD, Mesa/RADV e KDE Plasma com SDDM, Wayland e Xorg.
+
+A ISO inclui `blackstar-test`, `blackstar-hw-audit` e `blackstar-mr9a-audit`, além do atalho **BLACKSTAR Hardware Test** no menu de aplicativos. Esses recursos devem ser executados e avaliados no computador físico; não são validados automaticamente pelo workflow. Os relatórios são auxiliares e devem ser revisados antes de compartilhar.
+
+## O que ainda não está incluído ou validado
+
+Instalador gráfico, validação física de sessão Plasma, GPU, áudio, suspensão, rede, armazenamento e perfil Performance ainda dependem de testes no hardware. A ISO permanece experimental até os critérios aplicáveis da matriz de validação serem concluídos.
 
 ## Build manual
-Instale live-build, debootstrap, xorriso e squashfs-tools em Debian compatível e execute:
 
-    sudo bash scripts/build-base-iso.sh
+Instale `live-build`, `debootstrap`, `xorriso` e `squashfs-tools` em Debian compatível e execute:
 
-A imagem é experimental até passar por todos os testes aplicáveis da matriz de validação (docs/VALIDATION-MATRIX.md).
+```bash
+sudo bash scripts/build-base-iso.sh
+```
+
+Consulte [BUILDING.md](BUILDING.md), [TESTING.md](TESTING.md), [VALIDATION-MATRIX.md](VALIDATION-MATRIX.md) e [SECURITY.md](SECURITY.md).
