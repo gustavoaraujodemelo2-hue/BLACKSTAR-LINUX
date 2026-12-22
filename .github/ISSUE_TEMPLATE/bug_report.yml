@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Obrigado por ajudar a melhorar o BLACKSTAR-LINUX.
-        Revise os dados coletados antes de publicar. Nunca anexe senhas, tokens, chaves privadas ou arquivos pessoais.
+        Revise os dados coletados antes de publicar. Nunca anexe senhas, tokens, chaves privadas ou arquivos pessoais. Não use issues públicas para comunicar vulnerabilidades de segurança.
   - type: dropdown
     id: component
     attributes:
