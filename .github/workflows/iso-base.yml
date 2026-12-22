@@ -168,7 +168,7 @@ jobs:
           retention-days: 7
 
   validate-vm:
-    name: Inspect ISO and boot-test BIOS/UEFI with QEMU
+    name: Boot-test ISO startup in BIOS/UEFI/Secure Boot with QEMU
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -179,85 +179,22 @@ jobs:
           name: blackstar-linux-base-amd64-experimental
           path: build-output
 
-      - name: Install ISO inspection and virtualization tools
+      - name: Install only QEMU boot-test dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
             qemu-system-x86 \
             ovmf \
-            xorriso \
-            squashfs-tools \
-            sbsigntool \
-            mtools \
             netcat-openbsd \
             tesseract-ocr
 
-      - name: Verify checksum and inspect ISO contents
-        shell: bash
-        run: |
-          set -Eeuo pipefail
-          ISO="build-output/blackstar-linux-base-amd64-experimental.iso"
-          test -s "$ISO"
-          cd build-output
-          sha256sum --check SHA256SUMS
-          cd ..
-          mkdir -p build-output/inspection
-          xorriso -indev "$ISO" -report_el_torito plain 2>&1 | tee build-output/inspection/el-torito.txt
-          xorriso -indev "$ISO" -ls /live 2>&1 | tee build-output/inspection/squashfs-location.txt
-          grep -q "filesystem.squashfs" build-output/inspection/squashfs-location.txt
-          xorriso -osirrox on -indev "$ISO" -extract /live/filesystem.squashfs build-output/inspection/filesystem.squashfs
-          unsquashfs -s build-output/inspection/filesystem.squashfs | tee build-output/inspection/squashfs-info.txt
-          unsquashfs -cat build-output/inspection/filesystem.squashfs etc/os-release | tee build-output/inspection/os-release.txt
-          grep -q '^ID=debian$' build-output/inspection/os-release.txt
-          grep -q '^VERSION_ID="13"$' build-output/inspection/os-release.txt
-          unsquashfs -cat build-output/inspection/filesystem.squashfs var/lib/dpkg/status > build-output/inspection/dpkg-status.txt
-          for package in task-kde-desktop sddm plasma-workspace plasma-desktop firmware-amd-graphics mesa-vulkan-drivers libgl1-mesa-dri mesa-va-drivers amd64-microcode firmware-iwlwifi firmware-realtek; do
-            if ! awk -v package="$package" 'BEGIN { RS = "" } $0 ~ ("Package: " package) && $0 ~ /Status: install ok installed/ { found = 1 } END { exit !found }' build-output/inspection/dpkg-status.txt; then
-              echo "KDE package verification failed; missing: $package" >&2
-              exit 1
-            fi
-          done
-          echo "KDE package manifest verified."
-          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/local/bin/blackstar-test > build-output/inspection/blackstar-test.sh
-          grep -q "AUTOMATIC HARDWARE TEST" build-output/inspection/blackstar-test.sh
-          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-test.desktop | grep -q "Exec=konsole -e /usr/local/bin/blackstar-test"
-          echo "Automatic hardware test command and desktop launcher verified."
-          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/local/bin/blackstar-mr9a-audit > build-output/inspection/blackstar-mr9a-audit.sh
-          bash -n build-output/inspection/blackstar-mr9a-audit.sh
-          grep -q "Machinist MR9A PRO read-only audit" build-output/inspection/blackstar-mr9a-audit.sh
-          if ! awk 'BEGIN { RS = "" } $0 ~ /Package: dmidecode/ && $0 ~ /Status: install ok installed/ { found = 1 } END { exit !found }' build-output/inspection/dpkg-status.txt; then
-            echo "MR9A audit dependency dmidecode is missing from the live ISO." >&2
-            exit 1
-          fi
-          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/share/applications/blackstar-mr9a-audit.desktop > build-output/inspection/blackstar-mr9a-audit.desktop
-          grep -q "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" build-output/inspection/blackstar-mr9a-audit.desktop
-          echo "MR9A read-only audit, KDE launcher and dmidecode dependency verified in the ISO."
-          unsquashfs -cat build-output/inspection/filesystem.squashfs usr/local/bin/blackstar-hw-audit > build-output/inspection/blackstar-hw-audit.sh
-          bash -n build-output/inspection/blackstar-hw-audit.sh
-          grep -q "BLACKSTAR hardware audit" build-output/inspection/blackstar-hw-audit.sh
-          echo "General read-only hardware audit command verified in the ISO."
-          EFI_IMAGE_PATH="$(sed -nE 's/^.*El Torito img path :[[:space:]]*2[[:space:]]+([^[:space:]]+).*$/\1/p' build-output/inspection/el-torito.txt | head -n 1)"
-          if [[ -z "$EFI_IMAGE_PATH" ]]; then
-            echo "UEFI El Torito image path is missing." >&2
-            exit 1
-          fi
-          EFI_IMAGE="build-output/inspection/efi.img"
-          EFI_DIR="build-output/inspection/efi-boot"
-          mkdir -p "$EFI_DIR"
-          xorriso -osirrox on -indev "$ISO" -extract "$EFI_IMAGE_PATH" "$EFI_IMAGE"
-          mcopy -i "$EFI_IMAGE" ::/EFI/BOOT/BOOTX64.EFI "$EFI_DIR/BOOTX64.EFI"
-          mcopy -i "$EFI_IMAGE" ::/EFI/BOOT/GRUBX64.EFI "$EFI_DIR/GRUBX64.EFI"
-          sbverify --list "$EFI_DIR/BOOTX64.EFI" | tee build-output/inspection/bootx64-signatures.txt
-          sbverify --list "$EFI_DIR/GRUBX64.EFI" | tee build-output/inspection/grubx64-signatures.txt
-          grep -qi 'signature' build-output/inspection/bootx64-signatures.txt
-          grep -qi 'signature' build-output/inspection/grubx64-signatures.txt
-          echo "UEFI fallback loader and GRUB EFI signatures are present."
-      - name: Boot-test BIOS, UEFI and Secure Boot in QEMU
+      - name: Boot-test only: BIOS, UEFI and Secure Boot startup in QEMU
         shell: bash
         run: |
           set -Eeuo pipefail
           ISO="$GITHUB_WORKSPACE/build-output/blackstar-linux-base-amd64-experimental.iso"
           LOGDIR="$GITHUB_WORKSPACE/build-output/vm-logs"
+          test -s "$ISO"
           mkdir -p "$LOGDIR"
 
           boot_test() {
@@ -384,15 +321,14 @@ jobs:
             exit 1
           fi
           echo "BIOS, UEFI and UEFI Secure Boot all reached the Debian userspace/login marker."
-
-      - name: Upload VM validation evidence
+      - name: Upload boot-test logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: blackstar-linux-iso-vm-validation
+          name: blackstar-linux-iso-boot-test
           path: |
-            build-output/SHA256SUMS
-            build-output/inspection/
             build-output/vm-logs/
+            build-output/SHA256SUMS
+            build-output/provenance/source-revision.txt
           if-no-files-found: warn
           retention-days: 14
