@@ -41,9 +41,9 @@ Até existir canal dedicado, reporte vulnerabilidades ao mantenedor em privado. 
 
 ## Configuração administrativa do GitHub
 
-A proteção de `main` é uma configuração do repositório, não um arquivo versionado. Confirme em **Settings → Branches** que existe uma regra para `main` com:
+A proteção de `main` é uma configuração do repositório, não um arquivo versionado. A ruleset ativa consultada para `main` exige PR, resolução de conversas, bloqueia exclusão/force-push e mantém CodeQL/Code Quality; ela não exige aprovações humanas. A configuração atual não lista checks obrigatórios. Em **Settings → Rules → main**, acrescente o check `Validate repository / validate` como required status check, sem adicionar aprovação humana, e confirme:
 - exigir pull request para alterações;
-- exigir o check **Validate repository / validate**;
+- exigir o check **Validate repository / validate** (a regra atualmente consultada não lista required status checks; essa exigência ainda precisa ser configurada no GitHub Settings);
 - exigir resolução das conversas de revisão;
 - bloquear force-push e exclusão da branch;
 - permitir bypass somente quando estritamente necessário.
