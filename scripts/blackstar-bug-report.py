@@ -327,7 +327,6 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--steps", default="")
     parser.add_argument("--timeframe", choices=TIMEFRAMES, default="day")
     parser.add_argument("--output-dir", type=pathlib.Path, default=None)
-    parser.add_argument("--no-browser", action="store_true", help=argparse.SUPPRESS)
     return parser.parse_args()
 
 
