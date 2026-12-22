@@ -333,6 +333,22 @@ for unsafe in ('exec > >(tee "$REPORT")', 'touch "$REPORT"', 'REPORT="/tmp/'):
 iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
 if "pull_request:" in iso_workflow:
     raise SystemExit("Build privilegiado da ISO não pode executar em pull_request.")
+build_job = iso_workflow.split("  build:\\n", 1)[1].split("\\n  validate-vm:", 1)[0]
+if "    if: github.ref == 'refs/heads/main'" not in build_job:
+    raise SystemExit("Build privilegiado da ISO deve executar somente na branch main.")
+if "refs/heads/fix/" in build_job or "github.event_name == 'workflow_dispatch'" in build_job:
+    raise SystemExit("Despacho manual não pode liberar o build privilegiado da ISO em branches.")
+for safe_vm_guard in (
+    "source_run_id",
+    "run-id: ${{ inputs.source_run_id || github.run_id }}",
+    "github.ref != 'refs/heads/main'",
+    "-vga std",
+):
+    if safe_vm_guard not in iso_workflow:
+        raise SystemExit(f"Validação não privilegiada da ISO ausente: {safe_vm_guard}")
+for unsafe_vm_setting in ("-vga virtio", "max,-avx2"):
+    if unsafe_vm_setting in iso_workflow:
+        raise SystemExit(f"Configuração de teste QEMU não suportada permanece: {unsafe_vm_setting}")
 
 for secure_boot_guard in (
     "sbsigntool",
