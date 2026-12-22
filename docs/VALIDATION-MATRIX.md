@@ -1,63 +1,75 @@
 # Matriz de validação
 
-## Regra
+## Regra de interpretação
 
-Um item só passa com evidência identificada (log, resultado de teste, screenshot, relatório ou artefato). Build concluído não significa boot validado; boot em VM não significa compatibilidade com hardware físico.
+O build da ISO, o boot em máquina virtual e o teste em computador físico são evidências diferentes. Um não substitui o outro.
 
-## Estado da última execução integrada
+A partir desta política:
+- **Automático para o repositório:** Validate repository e CodeQL.
+- **Automático para a ISO:** somente smoke test de inicialização no QEMU, em BIOS, UEFI e UEFI Secure Boot, até o marcador Debian de userspace/login.
+- **Build e segurança:** o workflow precisa concluir o build, atualizar APT com TLS e assinaturas válidas, manter `trixie-security`, gerar checksum e proveniência.
+- **Manual no computador físico:** todas as demais validações da ISO, incluindo hash após download, conteúdo/pacotes, desktop, rede, áudio, GPU, periféricos, suspensão e comportamento geral.
 
-Commit validado: `60bdbe91843108ada2de733cc6114e363caf4d52` na branch `main`, em 21 de dezembro de 2026.
+O teste automatizado de boot não verifica sessão Plasma interativa. Os testes manuais devem ser registrados antes de considerar uma ISO candidata aprovada.
 
-| Área | Teste | Ambiente | Evidência | Estado |
-|---|---|---|---|---|
-| Validação estrutural | Sintaxe/formatos, estrutura, manifests, guardas de TLS/APT e testes dos diagnósticos | GitHub Actions | [Run 50699881322](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881322) | Aprovado |
-| CodeQL | Análise de GitHub Actions e Python | GitHub Actions / CodeQL | [Run 50699880736](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699880736) | Aprovado |
-| Build ISO | Bootstrap Debian Trixie, atualização APT e build live | GitHub Actions | [Run 50699881606 — job build](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606) | Aprovado |
-| Transporte APT | `trixie-security` via CloudFront HTTPS, CA bundle disponível nas fases internas, validação TLS e assinaturas | Logs do build Debian Trixie | [Run 50699881606](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606) | Aprovado |
-| Integridade do artefato | SHA-256 interno conferido após baixar o artefato; El Torito e SquashFS 4.0 reconhecidos | GitHub Actions | [Run 50699881606 — inspeção](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606); SHA-256 ISO: `220dda718be48e2e428830ecd03344a1bde5b2222dbd8a8e15bcdf220b9dd695` | Aprovado |
-| Conteúdo da ISO | Debian 13, pacotes KDE/firmware requeridos, `blackstar-test`, auditoria MR9A e auditoria geral de hardware | Inspeção do SquashFS | [Run 50699881606 — inspeção](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606) | Aprovado |
-| Boot BIOS | Marcador Debian userspace/login alcançado | QEMU/TCG no GitHub Actions | [Run 50699881606 — QEMU](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606) | Aprovado em VM |
-| Boot UEFI | Marcador Debian userspace/login alcançado | QEMU/OVMF no GitHub Actions | [Run 50699881606 — QEMU](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881606) | Aprovado em VM |
-| Privacidade dos diagnósticos | Redação MAC/IP/IPv6/UUID/home, modo 0600, proteção de arquivos existentes e rejeição de symlink | Testes automatizados no workflow Validate | [Run 50699881322](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50699881322) | Aprovado |
-| Segurança do CI | Build privilegiado restrito à `main`; checkout sem credenciais persistidas; Actions fixadas por SHA completo | Revisão de workflows e regraset do repositório | [Workflow ISO](../.github/workflows/iso-base.yml); [workflow Validate](../.github/workflows/validate.yml); [ruleset main](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/rules/30071885) | Configuração verificada |
-| Sessão Plasma | Login em sessão Wayland interativa e funcionamento do desktop | VM/hardware | Screenshot, journal e checklist funcional | Pendente |
-| Sessão X11 | Avaliar sessão X11 | VM/hardware | Screenshot e checklist funcional | Pendente |
-| Rede | DHCP, Wi-Fi/Ethernet e conectividade em hardware real | Hardware | Relatório | Pendente |
-| Armazenamento | Detecção e montagem de discos no hardware alvo | Hardware | Relatório | Pendente |
-| Instalação | Instalar em disco virtual descartável | VM UEFI/BIOS | Relatório de instalação | Pendente; instalador ainda não incluído |
-| GPU AMD | AMDGPU, firmware, OpenGL e Vulkan | RX 6600 física | `lspci`, `dmesg`, `glxinfo`, `vulkaninfo` | Pendente |
-| Jogos | Steam/Proton e títulos de teste | RX 6600 física | Versões, logs, FPS e frametimes | Pendente |
-| Áudio | PipeWire e dispositivos físicos | Hardware | Relatório | Pendente |
-| Suspensão | Suspender/retomar e validar GPU/rede/áudio | Hardware físico | Logs e resultado | Pendente |
-| Atualização | Atualizar pacotes e reiniciar | VM | Log e versão antes/depois | Pendente |
-| Recuperação | Reverter kernel/configuração | VM | Procedimento executado | Pendente |
-| Segurança instalada | APT, repositórios, firewall e serviços no sistema instalado | VM | Checklist e logs | Pendente |
-| Performance | Comparar Universal e Performance | Hardware de referência | Repetições e estatísticas | Pendente |
-| MR9A PRO | Auditoria funcional da Machinist MR9A PRO V1.2 | Hardware físico | Relatório `blackstar-mr9a-audit` revisado | Pendente |
-| ThinkPad T495 | Compatibilidade física e validação de áudio | ThinkPad T495 físico | Matriz T495 e testes funcionais | Pendente; pesquisa/diagnóstico apenas |
+## Referência histórica: ISO #24
 
-## Hardware de referência
+A ISO #24 foi construída a partir do commit `60cda1687886213794a3be08c144a40ca43e5891`. A execução [50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) foi concluída com sucesso; o usuário também informou que instalou essa ISO e tudo funcionou normalmente em seu computador.
+
+A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/43) recuperou exatamente a árvore de arquivos da referência #24. Isso não significa que uma nova compilação já tenha sido novamente testada fisicamente.
+
+## Matriz atual de validação
+
+| Área | Como será verificada | Evidência exigida | Estado |
+|---|---|---|---|
+| Validate repository | GitHub Actions em PR | Log do workflow | Automático |
+| CodeQL | GitHub CodeQL (Actions/Python) | Resultado CodeQL | Automático |
+| Build ISO | GitHub Actions, Debian Trixie | Log e artefato da execução | Automático |
+| APT e segurança | Atualização APT, TLS, assinaturas e `trixie-security` durante o build | Logs e fontes APT registradas | Portão obrigatório do build |
+| Proveniência | Manifesto de pacotes, versões de ferramentas, fontes APT, commit e ID da execução | Artefatos `provenance/` | Gerado no build |
+| SHA-256 | Calcular no computador após download e comparar com `SHA256SUMS` | Hash calculado localmente | Manual |
+| Boot BIOS/Legacy | QEMU no CI e depois hardware físico se houver suporte | Log QEMU e resultado físico | Automático em VM; físico pendente |
+| Boot UEFI | QEMU no CI e computador físico | Log QEMU e resultado físico | Automático em VM; físico pendente |
+| Boot UEFI Secure Boot | QEMU/OVMF com chaves provisionadas e computador físico quando aplicável | Log QEMU e resultado físico | Automático em VM; físico pendente |
+| Estrutura e conteúdo da ISO | Verificar no computador do usuário | Inspeção e checklist da ISO | Manual |
+| Pacotes KDE, SDDM e firmware | Verificar no ambiente live físico | Inventário/relatório | Manual |
+| Sessão Plasma | Abrir e usar a sessão live | Resultado, fotos/logs se necessário | Manual |
+| X11 | Avaliar no hardware quando necessário | Resultado funcional | Manual |
+| Rede | Testar Ethernet e Wi-Fi | Relatório físico | Manual |
+| Armazenamento e USB | Detectar e acessar dispositivos | Relatório físico | Manual |
+| GPU AMD | Validar driver, firmware, OpenGL e Vulkan | `lspci`, `dmesg`, `glxinfo`, `vulkaninfo` | Manual |
+| Áudio | Saída, microfone e dispositivos | Relatório físico | Manual |
+| Suspensão/retomada | Suspender e retomar | Resultado e logs | Manual |
+| Reinicialização/desligamento | Operação normal da sessão live | Resultado físico | Manual |
+| Instalação | Ainda não há instalador gráfico | Não aplicável nesta ISO | Não incluído |
+| Jogos/performance | Benchmarks no hardware de referência | FPS, frametimes, temperatura e versões | Futuro/manual |
+| MR9A PRO e ThinkPad T495 | Auditoria física específica | Relatórios dedicados | Pendente |
+
+## Escopo do teste QEMU
+
+O QEMU só deve aprovar quando a ISO alcançar o marcador Debian de userspace/login. A finalidade é detectar regressões básicas de inicialização em firmware BIOS, UEFI e Secure Boot.
+
+Não executar no CI inspeção do SquashFS, conferência de lista de pacotes, validação de aplicações, inspeção El Torito, verificação isolada de assinaturas EFI ou outros testes funcionais da ISO. Essas verificações ficam no procedimento físico de [TESTING.md](TESTING.md).
+
+## Hardware físico de referência
 
 - CPU: Intel Xeon E5-2640 v4.
 - GPU: AMD Radeon RX 6600 8 GB.
 - RAM: 16 GB DDR4.
 
-Registrar também placa-mãe/firmware, armazenamento, monitor, versão de BIOS/UEFI, temperatura ambiente e perfil de energia quando disponíveis.
+Registrar também placa-mãe/firmware, armazenamento, monitor, versão de BIOS/UEFI e estado do Secure Boot.
 
 ## Portão de release
 
 Não publicar como estável se houver:
-- Falha de boot ou instalação.
-- Repositório de segurança desabilitado ou quebrado.
-- Pacotes sem origem/verificação.
-- Falha crítica de GPU, rede ou armazenamento.
+- Falha no build, APT, TLS ou verificação de assinaturas.
+- Falha de boot BIOS/UEFI/Secure Boot no escopo declarado.
+- Hash local divergente do arquivo `SHA256SUMS`.
+- Falha física crítica de boot, desktop, rede, armazenamento ou GPU.
 - Atualização que impeça inicialização sem recuperação documentada.
-- Ausência de checksums e notas de versão.
-- Licença e política de distribuição indefinidas.
-- Sessão desktop e instalação sem validação adequada.
+- Ausência de proveniência, checksum, notas de versão ou documentação de licenças.
+- Testes físicos obrigatórios ainda pendentes.
 
-## Testes em nuvem
+## Registro
 
-GitHub-hosted runners podem validar build, scripts, integridade do artefato e boot em VM. Não substituem testes de GPU, jogos, suspensão, áudio real, sessão Plasma interativa ou compatibilidade física.
-
-Os resultados são associados ao commit e à execução indicados; um teste de boot até userspace/login não deve ser descrito como validação da sessão gráfica. A matriz registra o resultado mais recente da `main` no commit `60bdbe9`; atualize-a a cada nova build ou alteração que modifique o escopo dos testes.
+Atualizar esta matriz para cada ISO candidata com commit, link da execução, SHA-256, hardware físico, data e resultados reais. Nunca copiar o resultado de uma ISO anterior para uma nova compilação.
