@@ -167,6 +167,25 @@ for redaction_guard in ("EMAIL", "SECRET_ASSIGNMENT", "SSID", "SERIAL", "HOSTNAM
     if redaction_guard not in redactor_script:
         raise SystemExit(f"Redação de privacidade adicional ausente: {redaction_guard}")
 
+bug_reporter_script = Path("scripts/blackstar-bug-report.py").read_text()
+for reporter_guard in (
+    'journalctl', '--priority=warning', '--lines=',
+    '--dmesg', 'coredumpctl', 'systemctl", "--failed',
+    'pkexec', 'tarfile.open', 'info.uname = ""',
+    'info.gname = ""', 'os.chmod(archive, 0o600)',
+    'ISSUE_TEMPLATE = "bug_report.yml"',
+    'urllib.parse.urlencode', 'não envia este arquivo automaticamente',
+):
+    if reporter_guard not in bug_reporter_script:
+        raise SystemExit(f"Coleta/privacidade do relator de bugs incompleta: {reporter_guard}")
+for forbidden_network in ("urllib.request", "requests.", "urlopen(", "http.client", "socket.create_connection"):
+    if forbidden_network in bug_reporter_script:
+        raise SystemExit(f"Envio de rede direto não permitido no relator: {forbidden_network}")
+issue_form = Path(".github/ISSUE_TEMPLATE/bug_report.yml").read_text()
+for issue_field in ("id: component", "id: application", "id: timeframe", "id: description", "id: steps"):
+    if issue_field not in issue_form:
+        raise SystemExit(f"Campo do formulário de bugs ausente: {issue_field}")
+
 for diagnostic in (
     'VERSION="1.3"',
     'section "NVME TEMPERATURES"',
