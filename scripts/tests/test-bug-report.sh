@@ -13,7 +13,7 @@ TEST_HOST="bug-report-host-fixture"
 
 cat >"$BIN/journalctl" <<'MOCK'
 #!/usr/bin/env bash
-printf '%s\n' "host=$TEST_HOST MAC=00:11:22:33:44:55 IP=192.0.2.44 UUID=123e4567-e89b-12d3-a456-426614174000 password=FixturePassword123 api_key=FixtureApiKey123 authorization=Bearer FixtureBearerToken123 machineid=0123456789abcdef0123456789abcdef SSID=\"Private-WiFi\" serial=FixtureSerial123 email=alice@example.invalid path=/home/alice/private"
+printf '%s\n' "host=$TEST_HOST MAC=00:11:22:33:44:55 IP=192.0.2.44 UUID=123e4567-e89b-12d3-a456-426614174000 password=FixturePassword123 api_key=FixtureApiKey123 authorization=Bearer FixtureBearerToken123 machineid=0123456789abcdef0123456789abcdef SSID=\"Private-WiFi\" serial=FixtureSerial123 email=alice@example.invalid path=/home/alice/private rootpath=/root/private url=https://fixtureuser:FixtureUrlPassword123@example.invalid/path"
 MOCK
 chmod 700 "$BIN/journalctl"
 
@@ -53,14 +53,14 @@ with tarfile.open(archive, "r:gz") as bundle:
     for marker in (
         "[MAC-REDACTED]", "[IP-REDACTED]", "[UUID-REDACTED]",
         "[SECRET-REDACTED]", "[SSID-REDACTED]", "[SERIAL-REDACTED]",
-        "[EMAIL-REDACTED]", "[HOSTNAME-REDACTED]", "[MACHINE-ID-REDACTED]", "/home/[USER]",
+        "[EMAIL-REDACTED]", "[HOSTNAME-REDACTED]", "[MACHINE-ID-REDACTED]", "[REDACTED-CREDENTIALS]", "/home/[USER]", "/root/[ROOT]",
     ):
         assert marker in combined, f"missing redaction marker: {marker}"
     for secret in (
         "00:11:22:33:44:55", "192.0.2.44",
         "123e4567-e89b-12d3-a456-426614174000",
         "FixturePassword123", "FixtureApiKey123", "FixtureBearerToken123", "0123456789abcdef0123456789abcdef", "Private-WiFi",
-        "FixtureSerial123", "alice@example.invalid", "/home/alice",
+        "FixtureSerial123", "alice@example.invalid", "FixtureUrlPassword123", "/home/alice", "/root/private",
     ):
         assert secret not in combined, f"private fixture survived: {secret}"
     for member in bundle.getmembers():
@@ -83,16 +83,16 @@ for arg in "$@"; do
         exit 90
     fi
 done
-case "\${3:-}" in
+case "${3:-}" in
     --menu)
-        case "\${4:-}" in
+        case "${4:-}" in
             "Onde o problema aconteceu?") printf '%s\n' graphics ;;
             "Quando o problema aconteceu? Isso limita os logs coletados.") printf '%s\n' day ;;
             *) exit 91 ;;
         esac
         ;;
     --inputbox)
-        case "\${4:-}" in
+        case "${4:-}" in
             "Título curto do problema (obrigatório):") printf '%s\n' "Falha GUI de teste" ;;
             "Aplicativo ou pacote afetado (opcional):") printf '%s\n' "kwin" ;;
             "O que você estava fazendo e o que aconteceu? (máximo 500 caracteres):") printf '%s\n' "Tela preta no compositor." ;;
