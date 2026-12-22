@@ -26,8 +26,8 @@ REPORT="$(
         --description "A janela de teste fica preta." \
         --steps "Abrir a janela de teste." \
         --timeframe day \
-        --output-dir "$OUT" \
-        | sed -n '1p'
+        --output-dir "$OUT" |
+        sed -n '1p'
 )"
 [[ -s "$REPORT" ]]
 [[ "$(stat -c '%a' "$REPORT")" == "600" ]]
