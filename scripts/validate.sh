@@ -35,6 +35,7 @@ required = [
     "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
     "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
     "build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop",
+    "build/includes.chroot/etc/live/config.conf.d/blackstar.conf",
     "build/includes.chroot/etc/sddm.conf.d/10-blackstar-live-autologin.conf",
     "build/packages/base-live.list.chroot",
     "build/packages/desktop.list.chroot",
@@ -150,9 +151,19 @@ sddm_autologin = Path("build/includes.chroot/etc/sddm.conf.d/10-blackstar-live-a
 for setting in ("[Autologin]", "User=blackstar", "Session=plasma.desktop", "Relogin=false"):
     if setting not in sddm_autologin:
         raise SystemExit(f"Configuração SDDM de primeiro boot ausente: {setting}")
-for boot_option in ("username=blackstar", "locales=pt_BR.UTF-8", "keyboard-layouts=br", "keyboard-variants=abnt2"):
-    if boot_option not in build_script:
-        raise SystemExit(f"Configuração de primeiro boot ausente: {boot_option}")
+live_config_path = Path("build/includes.chroot/etc/live/config.conf.d/blackstar.conf")
+live_config = live_config_path.read_text()
+for setting in ("LIVE_USERNAME=blackstar", "LIVE_LOCALES=pt_BR.UTF-8", "LIVE_KEYBOARD_LAYOUTS=br", "LIVE_KEYBOARD_VARIANTS=abnt2"):
+    if setting not in live_config:
+        raise SystemExit(f"Configuração live-config ausente: {setting}")
+if 'install -m 0644 "$ROOT/build/includes.chroot/etc/live/config.conf.d/blackstar.conf" config/includes.chroot/etc/live/config.conf.d/blackstar.conf' not in build_script:
+    raise SystemExit("Defaults BLACKSTAR do live-config não estão integrados ao filesystem da ISO.")
+expected_bootappend = '--bootappend-live "boot=live components console=tty0 console=ttyS0,115200n8"'
+if expected_bootappend not in build_script:
+    raise SystemExit("A linha padrão do GRUB deve conter apenas boot=live, components e os consoles local/serial.")
+for removed_option in ("username=blackstar", "locales=pt_BR.UTF-8", "keyboard-layouts=br", "keyboard-variants=abnt2", "keyboard-model=pc105", "earlycon=", "systemd.show_status=1", "loglevel=7"):
+    if removed_option in build_script:
+        raise SystemExit(f"Parâmetro removido ainda está na linha de boot: {removed_option}")
 blackstar_welcome = Path("build/includes.chroot/etc/skel/Desktop/blackstar-welcome.desktop").read_text()
 if "Exec=plasma-welcome" not in blackstar_welcome or "BLACKSTAR - INICIAR AQUI" not in blackstar_welcome:
     raise SystemExit("Atalho BLACKSTAR de boas-vindas inválido.")
