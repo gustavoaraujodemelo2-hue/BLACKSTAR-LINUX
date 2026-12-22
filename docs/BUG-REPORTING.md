@@ -16,7 +16,7 @@ Não são coletados arquivos pessoais, histórico do navegador, conteúdo de dir
 
 Antes de gravar, o coletor passa o conteúdo pelo redator do BLACKSTAR. Ele mascara MAC, IPv4/IPv6, UUID, machine-id, hostname local quando identificável, caminhos de usuário, e-mail, SSID, valores identificados como senha/token/chave/segredo/cookie/PSK e números de série. Os arquivos ficam com permissão `0600`, no diretório `0700`, e o pacote é compactado como tar.gz.
 
-O aplicativo mostra o resumo, permite abrir a pasta para revisão e oferece abrir o formulário de bugs no GitHub. **Não existe envio automático.** O usuário deve revisar o pacote, preencher os dados restantes e anexar manualmente o `.tar.gz` à issue antes de publicar. Nunca compartilhe relatórios sem revisá-los.
+O aplicativo mostra o resumo, permite abrir a pasta para revisão e oferece abrir o formulário de bugs no GitHub. **Não existe envio automático.** Este canal é para defeitos funcionais não sensíveis; vulnerabilidades de segurança devem ser comunicadas em privado, nunca em uma issue pública. O usuário deve revisar o pacote, preencher os dados restantes e anexar manualmente o `.tar.gz` à issue antes de publicar. Nunca compartilhe relatórios sem revisá-los.
 
 O link do formulário usa o issue form `.github/ISSUE_TEMPLATE/bug_report.yml`. Os campos básicos são pré-preenchidos na URL, conforme os parâmetros suportados pelo GitHub. A criação/publicação da issue exige ação e autenticação do usuário no GitHub.
 
