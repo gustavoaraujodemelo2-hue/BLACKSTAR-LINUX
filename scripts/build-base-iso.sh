@@ -139,6 +139,7 @@ echo "Registrando proveniência e inventário exato de pacotes..."
     xorriso -version 2>&1 | head -n 1
 } >"$OUT/provenance/build-environment.txt"
 chroot "$WORK/chroot" /usr/bin/dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | LC_ALL=C sort >"$OUT/provenance/package-manifest.tsv"
+rm -rf "$OUT/provenance/apt-sources-chroot"
 cp -a "$CHROOT_APT" "$OUT/provenance/apt-sources-chroot"
 test -s "$OUT/provenance/package-manifest.tsv"
 test -s "$OUT/provenance/build-environment.txt"
