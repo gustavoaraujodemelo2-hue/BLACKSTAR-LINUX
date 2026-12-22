@@ -196,15 +196,25 @@ for deb822_guard in (
     "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg",
     'rm -f "$CHROOT_APT/sources.list"',
     "debian-archive-keyring.gpg",
+    'lb binary_chroot',
+    'LIVE_ROOT="$WORK/chroot/chroot"',
+    'LIVE_ROOT_APT="$LIVE_ROOT/etc/apt"',
+    'LIVE_APT_SOURCES_DIR="$LIVE_ROOT_APT/sources.list.d"',
+    '[[ -e "$LIVE_ROOT_APT/sources.list" ]]',
+    'cp -a "$LIVE_ROOT_APT" "$OUT/provenance/apt-sources-chroot"',
+    'chroot "$LIVE_ROOT" /usr/bin/dpkg-query',
 ):
     if deb822_guard not in build_script:
         raise SystemExit(f"Fonte APT deb822 ou chaveiro oficial Debian ausente: {deb822_guard}")
 if not (
-    build_script.index("lb chroot")
+    build_script.index("lb chroot\n")
+    < build_script.index("lb installer\n")
     < build_script.index('cat >"$APT_SOURCES_DIR/debian.sources"')
-    < build_script.index("lb binary")
+    < build_script.index("lb binary_chroot")
+    < build_script.index('LIVE_ROOT="$WORK/chroot/chroot"')
+    < build_script.index("lb binary\n")
 ):
-    raise SystemExit("As fontes APT deb822 devem ser gravadas depois do chroot e antes da geração da ISO.")
+    raise SystemExit("As fontes APT devem ser aplicadas antes de criar o snapshot live, e o snapshot deve ser validado antes da etapa binary.")
 if "https://security.debian.org/debian-security/" in build_script or "https://deb.debian.org/debian-security/" in build_script:
     raise SystemExit("O mirror de segurança deve usar o endpoint CloudFront definido.")
 for insecure in (
