@@ -240,26 +240,35 @@ def create_archive(root: pathlib.Path, output_dir: pathlib.Path) -> pathlib.Path
         with tarfile.open(fileobj=raw, mode="w:gz") as bundle:
             for item in sorted(root.rglob("*")):
                 if item.is_file() and not item.is_symlink():
-                    bundle.add(item, arcname=item.relative_to(root).as_posix(), recursive=False)
+                    info = bundle.gettarinfo(str(item), arcname=item.relative_to(root).as_posix())
+                    info.uid = 0
+                    info.gid = 0
+                    info.uname = ""
+                    info.gname = ""
+                    info.mtime = 0
+                    info.mode = 0o600
+                    with item.open("rb") as source:
+                        bundle.addfile(info, source)
     return archive
 
 
-def build_issue_url(data: dict[str, str]) -> str:
+def build_issue_url(data: dict[str, str], redactor: pathlib.Path) -> str:
+    # User-entered fields can also accidentally contain credentials; sanitize URL prefill.
+    safe = {key: redact(value, redactor) for key, value in data.items()}
     params = {
         "template": ISSUE_TEMPLATE,
         "labels": "bug",
-        "title": "[Bug] " + data["title"][:120],
-        "component": COMPONENTS.get(data["category"], COMPONENTS["other"]),
-        "application": data["application"][:120],
-        "timeframe": TIMEFRAMES[data["timeframe"]][0],
-        "description": data["description"][:500],
-        "steps": data["steps"][:500],
+        "title": "[Bug] " + safe["title"][:120],
+        "component": COMPONENTS.get(safe["category"], COMPONENTS["other"]),
+        "application": safe["application"][:120],
+        "timeframe": TIMEFRAMES[safe["timeframe"]][0],
+        "description": safe["description"][:500],
+        "steps": safe["steps"][:500],
     }
     url = f"https://github.com/{REPOSITORY}/issues/new?" + urllib.parse.urlencode(params)
     if len(url) > 7000:
         raise RuntimeError("Os campos informados são longos demais para preencher o formulário automaticamente.")
     return url
-
 
 def interactive_data() -> dict[str, str] | None:
     menu_items: list[str] = []
@@ -366,7 +375,7 @@ def main() -> int:
         write_text(temporary, "report-summary.txt", summary, redactor)
         collect_report(temporary, redactor, data["timeframe"], data["category"], data["application"])
         archive = create_archive(temporary, output_dir)
-        issue_url = build_issue_url(data)
+        issue_url = build_issue_url(data, redactor)
         size_mb = archive.stat().st_size / (1024 * 1024)
 
         if not args.batch:
