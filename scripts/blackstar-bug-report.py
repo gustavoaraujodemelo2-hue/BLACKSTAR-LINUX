@@ -249,6 +249,9 @@ def create_archive(root: pathlib.Path, output_dir: pathlib.Path) -> pathlib.Path
                     info.mode = 0o600
                     with item.open("rb") as source:
                         bundle.addfile(info, source)
+    if archive.stat().st_size > 20 * 1024 * 1024:
+        archive.unlink(missing_ok=True)
+        raise RuntimeError("O pacote excedeu 20 MiB; gere outro relatório escolhendo um período menor.")
     return archive
 
 
