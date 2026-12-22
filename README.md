@@ -3,7 +3,7 @@
 Distribuição Linux comunitária em desenvolvimento, com foco em desempenho mensurável, segurança, compatibilidade e manutenção sustentável.
 
 > **Estado:** protótipo experimental. Ainda não é uma ISO de produção.
-> **Base:** Debian 13 (Trixie), amd64. A ISO #24 foi instalada e considerada funcional pelo usuário em seu computador; novas compilações ainda precisam repetir a validação.
+> **Base:** Debian 13 (Trixie), amd64. A atualização Stable mais recente é Debian 13.8 (21/11/2026); o build acompanha as suites Trixie para continuar recebendo correções, sem fixar o número da atualização pontual. A ISO #24 foi instalada e considerada funcional pelo usuário em seu computador; novas compilações ainda precisam repetir a validação.
 
 ## Objetivos
 - Construir uma ISO live x86-64 baseada inicialmente em Debian 13.
