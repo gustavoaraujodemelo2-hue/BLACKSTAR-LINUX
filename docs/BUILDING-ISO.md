@@ -35,9 +35,23 @@ O job de build registra a configuração DNS do runner e do chroot e testa por H
 
 O script executa `lb bootstrap`, prepara e confere o bundle de CAs e só então inicia `lb chroot`, `lb installer`, `lb binary` e `lb source`. A validação de certificado (peer e hostname) e as assinaturas dos metadados/pacotes permanecem obrigatórias. A atualização APT usa retries, timeout explícito, IPv4 forçado e `APT::Update::Error-Mode=any`; índices incompletos reprovam o build.
 
-O script mantém a suite `trixie-security` e o endpoint oficial de segurança na configuração do live-build e verifica as fontes APT geradas para o chroot. O conteúdo final da ISO não é extraído nem inspecionado automaticamente; sua conferência será feita no computador físico. As verificações APT são salvaguardas de segurança do processo de construção, não uma bateria de testes funcionais da ISO. Em caso de falha de APT/build, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
+O script mantém a suite `trixie-security` e o endpoint oficial de segurança na configuração do live-build. O conteúdo final da ISO não é extraído nem inspecionado automaticamente; sua conferência será feita no computador físico. As verificações APT são salvaguardas de segurança do processo de construção, não uma bateria de testes funcionais da ISO. Em caso de falha de APT/build, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
 
 Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
+
+## Fontes APT no formato recomendado pelo Debian 13
+
+Depois que o live-build termina de instalar os pacotes no chroot, o script grava as fontes APT finais em `/etc/apt/sources.list.d/debian.sources`, usando o formato deb822 recomendado nas notas de lançamento do Debian 13. O arquivo separa o arquivo principal (`trixie` e `trixie-updates`) do repositório de segurança (`trixie-security`) e declara explicitamente `Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg`. As entradas incluem `deb` e `deb-src`, mantendo o suporte a fontes de pacotes já habilitado no live-build.
+
+O repositório de segurança permanece no CDN oficial Debian via CloudFront. A documentação do próprio Debian informa que esse serviço entrega o conteúdo de segurança de `security.debian.org`; a conexão continua em HTTPS e a validação de assinaturas APT permanece ativa. O manifesto base inclui explicitamente `debian-archive-keyring` para disponibilizar a chave usada por `Signed-By`.
+
+Referências oficiais:
+- [Debian 13 — notas de lançamento, configuração de fontes APT](https://www.debian.org/releases/trixie/release-notes).
+- [Debian Reference — gerenciamento de pacotes e fontes APT](https://www.debian.org/doc/manuals/debian-reference/ch02).
+- [Debian SourcesList — formato deb822](https://wiki.debian.org/SourcesList).
+- [Debian Live Manual — live-build e listas de pacotes](https://live-team.pages.debian.net/live-manual/html/live-manual.en.html).
+- [Debian — opções oficiais do lb config no Trixie](https://manpages.debian.org/trixie/live-build/lb_config.1.en.html).
+- [Debian CloudFront — espelho HTTPS do arquivo principal e de segurança](https://cloudfront.debian.net/).
 
 ## Conteúdo e ferramentas da sessão live
 
