@@ -171,7 +171,7 @@ echo "Registrando proveniência e inventário exato de pacotes do snapshot live.
     printf 'architecture='
     dpkg --print-architecture
     printf 'base-files_version='
-    chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Version}\\n' base-files
+    chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Version}\n' base-files
     printf 'live_build='
     lb --version | head -n 1
     printf 'debootstrap='
@@ -179,7 +179,7 @@ echo "Registrando proveniência e inventário exato de pacotes do snapshot live.
     printf 'xorriso='
     xorriso -version 2>&1 | head -n 1
 } >"$OUT/provenance/build-environment.txt"
-chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${binary:Package}\\t${Version}\\t${Architecture}\\n' | LC_ALL=C sort >"$OUT/provenance/package-manifest.tsv"
+chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | LC_ALL=C sort >"$OUT/provenance/package-manifest.tsv"
 rm -rf "$OUT/provenance/apt-sources-chroot"
 cp -a "$LIVE_ROOT_APT" "$OUT/provenance/apt-sources-chroot"
 test -s "$OUT/provenance/package-manifest.tsv"
