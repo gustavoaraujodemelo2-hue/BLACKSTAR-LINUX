@@ -179,6 +179,11 @@ LIVE_DEBIAN_VERSION_FILE="$LIVE_ROOT/etc/debian_version"
 LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"
 LIVE_SYSTEMCTL="$LIVE_ROOT/usr/bin/systemctl"
 
+if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then
+    echo "Instalando marcador de sessão Plasma exclusivo da imagem QEMU diagnóstica..."
+    bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$LIVE_ROOT"
+fi
+
 echo "Habilitando a sincronização automática de horário no snapshot final..."
 TIMESYNCD_STATUS="$(chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Status}' systemd-timesyncd 2>/dev/null || true)"
 if [[ "$TIMESYNCD_STATUS" != "install ok installed" ]]; then
