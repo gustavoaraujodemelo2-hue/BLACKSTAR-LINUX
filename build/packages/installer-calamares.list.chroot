@@ -2,3 +2,4 @@
 # These packages are intentionally absent from the default live ISO.
 calamares
 calamares-settings-debian
+x11-xserver-utils

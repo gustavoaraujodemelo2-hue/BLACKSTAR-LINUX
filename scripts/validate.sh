@@ -85,7 +85,7 @@ if expected_amd - amd:
     raise SystemExit("Manifesto AMD incompleto: " + ", ".join(sorted(expected_amd - amd)))
 
 installer = packages("build/packages/installer-calamares.list.chroot")
-expected_installer = {"calamares", "calamares-settings-debian"}
+expected_installer = {"calamares", "calamares-settings-debian", "x11-xserver-utils"}
 if expected_installer - installer:
     raise SystemExit("Perfil Calamares incompleto: " + ", ".join(sorted(expected_installer - installer)))
 if installer & (base | desktop | amd):
@@ -212,6 +212,7 @@ for launcher_guard in (
     "Exec=calamares-install-debian",
     "TryExec=calamares-install-debian",
     "GenericName=Instalador gráfico experimental",
+    "Icon=install-debian",
     "disco virtual descartável",
 ):
     if launcher_guard not in installer_launcher:

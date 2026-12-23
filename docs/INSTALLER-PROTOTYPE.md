@@ -21,7 +21,7 @@ A versão dos pacotes não é fixada manualmente: o APT usa somente os repositó
 
 - `BLACKSTAR_INSTALLER_PROFILE=none` permanece o padrão para builds automáticos e manuais.
 - `BLACKSTAR_INSTALLER_PROFILE=calamares` adiciona somente o manifesto opcional `build/packages/installer-calamares.list.chroot`.
-- O perfil usa `calamares` e `calamares-settings-debian`, sem repositórios de terceiros.
+- O perfil usa `calamares`, `calamares-settings-debian` e `x11-xserver-utils`, sem repositórios de terceiros. O último pacote fornece o `xhost` invocado pelo helper oficial Debian; ele fica restrito ao perfil experimental e não é adicionado à ISO padrão.
 - A opção live-build `--debian-installer false` permanece inalterada; Calamares é uma aplicação da sessão live, não o Debian Installer.
 - O protótipo usa workspace, diretório de saída, nome de ISO e proveniência próprios. A ISO base não é sobrescrita.
 - O atalho exibe o nome BLACKSTAR, mas o conjunto de configurações, módulos e branding ainda é o fornecido pelo Debian. Não apresentar o protótipo como instalador final da distribuição.
