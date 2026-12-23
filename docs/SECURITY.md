@@ -3,6 +3,7 @@
 ## Princípios
 - Usar repositórios Debian oficiais e fontes adicionais explicitamente aprovadas.
 - Manter atualizações de segurança habilitadas na imagem instalada.
+- Habilitar `systemd-timesyncd` para sincronização automática do relógio via NTP, sem impor um fuso horário global.
 - Verificar assinaturas APT e não desabilitar validação de certificados.
 - Aplicar privilégio mínimo em GitHub Actions. A validação de PR usa somente leitura; o build privilegiado da ISO roda apenas em push/execução manual na main, nunca em código de PR não confiável.
 - Não armazenar tokens, chaves privadas ou credenciais no repositório.
