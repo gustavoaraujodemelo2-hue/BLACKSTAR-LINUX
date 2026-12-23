@@ -412,8 +412,13 @@ for installer_workflow_guard in (
         raise SystemExit(f"Opção de build experimental do Calamares ausente: {installer_workflow_guard}")
 if "pull_request:" in iso_workflow:
     raise SystemExit("Build privilegiado da ISO não pode executar em pull_request.")
-if "sendkey ret" in iso_workflow:
-    raise SystemExit("O teste QEMU não pode enviar Enter sem confirmar que o menu GRUB está pronto.")
+menu_detection = 'if grep -Eqi \'Live system\' "$menu_ocr"; then'
+menu_detection_index = iso_workflow.find(menu_detection)
+menu_key_index = iso_workflow.find("sendkey ret")
+if menu_detection_index < 0 or menu_key_index < menu_detection_index:
+    raise SystemExit("A tecla BIOS só pode ser enviada depois de confirmar visualmente o item Live system.")
+if 'if [[ "$mode" == "bios" && "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" ]]; then' not in iso_workflow:
+    raise SystemExit("O keypress por OCR deve ficar restrito ao BIOS da ISO normal; a diagnóstica usa timeout ISOLINUX.")
 
 for boot_guard in (
     "boot_test bios",
@@ -423,7 +428,9 @@ for boot_guard in (
     "q35,smm=on,accel=tcg",
     "driver=cfi.pflash01,property=secure,value=on",
     "boot_test uefi-secure",
-    "no boot key was injected",
+    "select_bios_default_menu",
+    "Live system",
+    "no Enter was sent",
 ):
     if boot_guard not in iso_workflow:
         raise SystemExit(f"Teste de inicialização BIOS/UEFI/Secure Boot ausente no workflow ISO: {boot_guard}")
