@@ -38,7 +38,7 @@ O artefato separado terá o nome `blackstar-linux-calamares-installer-prototype-
 
 **Não executar a instalação em disco físico nesta fase.** Para testar, inicialize o artefato em uma máquina virtual com um disco virtual descartável de pelo menos 40 GiB. Não passe discos do host para a VM.
 
-A primeira aprovação exige instalação completa em disco virtual GPT/UEFI, primeiro boot, login Plasma, rede, Discover e atualização APT. Testes separados devem cobrir BIOS/Legacy e Secure Boot após a instalação, sem inferir esses resultados a partir do boot da mídia live.
+A primeira aprovação exige instalação completa em disco virtual GPT/UEFI, primeiro boot, login Plasma, rede, Discover, atualização APT e sincronização automática do relógio por NTP. Testes separados devem cobrir BIOS/Legacy e Secure Boot após a instalação, sem inferir esses resultados a partir do boot da mídia live.
 
 Antes de qualquer adoção final, revisar:
 - particionamento automático, manual e detecção de outros sistemas;
