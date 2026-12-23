@@ -18,14 +18,15 @@ AUTOSTART_DIR="$TARGET_ROOT/etc/xdg/autostart"
 LIBEXEC_DIR="$TARGET_ROOT/usr/local/libexec"
 WANTS_DIR="$TARGET_ROOT/etc/systemd/system/graphical.target.wants"
 
-UNIT="$UNIT_DIR/blackstar-qemu-plasma-readiness.service"
+SERVICE="$UNIT_DIR/blackstar-qemu-plasma-readiness.service"
+PATH_UNIT="$UNIT_DIR/blackstar-qemu-plasma-readiness.path"
 TMPFILES="$TMPFILES_DIR/blackstar-qemu-readiness.conf"
 AUTOSTART="$AUTOSTART_DIR/blackstar-qemu-plasma-readiness.desktop"
 MARKER_HELPER="$LIBEXEC_DIR/blackstar-qemu-mark-plasma-session"
-WAIT_HELPER="$LIBEXEC_DIR/blackstar-qemu-wait-plasma-session"
-WANTS_LINK="$WANTS_DIR/blackstar-qemu-plasma-readiness.service"
+EMIT_HELPER="$LIBEXEC_DIR/blackstar-qemu-emit-plasma-session"
+PATH_LINK="$WANTS_DIR/blackstar-qemu-plasma-readiness.path"
 
-for path in "$UNIT" "$TMPFILES" "$AUTOSTART" "$MARKER_HELPER" "$WAIT_HELPER" "$WANTS_LINK"; do
+for path in "$SERVICE" "$PATH_UNIT" "$TMPFILES" "$AUTOSTART" "$MARKER_HELPER" "$EMIT_HELPER" "$PATH_LINK"; do
     if [[ -e "$path" || -L "$path" ]]; then
         echo "Recusando substituir arquivo existente: $path" >&2
         exit 1
@@ -38,56 +39,52 @@ cat >"$MARKER_HELPER" <<'EOF'
 #!/bin/sh
 set -eu
 
-uid="$(id -u)"
-marker="/run/blackstar-qemu/plasma-session-ready-${uid}"
+marker="/run/blackstar-qemu/plasma-session-ready"
 : >"$marker"
 chmod 0600 "$marker"
 EOF
 chmod 0755 "$MARKER_HELPER"
 
-cat >"$WAIT_HELPER" <<'EOF'
+cat >"$EMIT_HELPER" <<'EOF'
 #!/bin/sh
 set -eu
 
-marker_dir="/run/blackstar-qemu"
-attempt=0
-while [ "$attempt" -lt 240 ]; do
-    for marker in "$marker_dir"/plasma-session-ready-*; do
-        [ -f "$marker" ] || continue
-        [ -c /dev/ttyS0 ] || exit 1
-        printf '%s\n' 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' >/dev/ttyS0
-        exit 0
-    done
-    attempt=$((attempt + 1))
-    sleep 1
-done
-
-echo "Sessão Plasma não produziu o marcador de prontidão QEMU." >&2
-exit 1
+[ -c /dev/ttyS0 ] || exit 1
+printf '%s\n' 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' >/dev/ttyS0
 EOF
-chmod 0755 "$WAIT_HELPER"
+chmod 0755 "$EMIT_HELPER"
 
 cat >"$TMPFILES" <<'EOF'
 d /run/blackstar-qemu 1777 root root -
 EOF
 chmod 0644 "$TMPFILES"
 
-cat >"$UNIT" <<'EOF'
+cat >"$SERVICE" <<'EOF'
 [Unit]
 Description=BLACKSTAR QEMU diagnostic Plasma session readiness
-After=display-manager.service
-Wants=display-manager.service
 ConditionKernelCommandLine=console=ttyS0,115200
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/libexec/blackstar-qemu-wait-plasma-session
-TimeoutStartSec=250s
+RemainAfterExit=yes
+ExecStart=/usr/local/libexec/blackstar-qemu-emit-plasma-session
+TimeoutStartSec=30s
+EOF
+chmod 0644 "$SERVICE"
+
+cat >"$PATH_UNIT" <<'EOF'
+[Unit]
+Description=Watch for the BLACKSTAR QEMU diagnostic Plasma session marker
+ConditionKernelCommandLine=console=ttyS0,115200
+
+[Path]
+PathExists=/run/blackstar-qemu/plasma-session-ready
+Unit=blackstar-qemu-plasma-readiness.service
 
 [Install]
 WantedBy=graphical.target
 EOF
-chmod 0644 "$UNIT"
+chmod 0644 "$PATH_UNIT"
 
 cat >"$AUTOSTART" <<'EOF'
 [Desktop Entry]
@@ -102,16 +99,16 @@ X-KDE-autostart-phase=2
 EOF
 chmod 0644 "$AUTOSTART"
 
-ln -s /usr/lib/systemd/system/blackstar-qemu-plasma-readiness.service "$WANTS_LINK"
+ln -s /usr/lib/systemd/system/blackstar-qemu-plasma-readiness.path "$PATH_LINK"
 
-for path in "$UNIT" "$TMPFILES" "$AUTOSTART" "$MARKER_HELPER" "$WAIT_HELPER"; do
+for path in "$SERVICE" "$PATH_UNIT" "$TMPFILES" "$AUTOSTART" "$MARKER_HELPER" "$EMIT_HELPER"; do
     [[ -s "$path" ]] || {
         echo "Arquivo de prontidão QEMU não foi criado: $path" >&2
         exit 1
     }
 done
-[[ -L "$WANTS_LINK" ]] || {
-    echo "Serviço de prontidão QEMU não foi habilitado em graphical.target." >&2
+[[ -L "$PATH_LINK" ]] || {
+    echo "Path unit de prontidão QEMU não foi habilitada em graphical.target." >&2
     exit 1
 }
 
