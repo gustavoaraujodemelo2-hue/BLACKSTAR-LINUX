@@ -87,7 +87,10 @@ Referências oficiais:
 - [Debian 13 — notas de lançamento, configuração de fontes APT](https://www.debian.org/releases/trixie/release-notes).
 - [Debian Reference — gerenciamento de pacotes e fontes APT](https://www.debian.org/doc/manuals/debian-reference/ch02).
 - [Debian SourcesList — formato deb822](https://wiki.debian.org/SourcesList).
-- [Debian Live Manual — live-build e listas de pacotes](https://live-team.pages.debian.net/live-manual/html/live-manual.en.html).
+- [Debian Live Manual — parâmetros padrão e `--bootappend-live`](https://live-team.pages.debian.net/live-manual/html/live-manual.en.html).
+- [Debian Trixie `live-boot(7)` — requisito `boot=live`](https://manpages.debian.org/trixie/live-boot-doc/live-boot.7.en.html).
+- [Linux kernel — parâmetros de linha de comando](https://docs.kernel.org/admin-guide/kernel-parameters.html).
+- [Debian Trixie — pacote `systemd-timesyncd`](https://packages.debian.org/trixie/amd64/systemd-timesyncd).
 - [Debian — opções oficiais do lb config no Trixie](https://manpages.debian.org/trixie/live-build/lb_config.1.en.html).
 - [Debian CloudFront — espelho HTTPS do arquivo principal e de segurança](https://cloudfront.debian.net/).
 
