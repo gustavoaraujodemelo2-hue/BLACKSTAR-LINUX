@@ -17,7 +17,7 @@ O script-base usa Debian 13 Trixie (Stable), solicita o repositório oficial de 
 7. Inicie a ISO no seu computador e execute o checklist físico de `docs/TESTING.md`.
 8. Registre o link da execução, commit, SHA-256, hardware, resultado e evidências em `docs/VALIDATION-MATRIX.md`.
 
-O único teste funcional automatizado da ISO é o boot smoke-test QEMU em BIOS, UEFI e UEFI Secure Boot até userspace/login. Não há inspeção automatizada de SquashFS, lista de pacotes ou aplicações. O workflow gera checksum e proveniência; a conferência do hash baixado e os demais testes funcionais ficam no seu computador. O build ainda exige APT seguro e repositório Debian de segurança.
+O teste funcional automatizado executa BIOS, UEFI e UEFI Secure Boot no QEMU. Por padrão, ele usa a imagem normal, sem parâmetros seriais. Para investigar a ausência do marcador de userspace, o workflow oferece a opção **qemu_diagnostic**: ela gera um segundo artefato com nome, diretório de saída e workspace próprios, acrescentando `console=ttyS0,115200` somente nessa imagem diagnóstica. É possível combiná-la com `none` ou `calamares` para manter o perfil de conteúdo separado. A imagem diagnóstica serve apenas ao CI/QEMU e **não deve ser usada como ISO de distribuição nem para validar o boot físico**. As imagens normais continuam com a linha `boot=live components`, sem console serial. Não há inspeção automatizada de SquashFS, lista de pacotes ou aplicações. O workflow gera checksum e proveniência; a conferência do hash baixado e os demais testes funcionais ficam no seu computador. O build ainda exige APT seguro e repositório Debian de segurança.
 
 ## Build manual
 
@@ -27,7 +27,7 @@ Em ambiente Debian compatível, instale as ferramentas necessárias (`live-build
 sudo bash scripts/build-base-iso.sh
 ```
 
-O script cria `build-output/` no repositório. Não execute em diretório com dados importantes sem revisar o script e seus comandos de limpeza.
+O script cria `build-output/` no repositório para a imagem normal. As variantes Calamares e diagnóstica usam diretórios separados. `make clean` remove os workspaces e diretórios de saída gerados. Não execute em diretório com dados importantes sem revisar o script e seus comandos de limpeza.
 
 ## Reprodutibilidade
 
