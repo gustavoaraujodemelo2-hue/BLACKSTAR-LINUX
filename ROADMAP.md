@@ -73,7 +73,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [x] Normalizar as fontes APT finais do protótipo para um único `debian.sources` Deb822 assinado, mantendo os repositórios HTTPS oficiais e sem ativar backports automaticamente; incluir teste do helper.
 - [ ] Construir e testar o protótipo em QEMU: particionamento, instalação, primeiro boot, atualização e recuperação em disco virtual descartável.
 - [x] Registrar a build #216 do perfil Calamares e os três testes manuais reportados pelo usuário em 23/12/2026: geração do artefato, inicialização no computador real e instalação pelo Calamares; evidências e limites em `docs/INSTALLER-PROTOTYPE.md`.
-- [ ] Investigar a falha do smoke test de boot QEMU no run #216 (BIOS/UEFI/UEFI Secure Boot); não declarar os modos virtuais aprovados enquanto o resultado continuar reprovado.
+- [ ] Investigar/refinar o smoke test QEMU do run #216: BIOS e UEFI tiveram capturas VGA pretas; UEFI Secure Boot mostrou o painel KDE, mas o OCR não encontrou o marcador textual. O resultado do critério automático é inconclusivo para o estado final do boot; não confundir falha de detecção com falha comprovada do sistema.
 - [x] Registrar a confirmação manual do usuário de que o APT funciona normalmente no sistema instalado pelo Calamares (23/12/2026); ver `docs/INSTALLER-PROTOTYPE.md`.
 - [x] Registrar a confirmação manual do usuário de que data e hora estão sincronizadas automaticamente após a instalação (23/12/2026); ver `docs/INSTALLER-PROTOTYPE.md`.
 - [ ] Inspecionar as fontes APT instaladas para confirmar a presença de um único `debian.sources` Deb822, sem entradas duplicadas, e registrar a saída de `apt update`.
