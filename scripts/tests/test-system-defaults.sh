@@ -14,10 +14,22 @@ grep -Fxq "systemd-timesyncd" build/packages/base-live.list.chroot ||
 
 grep -Fq 'LIVE_BOOT_APPEND="boot=live components"' scripts/build-base-iso.sh ||
     fail "Linha de boot padrão não está mínima."
+grep -Fq 'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then' scripts/build-base-iso.sh ||
+    fail "A adição das consoles não está condicionada ao modo diagnóstico."
 grep -Fq 'LIVE_BOOT_APPEND+=" console=ttyS0,115200 console=tty0"' scripts/build-base-iso.sh ||
-    fail "A console serial não está restrita à variante diagnóstica opt-in."
+    fail "A variante diagnóstica não preserva VGA e serial."
 grep -Fq 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' scripts/build-base-iso.sh ||
     fail "O modo de diagnóstico QEMU não está desabilitado por padrão."
+
+set +e
+invalid_diagnostic_output="$(BLACKSTAR_QEMU_DIAGNOSTIC=invalid bash scripts/build-base-iso.sh 2>&1)"
+invalid_diagnostic_status=$?
+set -e
+if [[ "$invalid_diagnostic_status" -eq 0 ]]; then
+    fail "Um valor inválido para o modo diagnóstico QEMU foi aceito."
+fi
+grep -Fq 'Valor inválido para BLACKSTAR_QEMU_DIAGNOSTIC: invalid' <<<"$invalid_diagnostic_output" ||
+    fail "O build não rejeitou explicitamente o valor diagnóstico inválido."
 
 for debug_parameter in "earlycon=" "systemd.show_status=1" "loglevel=7"; do
     if grep -Fq "$debug_parameter" scripts/build-base-iso.sh; then
