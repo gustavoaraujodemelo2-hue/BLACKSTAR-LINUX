@@ -21,7 +21,7 @@ APT_DIR="$TARGET/etc/apt"
 SOURCES_DIR="$APT_DIR/sources.list.d"
 
 mkdir -p "$TARGET/proc" "$TARGET/usr/share/keyrings" "$SOURCES_DIR" "$FAKE_BIN"
-: >"$TARGET/usr/share/keyrings/debian-archive-keyring.gpg"
+printf 'test-keyring\n' >"$TARGET/usr/share/keyrings/debian-archive-keyring.gpg"
 printf 'deb http://deb.debian.org/debian trixie main\n' >"$APT_DIR/sources.list"
 printf 'deb http://deb.debian.org/debian trixie main\n' >"$SOURCES_DIR/old-debian.list"
 cat >"$SOURCES_DIR/inherited-debian.sources" <<'EOF'
