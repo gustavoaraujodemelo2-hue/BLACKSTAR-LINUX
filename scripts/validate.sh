@@ -47,6 +47,7 @@ required = [
     "scripts/tests/test-installer-apt-sources.sh",
     "build/installer/calamares-sources-final",
     "scripts/tests/test-system-defaults.sh",
+    "scripts/configure-qemu-diagnostic-bootloader.sh",
     "docs/INSTALLER-PROTOTYPE.md",
     ".github/workflows/validate.yml",
     ".github/workflows/iso-base.yml",
@@ -124,11 +125,34 @@ for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
         raise SystemExit(f"Operação proibida encontrada na auditoria MR9A: {forbidden}")
 
 build_script = Path("scripts/build-base-iso.sh").read_text()
-if '--bootappend-live "boot=live components"' not in build_script:
-    raise SystemExit("A linha de boot Live deve conter somente os parâmetros essenciais boot=live components.")
-for debug_parameter in ("console=tty0", "console=ttyS0", "earlycon=", "systemd.show_status=1", "loglevel=7"):
+if 'LIVE_BOOT_APPEND="boot=live components"' not in build_script:
+    raise SystemExit("O perfil de produção deve manter somente boot=live components.")
+for debug_parameter in ("earlycon=", "systemd.show_status=1", "loglevel=7"):
     if debug_parameter in build_script:
-        raise SystemExit(f"Parâmetro de diagnóstico não deve ser padrão no boot Live: {debug_parameter}")
+        raise SystemExit(f"Parâmetro não autorizado no boot Live: {debug_parameter}")
+diagnostic_console_block = (
+    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then\n'
+    '    LIVE_BOOT_APPEND+=" console=ttyS0,115200 console=tty0"\n'
+    'fi'
+)
+if diagnostic_console_block not in build_script:
+    raise SystemExit("As consoles VGA/serial devem ser acrescentadas somente dentro do modo QEMU diagnóstico.")
+diagnostic_helper = 'bash "$ROOT/scripts/configure-qemu-diagnostic-bootloader.sh"'
+helper_index = build_script.find(diagnostic_helper)
+diagnostic_gate_index = build_script.find(
+    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then',
+    build_script.find('--bootappend-live "$LIVE_BOOT_APPEND"'),
+)
+diagnostic_gate_end = build_script.find("\nfi", diagnostic_gate_index)
+if (
+    helper_index < 0
+    or diagnostic_gate_index < 0
+    or diagnostic_gate_end < 0
+    or not diagnostic_gate_index < helper_index < diagnostic_gate_end
+):
+    raise SystemExit("O timeout ISOLINUX deve ser aplicado após lb config e somente dentro do modo QEMU diagnóstico.")
+if 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' not in build_script:
+    raise SystemExit("O modo diagnóstico QEMU deve ser opt-in e desabilitado por padrão.")
 for time_sync_guard in (
     'chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ enable systemd-timesyncd.service',
     'LIVE_SYSTEMCTL="$LIVE_ROOT/usr/bin/systemctl"',
@@ -379,11 +403,22 @@ for installer_workflow_guard in (
     "- calamares",
     "BLACKSTAR_INSTALLER_PROFILE",
     "build-output-calamares",
+    "qemu_diagnostic:",
+    "type: boolean",
+    "BLACKSTAR_QEMU_DIAGNOSTIC",
+    "build-output-qemu-diagnostic",
 ):
     if installer_workflow_guard not in iso_workflow:
         raise SystemExit(f"Opção de build experimental do Calamares ausente: {installer_workflow_guard}")
 if "pull_request:" in iso_workflow:
     raise SystemExit("Build privilegiado da ISO não pode executar em pull_request.")
+menu_detection = 'if grep -Eqi \'Live system\' "$menu_ocr"; then'
+menu_detection_index = iso_workflow.find(menu_detection)
+menu_key_index = iso_workflow.find("sendkey ret")
+if menu_detection_index < 0 or menu_key_index < menu_detection_index:
+    raise SystemExit("A tecla BIOS só pode ser enviada depois de confirmar visualmente o item Live system.")
+if 'if [[ "$mode" == "bios" && "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" ]]; then' not in iso_workflow:
+    raise SystemExit("O keypress por OCR deve ficar restrito ao BIOS da ISO normal; a diagnóstica usa timeout ISOLINUX.")
 
 for boot_guard in (
     "boot_test bios",
@@ -393,6 +428,9 @@ for boot_guard in (
     "q35,smm=on,accel=tcg",
     "driver=cfi.pflash01,property=secure,value=on",
     "boot_test uefi-secure",
+    "select_bios_default_menu",
+    "Live system",
+    "no Enter was sent",
 ):
     if boot_guard not in iso_workflow:
         raise SystemExit(f"Teste de inicialização BIOS/UEFI/Secure Boot ausente no workflow ISO: {boot_guard}")

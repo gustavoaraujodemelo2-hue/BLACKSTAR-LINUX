@@ -10,3 +10,7 @@ build-output/
 *.swp
 .build-calamares-work/
 build-output-calamares/
+.build-qemu-diagnostic-work/
+.build-calamares-qemu-diagnostic-work/
+build-output-qemu-diagnostic/
+build-output-calamares-qemu-diagnostic/
