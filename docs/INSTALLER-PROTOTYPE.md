@@ -4,6 +4,19 @@
 
 Esta é uma avaliação experimental, não um instalador aprovado para uso geral. A ISO padrão continua sem instalador e continua usando o mesmo fluxo de boot. O perfil `calamares` só é ativado manualmente no workflow **Build base ISO (experimental)**.
 
+## Primeira geração e validação manual — 23/12/2026
+
+A execução manual [#216](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650) da branch `main` construiu com sucesso o perfil `calamares` no commit `0f44d7d1cae90d1c3e0e01f0e3d7b842a728de7c`.
+
+- Artefato: [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650/artifacts/17675627829) (ID `17675627829`).
+- SHA-256 da ISO: `729a3d852e6dfc566d1313ede42a90e361b3831374fedd8418bedb96047d6648`.
+- Digest SHA-256 do ZIP do artefato GitHub: `785424a73626d5a29d6e2c0fcb4c4964375f10d9ffd05bacf0dd42f8c319ad06` (é o hash do arquivo compactado, não da ISO).
+- O usuário confirmou três resultados manuais positivos: geração da ISO, inicialização no computador real e instalação pelo Calamares.
+
+**Limites da evidência:** o relato não inclui os logs manuais nem especifica se a instalação foi feita em VM ou em disco físico. Portanto, a documentação registra apenas os três resultados informados, sem presumir o primeiro boot do sistema instalado, atualização APT, NTP ou teste Secure Boot após a instalação.
+
+O job automatizado de boot QEMU desse mesmo run terminou reprovado: registrou falha nos três modos e não encontrou o marcador Debian de userspace/login durante o teste UEFI Secure Boot. Esse resultado permanece como pendência de investigação, embora o usuário tenha informado boot físico bem-sucedido. A ISO não deve ser anunciada como release estável com base apenas nesses testes.
+
 ## Por que começar pelo Calamares
 
 O Debian Stable/Trixie publica o pacote `calamares` e o pacote oficial `calamares-settings-debian`. O primeiro fornece a infraestrutura do instalador; o segundo fornece configurações, integração de mídia live e scripts Debian para instalações EFI. A própria documentação do Debian descreve suas imagens live de instalação KDE como imagens que incluem Calamares, e o pacote de configurações diz explicitamente que também serve de exemplo para distribuições derivadas.
