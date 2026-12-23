@@ -67,8 +67,10 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Validar login e sessão Plasma Wayland em VM.
 - [ ] Avaliar X11 para compatibilidade.
 - [ ] Medir consumo e responsividade.
-- [ ] Avaliar Calamares e alternativas.
-- [ ] Validar instalação em disco virtual descartável.
+- [x] Criar perfil de build opt-in para protótipo Calamares com pacotes oficiais Debian Trixie, separado da ISO normal.
+- [ ] Construir e testar o protótipo em QEMU: particionamento, instalação, primeiro boot, atualização e recuperação em disco virtual descartável.
+- [ ] Revisar configuração, módulos, remoção dos pacotes live e instalação do bootloader; criar identidade/branding próprios do BLACKSTAR.
+- [ ] Comparar Calamares com Debian Installer e registrar a decisão antes de escolher o instalador definitivo.
 
 ## 09 — Aplicativos
 - [ ] Definir conjunto mínimo.

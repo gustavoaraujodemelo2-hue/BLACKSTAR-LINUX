@@ -8,3 +8,5 @@ build-output/
 *.log
 *.tmp
 *.swp
+.build-calamares-work/
+build-output-calamares/
