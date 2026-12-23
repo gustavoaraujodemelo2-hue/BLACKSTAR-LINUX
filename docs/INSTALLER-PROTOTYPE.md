@@ -24,6 +24,7 @@ A versão dos pacotes não é fixada manualmente: o APT usa somente os repositó
 - O perfil usa `calamares`, `calamares-settings-debian` e `x11-xserver-utils`, sem repositórios de terceiros. O último pacote fornece o `xhost` invocado pelo helper oficial Debian; ele fica restrito ao perfil experimental e não é adicionado à ISO padrão.
 - A opção live-build `--debian-installer false` permanece inalterada; Calamares é uma aplicação da sessão live, não o Debian Installer.
 - O protótipo usa workspace, diretório de saída, nome de ISO e proveniência próprios. A ISO base não é sobrescrita.
+- O helper Debian `calamares-sources-final` é localmente desviado com `dpkg-divert` apenas no protótipo e substituído por uma implementação BLACKSTAR que deixa uma única fonte Deb822 assinada, alinhada aos espelhos HTTPS oficiais já usados na mídia. Isso evita que o hook final crie uma segunda lista APT.
 - O atalho exibe o nome BLACKSTAR, mas o conjunto de configurações, módulos e branding ainda é o fornecido pelo Debian. Não apresentar o protótipo como instalador final da distribuição.
 
 A documentação do Calamares recomenda manter as configurações específicas de cada distribuição separadas do próprio programa. Por isso, esta primeira etapa não altera os arquivos de configuração fornecidos pelo Debian; primeiro precisamos testar o fluxo instalado e auditar todos os módulos. O branding BLACKSTAR será uma etapa posterior, depois da validação funcional.
@@ -38,13 +39,13 @@ O artefato separado terá o nome `blackstar-linux-calamares-installer-prototype-
 
 **Não executar a instalação em disco físico nesta fase.** Para testar, inicialize o artefato em uma máquina virtual com um disco virtual descartável de pelo menos 40 GiB. Não passe discos do host para a VM.
 
-A primeira aprovação exige instalação completa em disco virtual GPT/UEFI, primeiro boot, login Plasma, rede, Discover, atualização APT e sincronização automática do relógio por NTP. Testes separados devem cobrir BIOS/Legacy e Secure Boot após a instalação, sem inferir esses resultados a partir do boot da mídia live.
+A primeira aprovação exige instalação completa em disco virtual GPT/UEFI, primeiro boot, login Plasma, rede, Discover, atualização APT sem alvos duplicados nem erro de assinatura e sincronização automática do relógio por NTP. Testes separados devem cobrir BIOS/Legacy e Secure Boot após a instalação, sem inferir esses resultados a partir do boot da mídia live.
 
 Antes de qualquer adoção final, revisar:
 - particionamento automático, manual e detecção de outros sistemas;
 - instalação do GRUB em UEFI e BIOS;
 - Secure Boot e chaves/assinaturas do bootloader instalado;
-- fontes APT e atualização do sistema instalado;
+- fontes APT: apenas `/etc/apt/sources.list.d/debian.sources`, sem `/etc/apt/sources.list` nem entradas duplicadas; atualização do sistema instalado com assinaturas válidas;
 - remoção de componentes exclusivos da sessão live;
 - logs e comportamento após cancelamento/falha;
 - criptografia, somente em etapa posterior e com novos testes dedicados.
