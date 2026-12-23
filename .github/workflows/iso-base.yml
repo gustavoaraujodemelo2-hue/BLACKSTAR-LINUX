@@ -291,7 +291,7 @@ jobs:
                   nc -U -w 3 "$selected_monitor" >/dev/null 2>&1 || true
                 if [[ -s "$menu_screenshot" ]]; then
                   tesseract "$menu_screenshot" stdout 2>/dev/null >"$menu_ocr" || true
-                  if grep -Eqi 'Live system' "$menu_ocr"; then
+                  if grep -Eqi 'l?ive system' "$menu_ocr"; then
                     echo "${selected_mode}: Live boot menu visibly detected; selecting its default entry."
                     printf 'sendkey ret\\n' |
                       nc -U -w 3 "$selected_monitor" >"$LOGDIR/qemu-${selected_mode}.menu-key.log" 2>&1 || true
@@ -326,12 +326,12 @@ jobs:
               sleep 1
               [[ -s "$screenshot" ]] || return 1
               tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
-              grep -Eqi 'Debian GNU/Linux|login:' "$ocr_log"
+              grep -Eqi 'login:' "$ocr_log"
             }
 
             for i in $(seq 1 18); do
               sleep 10
-              if grep -Eqi 'Debian GNU/Linux|login:' "$serial_log" 2>/dev/null; then
+              if grep -Eqi 'login:' "$serial_log" 2>/dev/null; then
                 echo "${mode}: USERSPACE_REACHED (serial marker)."
                 record_outcome "$mode" "USERSPACE_REACHED_SERIAL"
                 kill "$pid" 2>/dev/null || true
