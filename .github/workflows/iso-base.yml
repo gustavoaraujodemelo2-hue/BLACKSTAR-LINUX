@@ -404,19 +404,7 @@ jobs:
             echo "Per-mode observations:"
             cat "$RESULTS"
             if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" ]] &&
-              grep -Eq '^(bios|uefi|uefi-secure)=(INCONCLUSIVE_NO_READINESS_MARKER|GRAPHICAL_SESSION_TEXT_OBSERVED_USERSPACE_UNCONFIRMED)
-      - name: Upload boot-test logs
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        with:
-          name: blackstar-linux-iso-boot-test
-          path: |
-            build-output/vm-logs/
-            build-output/SHA256SUMS
-            build-output/provenance/source-revision.txt
-          if-no-files-found: warn
-          retention-days: 14
- "$RESULTS" &&
+              grep -Eq '^(bios|uefi|uefi-secure)=(INCONCLUSIVE_NO_READINESS_MARKER|GRAPHICAL_SESSION_TEXT_OBSERVED_USERSPACE_UNCONFIRMED)$' "$RESULTS" &&
               [[ "$(grep -Ec '^(bios|uefi|uefi-secure)=' "$RESULTS")" -eq 3 ]]; then
               echo "The standard production ISO is intentionally uninstrumented. This run is observational only; these inconclusive outcomes are not approvals."
               echo "Run the opt-in qemu_diagnostic=true workflow to require the in-session serial marker."
