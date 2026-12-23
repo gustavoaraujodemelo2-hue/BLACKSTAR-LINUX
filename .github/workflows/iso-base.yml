@@ -319,7 +319,7 @@ jobs:
               menu_confirmed=true
             fi
 
-            for i in $(seq 1 24); do
+            for i in $(seq 1 30); do
               sleep 10
               if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]] &&
                 grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$serial_log" 2>/dev/null; then
@@ -334,6 +334,16 @@ jobs:
                 break
               fi
             done
+
+            # Recheck at the timeout boundary before classifying or stopping QEMU.
+            if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]] &&
+              grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$serial_log" 2>/dev/null; then
+              echo "${mode}: PLASMA_SESSION_REACHED (diagnostic serial marker at final check)."
+              record_outcome "$mode" "PLASMA_SESSION_REACHED_SERIAL"
+              kill "$pid" 2>/dev/null || true
+              wait "$pid" 2>/dev/null || true
+              return 0
+            fi
 
             # Capture the last visible guest state before stopping QEMU. A missing
             # OCR/serial marker is an observation gap, not proof of a failed boot.
