@@ -43,6 +43,9 @@ esac
 
 if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then
     LIVE_BOOT_APPEND+=" console=ttyS0,115200 console=tty0"
+    bash "$ROOT/scripts/configure-qemu-diagnostic-bootloader.sh" \
+        "/usr/share/live/build/bootloaders/isolinux" \
+        "$WORK/config/bootloaders/isolinux" 50
 fi
 
 if [[ "$EUID" -ne 0 ]]; then
