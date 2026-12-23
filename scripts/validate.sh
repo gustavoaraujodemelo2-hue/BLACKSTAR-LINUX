@@ -44,6 +44,8 @@ required = [
     "build/packages/installer-calamares.list.chroot",
     "build/includes.chroot/usr/share/applications/calamares-install-debian.desktop",
     "scripts/tests/test-installer-profile.sh",
+    "scripts/tests/test-installer-apt-sources.sh",
+    "build/installer/calamares-sources-final",
     "scripts/tests/test-system-defaults.sh",
     "docs/INSTALLER-PROTOTYPE.md",
     ".github/workflows/validate.yml",
@@ -134,6 +136,13 @@ for time_sync_guard in (
 ):
     if time_sync_guard not in build_script:
         raise SystemExit(f"Sincronização automática NTP não integrada corretamente: {time_sync_guard}")
+for apt_installer_guard in (
+    'CALAMARES_SOURCES_HELPER="/usr/share/calamares/helpers/calamares-sources-final"',
+    'chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --local --add --rename',
+    'build/installer/calamares-sources-final',
+):
+    if apt_installer_guard not in build_script:
+        raise SystemExit(f"Fontes APT do sistema instalado não são normalizadas pelo Calamares: {apt_installer_guard}")
 for installer_guard in (
     'INSTALLER_PROFILE="${BLACKSTAR_INSTALLER_PROFILE:-none}"',
     'WORK="$ROOT/.build-calamares-work"',
@@ -399,5 +408,6 @@ bash scripts/tests/test-t495-dolby-detect.sh
 bash scripts/tests/test-bug-report.sh
 bash scripts/tests/test-installer-profile.sh
 bash scripts/tests/test-system-defaults.sh
+bash scripts/tests/test-installer-apt-sources.sh
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
