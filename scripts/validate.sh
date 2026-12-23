@@ -48,6 +48,8 @@ required = [
     "build/installer/calamares-sources-final",
     "scripts/tests/test-system-defaults.sh",
     "scripts/configure-qemu-diagnostic-bootloader.sh",
+    "scripts/configure-qemu-diagnostic-readiness.sh",
+    "scripts/tests/test-qemu-diagnostic-readiness.sh",
     "docs/INSTALLER-PROTOTYPE.md",
     ".github/workflows/validate.yml",
     ".github/workflows/iso-base.yml",
@@ -151,6 +153,14 @@ if (
     or not diagnostic_gate_index < helper_index < diagnostic_gate_end
 ):
     raise SystemExit("O timeout ISOLINUX deve ser aplicado após lb config e somente dentro do modo QEMU diagnóstico.")
+readiness_guard = (
+    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then\n'
+    '    echo "Instalando marcador de sessão Plasma exclusivo da imagem QEMU diagnóstica..."\n'
+    '    bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$LIVE_ROOT"\n'
+    'fi'
+)
+if readiness_guard not in build_script:
+    raise SystemExit("O marcador Plasma deve ser instalado somente na imagem QEMU diagnóstica.")
 if 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' not in build_script:
     raise SystemExit("O modo diagnóstico QEMU deve ser opt-in e desabilitado por padrão.")
 for time_sync_guard in (
@@ -430,6 +440,10 @@ if menu_detection_index < 0 or menu_key_index < menu_detection_index:
     raise SystemExit("Enter só pode ser enviado após confirmação OCR da entrada Live.")
 if 'if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" || "$mode" != "bios" ]]; then' not in iso_workflow:
     raise SystemExit("A seleção por OCR deve cobrir UEFI e BIOS normal; BIOS diagnóstico mantém timeout ISOLINUX.")
+if "BLACKSTAR_QEMU_PLASMA_SESSION_READY" not in iso_workflow:
+    raise SystemExit("Readiness QEMU diagnóstico precisa do marcador de sessão Plasma via serial.")
+if "if [[ \"$BLACKSTAR_QEMU_DIAGNOSTIC\" != \"true\" ]]" not in iso_workflow:
+    raise SystemExit("A ISO de produção sem instrumentação deve permanecer observacional no CI.")
 
 for boot_guard in (
     "boot_test bios",
@@ -441,7 +455,7 @@ for boot_guard in (
     "boot_test uefi-secure",
     "select_default_live_menu",
     "l?ive system",
-    "login:",
+    "PLASMA_SESSION_REACHED_SERIAL",
     "no Enter was sent",
 ):
     if boot_guard not in iso_workflow:
@@ -460,5 +474,6 @@ bash scripts/tests/test-bug-report.sh
 bash scripts/tests/test-installer-profile.sh
 bash scripts/tests/test-system-defaults.sh
 bash scripts/tests/test-installer-apt-sources.sh
+bash scripts/tests/test-qemu-diagnostic-readiness.sh
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
