@@ -47,6 +47,7 @@ required = [
     "scripts/tests/test-installer-apt-sources.sh",
     "build/installer/calamares-sources-final",
     "scripts/tests/test-system-defaults.sh",
+    "scripts/configure-qemu-diagnostic-bootloader.sh",
     "docs/INSTALLER-PROTOTYPE.md",
     ".github/workflows/validate.yml",
     ".github/workflows/iso-base.yml",
@@ -136,6 +137,14 @@ diagnostic_console_block = (
 )
 if diagnostic_console_block not in build_script:
     raise SystemExit("As consoles VGA/serial devem ser acrescentadas somente dentro do modo QEMU diagnóstico.")
+diagnostic_boot_block = build_script.split(
+    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then\\n', 1
+)[1].split("\\nfi", 1)[0]
+if (
+    'LIVE_BOOT_APPEND+=" console=ttyS0,115200 console=tty0"' not in diagnostic_boot_block
+    or 'bash "$ROOT/scripts/configure-qemu-diagnostic-bootloader.sh"' not in diagnostic_boot_block
+):
+    raise SystemExit("Console serial/VGA e timeout ISOLINUX devem ser limitados ao perfil diagnóstico.")
 if 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' not in build_script:
     raise SystemExit("O modo diagnóstico QEMU deve ser opt-in e desabilitado por padrão.")
 for time_sync_guard in (
