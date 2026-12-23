@@ -21,7 +21,7 @@ grep -Fq 'LIVE_BOOT_APPEND+=" console=ttyS0,115200 console=tty0"' scripts/build-
 grep -Fq 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' scripts/build-base-iso.sh ||
     fail "O modo de diagnóstico QEMU não está desabilitado por padrão."
 grep -Fq 'bash "$ROOT/scripts/configure-qemu-diagnostic-bootloader.sh"' scripts/build-base-iso.sh ||
-    fail "O timeout do ISOLINUX não está integrado à variante diagnóstica.
+    fail "O timeout do ISOLINUX não está integrado à variante diagnóstica."
 
 set +e
 invalid_diagnostic_output="$(BLACKSTAR_QEMU_DIAGNOSTIC=invalid bash scripts/build-base-iso.sh 2>&1)"
@@ -59,39 +59,13 @@ default vesamenu.c32
 prompt 0
 timeout 0
 EOF
-printf 'menu fixture\\n' >"$BOOTLOADER_SOURCE/menu.cfg"
+printf 'menu fixture\n' >"$BOOTLOADER_SOURCE/menu.cfg"
+
 bash scripts/configure-qemu-diagnostic-bootloader.sh "$BOOTLOADER_SOURCE" "$BOOTLOADER_DEST" 50
 grep -Fxq "timeout 50" "$BOOTLOADER_DEST/isolinux.cfg" ||
     fail "O timeout ISOLINUX padrão não foi substituído por cinco segundos."
-[[ "$(grep -Eic '^[[:space:]]*timeout[[:space:]]+[0-9]+
-
-cat >"$TEST_ROOT/usr/lib/systemd/system/sysinit.target" <<'EOF'
-[Unit]
-Description=Multi-User System
-EOF
-
-cat >"$TEST_ROOT/usr/lib/systemd/system/systemd-timesyncd.service" <<'EOF'
-[Unit]
-Description=Network Time Synchronization
-
-[Service]
-ExecStart=/usr/lib/systemd/systemd-timesyncd
-
-[Install]
-WantedBy=sysinit.target
-EOF
-
-systemctl --root="$TEST_ROOT" enable systemd-timesyncd.service >/dev/null
-
-WANTS_LINK="$TEST_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"
-[[ -L "$WANTS_LINK" ]] || fail "systemd-timesyncd não foi habilitado em sysinit.target."
-[[ "$(readlink "$WANTS_LINK")" == "/usr/lib/systemd/system/systemd-timesyncd.service" ]] ||
-    fail "Link de inicialização do serviço aponta para destino inesperado."
-systemctl --root="$TEST_ROOT" is-enabled systemd-timesyncd.service >/dev/null ||
-    fail "systemd-timesyncd não foi reconhecido como habilitado."
-
-echo "Teste de padrões de boot mínimo e habilitação NTP aprovado."
- "$BOOTLOADER_DEST/isolinux.cfg")" -eq 1 ]] ||
+TIMEOUT_COUNT="$(grep -Eic '^[[:space:]]*timeout[[:space:]]+[0-9]+$' "$BOOTLOADER_DEST/isolinux.cfg" || true)"
+[[ "$TIMEOUT_COUNT" == "1" ]] ||
     fail "A configuração ISOLINUX deve conter exatamente uma diretiva timeout."
 grep -Fxq "include menu.cfg" "$BOOTLOADER_DEST/isolinux.cfg" ||
     fail "A configuração padrão ISOLINUX perdeu o include do menu."
@@ -101,7 +75,10 @@ grep -Fxq "include menu.cfg" "$BOOTLOADER_DEST/isolinux.cfg" ||
 NO_TIMEOUT_SOURCE="$TEST_ROOT/isolinux-no-timeout"
 NO_TIMEOUT_DEST="$TEST_ROOT/config-no-timeout/isolinux"
 mkdir -p "$NO_TIMEOUT_SOURCE"
-printf 'default vesamenu.c32\\nprompt 0\\n' >"$NO_TIMEOUT_SOURCE/isolinux.cfg"
+cat >"$NO_TIMEOUT_SOURCE/isolinux.cfg" <<'EOF'
+default vesamenu.c32
+prompt 0
+EOF
 bash scripts/configure-qemu-diagnostic-bootloader.sh "$NO_TIMEOUT_SOURCE" "$NO_TIMEOUT_DEST" 30
 grep -Fxq "timeout 30" "$NO_TIMEOUT_DEST/isolinux.cfg" ||
     fail "A diretiva timeout não foi criada quando estava ausente."
@@ -109,13 +86,19 @@ grep -Fxq "timeout 30" "$NO_TIMEOUT_DEST/isolinux.cfg" ||
 DUPLICATE_TIMEOUT_SOURCE="$TEST_ROOT/isolinux-duplicate-timeout"
 DUPLICATE_TIMEOUT_DEST="$TEST_ROOT/config-duplicate-timeout/isolinux"
 mkdir -p "$DUPLICATE_TIMEOUT_SOURCE"
-printf 'timeout 0\\ntimeout 10\\n' >"$DUPLICATE_TIMEOUT_SOURCE/isolinux.cfg"
+cat >"$DUPLICATE_TIMEOUT_SOURCE/isolinux.cfg" <<'EOF'
+timeout 0
+timeout 10
+EOF
 if bash scripts/configure-qemu-diagnostic-bootloader.sh "$DUPLICATE_TIMEOUT_SOURCE" "$DUPLICATE_TIMEOUT_DEST" 50 >/dev/null 2>&1; then
     fail "Configuração ISOLINUX ambígua com timeout duplicado foi aceita."
 fi
 
-mkdir -p "$TEST_ROOT/usr/lib/systemd/system"
+if bash scripts/configure-qemu-diagnostic-bootloader.sh "$NO_TIMEOUT_SOURCE" "$TEST_ROOT/invalid-timeout" 0 >/dev/null 2>&1; then
+    fail "Um timeout ISOLINUX inválido foi aceito."
+fi
 
+mkdir -p "$TEST_ROOT/usr/lib/systemd/system"
 cat >"$TEST_ROOT/usr/lib/systemd/system/sysinit.target" <<'EOF'
 [Unit]
 Description=Multi-User System
@@ -141,4 +124,4 @@ WANTS_LINK="$TEST_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd
 systemctl --root="$TEST_ROOT" is-enabled systemd-timesyncd.service >/dev/null ||
     fail "systemd-timesyncd não foi reconhecido como habilitado."
 
-echo "Teste de padrões de boot mínimo e habilitação NTP aprovado."
+echo "Teste de boot mínimo, timeout BIOS de diagnóstico e habilitação NTP aprovado."
