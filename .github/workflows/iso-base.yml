@@ -267,6 +267,10 @@ jobs:
             done
 
             if kill -0 "$pid" 2>/dev/null && [[ -S "$monitor" ]]; then
+              # The production kernel command line deliberately has no serial-console
+              # parameters. Switch to a normal virtual terminal and check its getty.
+              printf 'sendkey ctrl-alt-f2\n' | nc -U -w 3 "$monitor" > "$LOGDIR/qemu-${mode}.tty-switch.log" 2>&1 || true
+              sleep 3
               printf 'screendump %s\n' "$screenshot" | nc -U -w 3 "$monitor" || true
               sleep 2
             fi
@@ -274,7 +278,7 @@ jobs:
             if [[ -s "$screenshot" ]]; then
               tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
               if grep -Eqi 'Debian GNU/Linux|login:' "$ocr_log"; then
-                echo "${mode} reached the Debian userspace/login marker on VGA."
+                echo "${mode} reached a virtual-terminal login prompt on VGA."
                 kill "$pid" 2>/dev/null || true
                 wait "$pid" 2>/dev/null || true
                 return 0
