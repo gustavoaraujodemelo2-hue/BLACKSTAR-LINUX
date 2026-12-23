@@ -21,8 +21,10 @@ for debug_parameter in "console=tty0" "console=ttyS0" "earlycon=" "systemd.show_
     fi
 done
 
-grep -Fq 'systemctl --root="$LIVE_ROOT" enable systemd-timesyncd.service' scripts/build-base-iso.sh ||
-    fail "O build não habilita systemd-timesyncd na raiz final."
+grep -Fq 'chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ enable systemd-timesyncd.service' scripts/build-base-iso.sh ||
+    fail "O build não usa o systemctl do snapshot em modo offline."
+grep -Fq 'LIVE_SYSTEMCTL="$LIVE_ROOT/usr/bin/systemctl"' scripts/build-base-iso.sh ||
+    fail "O build não verifica o systemctl incluído no snapshot final."
 
 command -v systemctl >/dev/null 2>&1 ||
     fail "systemctl é necessário para validar a habilitação offline do serviço."
