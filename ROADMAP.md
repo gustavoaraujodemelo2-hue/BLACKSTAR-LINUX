@@ -74,7 +74,10 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Construir e testar o protótipo em QEMU: particionamento, instalação, primeiro boot, atualização e recuperação em disco virtual descartável.
 - [x] Registrar a build #216 do perfil Calamares e os três testes manuais reportados pelo usuário em 23/12/2026: geração do artefato, inicialização no computador real e instalação pelo Calamares; evidências e limites em `docs/INSTALLER-PROTOTYPE.md`.
 - [ ] Investigar a falha do smoke test de boot QEMU no run #216 (BIOS/UEFI/UEFI Secure Boot); não declarar os modos virtuais aprovados enquanto o resultado continuar reprovado.
-- [ ] Validar no sistema instalado as fontes APT, `apt update`, sincronização NTP, primeiro boot, GRUB e boot Secure Boot; registrar evidências antes da aprovação do instalador.
+- [x] Registrar a confirmação manual do usuário de que o APT funciona normalmente no sistema instalado pelo Calamares (23/12/2026); ver `docs/INSTALLER-PROTOTYPE.md`.
+- [x] Registrar a confirmação manual do usuário de que data e hora estão sincronizadas automaticamente após a instalação (23/12/2026); ver `docs/INSTALLER-PROTOTYPE.md`.
+- [ ] Inspecionar as fontes APT instaladas para confirmar a presença de um único `debian.sources` Deb822, sem entradas duplicadas, e registrar a saída de `apt update`.
+- [ ] Validar GRUB, boot Secure Boot do sistema instalado e recuperação/cancelamento; registrar evidências antes da aprovação do instalador.
 - [ ] Revisar configuração, módulos, remoção dos pacotes live e instalação do bootloader; criar identidade/branding próprios do BLACKSTAR.
 - [ ] Comparar Calamares com Debian Installer e registrar a decisão antes de escolher o instalador definitivo.
 
