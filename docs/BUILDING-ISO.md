@@ -8,6 +8,18 @@ A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pac
 
 O projeto acompanha a série Debian Stable Trixie, sem fixar uma atualização pontual. Em 22 de dezembro de 2026, o Debian Project lista a versão 13.8, publicada em 21 de novembro de 2026, como atualização estável mais recente. Builds posteriores continuam usando as suites oficiais `trixie`, `trixie-updates` e `trixie-security`, recebendo as atualizações publicadas nos repositórios.
 
+## Parâmetros padrão de inicialização Live
+
+A linha de kernel padrão é intencionalmente mínima:
+
+```text
+boot=live components
+```
+
+`boot=live` ativa o `live-boot`; `components` solicita os componentes normais do `live-config`. Não fixamos console serial, endereço UART, console de depuração antecipada ou nível de log no boot de todos os computadores. Essas opções são específicas para diagnóstico e não fazem parte do perfil desktop padrão. Sem `quiet`, as mensagens de inicialização permanecem disponíveis conforme os padrões do kernel e do systemd.
+
+A linha é definida por `--bootappend-live` do live-build, que propaga os parâmetros às entradas de boot geradas para a mídia. A configuração padrão de GRUB/UEFI não é editada manualmente e os parâmetros do kernel instalado não são alterados por essa opção.
+
 ## Build pelo GitHub Actions
 
 1. Abra Actions.
@@ -45,6 +57,21 @@ O script executa `lb bootstrap`, prepara e confere o bundle de CAs e só então 
 O script mantém a suite `trixie-security` e o endpoint oficial de segurança na configuração do live-build. O conteúdo final da ISO não é extraído nem inspecionado automaticamente; sua conferência será feita no computador físico. As verificações APT são salvaguardas de segurança do processo de construção, não uma bateria de testes funcionais da ISO. Em caso de falha de APT/build, consulte `bootstrap-and-build.log` e `build-base.log` no artefato de diagnóstico.
 
 Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
+
+## Sincronização automática de data e hora
+
+A imagem inclui o pacote oficial Debian `systemd-timesyncd`, cliente NTP integrado ao systemd. O build habilita explicitamente `systemd-timesyncd.service` na raiz final do sistema antes de gerar a ISO. O mesmo estado habilitado é copiado pelo fluxo de instalação do protótipo Calamares.
+
+O fuso horário não é fixado na imagem: deve ser escolhido no instalador ou nas configurações do sistema, conforme a localização do usuário. A sincronização NTP corrige o relógio do sistema pela rede e não substitui a seleção do fuso.
+
+Depois de instalar e conectar à rede, confira:
+
+```bash
+timedatectl status
+timedatectl timesync-status
+```
+
+O resultado esperado, após a primeira sincronização, é `NTP service: active` e `System clock synchronized: yes`.
 
 ## Fontes APT no formato recomendado pelo Debian 13
 
