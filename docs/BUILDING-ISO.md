@@ -8,6 +8,18 @@ A imagem live amd64 é baseada em Debian 13 Trixie e integra KDE Plasma pelo pac
 
 O projeto acompanha a série Debian Stable Trixie, sem fixar uma atualização pontual. Em 22 de dezembro de 2026, o Debian Project lista a versão 13.8, publicada em 21 de novembro de 2026, como atualização estável mais recente. Builds posteriores continuam usando as suites oficiais `trixie`, `trixie-updates` e `trixie-security`, recebendo as atualizações publicadas nos repositórios.
 
+## Parâmetros padrão de inicialização Live
+
+A linha de kernel padrão é intencionalmente mínima:
+
+```text
+boot=live components
+```
+
+`boot=live` ativa o `live-boot`; `components` solicita os componentes normais do `live-config`. Não fixamos console serial, endereço UART, console de depuração antecipada ou nível de log no boot de todos os computadores. Essas opções são específicas para diagnóstico e não fazem parte do perfil desktop padrão. Sem `quiet`, as mensagens de inicialização permanecem disponíveis conforme os padrões do kernel e do systemd.
+
+A linha é definida por `--bootappend-live` do live-build, que propaga os parâmetros às entradas de boot geradas para a mídia. A configuração padrão de GRUB/UEFI não é editada manualmente e os parâmetros do kernel instalado não são alterados por essa opção.
+
 ## Build pelo GitHub Actions
 
 1. Abra Actions.
@@ -46,6 +58,21 @@ O script mantém a suite `trixie-security` e o endpoint oficial de segurança na
 
 Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve considerar a mensagem final `Err:` ou `Failed to fetch`. Não desabilite verificação de assinaturas nem substitua o repositório oficial de segurança como workaround.
 
+## Sincronização automática de data e hora
+
+A imagem inclui o pacote oficial Debian `systemd-timesyncd`, cliente NTP integrado ao systemd. O build habilita explicitamente `systemd-timesyncd.service` na raiz final do sistema antes de gerar a ISO. O mesmo estado habilitado é copiado pelo fluxo de instalação do protótipo Calamares.
+
+O fuso horário não é fixado na imagem: deve ser escolhido no instalador ou nas configurações do sistema, conforme a localização do usuário. A sincronização NTP corrige o relógio do sistema pela rede e não substitui a seleção do fuso.
+
+Depois de instalar e conectar à rede, confira:
+
+```bash
+timedatectl status
+timedatectl timesync-status
+```
+
+O resultado esperado, após a primeira sincronização, é `NTP service: active` e `System clock synchronized: yes`.
+
 ## Fontes APT no formato recomendado pelo Debian 13
 
 Depois que o live-build termina de instalar os pacotes no chroot, o script grava as fontes APT finais em `/etc/apt/sources.list.d/debian.sources`, usando o formato deb822 recomendado nas notas de lançamento do Debian 13. O arquivo separa o arquivo principal (`trixie` e `trixie-updates`) do repositório de segurança (`trixie-security`) e declara explicitamente `Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg`. As entradas incluem `deb` e `deb-src`, mantendo o suporte a fontes de pacotes já habilitado no live-build.
@@ -54,13 +81,18 @@ Depois de `lb binary_chroot`, o script grava o arquivo no caminho `/etc/apt/sour
 
 O build registra `debian_version` (por exemplo, `13.8`), `ID=debian`, `VERSION_ID=13`, `VERSION_CODENAME=trixie` e a versão instalada de `base-files` em `provenance/build-environment.txt`. O script interrompe a geração se a raiz live não identificar Debian 13 Trixie; isso não fixa a atualização pontual e permite receber versões de correção posteriores dentro da série 13.
 
+No perfil Calamares, o pacote Debian inclui o módulo `sources-final` e o helper `calamares-sources-final`. O build registra uma diversion local com `dpkg-divert` para substituir somente esse helper no protótipo; assim, ao final da instalação ele grava no alvo a mesma configuração Deb822 canônica da imagem live. O helper remove `/etc/apt/sources.list` e entradas antigas `.list`/`.sources` antes de escrever um único `/etc/apt/sources.list.d/debian.sources`. Backports não são habilitados automaticamente. Essa substituição fica restrita ao perfil Calamares.
+
 O repositório de segurança permanece no CDN oficial Debian via CloudFront. A documentação do próprio Debian informa que esse serviço entrega o conteúdo de segurança de `security.debian.org`; a conexão continua em HTTPS e a validação de assinaturas APT permanece ativa. O manifesto base inclui explicitamente `debian-archive-keyring` para disponibilizar a chave usada por `Signed-By`.
 
 Referências oficiais:
 - [Debian 13 — notas de lançamento, configuração de fontes APT](https://www.debian.org/releases/trixie/release-notes).
 - [Debian Reference — gerenciamento de pacotes e fontes APT](https://www.debian.org/doc/manuals/debian-reference/ch02).
 - [Debian SourcesList — formato deb822](https://wiki.debian.org/SourcesList).
-- [Debian Live Manual — live-build e listas de pacotes](https://live-team.pages.debian.net/live-manual/html/live-manual.en.html).
+- [Debian Live Manual — parâmetros padrão e `--bootappend-live`](https://live-team.pages.debian.net/live-manual/html/live-manual.en.html).
+- [Debian Trixie `live-boot(7)` — requisito `boot=live`](https://manpages.debian.org/trixie/live-boot-doc/live-boot.7.en.html).
+- [Linux kernel — parâmetros de linha de comando](https://docs.kernel.org/admin-guide/kernel-parameters.html).
+- [Debian Trixie — pacote `systemd-timesyncd`](https://packages.debian.org/trixie/amd64/systemd-timesyncd).
 - [Debian — opções oficiais do lb config no Trixie](https://manpages.debian.org/trixie/live-build/lb_config.1.en.html).
 - [Debian CloudFront — espelho HTTPS do arquivo principal e de segurança](https://cloudfront.debian.net/).
 

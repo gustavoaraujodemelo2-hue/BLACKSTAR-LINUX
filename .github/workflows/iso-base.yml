@@ -24,6 +24,7 @@ on:
       - "build/packages/base-live.list.chroot"
       - "build/packages/desktop.list.chroot"
       - "build/packages/amd.list.chroot"
+      - "build/installer/**"
       - ".github/workflows/iso-base.yml"
 
 permissions:
@@ -252,6 +253,20 @@ jobs:
               echo "QEMU monitor socket did not appear for ${mode}."
             fi
 
+            check_vga_login() {
+              [[ -S "$monitor" ]] || return 1
+              # The production kernel command line deliberately has no serial-console
+              # parameters. Switch to a normal virtual terminal and check its getty.
+              printf 'sendkey ctrl-alt-f2\n' | nc -U -w 3 "$monitor" > "$LOGDIR/qemu-${mode}.tty-switch.log" 2>&1 || true
+              sleep 2
+              rm -f "$screenshot"
+              printf 'screendump %s\n' "$screenshot" | nc -U -w 3 "$monitor" || true
+              sleep 1
+              [[ -s "$screenshot" ]] || return 1
+              tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
+              grep -Eqi 'Debian GNU/Linux|login:' "$ocr_log"
+            }
+
             for i in $(seq 1 18); do
               sleep 10
               if grep -Eqi 'Debian GNU/Linux|login:' "$serial_log" 2>/dev/null; then
@@ -261,24 +276,22 @@ jobs:
                 return 0
               fi
               if ! kill -0 "$pid" 2>/dev/null; then
-                echo "QEMU ${mode} exited before the serial marker."
+                echo "QEMU ${mode} exited before reaching userspace."
                 break
               fi
-            done
-
-            if kill -0 "$pid" 2>/dev/null && [[ -S "$monitor" ]]; then
-              printf 'screendump %s\n' "$screenshot" | nc -U -w 3 "$monitor" || true
-              sleep 2
-            fi
-
-            if [[ -s "$screenshot" ]]; then
-              tesseract "$screenshot" stdout 2>/dev/null > "$ocr_log" || true
-              if grep -Eqi 'Debian GNU/Linux|login:' "$ocr_log"; then
-                echo "${mode} reached the Debian userspace/login marker on VGA."
+              if ((i % 4 == 0)) && check_vga_login; then
+                echo "${mode} reached a virtual-terminal login prompt on VGA."
                 kill "$pid" 2>/dev/null || true
                 wait "$pid" 2>/dev/null || true
                 return 0
               fi
+            done
+
+            if kill -0 "$pid" 2>/dev/null && check_vga_login; then
+              echo "${mode} reached a virtual-terminal login prompt on VGA."
+              kill "$pid" 2>/dev/null || true
+              wait "$pid" 2>/dev/null || true
+              return 0
             fi
 
             kill "$pid" 2>/dev/null || true

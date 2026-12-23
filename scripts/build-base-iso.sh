@@ -61,7 +61,7 @@ lb config noauto --ignore-system-defaults \
     --firmware-chroot true \
     --iso-application "BLACKSTAR LINUX" \
     --iso-volume "BLACKSTAR_LINUX" \
-    --bootappend-live "boot=live components console=tty0 console=ttyS0,115200n8 earlycon=uart,io,0x3f8,115200n8 systemd.show_status=1 loglevel=7"
+    --bootappend-live "boot=live components"
 
 mkdir -p config/package-lists
 cp "$ROOT/build/packages/base-live.list.chroot" config/package-lists/blackstar-base.list.chroot
@@ -145,6 +145,40 @@ LIVE_APT_SOURCES_DIR="$LIVE_ROOT_APT/sources.list.d"
 LIVE_DEBIAN_KEYRING="$LIVE_ROOT/usr/share/keyrings/debian-archive-keyring.gpg"
 LIVE_OS_RELEASE="$LIVE_ROOT/etc/os-release"
 LIVE_DEBIAN_VERSION_FILE="$LIVE_ROOT/etc/debian_version"
+LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"
+
+echo "Habilitando a sincronização automática de horário no snapshot final..."
+TIMESYNCD_STATUS="$(chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Status}' systemd-timesyncd 2>/dev/null || true)"
+if [[ "$TIMESYNCD_STATUS" != "install ok installed" ]]; then
+    echo "ERRO: systemd-timesyncd não está instalado corretamente no snapshot final." >&2
+    exit 1
+fi
+systemctl --root="$LIVE_ROOT" enable systemd-timesyncd.service
+if [[ ! -L "$LIVE_TIMESYNCD_WANTS" ]] ||
+    [[ "$(readlink "$LIVE_TIMESYNCD_WANTS")" != "/usr/lib/systemd/system/systemd-timesyncd.service" ]] ||
+    ! systemctl --root="$LIVE_ROOT" is-enabled systemd-timesyncd.service >/dev/null; then
+    echo "ERRO: systemd-timesyncd não ficou habilitado em sysinit.target." >&2
+    exit 1
+fi
+
+if [[ "$INSTALLER_PROFILE" == "calamares" ]]; then
+    CALAMARES_SOURCES_HELPER="/usr/share/calamares/helpers/calamares-sources-final"
+    CALAMARES_SOURCES_DISTRIBUTION="${CALAMARES_SOURCES_HELPER}.debian"
+    echo "Aplicando a integração APT Deb822 específica do Calamares..."
+    if [[ ! -x "$LIVE_ROOT$CALAMARES_SOURCES_HELPER" ]] ||
+        [[ -e "$LIVE_ROOT$CALAMARES_SOURCES_DISTRIBUTION" ]]; then
+        echo "ERRO: helper Debian do Calamares ausente ou já possui uma diversion inesperada." >&2
+        exit 1
+    fi
+    chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --local --add --rename --divert "$CALAMARES_SOURCES_DISTRIBUTION" "$CALAMARES_SOURCES_HELPER"
+    install -D -m 0755 "$ROOT/build/installer/calamares-sources-final" "$LIVE_ROOT$CALAMARES_SOURCES_HELPER"
+    if [[ ! -x "$LIVE_ROOT$CALAMARES_SOURCES_HELPER" ]] ||
+        [[ ! -s "$LIVE_ROOT$CALAMARES_SOURCES_DISTRIBUTION" ]] ||
+        ! chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --list "$CALAMARES_SOURCES_HELPER" | grep -Fq "$CALAMARES_SOURCES_DISTRIBUTION"; then
+        echo "ERRO: a substituição registrada do helper APT Calamares não foi validada." >&2
+        exit 1
+    fi
+fi
 
 echo "Configurando as fontes APT Deb822 diretamente no snapshot final..."
 if [[ ! -s "$LIVE_DEBIAN_KEYRING" ]]; then
