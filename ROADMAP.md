@@ -21,6 +21,8 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [x] Corrigir o script para habilitar segurança e exigir APT seguro.
 - [x] Validar a suite trixie-security no build real e na imagem gerada.
 - [x] Construir ISO experimental no Actions.
+- [x] Manter a linha de inicialização Debian Live mínima (`boot=live components`), com teste de regressão e documentação.
+- [x] Incluir e habilitar `systemd-timesyncd` pela unidade oficial do Debian (`sysinit.target`), com teste offline de habilitação e documentação.
 - [x] Verificar artefato, checksum e logs.
 - [x] Inicializar em VM BIOS e UEFI e alcançar userspace/login.
 - [ ] Testar rede, armazenamento e sessão live.
@@ -68,6 +70,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [ ] Avaliar X11 para compatibilidade.
 - [ ] Medir consumo e responsividade.
 - [x] Criar perfil de build opt-in para protótipo Calamares com pacotes oficiais Debian Trixie, separado da ISO normal.
+- [x] Normalizar as fontes APT finais do protótipo para um único `debian.sources` Deb822 assinado, mantendo os repositórios HTTPS oficiais e sem ativar backports automaticamente; incluir teste do helper.
 - [ ] Construir e testar o protótipo em QEMU: particionamento, instalação, primeiro boot, atualização e recuperação em disco virtual descartável.
 - [ ] Revisar configuração, módulos, remoção dos pacotes live e instalação do bootloader; criar identidade/branding próprios do BLACKSTAR.
 - [ ] Comparar Calamares com Debian Installer e registrar a decisão antes de escolher o instalador definitivo.
