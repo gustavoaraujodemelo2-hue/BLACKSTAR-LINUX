@@ -1,0 +1,56 @@
+#!/bin/sh
+# BLACKSTAR integration for the Debian Calamares sources-final module.
+# Keep the installed Debian Trixie system on the signed Deb822 sources
+# used by the BLACKSTAR live image.
+set -eu
+
+MOUNT_INFO="$(mount)"
+CHROOT="$(printf '%s\\n' "$MOUNT_INFO" | awk '
+    $1 == "proc" && $2 == "on" && $4 == "type" {
+        target = $3
+        if (index(target, "calamares") > 0 && target ~ /\\/proc$/) {
+            sub(/\\/proc$/, "", target)
+            print target
+            exit
+        }
+    }
+')"
+
+if [ -z "$CHROOT" ] || [ ! -d "$CHROOT/etc/apt" ]; then
+    echo "ERRO: não foi possível localizar com segurança o alvo APT montado pelo Calamares." >&2
+    exit 1
+fi
+
+KEYRING="$CHROOT/usr/share/keyrings/debian-archive-keyring.gpg"
+if [ ! -s "$KEYRING" ]; then
+    echo "ERRO: chaveiro oficial Debian ausente no sistema instalado." >&2
+    exit 1
+fi
+
+SOURCES_DIR="$CHROOT/etc/apt/sources.list.d"
+mkdir -p "$SOURCES_DIR"
+
+# Remove old active source files left by the Debian sources-final helper.
+rm -f "$CHROOT/etc/apt/sources.list"
+find "$SOURCES_DIR" -maxdepth 1 \\( -type f -o -type l \\) \\( -name '*.list' -o -name '*.sources' \\) -delete
+
+TMP_SOURCE="$(mktemp "$SOURCES_DIR/.debian.sources.XXXXXX")"
+trap 'rm -f "$TMP_SOURCE"' EXIT HUP INT TERM
+cat >"$TMP_SOURCE" <<'EOF'
+Types: deb deb-src
+URIs: https://deb.debian.org/debian/
+Suites: trixie trixie-updates
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+
+Types: deb deb-src
+URIs: https://cloudfront.debian.net/debian-security/
+Suites: trixie-security
+Components: main contrib non-free non-free-firmware
+Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+EOF
+chmod 0644 "$TMP_SOURCE"
+mv -f "$TMP_SOURCE" "$SOURCES_DIR/debian.sources"
+trap - EXIT HUP INT TERM
+
+echo "Fontes APT do sistema instalado normalizadas para Debian Trixie (Deb822/HTTPS)."
