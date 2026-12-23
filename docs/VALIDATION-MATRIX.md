@@ -41,7 +41,7 @@ A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoarau
 | Áudio | Saída, microfone e dispositivos | Relatório físico | Manual |
 | Suspensão/retomada | Suspender e retomar | Resultado e logs | Manual |
 | Reinicialização/desligamento | Operação normal da sessão live | Resultado físico | Manual |
-| Instalação Calamares (perfil experimental) | O usuário informou instalação concluída em 23/12/2026 | Relato manual do usuário; ambiente, particionamento e logs detalhados não foram fornecidos | Resultado manual inicial positivo; aprovação geral ainda pendente |
+| Instalação Calamares (perfil experimental) | Usuário confirmou instalação; captura posterior mostra Debian 13 Trixie iniciado no ThinkPad T495, com KDE Plasma 6.3.6/Wayland | Relato do usuário e captura de tela de 23/12/2026; hardware/kernel/rede visíveis na captura | Instalação e primeiro boot em hardware real confirmados pelo usuário; APT/NTP/GRUB/Secure Boot instalados ainda pendentes |
 | Jogos/performance | Benchmarks no hardware de referência | FPS, frametimes, temperatura e versões | Futuro/manual |
 | MR9A PRO e ThinkPad T495 | Auditoria física específica | Relatórios dedicados | Pendente |
 
@@ -52,7 +52,9 @@ A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoarau
 - Build: concluído com sucesso; artefato [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650/artifacts/17675627829), ID `17675627829`.
 - SHA-256 da ISO, registrado no log do build: `729a3d852e6dfc566d1313ede42a90e361b3831374fedd8418bedb96047d6648`.
 - Digest SHA-256 do ZIP do artefato no GitHub (não confundir com o hash da ISO): `785424a73626d5a29d6e2c0fcb4c4964375f10d9ffd05bacf0dd42f8c319ad06`.
-- Testes manuais reportados pelo usuário: geração da ISO, inicialização no computador real e instalação pelo Calamares — os três informados como bem-sucedidos. O relato não incluiu logs, detalhes do ambiente de instalação ou resultado de verificações pós-instalação.
+- Testes manuais reportados pelo usuário: geração da ISO, inicialização no computador real e instalação pelo Calamares — os três informados como bem-sucedidos.
+- Captura de tela posterior, compartilhada em 23/12/2026, mostra Debian GNU/Linux 13 (Trixie) x86_64 em execução no Lenovo ThinkPad T495, kernel `6.12.12+deb13-amd64`, AMD Ryzen 7 PRO 3700U, Radeon Vega 10 integrada, KDE Plasma 6.3.6 com KWin/Wayland, locale `pt_BR.UTF-8` e interface Wi-Fi `wlp1s0` conectada. O endereço IP e o nome da conta foram deliberadamente omitidos do registro.
+- A captura dá evidência visual do primeiro boot em hardware real e da sessão Plasma; não demonstra por si só APT, NTP, GRUB/Secure Boot do sistema instalado, recuperação ou estabilidade prolongada.
 - Teste automático QEMU do mesmo run: **reprovado**. O job reportou falha nos três modos de boot e os diagnósticos finais registraram ausência do marcador Debian de userspace/login durante o teste UEFI Secure Boot. O resultado físico informado pelo usuário não substitui nem apaga essa falha automatizada; ela permanece para investigação.
 
 Este registro não declara o instalador pronto para uso geral. Continuam pendentes a análise da falha QEMU, a verificação pós-instalação de APT/fontes Deb822/NTP, primeiro boot e GRUB do sistema instalado, boot Secure Boot pós-instalação e recuperação/cancelamento. Não foram inferidos testes a partir de uma ISO ou execução anterior.
