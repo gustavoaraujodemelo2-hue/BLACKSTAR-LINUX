@@ -31,7 +31,7 @@ TEST_ROOT="$(mktemp -d)"
 trap 'rm -rf "$TEST_ROOT"' EXIT
 mkdir -p "$TEST_ROOT/usr/lib/systemd/system"
 
-cat >"$TEST_ROOT/usr/lib/systemd/system/multi-user.target" <<'EOF'
+cat >"$TEST_ROOT/usr/lib/systemd/system/sysinit.target" <<'EOF'
 [Unit]
 Description=Multi-User System
 EOF
@@ -44,13 +44,13 @@ Description=Network Time Synchronization
 ExecStart=/usr/lib/systemd/systemd-timesyncd
 
 [Install]
-WantedBy=multi-user.target
+WantedBy=sysinit.target
 EOF
 
 systemctl --root="$TEST_ROOT" enable systemd-timesyncd.service >/dev/null
 
-WANTS_LINK="$TEST_ROOT/etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service"
-[[ -L "$WANTS_LINK" ]] || fail "systemd-timesyncd não foi habilitado em multi-user.target."
+WANTS_LINK="$TEST_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"
+[[ -L "$WANTS_LINK" ]] || fail "systemd-timesyncd não foi habilitado em sysinit.target."
 [[ "$(readlink "$WANTS_LINK")" == "/usr/lib/systemd/system/systemd-timesyncd.service" ]] ||
     fail "Link de inicialização do serviço aponta para destino inesperado."
 systemctl --root="$TEST_ROOT" is-enabled systemd-timesyncd.service >/dev/null ||
