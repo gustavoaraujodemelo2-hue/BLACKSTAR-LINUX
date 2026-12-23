@@ -72,6 +72,9 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [x] Criar perfil de build opt-in para protótipo Calamares com pacotes oficiais Debian Trixie, separado da ISO normal.
 - [x] Normalizar as fontes APT finais do protótipo para um único `debian.sources` Deb822 assinado, mantendo os repositórios HTTPS oficiais e sem ativar backports automaticamente; incluir teste do helper.
 - [ ] Construir e testar o protótipo em QEMU: particionamento, instalação, primeiro boot, atualização e recuperação em disco virtual descartável.
+- [x] Registrar a build #216 do perfil Calamares e os três testes manuais reportados pelo usuário em 23/12/2026: geração do artefato, inicialização no computador real e instalação pelo Calamares; evidências e limites em `docs/INSTALLER-PROTOTYPE.md`.
+- [ ] Investigar a falha do smoke test de boot QEMU no run #216 (BIOS/UEFI/UEFI Secure Boot); não declarar os modos virtuais aprovados enquanto o resultado continuar reprovado.
+- [ ] Validar no sistema instalado as fontes APT, `apt update`, sincronização NTP, primeiro boot, GRUB e boot Secure Boot; registrar evidências antes da aprovação do instalador.
 - [ ] Revisar configuração, módulos, remoção dos pacotes live e instalação do bootloader; criar identidade/branding próprios do BLACKSTAR.
 - [ ] Comparar Calamares com Debian Installer e registrar a decisão antes de escolher o instalador definitivo.
 
