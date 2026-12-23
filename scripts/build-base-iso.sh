@@ -42,7 +42,7 @@ calamares:true)
 esac
 
 if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then
-    LIVE_BOOT_APPEND+=" console=ttyS0,115200"
+    LIVE_BOOT_APPEND+=" console=ttyS0,115200 console=tty0"
 fi
 
 if [[ "$EUID" -ne 0 ]]; then
