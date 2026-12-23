@@ -161,6 +161,25 @@ if [[ ! -L "$LIVE_TIMESYNCD_WANTS" ]] ||
     exit 1
 fi
 
+if [[ "$INSTALLER_PROFILE" == "calamares" ]]; then
+    CALAMARES_SOURCES_HELPER="/usr/share/calamares/helpers/calamares-sources-final"
+    CALAMARES_SOURCES_DISTRIBUTION="${CALAMARES_SOURCES_HELPER}.debian"
+    echo "Aplicando a integração APT Deb822 específica do Calamares..."
+    if [[ ! -x "$LIVE_ROOT$CALAMARES_SOURCES_HELPER" ]] ||
+        [[ -e "$LIVE_ROOT$CALAMARES_SOURCES_DISTRIBUTION" ]]; then
+        echo "ERRO: helper Debian do Calamares ausente ou já possui uma diversion inesperada." >&2
+        exit 1
+    fi
+    chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --local --add --rename --divert "$CALAMARES_SOURCES_DISTRIBUTION" "$CALAMARES_SOURCES_HELPER"
+    install -D -m 0755 "$ROOT/build/installer/calamares-sources-final" "$LIVE_ROOT$CALAMARES_SOURCES_HELPER"
+    if [[ ! -x "$LIVE_ROOT$CALAMARES_SOURCES_HELPER" ]] ||
+        [[ ! -s "$LIVE_ROOT$CALAMARES_SOURCES_DISTRIBUTION" ]] ||
+        ! chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --list "$CALAMARES_SOURCES_HELPER" | grep -Fq "$CALAMARES_SOURCES_DISTRIBUTION"; then
+        echo "ERRO: a substituição registrada do helper APT Calamares não foi validada." >&2
+        exit 1
+    fi
+fi
+
 echo "Configurando as fontes APT Deb822 diretamente no snapshot final..."
 if [[ ! -s "$LIVE_DEBIAN_KEYRING" ]]; then
     echo "ERRO: chaveiro oficial debian-archive-keyring ausente do snapshot live." >&2
