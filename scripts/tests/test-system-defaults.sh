@@ -12,12 +12,16 @@ fail() {
 grep -Fxq "systemd-timesyncd" build/packages/base-live.list.chroot ||
     fail "systemd-timesyncd ausente do manifesto base."
 
-grep -Fq -- '--bootappend-live "boot=live components"' scripts/build-base-iso.sh ||
+grep -Fq 'LIVE_BOOT_APPEND="boot=live components"' scripts/build-base-iso.sh ||
     fail "Linha de boot padrão não está mínima."
+grep -Fq 'LIVE_BOOT_APPEND+=" console=ttyS0,115200"' scripts/build-base-iso.sh ||
+    fail "A console serial não está restrita à variante diagnóstica opt-in."
+grep -Fq 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' scripts/build-base-iso.sh ||
+    fail "O modo de diagnóstico QEMU não está desabilitado por padrão."
 
-for debug_parameter in "console=tty0" "console=ttyS0" "earlycon=" "systemd.show_status=1" "loglevel=7"; do
+for debug_parameter in "console=tty0" "earlycon=" "systemd.show_status=1" "loglevel=7"; do
     if grep -Fq "$debug_parameter" scripts/build-base-iso.sh; then
-        fail "Parâmetro de diagnóstico continua no boot padrão: $debug_parameter"
+        fail "Parâmetro não autorizado no boot padrão: $debug_parameter"
     fi
 done
 
