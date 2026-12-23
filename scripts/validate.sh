@@ -137,14 +137,20 @@ diagnostic_console_block = (
 )
 if diagnostic_console_block not in build_script:
     raise SystemExit("As consoles VGA/serial devem ser acrescentadas somente dentro do modo QEMU diagnóstico.")
-diagnostic_boot_block = build_script.split(
-    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then\\n', 1
-)[1].split("\\nfi", 1)[0]
+diagnostic_helper = 'bash "$ROOT/scripts/configure-qemu-diagnostic-bootloader.sh"'
+helper_index = build_script.find(diagnostic_helper)
+diagnostic_gate_index = build_script.find(
+    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then',
+    build_script.find('--bootappend-live "$LIVE_BOOT_APPEND"'),
+)
+diagnostic_gate_end = build_script.find("\\nfi", diagnostic_gate_index)
 if (
-    'LIVE_BOOT_APPEND+=" console=ttyS0,115200 console=tty0"' not in diagnostic_boot_block
-    or 'bash "$ROOT/scripts/configure-qemu-diagnostic-bootloader.sh"' not in diagnostic_boot_block
+    helper_index < 0
+    or diagnostic_gate_index < 0
+    or diagnostic_gate_end < 0
+    or not diagnostic_gate_index < helper_index < diagnostic_gate_end
 ):
-    raise SystemExit("Console serial/VGA e timeout ISOLINUX devem ser limitados ao perfil diagnóstico.")
+    raise SystemExit("O timeout ISOLINUX deve ser aplicado após lb config e somente dentro do modo QEMU diagnóstico.")
 if 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' not in build_script:
     raise SystemExit("O modo diagnóstico QEMU deve ser opt-in e desabilitado por padrão.")
 for time_sync_guard in (
