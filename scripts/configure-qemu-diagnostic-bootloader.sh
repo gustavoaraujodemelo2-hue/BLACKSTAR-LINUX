@@ -15,7 +15,7 @@ if [[ ! -d "$SOURCE_DIR" || ! -f "$SOURCE_DIR/isolinux.cfg" ]]; then
     exit 1
 fi
 
-if [[ ! "$TIMEOUT_TENTHS" =~ ^[1-9][0-9]*$ ]] || ((10#$TIMEOUT_TENTHS > 600)); then
+if [[ ! "$TIMEOUT_TENTHS" =~ ^[1-9][0-9]*$ || "${#TIMEOUT_TENTHS}" -gt 3 ]] || ((10#$TIMEOUT_TENTHS > 600)); then
     echo "Timeout inválido: use um inteiro entre 1 e 600 décimos de segundo." >&2
     exit 2
 fi
