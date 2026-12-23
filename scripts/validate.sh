@@ -143,7 +143,7 @@ diagnostic_gate_index = build_script.find(
     'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then',
     build_script.find('--bootappend-live "$LIVE_BOOT_APPEND"'),
 )
-diagnostic_gate_end = build_script.find("\\nfi", diagnostic_gate_index)
+diagnostic_gate_end = build_script.find("\nfi", diagnostic_gate_index)
 if (
     helper_index < 0
     or diagnostic_gate_index < 0
