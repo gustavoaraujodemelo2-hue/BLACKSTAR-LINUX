@@ -130,9 +130,10 @@ for debug_parameter in ("console=tty0", "console=ttyS0", "earlycon=", "systemd.s
     if debug_parameter in build_script:
         raise SystemExit(f"Parâmetro de diagnóstico não deve ser padrão no boot Live: {debug_parameter}")
 for time_sync_guard in (
-    'systemctl --root="$LIVE_ROOT" enable systemd-timesyncd.service',
+    'chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ enable systemd-timesyncd.service',
+    'LIVE_SYSTEMCTL="$LIVE_ROOT/usr/bin/systemctl"',
     'LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"',
-    'systemctl --root="$LIVE_ROOT" is-enabled systemd-timesyncd.service',
+    'chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ is-enabled systemd-timesyncd.service',
 ):
     if time_sync_guard not in build_script:
         raise SystemExit(f"Sincronização automática NTP não integrada corretamente: {time_sync_guard}")
