@@ -13,6 +13,19 @@ O teste QEMU usa a tela VGA/TTY para confirmar que o sistema alcança um prompt 
 
 A verificação de APT durante o build é uma proteção de segurança da construção, não um teste funcional adicional da ISO. O arquivo SHA256SUMS é gerado automaticamente, mas a conferência após o download passa a ser manual.
 
+## Registro de validação manual da ISO Calamares — 23/12/2026
+
+A execução manual [#216](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650) construiu com sucesso o perfil `calamares` no commit `0f44d7d1cae90d1c3e0e01f0e3d7b842a728de7c`. O artefato é [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650/artifacts/17675627829).
+
+- SHA-256 da ISO: `729a3d852e6dfc566d1313ede42a90e361b3831374fedd8418bedb96047d6648`.
+- O usuário confirmou que a ISO foi gerada, iniciou no computador real e concluiu a instalação pelo Calamares.
+- Uma captura de tela compartilhada em 23/12/2026 mostra o sistema iniciado no Lenovo ThinkPad T495: Debian 13 Trixie x86_64, kernel `6.12.12+deb13-amd64`, Ryzen 7 PRO 3700U, Radeon Vega 10 integrada, KDE Plasma 6.3.6 / KWin Wayland, locale `pt_BR.UTF-8` e interface Wi-Fi conectada. Nome da conta e endereço IP foram omitidos.
+- A captura sustenta o primeiro boot real e a sessão Plasma. O usuário também confirmou em 23/12/2026 que o APT funciona normalmente e que a hora/data são sincronizadas automaticamente no sistema instalado.
+- Essas duas confirmações são relatos manuais; não foram anexados logs nem saídas de `apt update`, `timedatectl` ou `timedatectl timesync-status`. A inspeção formal das fontes APT Deb822/duplicidade, do GRUB/Secure Boot instalado e da recuperação permanece pendente.
+- O job QEMU do mesmo workflow terminou reprovado por não encontrar o marcador textual Debian userspace/login nos três modos. A inspeção dos artefatos mostra capturas VGA pretas em BIOS e UEFI; em UEFI Secure Boot, a captura mostra o painel KDE, embora o OCR não reconheça texto de login. O serial confirma Secure Boot ativo e initrd carregado, mas não registra userspace porque a linha padrão não inclui console serial. Portanto, o gate de detecção falhou e precisa ser refinado; não é correto concluir, com essa evidência isolada, que os três boots falharam. Preservar o boot confirmado no hardware real.
+
+A aprovação manual relatada é um marco funcional importante. O usuário confirmou que o APT funciona e a sincronização automática da hora está ativa. Ainda falta guardar saídas verificáveis de `apt update`, inspecionar a ausência de fontes duplicadas, registrar o estado NTP com `timedatectl`, e verificar GRUB/Secure Boot pós-instalação e recuperação. O perfil continua experimental.
+
 ## Procedimento de teste no computador físico
 
 1. Baixe o artefato `blackstar-linux-base-amd64-experimental` e extraia a ISO e o arquivo `SHA256SUMS`.
@@ -44,7 +57,7 @@ A verificação de APT durante o build é uma proteção de segurança da constr
 - [ ] Suspensão/retomada testadas, se aplicável.
 - [ ] Ferramentas de diagnóstico incluídas executadas e relatórios revisados.
 
-Não execute instalação em disco: o instalador ainda não faz parte desta ISO. Não marque itens como aprovados por causa de um teste em VM ou em outro computador.
+Não execute instalação em disco com o artefato base de perfil `none`: ele não inclui o instalador. O perfil Calamares é um artefato separado e experimental, descrito em `INSTALLER-PROTOTYPE.md`. Não marque itens como aprovados por causa de um teste em VM ou em outro computador.
 
 ## Testar o protótipo do instalador
 

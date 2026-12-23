@@ -41,9 +41,27 @@ A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoarau
 | Áudio | Saída, microfone e dispositivos | Relatório físico | Manual |
 | Suspensão/retomada | Suspender e retomar | Resultado e logs | Manual |
 | Reinicialização/desligamento | Operação normal da sessão live | Resultado físico | Manual |
-| Instalação | Ainda não há instalador gráfico | Não aplicável nesta ISO | Não incluído |
+| Instalação Calamares (perfil experimental) | Usuário confirmou instalação; captura posterior mostra Debian 13 Trixie iniciado no ThinkPad T495, com KDE Plasma 6.3.6/Wayland | Relato do usuário e captura de tela de 23/12/2026 | Instalação e primeiro boot em hardware real confirmados pelo usuário | 
+| APT no sistema instalado | Usuário informou funcionamento normal após instalação | Confirmação manual do usuário em 23/12/2026; sem logs/saída do comando anexados | Funcionamento básico informado como aprovado; inspeção de fontes Deb822/duplicidade ainda pendente |
+| Sincronização automática de data/hora | Usuário informou que o relógio sincroniza automaticamente após instalação | Confirmação manual do usuário em 23/12/2026; sem saída de `timedatectl` anexada | Funcionamento informado como aprovado; verificação detalhada de status/servidor NTP ainda pendente |
 | Jogos/performance | Benchmarks no hardware de referência | FPS, frametimes, temperatura e versões | Futuro/manual |
 | MR9A PRO e ThinkPad T495 | Auditoria física específica | Relatórios dedicados | Pendente |
+
+## Registro da ISO Calamares — 23/12/2026
+
+- Workflow: [Build base ISO (experimental), execução #216](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650), disparo manual (`workflow_dispatch`), branch `main`, perfil `calamares`.
+- Commit da imagem: `0f44d7d1cae90d1c3e0e01f0e3d7b842a728de7c`.
+- Build: concluído com sucesso; artefato [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650/artifacts/17675627829), ID `17675627829`.
+- SHA-256 da ISO, registrado no log do build: `729a3d852e6dfc566d1313ede42a90e361b3831374fedd8418bedb96047d6648`.
+- Digest SHA-256 do ZIP do artefato no GitHub (não confundir com o hash da ISO): `785424a73626d5a29d6e2c0fcb4c4964375f10d9ffd05bacf0dd42f8c319ad06`.
+- Testes manuais reportados pelo usuário: geração da ISO, inicialização no computador real e instalação pelo Calamares — os três informados como bem-sucedidos.
+- Captura de tela posterior, compartilhada em 23/12/2026, mostra Debian GNU/Linux 13 (Trixie) x86_64 em execução no Lenovo ThinkPad T495, kernel `6.12.12+deb13-amd64`, AMD Ryzen 7 PRO 3700U, Radeon Vega 10 integrada, KDE Plasma 6.3.6 com KWin/Wayland, locale `pt_BR.UTF-8` e interface Wi-Fi `wlp1s0` conectada. O endereço IP e o nome da conta foram deliberadamente omitidos do registro.
+- A captura dá evidência visual do primeiro boot em hardware real e da sessão Plasma.
+- Em 23/12/2026, o usuário confirmou que o APT funciona normalmente e que data/hora estão sincronizadas automaticamente no sistema instalado. Isso é registrado como validação manual informada pelo usuário; não foram anexadas saídas de `apt update`, `timedatectl` ou `timedatectl timesync-status`.
+- A inspeção explícita das fontes Deb822/duplicidade, GRUB/Secure Boot do sistema instalado, recuperação e estabilidade prolongada continuam pendentes.
+- Teste automático QEMU do mesmo run: o job terminou **reprovado** porque não encontrou o marcador textual Debian userspace/login em nenhum dos três modos. A inspeção do artefato `blackstar-linux-iso-boot-test` refinou a interpretação: as capturas finais BIOS e UEFI estão pretas; a captura UEFI Secure Boot mostra visualmente o painel inferior do KDE com lançadores e relógio, enquanto o OCR não reconheceu o marcador. O log serial desse modo confirma que o firmware habilitou Secure Boot e carregou o initrd, mas não fornece log de userspace porque a linha padrão deliberadamente não habilita console serial. Assim, o gate automatizado falhou, mas o artefato não prova que os três boots falharam; o modo UEFI Secure Boot apresenta indício visual de inicialização gráfica. O resultado físico confirmado pelo usuário permanece uma evidência independente.
+
+Este registro não declara o instalador pronto para uso geral. Continuam pendentes a investigação/refinamento do critério QEMU, a inspeção explícita das fontes APT Deb822/duplicidade, verificação detalhada do NTP por `timedatectl`, GRUB/Secure Boot pós-instalação e recuperação/cancelamento. O funcionamento básico do APT e a sincronização automática de data/hora foram confirmados manualmente pelo usuário. Não foram inferidos testes a partir de uma ISO ou execução anterior.
 
 ## Escopo do teste QEMU
 
