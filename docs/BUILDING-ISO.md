@@ -81,6 +81,8 @@ Depois de `lb binary_chroot`, o script grava o arquivo no caminho `/etc/apt/sour
 
 O build registra `debian_version` (por exemplo, `13.8`), `ID=debian`, `VERSION_ID=13`, `VERSION_CODENAME=trixie` e a versão instalada de `base-files` em `provenance/build-environment.txt`. O script interrompe a geração se a raiz live não identificar Debian 13 Trixie; isso não fixa a atualização pontual e permite receber versões de correção posteriores dentro da série 13.
 
+No perfil Calamares, o pacote Debian inclui o módulo `sources-final` e o helper `calamares-sources-final`. O build registra uma diversion local com `dpkg-divert` para substituir somente esse helper no protótipo; assim, ao final da instalação ele grava no alvo a mesma configuração Deb822 canônica da imagem live. O helper remove `/etc/apt/sources.list` e entradas antigas `.list`/`.sources` antes de escrever um único `/etc/apt/sources.list.d/debian.sources`. Backports não são habilitados automaticamente. Essa substituição fica restrita ao perfil Calamares.
+
 O repositório de segurança permanece no CDN oficial Debian via CloudFront. A documentação do próprio Debian informa que esse serviço entrega o conteúdo de segurança de `security.debian.org`; a conexão continua em HTTPS e a validação de assinaturas APT permanece ativa. O manifesto base inclui explicitamente `debian-archive-keyring` para disponibilizar a chave usada por `Signed-By`.
 
 Referências oficiais:
