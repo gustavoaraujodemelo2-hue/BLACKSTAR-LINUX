@@ -20,6 +20,7 @@ on:
     branches: [main]
     paths:
       - "scripts/build-base-iso.sh"
+      - "scripts/configure-qemu-diagnostic-bootloader.sh"
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-redact.py"
       - "scripts/blackstar-bug-report.py"
