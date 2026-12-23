@@ -145,7 +145,7 @@ LIVE_APT_SOURCES_DIR="$LIVE_ROOT_APT/sources.list.d"
 LIVE_DEBIAN_KEYRING="$LIVE_ROOT/usr/share/keyrings/debian-archive-keyring.gpg"
 LIVE_OS_RELEASE="$LIVE_ROOT/etc/os-release"
 LIVE_DEBIAN_VERSION_FILE="$LIVE_ROOT/etc/debian_version"
-LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service"
+LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"
 
 echo "Habilitando a sincronização automática de horário no snapshot final..."
 TIMESYNCD_STATUS="$(chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Status}' systemd-timesyncd 2>/dev/null || true)"
@@ -157,7 +157,7 @@ systemctl --root="$LIVE_ROOT" enable systemd-timesyncd.service
 if [[ ! -L "$LIVE_TIMESYNCD_WANTS" ]] ||
     [[ "$(readlink "$LIVE_TIMESYNCD_WANTS")" != "/usr/lib/systemd/system/systemd-timesyncd.service" ]] ||
     ! systemctl --root="$LIVE_ROOT" is-enabled systemd-timesyncd.service >/dev/null; then
-    echo "ERRO: systemd-timesyncd não ficou habilitado em multi-user.target." >&2
+    echo "ERRO: systemd-timesyncd não ficou habilitado em sysinit.target." >&2
     exit 1
 fi
 
