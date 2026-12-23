@@ -95,7 +95,6 @@ Exec=/usr/local/libexec/blackstar-qemu-mark-plasma-session
 OnlyShowIn=KDE;
 NoDisplay=true
 Terminal=false
-X-KDE-autostart-phase=2
 EOF
 chmod 0644 "$AUTOSTART"
 
