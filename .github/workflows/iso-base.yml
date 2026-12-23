@@ -277,7 +277,7 @@ jobs:
               echo "QEMU monitor socket did not appear for ${mode}."
             fi
 
-            select_bios_default_menu() {
+            select_default_live_menu() {
               local selected_mode="$1"
               local selected_monitor="$2"
               local menu_screenshot="$LOGDIR/qemu-${selected_mode}.menu-screen.ppm"
@@ -287,13 +287,13 @@ jobs:
               for attempt in $(seq 1 20); do
                 [[ -S "$selected_monitor" ]] || return 1
                 rm -f "$menu_screenshot" "$menu_ocr"
-                printf 'screendump %s\n' "$menu_screenshot" |
+                printf 'screendump %s\\n' "$menu_screenshot" |
                   nc -U -w 3 "$selected_monitor" >/dev/null 2>&1 || true
                 if [[ -s "$menu_screenshot" ]]; then
                   tesseract "$menu_screenshot" stdout 2>/dev/null >"$menu_ocr" || true
                   if grep -Eqi 'Live system' "$menu_ocr"; then
-                    echo "${selected_mode}: ISOLINUX Live menu visibly detected; selecting its default entry."
-                    printf 'sendkey ret\n' |
+                    echo "${selected_mode}: Live boot menu visibly detected; selecting its default entry."
+                    printf 'sendkey ret\\n' |
                       nc -U -w 3 "$selected_monitor" >"$LOGDIR/qemu-${selected_mode}.menu-key.log" 2>&1 || true
                     return 0
                   fi
@@ -301,13 +301,17 @@ jobs:
                 sleep 1
               done
 
-              echo "${selected_mode}: ISOLINUX Live menu was not confirmed by VGA OCR; no Enter was sent."
+              echo "${selected_mode}: Live boot menu was not confirmed by VGA OCR; no Enter was sent."
               return 1
             }
 
-            if [[ "$mode" == "bios" && "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" ]]; then
-              if ! select_bios_default_menu "$mode" "$monitor"; then
-                echo "BIOS default selection was not confirmed; keeping the QEMU gate strict."
+            # GRUB on UEFI and ISOLINUX on BIOS both wait for an explicit selection
+            # in the standard image. Send Enter only after VGA OCR confirms the Live
+            # entry; never inject a blind keypress. The diagnostic BIOS variant keeps
+            # its isolated ISOLINUX timeout and is allowed to boot automatically.
+            if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" || "$mode" != "bios" ]]; then
+              if ! select_default_live_menu "$mode" "$monitor"; then
+                echo "${mode}: Live menu selection was not confirmed; keeping the QEMU gate strict."
               fi
             fi
 
