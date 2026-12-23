@@ -211,6 +211,12 @@ jobs:
           LOGDIR="$GITHUB_WORKSPACE/build-output/vm-logs"
           test -s "$ISO"
           mkdir -p "$LOGDIR"
+          RESULTS="$LOGDIR/boot-outcomes.txt"
+          : > "$RESULTS"
+
+          record_outcome() {
+            printf '%s=%s\\n' "$1" "$2" | tee -a "$RESULTS"
+          }
 
           boot_test() {
             local mode="$1"
@@ -270,7 +276,8 @@ jobs:
             for i in $(seq 1 18); do
               sleep 10
               if grep -Eqi 'Debian GNU/Linux|login:' "$serial_log" 2>/dev/null; then
-                echo "${mode} reached the Debian userspace/login marker on serial."
+                echo "${mode}: USERSPACE_REACHED (serial marker)."
+                record_outcome "$mode" "USERSPACE_REACHED_SERIAL"
                 kill "$pid" 2>/dev/null || true
                 wait "$pid" 2>/dev/null || true
                 return 0
@@ -280,7 +287,8 @@ jobs:
                 break
               fi
               if ((i % 4 == 0)) && check_vga_login; then
-                echo "${mode} reached a virtual-terminal login prompt on VGA."
+                echo "${mode}: USERSPACE_REACHED (VGA login marker)."
+                record_outcome "$mode" "USERSPACE_REACHED_VGA"
                 kill "$pid" 2>/dev/null || true
                 wait "$pid" 2>/dev/null || true
                 return 0
@@ -288,19 +296,43 @@ jobs:
             done
 
             if kill -0 "$pid" 2>/dev/null && check_vga_login; then
-              echo "${mode} reached a virtual-terminal login prompt on VGA."
+              echo "${mode}: USERSPACE_REACHED (VGA login marker)."
+              record_outcome "$mode" "USERSPACE_REACHED_VGA"
               kill "$pid" 2>/dev/null || true
               wait "$pid" 2>/dev/null || true
               return 0
             fi
 
+            # Capture the last visible guest state before stopping QEMU. A missing
+            # OCR/serial marker is an observation gap, not proof of a failed boot.
+            local final_screenshot="$LOGDIR/qemu-${mode}.final-screen.ppm"
+            local final_ocr="$LOGDIR/qemu-${mode}.final-screen.txt"
+            if [[ -S "$monitor" ]]; then
+              printf 'screendump %s\\n' "$final_screenshot" | nc -U -w 3 "$monitor" >/dev/null 2>&1 || true
+            fi
+            if [[ -s "$final_screenshot" ]]; then
+              tesseract "$final_screenshot" stdout 2>/dev/null > "$final_ocr" || true
+            fi
+
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "${mode}: GUEST_OR_QEMU_EXITED_BEFORE_READINESS_MARKER."
+              record_outcome "$mode" "GUEST_OR_QEMU_EXITED_BEFORE_READINESS_MARKER"
+            elif grep -Eqi 'KDE Plasma|Plasma Desktop|KDE' "$final_ocr" 2>/dev/null; then
+              echo "${mode}: GRAPHICAL_SESSION_TEXT_OBSERVED; userspace/login marker not confirmed."
+              record_outcome "$mode" "GRAPHICAL_SESSION_TEXT_OBSERVED_USERSACE_UNCONFIRMED"
+            else
+              echo "${mode}: INCONCLUSIVE_NO_READINESS_MARKER; guest remained running."
+              record_outcome "$mode" "INCONCLUSIVE_NO_READINESS_MARKER"
+            fi
+
             kill "$pid" 2>/dev/null || true
             wait "$pid" 2>/dev/null || true
-            echo "No Debian userspace/login marker found during ${mode} boot." >&2
             echo "--- ${mode} serial output ---"
             tail -n 200 "$serial_log" 2>/dev/null || true
             echo "--- ${mode} VGA OCR ---"
             cat "$ocr_log" 2>/dev/null || true
+            echo "--- ${mode} final VGA OCR ---"
+            cat "$final_ocr" 2>/dev/null || true
             echo "--- ${mode} QEMU diagnostics ---"
             tail -n 120 "$debug_log" 2>/dev/null || true
             return 1
@@ -308,7 +340,7 @@ jobs:
 
           failures=0
           if ! boot_test bios; then
-            echo "BIOS boot validation failed; continuing to UEFI test."
+            echo "BIOS readiness was not verified; continuing to UEFI test."
             failures=$((failures + 1))
           fi
 
@@ -322,7 +354,7 @@ jobs:
             if ! boot_test uefi \
               -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
               -drive "if=pflash,format=raw,file=$LOGDIR/OVMF_VARS.fd"; then
-              echo "UEFI boot validation failed."
+              echo "UEFI readiness was not verified."
               failures=$((failures + 1))
             fi
           fi
@@ -338,16 +370,20 @@ jobs:
               -global driver=cfi.pflash01,property=secure,value=on \
               -drive "if=pflash,format=raw,unit=0,readonly=on,file=$SECURE_OVMF_CODE" \
               -drive "if=pflash,format=raw,unit=1,file=$LOGDIR/OVMF_SECURE_VARS.fd"; then
-              echo "UEFI Secure Boot validation failed."
+              echo "UEFI Secure Boot readiness was not verified."
               failures=$((failures + 1))
             fi
           fi
 
           if [[ "$failures" -gt 0 ]]; then
-            echo "$failures VM boot validation mode(s) failed."
+            echo "QEMU readiness gate: $failures mode(s) did not produce a confirmed userspace/login marker."
+            echo "Per-mode observations:"
+            cat "$RESULTS"
+            echo "A missing marker is not, by itself, proof of a guest boot failure."
             exit 1
           fi
           echo "BIOS, UEFI and UEFI Secure Boot all reached the Debian userspace/login marker."
+          cat "$RESULTS"
       - name: Upload boot-test logs
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
