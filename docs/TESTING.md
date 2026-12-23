@@ -9,9 +9,15 @@ A automação da ISO foi intencionalmente reduzida para evitar testes virtuais q
 - **Build ISO:** continua construindo a imagem, exigindo APT com TLS/verificação de assinaturas e o repositório Debian `trixie-security`, gerando SHA-256 e registrando proveniência.
 - **Único teste funcional automático da ISO:** iniciar a imagem no QEMU até alcançar o marcador Debian de userspace/login, nos modos BIOS, UEFI e UEFI Secure Boot.
 
-O teste QEMU usa a tela VGA/TTY para confirmar que o sistema alcança um prompt de login, sem exigir parâmetros de console serial na linha de boot. Ele não valida Plasma, instalador, rede real, áudio, GPU física, suspensão, periféricos nem desempenho. Essas verificações serão feitas pelo responsável no computador físico. Não confundir um boot bem-sucedido com a aprovação completa da ISO.
+Os perfis normais `none` e `calamares` preservam a linha de boot `boot=live components` e não habilitam console serial. O teste normal tenta confirmar o login pela VGA/TTY. Para investigar um marcador ausente, o workflow pode gerar uma variante **diagnóstica separada**, com `console=ttyS0,115200` somente nessa ISO e workspace próprios; o serial permite observar mensagens e o getty do userspace. A variante diagnóstica não é artefato de distribuição nem substitui a validação das imagens normais. O teste QEMU não valida Plasma, instalador, rede real, áudio, GPU física, suspensão, periféricos nem desempenho. Essas verificações serão feitas no computador físico. Não confundir um boot bem-sucedido com a aprovação completa da ISO.
 
 A verificação de APT durante o build é uma proteção de segurança da construção, não um teste funcional adicional da ISO. O arquivo SHA256SUMS é gerado automaticamente, mas a conferência após o download passa a ser manual.
+
+## Variante diagnóstica QEMU (opt-in)
+
+Na execução manual do workflow **Build base ISO (experimental)** na branch `main`, marque `qemu_diagnostic=true`. Escolha `installer_profile=none` para a imagem-base ou `installer_profile=calamares` para a imagem com instalador. Cada combinação gera artefato, diretório de saída e workspace independentes. A única diferença de boot da variante diagnóstica é `console=ttyS0,115200`, aplicada durante a geração dessa imagem; o perfil normal permanece sem essa opção.
+
+Use os artefatos diagnósticos exclusivamente na VM de CI/QEMU. Não grave a variante diagnóstica em pendrive nem a confunda com a ISO normal. Um marcador serial confirma userspace/getty, mas não comprova a sessão gráfica, instalação, funcionamento de hardware físico ou estabilidade geral.
 
 ## Registro de validação manual da ISO Calamares — 23/12/2026
 
