@@ -161,6 +161,17 @@ readiness_guard = (
 )
 if readiness_guard not in build_script:
     raise SystemExit("O marcador Plasma deve ser instalado somente na imagem QEMU diagnóstica.")
+readiness_helper = Path("scripts/configure-qemu-diagnostic-readiness.sh").read_text()
+for readiness_guard in (
+    'PathExists=/run/blackstar-qemu/plasma-session-ready',
+    'Unit=blackstar-qemu-plasma-readiness.service',
+    'RemainAfterExit=yes',
+    'WantedBy=graphical.target',
+):
+    if readiness_guard not in readiness_helper:
+        raise SystemExit(f"Ativação assíncrona do marcador Plasma incompleta: {readiness_guard}")
+if 'WantedBy=graphical.target' in readiness_helper.split('[Service]', 1)[1].split('EOF', 1)[0]:
+    raise SystemExit("O serviço que emite a readiness serial não deve bloquear graphical.target.")
 if 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' not in build_script:
     raise SystemExit("O modo diagnóstico QEMU deve ser opt-in e desabilitado por padrão.")
 for time_sync_guard in (
