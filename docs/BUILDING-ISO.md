@@ -60,7 +60,7 @@ Mensagens `Ign:` isoladas não identificam a causa. O diagnóstico deve consider
 
 ## Sincronização automática de data e hora
 
-A imagem inclui o pacote oficial Debian `systemd-timesyncd`, cliente NTP integrado ao systemd. O build habilita explicitamente `systemd-timesyncd.service` na raiz final do sistema antes de gerar a ISO. O mesmo estado habilitado é copiado pelo fluxo de instalação do protótipo Calamares.
+A imagem inclui o pacote oficial Debian `systemd-timesyncd`, cliente NTP integrado ao systemd. O build habilita explicitamente `systemd-timesyncd.service` na raiz final do sistema antes de gerar a ISO, executando o `systemctl` incluído no próprio snapshot com `--root=/` em modo offline. Isso evita depender de `systemctl` no ambiente Debian mínimo usado apenas para compilar a imagem. O mesmo estado habilitado é copiado pelo fluxo de instalação do protótipo Calamares.
 
 O fuso horário não é fixado na imagem: deve ser escolhido no instalador ou nas configurações do sistema, conforme a localização do usuário. A sincronização NTP corrige o relógio do sistema pela rede e não substitui a seleção do fuso.
 
