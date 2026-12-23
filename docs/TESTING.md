@@ -15,7 +15,7 @@ A verificação de APT durante o build é uma proteção de segurança da constr
 
 ## Variante diagnóstica QEMU (opt-in)
 
-Na execução manual do workflow **Build base ISO (experimental)** na branch `main`, marque `qemu_diagnostic=true`. Escolha `installer_profile=none` para a imagem-base ou `installer_profile=calamares` para a imagem com instalador. Cada combinação gera artefato, diretório de saída e workspace independentes. A variante diagnóstica acrescenta `console=ttyS0,115200 console=tty0`, aplicada durante a geração dessa imagem; o perfil normal permanece sem esses parâmetros.
+Na execução manual do workflow **Build base ISO (experimental)** na branch `main`, marque `qemu_diagnostic=true`. Escolha `installer_profile=none` para a imagem-base ou `installer_profile=calamares` para a imagem com instalador. Cada combinação gera artefato, diretório de saída e workspace independentes. A variante diagnóstica acrescenta `console=ttyS0,115200 console=tty0`, aplicada durante a geração dessa imagem. Apenas nela o perfil ISOLINUX BIOS padrão recebe `timeout 50` (cinco segundos), para iniciar automaticamente sem keypress sintético. O perfil normal permanece sem esses parâmetros e sem essa personalização.
 
 Use os artefatos diagnósticos exclusivamente na VM de CI/QEMU. Não grave a variante diagnóstica em pendrive nem a confunda com a ISO normal. Um marcador serial confirma userspace/getty, mas não comprova a sessão gráfica, instalação, funcionamento de hardware físico ou estabilidade geral.
 
