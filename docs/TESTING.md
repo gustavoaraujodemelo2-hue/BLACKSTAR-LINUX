@@ -26,6 +26,18 @@ A execução manual [#216](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR
 
 A aprovação manual relatada é um marco funcional importante. O usuário confirmou que o APT funciona e a sincronização automática da hora está ativa. Ainda falta guardar saídas verificáveis de `apt update`, inspecionar a ausência de fontes duplicadas, registrar o estado NTP com `timedatectl`, e verificar GRUB/Secure Boot pós-instalação e recuperação. O perfil continua experimental.
 
+## Resultado QEMU da ISO padrão #217 — 23/12/2026
+
+A execução [#217](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817) construiu com sucesso o perfil padrão `none` no commit `1f3c7466b826c1aa7aff9f7c1bcfbc2c75d93c14`. A ISO está no artefato [blackstar-linux-base-amd64-experimental](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817/artifacts/17685387503), SHA-256 `1d0fa6a9f7a105afb7e33044c2a75b2807bcb054f2992ca5a70760f5ab95d199`.
+
+O job QEMU falhou no critério de prontidão e gerou o artefato [blackstar-linux-iso-boot-test](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817/artifacts/17686757751). O arquivo `vm-logs/boot-outcomes.txt` classificou BIOS, UEFI e UEFI Secure Boot como `INCONCLUSIVE_NO_READINESS_MARKER`:
+
+- BIOS: captura VGA final preta e log serial vazio.
+- UEFI: captura mostra painel inferior/lançadores e relógio sobre fundo preto; OCR não reconheceu texto de login.
+- UEFI Secure Boot: captura VGA final preta; log serial confirma Secure Boot habilitado e initrd carregado, sem marcador de userspace.
+
+Não marcar os modos como aprovados nem declarar falha conclusiva do Linux com base somente nesses resultados. É necessário um marcador de prontidão determinístico aplicado exclusivamente ao boot QEMU de teste, sem persistir parâmetros de diagnóstico na mídia ou no sistema instalado. A linha de boot de produção permanece `boot=live components`. A ISO #217 é perfil `none`, não Calamares, e não tem validação física reportada.
+
 ## Procedimento de teste no computador físico
 
 1. Baixe o artefato `blackstar-linux-base-amd64-experimental` e extraia a ISO e o arquivo `SHA256SUMS`.

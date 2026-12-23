@@ -61,6 +61,18 @@ A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoarau
 - A inspeção explícita das fontes Deb822/duplicidade, GRUB/Secure Boot do sistema instalado, recuperação e estabilidade prolongada continuam pendentes.
 - Teste automático QEMU do mesmo run: o job terminou **reprovado** porque não encontrou o marcador textual Debian userspace/login em nenhum dos três modos. A inspeção do artefato `blackstar-linux-iso-boot-test` refinou a interpretação: as capturas finais BIOS e UEFI estão pretas; a captura UEFI Secure Boot mostra visualmente o painel inferior do KDE com lançadores e relógio, enquanto o OCR não reconheceu o marcador. O log serial desse modo confirma que o firmware habilitou Secure Boot e carregou o initrd, mas não fornece log de userspace porque a linha padrão deliberadamente não habilita console serial. Assim, o gate automatizado falhou, mas o artefato não prova que os três boots falharam; o modo UEFI Secure Boot apresenta indício visual de inicialização gráfica. O resultado físico confirmado pelo usuário permanece uma evidência independente.
 
+## Registro da ISO padrão #217 — 23/12/2026
+
+- Workflow: [Build base ISO (experimental), execução #217](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817), acionado pelo push em `main`, perfil `none`.
+- Commit-fonte: `1f3c7466b826c1aa7aff9f7c1bcfbc2c75d93c14`.
+- Build da ISO: concluído com sucesso; artefato [blackstar-linux-base-amd64-experimental](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817/artifacts/17685387503).
+- SHA-256 da ISO, proveniente do `SHA256SUMS` gerado pelo build: `1d0fa6a9f7a105afb7e33044c2a75b2807bcb054f2992ca5a70760f5ab95d199`.
+- O digest SHA-256 do arquivo ZIP do artefato é diferente do hash da ISO: `sha256:22407c81ca911c4efb3018006fd1218a256b4205aea77ec1ed696c08588db36d`.
+- O teste QEMU terminou reprovado no gate de prontidão. O artefato [blackstar-linux-iso-boot-test](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817/artifacts/17686757751) contém `boot-outcomes.txt` com `INCONCLUSIVE_NO_READINESS_MARKER` nos três modos.
+- Inspeção das imagens finais do artefato: BIOS mostra tela preta; UEFI mostra apenas o painel inferior/lançadores e relógio sobre fundo preto; UEFI Secure Boot mostra tela preta. OCR não identificou login ou marcador de ambiente gráfico. Os logs seriais UEFI e UEFI Secure Boot confirmam que o firmware iniciou a mídia e o EFI stub carregou o initrd; o log Secure Boot também informa Secure Boot habilitado. Não há marcador confiável de userspace.
+- Interpretação: o build da ISO padrão está aprovado; o smoke test QEMU não está aprovado. O resultado é inconclusivo quanto à prontidão do userspace, não prova isoladamente que todos os modos falharam. Esta execução usa o perfil `none` e não contém Calamares.
+- Esta ISO #217 não foi relatada pelo usuário como testada fisicamente; os resultados manuais do ThinkPad T495 referem-se à instalação Calamares #216 e não devem ser transferidos para a ISO #217.
+
 Este registro não declara o instalador pronto para uso geral. Continuam pendentes a investigação/refinamento do critério QEMU, a inspeção explícita das fontes APT Deb822/duplicidade, verificação detalhada do NTP por `timedatectl`, GRUB/Secure Boot pós-instalação e recuperação/cancelamento. O funcionamento básico do APT e a sincronização automática de data/hora foram confirmados manualmente pelo usuário. Não foram inferidos testes a partir de uma ISO ou execução anterior.
 
 ## Escopo do teste QEMU
