@@ -7,7 +7,7 @@ QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"
 LIVE_BOOT_APPEND="boot=live components"
 
 case "$QEMU_DIAGNOSTIC" in
-true|false) ;;
+true | false) ;;
 *)
     echo "Valor inválido para BLACKSTAR_QEMU_DIAGNOSTIC: $QEMU_DIAGNOSTIC (use true ou false)." >&2
     exit 2
