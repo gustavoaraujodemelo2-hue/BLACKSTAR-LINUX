@@ -126,10 +126,10 @@ for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
 build_script = Path("scripts/build-base-iso.sh").read_text()
 if 'LIVE_BOOT_APPEND="boot=live components"' not in build_script:
     raise SystemExit("O perfil de produção deve manter somente boot=live components.")
-for debug_parameter in ("console=tty0", "earlycon=", "systemd.show_status=1", "loglevel=7"):
+for debug_parameter in ("earlycon=", "systemd.show_status=1", "loglevel=7"):
     if debug_parameter in build_script:
         raise SystemExit(f"Parâmetro não autorizado no boot Live: {debug_parameter}")
-if 'LIVE_BOOT_APPEND+=" console=ttyS0,115200"' not in build_script:
+if 'LIVE_BOOT_APPEND+=" console=ttyS0,115200 console=tty0"' not in build_script:
     raise SystemExit("A console serial deve existir somente na variante diagnóstica explícita.")
 if 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' not in build_script:
     raise SystemExit("O modo diagnóstico QEMU deve ser opt-in e desabilitado por padrão.")
