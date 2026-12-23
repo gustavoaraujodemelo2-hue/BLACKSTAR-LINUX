@@ -183,8 +183,8 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile == 'calamares' && 'blackstar-linux-calamares-build-diagnostics' || 'blackstar-linux-base-build-diagnostics' }}
-          path: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile == 'calamares' && 'build-output-calamares' || 'build-output' }}
+          name: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && github.event.inputs.installer_profile == 'calamares' && 'blackstar-linux-calamares-qemu-diagnostic-build-diagnostics' || github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'blackstar-linux-qemu-diagnostic-build-diagnostics' || github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile == 'calamares' && 'blackstar-linux-calamares-build-diagnostics' || 'blackstar-linux-base-build-diagnostics' }}
+          path: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && github.event.inputs.installer_profile == 'calamares' && 'build-output-calamares-qemu-diagnostic' || github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'build-output-qemu-diagnostic' || github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile == 'calamares' && 'build-output-calamares' || 'build-output' }}
           if-no-files-found: warn
           retention-days: 7
 
