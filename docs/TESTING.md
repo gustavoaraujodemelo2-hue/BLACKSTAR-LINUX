@@ -13,6 +13,17 @@ O teste QEMU usa a tela VGA/TTY para confirmar que o sistema alcança um prompt 
 
 A verificação de APT durante o build é uma proteção de segurança da construção, não um teste funcional adicional da ISO. O arquivo SHA256SUMS é gerado automaticamente, mas a conferência após o download passa a ser manual.
 
+## Registro de validação manual da ISO Calamares — 23/12/2026
+
+A execução manual [#216](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650) construiu com sucesso o perfil `calamares` no commit `0f44d7d1cae90d1c3e0e01f0e3d7b842a728de7c`. O artefato é [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650/artifacts/17675627829).
+
+- SHA-256 da ISO: `729a3d852e6dfc566d1313ede42a90e361b3831374fedd8418bedb96047d6648`.
+- O usuário confirmou que a ISO foi gerada, iniciou no computador real e concluiu a instalação pelo Calamares.
+- O ambiente exato da instalação e logs manuais não foram anexados a este registro.
+- O smoke test QEMU do mesmo workflow foi reprovado; os três modos reportaram falha e o diagnóstico final UEFI Secure Boot não encontrou o marcador Debian de userspace/login. Investigar sem alterar a configuração que o usuário confirmou funcionando no computador real.
+
+A aprovação manual relatada é um marco funcional importante, mas não substitui a verificação de `apt update`, ausência de fontes duplicadas, sincronização NTP, primeiro boot/GRUB do sistema instalado, boot Secure Boot pós-instalação e recuperação. O perfil continua experimental.
+
 ## Procedimento de teste no computador físico
 
 1. Baixe o artefato `blackstar-linux-base-amd64-experimental` e extraia a ISO e o arquivo `SHA256SUMS`.
@@ -44,7 +55,7 @@ A verificação de APT durante o build é uma proteção de segurança da constr
 - [ ] Suspensão/retomada testadas, se aplicável.
 - [ ] Ferramentas de diagnóstico incluídas executadas e relatórios revisados.
 
-Não execute instalação em disco: o instalador ainda não faz parte desta ISO. Não marque itens como aprovados por causa de um teste em VM ou em outro computador.
+Não execute instalação em disco com o artefato base de perfil `none`: ele não inclui o instalador. O perfil Calamares é um artefato separado e experimental, descrito em `INSTALLER-PROTOTYPE.md`. Não marque itens como aprovados por causa de um teste em VM ou em outro computador.
 
 ## Testar o protótipo do instalador
 
