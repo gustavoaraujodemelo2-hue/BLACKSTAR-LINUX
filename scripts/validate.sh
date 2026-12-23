@@ -124,11 +124,15 @@ for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
         raise SystemExit(f"Operação proibida encontrada na auditoria MR9A: {forbidden}")
 
 build_script = Path("scripts/build-base-iso.sh").read_text()
-if '--bootappend-live "boot=live components"' not in build_script:
-    raise SystemExit("A linha de boot Live deve conter somente os parâmetros essenciais boot=live components.")
-for debug_parameter in ("console=tty0", "console=ttyS0", "earlycon=", "systemd.show_status=1", "loglevel=7"):
+if 'LIVE_BOOT_APPEND="boot=live components"' not in build_script:
+    raise SystemExit("O perfil de produção deve manter somente boot=live components.")
+for debug_parameter in ("console=tty0", "earlycon=", "systemd.show_status=1", "loglevel=7"):
     if debug_parameter in build_script:
-        raise SystemExit(f"Parâmetro de diagnóstico não deve ser padrão no boot Live: {debug_parameter}")
+        raise SystemExit(f"Parâmetro não autorizado no boot Live: {debug_parameter}")
+if 'LIVE_BOOT_APPEND+=" console=ttyS0,115200"' not in build_script:
+    raise SystemExit("A console serial deve existir somente na variante diagnóstica explícita.")
+if 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' not in build_script:
+    raise SystemExit("O modo diagnóstico QEMU deve ser opt-in e desabilitado por padrão.")
 for time_sync_guard in (
     'chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ enable systemd-timesyncd.service',
     'LIVE_SYSTEMCTL="$LIVE_ROOT/usr/bin/systemctl"',
@@ -379,11 +383,17 @@ for installer_workflow_guard in (
     "- calamares",
     "BLACKSTAR_INSTALLER_PROFILE",
     "build-output-calamares",
+    "qemu_diagnostic:",
+    "type: boolean",
+    "BLACKSTAR_QEMU_DIAGNOSTIC",
+    "build-output-qemu-diagnostic",
 ):
     if installer_workflow_guard not in iso_workflow:
         raise SystemExit(f"Opção de build experimental do Calamares ausente: {installer_workflow_guard}")
 if "pull_request:" in iso_workflow:
     raise SystemExit("Build privilegiado da ISO não pode executar em pull_request.")
+if "sendkey ret" in iso_workflow:
+    raise SystemExit("O teste QEMU não pode enviar Enter sem confirmar que o menu GRUB está pronto.")
 
 for boot_guard in (
     "boot_test bios",
@@ -393,6 +403,7 @@ for boot_guard in (
     "q35,smm=on,accel=tcg",
     "driver=cfi.pflash01,property=secure,value=on",
     "boot_test uefi-secure",
+    "no boot key was injected",
 ):
     if boot_guard not in iso_workflow:
         raise SystemExit(f"Teste de inicialização BIOS/UEFI/Secure Boot ausente no workflow ISO: {boot_guard}")
