@@ -44,6 +44,7 @@ required = [
     "build/packages/installer-calamares.list.chroot",
     "build/includes.chroot/usr/share/applications/calamares-install-debian.desktop",
     "scripts/tests/test-installer-profile.sh",
+    "scripts/tests/test-system-defaults.sh",
     "docs/INSTALLER-PROTOTYPE.md",
     ".github/workflows/validate.yml",
     ".github/workflows/iso-base.yml",
@@ -68,6 +69,8 @@ if missing_desktop:
 base = packages("build/packages/base-live.list.chroot")
 if "debian-archive-keyring" not in base:
     raise SystemExit("Chaveiro oficial Debian ausente do manifesto base.")
+if "systemd-timesyncd" not in base:
+    raise SystemExit("Cliente NTP oficial systemd-timesyncd ausente do manifesto base.")
 expected_hardware = {
     "intel-microcode", "amd64-microcode", "firmware-iwlwifi", "firmware-realtek",
     "zram-tools", "power-profiles-daemon", "python3-minimal",
@@ -119,6 +122,18 @@ for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
         raise SystemExit(f"Operação proibida encontrada na auditoria MR9A: {forbidden}")
 
 build_script = Path("scripts/build-base-iso.sh").read_text()
+if '--bootappend-live "boot=live components"' not in build_script:
+    raise SystemExit("A linha de boot Live deve conter somente os parâmetros essenciais boot=live components.")
+for debug_parameter in ("console=tty0", "console=ttyS0", "earlycon=", "systemd.show_status=1", "loglevel=7"):
+    if debug_parameter in build_script:
+        raise SystemExit(f"Parâmetro de diagnóstico não deve ser padrão no boot Live: {debug_parameter}")
+for time_sync_guard in (
+    'systemctl --root="$LIVE_ROOT" enable systemd-timesyncd.service',
+    'LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service"',
+    'systemctl --root="$LIVE_ROOT" is-enabled systemd-timesyncd.service',
+):
+    if time_sync_guard not in build_script:
+        raise SystemExit(f"Sincronização automática NTP não integrada corretamente: {time_sync_guard}")
 for installer_guard in (
     'INSTALLER_PROFILE="${BLACKSTAR_INSTALLER_PROFILE:-none}"',
     'WORK="$ROOT/.build-calamares-work"',
@@ -383,5 +398,6 @@ bash scripts/tests/test-t495-audit-privacy.sh
 bash scripts/tests/test-t495-dolby-detect.sh
 bash scripts/tests/test-bug-report.sh
 bash scripts/tests/test-installer-profile.sh
+bash scripts/tests/test-system-defaults.sh
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
