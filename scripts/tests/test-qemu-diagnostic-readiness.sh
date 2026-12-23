@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+TARGET="$TMP/live-root"
+mkdir -p "$TARGET/etc" "$TARGET/usr"
+bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$TARGET"
+
+SERVICE="$TARGET/usr/lib/systemd/system/blackstar-qemu-plasma-readiness.service"
+PATH_UNIT="$TARGET/usr/lib/systemd/system/blackstar-qemu-plasma-readiness.path"
+TMPFILES="$TARGET/usr/lib/tmpfiles.d/blackstar-qemu-readiness.conf"
+AUTOSTART="$TARGET/etc/xdg/autostart/blackstar-qemu-plasma-readiness.desktop"
+MARKER="$TARGET/usr/local/libexec/blackstar-qemu-mark-plasma-session"
+EMITTER="$TARGET/usr/local/libexec/blackstar-qemu-emit-plasma-session"
+PATH_LINK="$TARGET/etc/systemd/system/graphical.target.wants/blackstar-qemu-plasma-readiness.path"
+
+test -s "$SERVICE"
+test -s "$PATH_UNIT"
+test -s "$TMPFILES"
+test -s "$AUTOSTART"
+test -x "$MARKER"
+test -x "$EMITTER"
+test -L "$PATH_LINK"
+test "$(readlink "$PATH_LINK")" = "/usr/lib/systemd/system/blackstar-qemu-plasma-readiness.path"
+grep -Fqx 'marker="/run/blackstar-qemu/plasma-session-ready"' "$MARKER"
+grep -Fq 'printf' "$EMITTER"
+grep -Fqx 'ConditionKernelCommandLine=console=ttyS0,115200' "$SERVICE"
+grep -Fqx 'RemainAfterExit=yes' "$SERVICE"
+grep -Fqx 'PathExists=/run/blackstar-qemu/plasma-session-ready' "$PATH_UNIT"
+grep -Fqx 'Unit=blackstar-qemu-plasma-readiness.service' "$PATH_UNIT"
+grep -Fqx 'WantedBy=graphical.target' "$PATH_UNIT"
+grep -Fqx 'OnlyShowIn=KDE;' "$AUTOSTART"
+grep -Fqx 'NoDisplay=true' "$AUTOSTART"
+grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$EMITTER"
+grep -Fqx 'd /run/blackstar-qemu 1777 root root -' "$TMPFILES"
+
+if grep -Fq 'WantedBy=graphical.target' "$SERVICE"; then
+    echo "O serviço serial não deve ser dependência direta de graphical.target." >&2
+    exit 1
+fi
+
+if bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$TARGET" >/dev/null 2>&1; then
+    echo "A instalação duplicada deveria ser recusada." >&2
+    exit 1
+fi
+
+echo "Teste de instrumentação de sessão Plasma QEMU aprovado."

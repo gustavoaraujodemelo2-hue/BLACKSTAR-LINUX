@@ -48,6 +48,8 @@ required = [
     "build/installer/calamares-sources-final",
     "scripts/tests/test-system-defaults.sh",
     "scripts/configure-qemu-diagnostic-bootloader.sh",
+    "scripts/configure-qemu-diagnostic-readiness.sh",
+    "scripts/tests/test-qemu-diagnostic-readiness.sh",
     "docs/INSTALLER-PROTOTYPE.md",
     ".github/workflows/validate.yml",
     ".github/workflows/iso-base.yml",
@@ -151,6 +153,25 @@ if (
     or not diagnostic_gate_index < helper_index < diagnostic_gate_end
 ):
     raise SystemExit("O timeout ISOLINUX deve ser aplicado após lb config e somente dentro do modo QEMU diagnóstico.")
+readiness_guard = (
+    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then\n'
+    '    echo "Instalando marcador de sessão Plasma exclusivo da imagem QEMU diagnóstica..."\n'
+    '    bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$LIVE_ROOT"\n'
+    'fi'
+)
+if readiness_guard not in build_script:
+    raise SystemExit("O marcador Plasma deve ser instalado somente na imagem QEMU diagnóstica.")
+readiness_helper = Path("scripts/configure-qemu-diagnostic-readiness.sh").read_text()
+for readiness_guard in (
+    'PathExists=/run/blackstar-qemu/plasma-session-ready',
+    'Unit=blackstar-qemu-plasma-readiness.service',
+    'RemainAfterExit=yes',
+    'WantedBy=graphical.target',
+):
+    if readiness_guard not in readiness_helper:
+        raise SystemExit(f"Ativação assíncrona do marcador Plasma incompleta: {readiness_guard}")
+if 'WantedBy=graphical.target' in readiness_helper.split('[Service]', 1)[1].split('EOF', 1)[0]:
+    raise SystemExit("O serviço que emite a readiness serial não deve bloquear graphical.target.")
 if 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' not in build_script:
     raise SystemExit("O modo diagnóstico QEMU deve ser opt-in e desabilitado por padrão.")
 for time_sync_guard in (
@@ -191,17 +212,16 @@ if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chro
 if 'install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit' not in build_script:
     raise SystemExit("Auditoria geral de hardware não está integrada ao filesystem da ISO.")
 workflow = Path(".github/workflows/iso-base.yml").read_text()
-# The GRUB/ISOLINUX banner contains "Debian GNU/Linux", so that string alone
-# must never be accepted as a userspace readiness signal.
+# The GRUB/ISOLINUX banner is not a userspace marker. The diagnostic image
+# must emit the explicit KDE session marker; standard images remain observational.
 for qemu_readiness_guard in (
     "grep -Eqi 'l?ive system' \"$menu_ocr\"",
-    "grep -Eqi 'login:' \"$serial_log\"",
-    "grep -Eqi 'login:' \"$ocr_log\"",
+    "grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' \"$serial_log\"",
 ):
     if qemu_readiness_guard not in workflow:
         raise SystemExit(f"QEMU boot readiness guard missing: {qemu_readiness_guard}")
-if "grep -Eqi 'Debian GNU/Linux|login:'" in workflow:
-    raise SystemExit("QEMU readiness must require a login prompt, not the GRUB/ISOLINUX banner.")
+if "grep -Eqi 'Debian GNU/Linux|login:'" in workflow or "grep -Eqi 'login:'" in workflow:
+    raise SystemExit("QEMU readiness must not confuse the bootloader banner or a getty prompt with a Plasma-session marker.")
 for included_audit in ("scripts/blackstar-mr9a-audit.sh", "scripts/blackstar-hw-audit.sh"):
     if included_audit not in workflow:
         raise SystemExit(f"Workflow da ISO não aciona rebuild quando muda: {included_audit}")
@@ -430,6 +450,10 @@ if menu_detection_index < 0 or menu_key_index < menu_detection_index:
     raise SystemExit("Enter só pode ser enviado após confirmação OCR da entrada Live.")
 if 'if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" || "$mode" != "bios" ]]; then' not in iso_workflow:
     raise SystemExit("A seleção por OCR deve cobrir UEFI e BIOS normal; BIOS diagnóstico mantém timeout ISOLINUX.")
+if "BLACKSTAR_QEMU_PLASMA_SESSION_READY" not in iso_workflow:
+    raise SystemExit("Readiness QEMU diagnóstico precisa do marcador de sessão Plasma via serial.")
+if "if [[ \"$BLACKSTAR_QEMU_DIAGNOSTIC\" != \"true\" ]]" not in iso_workflow:
+    raise SystemExit("A ISO de produção sem instrumentação deve permanecer observacional no CI.")
 
 for boot_guard in (
     "boot_test bios",
@@ -441,7 +465,7 @@ for boot_guard in (
     "boot_test uefi-secure",
     "select_default_live_menu",
     "l?ive system",
-    "login:",
+    "PLASMA_SESSION_REACHED_SERIAL",
     "no Enter was sent",
 ):
     if boot_guard not in iso_workflow:
@@ -460,5 +484,6 @@ bash scripts/tests/test-bug-report.sh
 bash scripts/tests/test-installer-profile.sh
 bash scripts/tests/test-system-defaults.sh
 bash scripts/tests/test-installer-apt-sources.sh
+bash scripts/tests/test-qemu-diagnostic-readiness.sh
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
