@@ -191,6 +191,17 @@ if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chro
 if 'install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit' not in build_script:
     raise SystemExit("Auditoria geral de hardware não está integrada ao filesystem da ISO.")
 workflow = Path(".github/workflows/iso-base.yml").read_text()
+# The GRUB/ISOLINUX banner contains "Debian GNU/Linux", so that string alone
+# must never be accepted as a userspace readiness signal.
+for qemu_readiness_guard in (
+    "grep -Eqi 'l?ive system' \"$menu_ocr\"",
+    "grep -Eqi 'login:' \"$serial_log\"",
+    "grep -Eqi 'login:' \"$ocr_log\"",
+):
+    if qemu_readiness_guard not in workflow:
+        raise SystemExit(f"QEMU boot readiness guard missing: {qemu_readiness_guard}")
+if "grep -Eqi 'Debian GNU/Linux|login:'" in workflow:
+    raise SystemExit("QEMU readiness must require a login prompt, not the GRUB/ISOLINUX banner.")
 for included_audit in ("scripts/blackstar-mr9a-audit.sh", "scripts/blackstar-hw-audit.sh"):
     if included_audit not in workflow:
         raise SystemExit(f"Workflow da ISO não aciona rebuild quando muda: {included_audit}")
