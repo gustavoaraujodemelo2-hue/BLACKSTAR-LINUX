@@ -34,6 +34,14 @@ grep -Fq 'WORK="$ROOT/.build-calamares-work"' "$build_script" ||
     fail "O protótipo não tem workspace isolado."
 grep -Fq 'OUT="$ROOT/build-output-calamares"' "$build_script" ||
     fail "O protótipo não tem diretório de saída isolado."
+grep -Fq 'WORK="$ROOT/.build-qemu-diagnostic-work"' "$build_script" ||
+    fail "A ISO diagnóstica QEMU não tem workspace exclusivo."
+grep -Fq 'OUT="$ROOT/build-output-qemu-diagnostic"' "$build_script" ||
+    fail "A ISO diagnóstica QEMU não tem diretório de saída exclusivo."
+grep -Fq 'WORK="$ROOT/.build-calamares-qemu-diagnostic-work"' "$build_script" ||
+    fail "A variante Calamares diagnóstica não tem workspace exclusivo."
+grep -Fq 'OUT="$ROOT/build-output-calamares-qemu-diagnostic"' "$build_script" ||
+    fail "A variante Calamares diagnóstica não tem diretório de saída exclusivo."
 grep -Fq -- '--debian-installer false' "$build_script" ||
     fail "A opção Debian Installer foi alterada."
 grep -Fq 'installer_profile=%s' "$build_script" ||
