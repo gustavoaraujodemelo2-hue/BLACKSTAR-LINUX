@@ -287,13 +287,13 @@ jobs:
               for attempt in $(seq 1 20); do
                 [[ -S "$selected_monitor" ]] || return 1
                 rm -f "$menu_screenshot" "$menu_ocr"
-                printf 'screendump %s\\n' "$menu_screenshot" |
+                printf 'screendump %s\n' "$menu_screenshot" |
                   nc -U -w 3 "$selected_monitor" >/dev/null 2>&1 || true
                 if [[ -s "$menu_screenshot" ]]; then
                   tesseract "$menu_screenshot" stdout 2>/dev/null >"$menu_ocr" || true
                   if grep -Eqi 'l?ive system' "$menu_ocr"; then
                     echo "${selected_mode}: Live boot menu visibly detected; selecting its default entry."
-                    printf 'sendkey ret\\n' |
+                    printf 'sendkey ret\n' |
                       nc -U -w 3 "$selected_monitor" >"$LOGDIR/qemu-${selected_mode}.menu-key.log" 2>&1 || true
                     return 0
                   fi
