@@ -131,7 +131,7 @@ for debug_parameter in ("console=tty0", "console=ttyS0", "earlycon=", "systemd.s
         raise SystemExit(f"Parâmetro de diagnóstico não deve ser padrão no boot Live: {debug_parameter}")
 for time_sync_guard in (
     'systemctl --root="$LIVE_ROOT" enable systemd-timesyncd.service',
-    'LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/multi-user.target.wants/systemd-timesyncd.service"',
+    'LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"',
     'systemctl --root="$LIVE_ROOT" is-enabled systemd-timesyncd.service',
 ):
     if time_sync_guard not in build_script:
