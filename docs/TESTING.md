@@ -20,10 +20,11 @@ A execução manual [#216](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR
 - SHA-256 da ISO: `729a3d852e6dfc566d1313ede42a90e361b3831374fedd8418bedb96047d6648`.
 - O usuário confirmou que a ISO foi gerada, iniciou no computador real e concluiu a instalação pelo Calamares.
 - Uma captura de tela compartilhada em 23/12/2026 mostra o sistema iniciado no Lenovo ThinkPad T495: Debian 13 Trixie x86_64, kernel `6.12.12+deb13-amd64`, Ryzen 7 PRO 3700U, Radeon Vega 10 integrada, KDE Plasma 6.3.6 / KWin Wayland, locale `pt_BR.UTF-8` e interface Wi-Fi conectada. Nome da conta e endereço IP foram omitidos.
-- A captura sustenta o primeiro boot real e a sessão Plasma; não foram anexados logs de instalação nem resultados de `apt update`, sincronização NTP, configuração GRUB/Secure Boot ou testes de recuperação.
+- A captura sustenta o primeiro boot real e a sessão Plasma. O usuário também confirmou em 23/12/2026 que o APT funciona normalmente e que a hora/data são sincronizadas automaticamente no sistema instalado.
+- Essas duas confirmações são relatos manuais; não foram anexados logs nem saídas de `apt update`, `timedatectl` ou `timedatectl timesync-status`. A inspeção formal das fontes APT Deb822/duplicidade, do GRUB/Secure Boot instalado e da recuperação permanece pendente.
 - O smoke test QEMU do mesmo workflow foi reprovado; os três modos reportaram falha e o diagnóstico final UEFI Secure Boot não encontrou o marcador Debian de userspace/login. Investigar sem alterar a configuração que o usuário confirmou funcionando no computador real.
 
-A aprovação manual relatada é um marco funcional importante, mas não substitui a verificação de `apt update`, ausência de fontes duplicadas, sincronização NTP, primeiro boot/GRUB do sistema instalado, boot Secure Boot pós-instalação e recuperação. O perfil continua experimental.
+A aprovação manual relatada é um marco funcional importante. O usuário confirmou que o APT funciona e a sincronização automática da hora está ativa. Ainda falta guardar saídas verificáveis de `apt update`, inspecionar a ausência de fontes duplicadas, registrar o estado NTP com `timedatectl`, e verificar GRUB/Secure Boot pós-instalação e recuperação. O perfil continua experimental.
 
 ## Procedimento de teste no computador físico
 
