@@ -130,8 +130,8 @@ for debug_parameter in ("earlycon=", "systemd.show_status=1", "loglevel=7"):
     if debug_parameter in build_script:
         raise SystemExit(f"Parâmetro não autorizado no boot Live: {debug_parameter}")
 diagnostic_console_block = (
-    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then\\n'
-    '    LIVE_BOOT_APPEND+=" console=ttyS0,115200 console=tty0"\\n'
+    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then\n'
+    '    LIVE_BOOT_APPEND+=" console=ttyS0,115200 console=tty0"\n'
     'fi'
 )
 if diagnostic_console_block not in build_script:
