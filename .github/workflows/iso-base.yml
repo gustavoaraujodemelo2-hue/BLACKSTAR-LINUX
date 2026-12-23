@@ -251,7 +251,7 @@ jobs:
               machine="q35,smm=on,accel=tcg"
             fi
 
-            rm -f "$serial_log" "$debug_log" "$screenshot" "$ocr_log" "$monitor"
+            rm -f "$serial_log" "$debug_log" "$monitor"
             echo "Starting ${mode} live-ISO boot test with serial and VGA capture..."
 
             qemu-system-x86_64 \
