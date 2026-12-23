@@ -3,23 +3,47 @@ set -Eeuo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 INSTALLER_PROFILE="${BLACKSTAR_INSTALLER_PROFILE:-none}"
+QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"
+LIVE_BOOT_APPEND="boot=live components"
 
-case "$INSTALLER_PROFILE" in
-none)
+case "$QEMU_DIAGNOSTIC" in
+true|false) ;;
+*)
+    echo "Valor inválido para BLACKSTAR_QEMU_DIAGNOSTIC: $QEMU_DIAGNOSTIC (use true ou false)." >&2
+    exit 2
+    ;;
+esac
+
+case "$INSTALLER_PROFILE:$QEMU_DIAGNOSTIC" in
+none:false)
     WORK="$ROOT/.build-base-work"
     OUT="$ROOT/build-output"
     ISO_NAME="blackstar-linux-base-amd64-experimental.iso"
     ;;
-calamares)
+calamares:false)
     WORK="$ROOT/.build-calamares-work"
     OUT="$ROOT/build-output-calamares"
     ISO_NAME="blackstar-linux-calamares-installer-prototype-amd64.iso"
+    ;;
+none:true)
+    WORK="$ROOT/.build-qemu-diagnostic-work"
+    OUT="$ROOT/build-output-qemu-diagnostic"
+    ISO_NAME="blackstar-linux-qemu-diagnostic-amd64.iso"
+    ;;
+calamares:true)
+    WORK="$ROOT/.build-calamares-qemu-diagnostic-work"
+    OUT="$ROOT/build-output-calamares-qemu-diagnostic"
+    ISO_NAME="blackstar-linux-calamares-qemu-diagnostic-amd64.iso"
     ;;
 *)
     echo "Perfil de instalador inválido: $INSTALLER_PROFILE (opções: none, calamares)." >&2
     exit 2
     ;;
 esac
+
+if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then
+    LIVE_BOOT_APPEND+=" console=ttyS0,115200"
+fi
 
 if [[ "$EUID" -ne 0 ]]; then
     echo "Execute como root: sudo bash scripts/build-base-iso.sh" >&2
@@ -42,6 +66,7 @@ exec > >(tee -a "$OUT/build-base.log") 2>&1
 cd "$WORK"
 
 echo "Perfil de instalador selecionado: $INSTALLER_PROFILE"
+echo "Build diagnóstico QEMU: $QEMU_DIAGNOSTIC"
 echo "Configurando live-build para Debian Trixie amd64..."
 lb config noauto --ignore-system-defaults \
     --mode debian \
@@ -61,7 +86,7 @@ lb config noauto --ignore-system-defaults \
     --firmware-chroot true \
     --iso-application "BLACKSTAR LINUX" \
     --iso-volume "BLACKSTAR_LINUX" \
-    --bootappend-live "boot=live components"
+    --bootappend-live "$LIVE_BOOT_APPEND"
 
 mkdir -p config/package-lists
 cp "$ROOT/build/packages/base-live.list.chroot" config/package-lists/blackstar-base.list.chroot
@@ -248,6 +273,7 @@ echo "Registrando proveniência e inventário exato de pacotes do snapshot live.
     printf 'build_utc='
     date -u +'%Y-%m-%dT%H:%M:%SZ'
     printf 'installer_profile=%s\n' "$INSTALLER_PROFILE"
+    printf 'qemu_diagnostic=%s\n' "$QEMU_DIAGNOSTIC"
     printf 'architecture='
     dpkg --print-architecture
     printf 'debian_version=%s\n' "$DEBIAN_VERSION"
