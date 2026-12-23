@@ -31,6 +31,11 @@ TEST_ROOT="$(mktemp -d)"
 trap 'rm -rf "$TEST_ROOT"' EXIT
 mkdir -p "$TEST_ROOT/usr/lib/systemd/system"
 
+cat >"$TEST_ROOT/usr/lib/systemd/system/multi-user.target" <<'EOF'
+[Unit]
+Description=Multi-User System
+EOF
+
 cat >"$TEST_ROOT/usr/lib/systemd/system/systemd-timesyncd.service" <<'EOF'
 [Unit]
 Description=Network Time Synchronization
