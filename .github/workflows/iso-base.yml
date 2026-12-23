@@ -319,7 +319,7 @@ jobs:
               record_outcome "$mode" "GUEST_OR_QEMU_EXITED_BEFORE_READINESS_MARKER"
             elif grep -Eqi 'KDE Plasma|Plasma Desktop|KDE' "$final_ocr" 2>/dev/null; then
               echo "${mode}: GRAPHICAL_SESSION_TEXT_OBSERVED; userspace/login marker not confirmed."
-              record_outcome "$mode" "GRAPHICAL_SESSION_TEXT_OBSERVED_USERSACE_UNCONFIRMED"
+              record_outcome "$mode" "GRAPHICAL_SESSION_TEXT_OBSERVED_USERSPACE_UNCONFIRMED"
             else
               echo "${mode}: INCONCLUSIVE_NO_READINESS_MARKER; guest remained running."
               record_outcome "$mode" "INCONCLUSIVE_NO_READINESS_MARKER"
