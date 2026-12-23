@@ -146,6 +146,7 @@ LIVE_DEBIAN_KEYRING="$LIVE_ROOT/usr/share/keyrings/debian-archive-keyring.gpg"
 LIVE_OS_RELEASE="$LIVE_ROOT/etc/os-release"
 LIVE_DEBIAN_VERSION_FILE="$LIVE_ROOT/etc/debian_version"
 LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"
+LIVE_SYSTEMCTL="$LIVE_ROOT/usr/bin/systemctl"
 
 echo "Habilitando a sincronização automática de horário no snapshot final..."
 TIMESYNCD_STATUS="$(chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Status}' systemd-timesyncd 2>/dev/null || true)"
@@ -153,10 +154,16 @@ if [[ "$TIMESYNCD_STATUS" != "install ok installed" ]]; then
     echo "ERRO: systemd-timesyncd não está instalado corretamente no snapshot final." >&2
     exit 1
 fi
-systemctl --root="$LIVE_ROOT" enable systemd-timesyncd.service
+if [[ ! -x "$LIVE_SYSTEMCTL" ]]; then
+    echo "ERRO: systemctl não está disponível no snapshot final." >&2
+    exit 1
+fi
+# The build runs in a minimal bootstrap chroot without systemctl. Use the
+# systemctl binary and libraries from the target root in offline mode.
+chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ enable systemd-timesyncd.service
 if [[ ! -L "$LIVE_TIMESYNCD_WANTS" ]] ||
     [[ "$(readlink "$LIVE_TIMESYNCD_WANTS")" != "/usr/lib/systemd/system/systemd-timesyncd.service" ]] ||
-    ! systemctl --root="$LIVE_ROOT" is-enabled systemd-timesyncd.service >/dev/null; then
+    ! chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ is-enabled systemd-timesyncd.service >/dev/null; then
     echo "ERRO: systemd-timesyncd não ficou habilitado em sysinit.target." >&2
     exit 1
 fi
