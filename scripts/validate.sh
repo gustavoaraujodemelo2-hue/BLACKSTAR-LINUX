@@ -211,6 +211,7 @@ for launcher_guard in (
     "Name=Instalar BLACKSTAR (protótipo)",
     "Exec=calamares-install-debian",
     "TryExec=calamares-install-debian",
+    "GenericName=Instalador gráfico experimental",
     "disco virtual descartável",
 ):
     if launcher_guard not in installer_launcher:

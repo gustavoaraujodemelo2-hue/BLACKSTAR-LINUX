@@ -25,7 +25,7 @@ grep -Eq '^[[:space:]]*calamares[[:space:]]*$' build/packages/installer-calamare
 grep -Eq '^[[:space:]]*calamares-settings-debian[[:space:]]*$' build/packages/installer-calamares.list.chroot ||
     fail "Configurações Debian para Calamares ausentes do perfil opcional."
 
-grep -Fq 'BLACKSTAR_INSTALLER_PROFILE="${BLACKSTAR_INSTALLER_PROFILE:-none}"' scripts/build-base-iso.sh ||
+grep -Fq 'INSTALLER_PROFILE="${BLACKSTAR_INSTALLER_PROFILE:-none}"' scripts/build-base-iso.sh ||
     fail "O perfil padrão do build não é none."
 grep -Fq 'WORK="$ROOT/.build-calamares-work"' scripts/build-base-iso.sh ||
     fail "O protótipo não tem workspace isolado."
