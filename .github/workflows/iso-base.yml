@@ -215,7 +215,7 @@ jobs:
           : > "$RESULTS"
 
           record_outcome() {
-            printf '%s=%s\\n' "$1" "$2" | tee -a "$RESULTS"
+            printf '%s=%s\n' "$1" "$2" | tee -a "$RESULTS"
           }
 
           boot_test() {
@@ -308,7 +308,7 @@ jobs:
             local final_screenshot="$LOGDIR/qemu-${mode}.final-screen.ppm"
             local final_ocr="$LOGDIR/qemu-${mode}.final-screen.txt"
             if [[ -S "$monitor" ]]; then
-              printf 'screendump %s\\n' "$final_screenshot" | nc -U -w 3 "$monitor" >/dev/null 2>&1 || true
+              printf 'screendump %s\n' "$final_screenshot" | nc -U -w 3 "$monitor" >/dev/null 2>&1 || true
             fi
             if [[ -s "$final_screenshot" ]]; then
               tesseract "$final_screenshot" stdout 2>/dev/null > "$final_ocr" || true
