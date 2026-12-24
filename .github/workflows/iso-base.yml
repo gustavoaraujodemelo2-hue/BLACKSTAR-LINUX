@@ -22,7 +22,6 @@ on:
       - "scripts/build-base-iso.sh"
       - "scripts/configure-qemu-diagnostic-bootloader.sh"
       - "scripts/configure-qemu-diagnostic-readiness.sh"
-      - "scripts/qemu-screen-check.py"
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-redact.py"
       - "scripts/blackstar-bug-report.py"
