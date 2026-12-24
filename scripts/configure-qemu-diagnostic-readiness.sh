@@ -139,7 +139,9 @@ printf '%s\n' 'BLACKSTAR_QEMU_DIAGNOSTICS_END'
 
 # The host watches for this line. Emit it only after all diagnostic output
 # has reached the serial log, so QEMU is not stopped while evidence is written.
-printf '%s\n' 'BLACKSTAR_QEMU_PLASMA_SESSION_READY'
+if [ "$emit_ready" = true ]; then
+    printf '%s\n' 'BLACKSTAR_QEMU_PLASMA_SESSION_READY'
+fi
 EOF
 chmod 0755 "$EMIT_HELPER"
 
