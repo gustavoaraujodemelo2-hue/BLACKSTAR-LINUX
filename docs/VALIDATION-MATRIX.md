@@ -77,7 +77,7 @@ Este registro não declara o instalador pronto para uso geral. Continuam pendent
 
 ## Escopo do teste QEMU
 
-O QEMU só deve aprovar quando a ISO alcançar o marcador Debian de userspace/login. A finalidade é detectar regressões básicas de inicialização em firmware BIOS, UEFI e Secure Boot.
+O QEMU só deve aprovar quando a ISO alcançar o marcador explícito da sessão Plasma e apresentar conteúdo VGA visível: pelo menos 1% dos pixels acima do limiar no quadro inteiro e pelo menos 1% também na região central de 80% × 80%. O requisito central evita que apenas o painel inferior ou o cursor aprove uma tela sem a área de trabalho renderizada. A finalidade é detectar regressões básicas de inicialização em BIOS, UEFI e Secure Boot.
 
 Não executar no CI inspeção do SquashFS, conferência de lista de pacotes, validação de aplicações, inspeção El Torito, verificação isolada de assinaturas EFI ou outros testes funcionais da ISO. Essas verificações ficam no procedimento físico de [TESTING.md](TESTING.md).
 
