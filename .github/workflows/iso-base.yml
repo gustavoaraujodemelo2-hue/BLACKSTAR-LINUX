@@ -269,10 +269,10 @@ jobs:
                   timeout 10s python3 "$GITHUB_WORKSPACE/scripts/qemu-screen-check.py" \
                     "$final_screenshot" --minimum-visible-ratio 0.01 >"$screen_check" 2>&1; then
                   timeout 10s tesseract "$final_screenshot" stdout 2>/dev/null > "$final_ocr" || true
-                  echo "\${mode}: visible VGA content confirmed on capture attempt \${attempt}/6."
+                  echo "${mode}: visible VGA content confirmed on capture attempt ${attempt}/6."
                   return 0
                 fi
-                echo "\${mode}: VGA remains blank/not readable on capture attempt \${attempt}/6."
+                echo "${mode}: VGA remains blank/not readable on capture attempt ${attempt}/6."
                 sleep 5
               done
               return 1
@@ -330,7 +330,7 @@ jobs:
                 [[ -S "$selected_monitor" ]] || return 1
                 rm -f "$menu_screenshot" "$menu_ocr"
                 printf 'screendump %s\n' "$menu_screenshot" |
-                  nc -U -w 3 "$selected_monitor" >/dev/null 2>&1 || true
+                  timeout 8s nc -U -w 3 "$selected_monitor" >/dev/null 2>&1 || true
                 if [[ -s "$menu_screenshot" ]]; then
                   timeout 10s tesseract "$menu_screenshot" stdout 2>/dev/null >"$menu_ocr" || true
                   if grep -Eqi 'l?ive system' "$menu_ocr"; then
