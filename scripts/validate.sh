@@ -470,6 +470,22 @@ if "BLACKSTAR_QEMU_PLASMA_SESSION_READY" not in iso_workflow:
 if "if [[ \"$BLACKSTAR_QEMU_DIAGNOSTIC\" != \"true\" ]]" not in iso_workflow:
     raise SystemExit("A ISO de produção sem instrumentação deve permanecer observacional no CI.")
 
+vm_job_start = iso_workflow.find("\n  validate-vm:\n")
+if vm_job_start < 0:
+    raise SystemExit("QEMU validate-vm job is missing.")
+vm_job = iso_workflow[vm_job_start:]
+checkout_step = vm_job.find("      - name: Checkout QEMU validation source\n")
+preflight_step = vm_job.find("      - name: Verify QEMU screen checker is available\n")
+download_step = vm_job.find("      - name: Download ISO artifact from build job\n")
+if min(checkout_step, preflight_step, download_step) < 0 or not checkout_step < preflight_step < download_step:
+    raise SystemExit("QEMU validation source must be checked out and its screen checker verified before the ISO artifact is downloaded.")
+if "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" not in vm_job[checkout_step:preflight_step]:
+    raise SystemExit("QEMU validation checkout must use the repository-pinned actions/checkout SHA.")
+if "persist-credentials: false" not in vm_job[checkout_step:preflight_step]:
+    raise SystemExit("QEMU validation checkout must not persist GitHub credentials.")
+if "run: test -x scripts/qemu-screen-check.py" not in vm_job[preflight_step:download_step]:
+    raise SystemExit("QEMU screen checker must be verified before downloading/build-testing the ISO.")
+
 screen_checker = Path("scripts/qemu-screen-check.py").read_text()
 for screen_check_guard in ("P6", "minimum_visible_ratio", "visible_pixels", "visible_ratio"):
     if screen_check_guard not in screen_checker:
