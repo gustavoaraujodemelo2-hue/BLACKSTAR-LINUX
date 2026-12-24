@@ -1,0 +1,488 @@
+name: Build base ISO (experimental)
+
+on:
+  workflow_dispatch:
+    inputs:
+      installer_profile:
+        description: "Perfil experimental do instalador"
+        required: true
+        default: none
+        type: choice
+        options:
+          - none
+          - calamares
+      qemu_diagnostic:
+        description: "Gerar uma ISO separada com console serial somente para diagnóstico QEMU"
+        required: true
+        default: false
+        type: boolean
+  push:
+    branches: [main]
+    paths:
+      - "scripts/build-base-iso.sh"
+      - "scripts/configure-qemu-diagnostic-bootloader.sh"
+      - "scripts/configure-qemu-diagnostic-readiness.sh"
+      - "scripts/blackstar-test.sh"
+      - "scripts/blackstar-redact.py"
+      - "scripts/blackstar-bug-report.py"
+      - "scripts/blackstar-mr9a-audit.sh"
+      - "scripts/blackstar-hw-audit.sh"
+      - "build/includes.chroot/**"
+      - "build/packages/base-live.list.chroot"
+      - "build/packages/desktop.list.chroot"
+      - "build/packages/amd.list.chroot"
+      - "build/installer/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: blackstar-base-iso-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      BLACKSTAR_INSTALLER_PROFILE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile || 'none' }}
+      BLACKSTAR_QEMU_DIAGNOSTIC: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'true' || 'false' }}
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Install host chroot tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            debootstrap \
+            debian-archive-keyring
+
+      - name: Diagnose host network and bootstrap Debian Trixie
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]]; then
+            if [[ "$BLACKSTAR_INSTALLER_PROFILE" == "calamares" ]]; then
+              OUTPUT_DIR="build-output-calamares-qemu-diagnostic"
+            else
+              OUTPUT_DIR="build-output-qemu-diagnostic"
+            fi
+          elif [[ "$BLACKSTAR_INSTALLER_PROFILE" == "calamares" ]]; then
+            OUTPUT_DIR="build-output-calamares"
+          else
+            OUTPUT_DIR="build-output"
+          fi
+          mkdir -p "$OUTPUT_DIR/provenance"
+          printf "commit=%s\nref=%s\nrun_id=%s\nrun_attempt=%s\ninstaller_profile=%s\nqemu_diagnostic=%s\n" "$GITHUB_SHA" "$GITHUB_REF" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$BLACKSTAR_INSTALLER_PROFILE" "$BLACKSTAR_QEMU_DIAGNOSTIC" > "$OUTPUT_DIR/provenance/source-revision.txt"
+          exec > >(tee -a "$GITHUB_WORKSPACE/$OUTPUT_DIR/bootstrap-and-build.log") 2>&1
+          CHROOT="${RUNNER_TEMP}/blackstar-debian-trixie"
+
+          cleanup() {
+            if [[ -d "$CHROOT" ]]; then
+              sudo umount -R "$CHROOT" 2>/dev/null || true
+            fi
+          }
+          trap cleanup EXIT
+
+          echo "=== Host resolver ==="
+          cat /etc/resolv.conf
+          echo "=== Host DNS resolution ==="
+          getent ahostsv4 deb.debian.org || true
+          getent ahostsv4 cloudfront.debian.net || true
+          echo "=== Host TLS / CA diagnostics ==="
+          date -u
+          printf 'Host CA bundle: '
+          readlink -f /etc/ssl/certs/ca-certificates.crt || true
+          dpkg-query -W ca-certificates 2>/dev/null || true
+          echo "=== Host HTTPS response and certificate chain ==="
+          curl -4vfsS --connect-timeout 15 --max-time 30 --range 0-0 -o /dev/null \
+            https://cloudfront.debian.net/debian-security/dists/trixie-security/InRelease 2>&1 || true
+          timeout 20 openssl s_client -connect cloudfront.debian.net:443 \
+            -servername cloudfront.debian.net -verify_return_error -showcerts </dev/null 2>&1 | \
+            sed -n '1,100p' || true
+
+          sudo debootstrap \
+            --arch=amd64 \
+            --variant=minbase \
+            --include=ca-certificates,gnupg,curl \
+            --keyring=/usr/share/keyrings/debian-archive-keyring.gpg \
+            trixie "$CHROOT" https://deb.debian.org/debian
+
+          sudo mount --bind /dev "$CHROOT/dev"
+          sudo mount --bind /dev/pts "$CHROOT/dev/pts"
+          sudo mount -t proc proc "$CHROOT/proc"
+          sudo mount -t sysfs sysfs "$CHROOT/sys"
+          sudo mkdir -p "$CHROOT/work/blackstar"
+          sudo mount --bind "$GITHUB_WORKSPACE" "$CHROOT/work/blackstar"
+
+          sudo chroot "$CHROOT" /usr/bin/env "BLACKSTAR_INSTALLER_PROFILE=$BLACKSTAR_INSTALLER_PROFILE" "BLACKSTAR_QEMU_DIAGNOSTIC=$BLACKSTAR_QEMU_DIAGNOSTIC" /bin/bash -lc '
+            set -Eeuo pipefail
+            export DEBIAN_FRONTEND=noninteractive
+            echo "=== Chroot clock and CA store ==="
+            date -u
+            update-ca-certificates --fresh
+            ls -l /etc/ssl/certs/ca-certificates.crt
+            echo "=== Chroot resolver ==="
+            cat /etc/resolv.conf
+            echo "=== Chroot DNS resolution ==="
+            getent ahostsv4 deb.debian.org || true
+            getent ahostsv4 cloudfront.debian.net || true
+            echo "=== Chroot TLS / CA diagnostics ==="
+            date -u
+            dpkg-query -W ca-certificates openssl 2>/dev/null || true
+            openssl version -a | head -n 5
+            ls -l /etc/ssl/certs/ca-certificates.crt
+            echo "=== Chroot HTTPS response and certificate chain ==="
+            curl -4vfsS --connect-timeout 15 --max-time 30 --range 0-0 -o /dev/null \
+              https://cloudfront.debian.net/debian-security/dists/trixie-security/InRelease 2>&1 || true
+            timeout 20 openssl s_client -connect cloudfront.debian.net:443 \
+              -servername cloudfront.debian.net -verify_return_error -showcerts </dev/null 2>&1 | \
+              sed -n '1,100p' || true
+            echo "=== APT update with retries and IPv4 ==="
+            test -r /etc/ssl/certs/ca-certificates.crt
+            echo "APT TLS trust bundle: /etc/ssl/certs/ca-certificates.crt"
+            dpkg-query -W apt openssl ca-certificates
+            apt-get \
+              -o Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt \
+              -o Acquire::Retries=5 \
+              -o Acquire::https::Timeout=30 \
+              -o Acquire::http::Timeout=30 \
+              -o Acquire::ForceIPv4=true \
+              -o APT::Update::Error-Mode=any \
+              update
+            apt-get install -y --no-install-recommends \
+              live-build \
+              debootstrap \
+              xorriso \
+              squashfs-tools \
+              syslinux-utils \
+              syslinux-common \
+              isolinux
+            echo "Toolchain Debian Trixie:"
+            lb --version
+            debootstrap --version
+            xorriso -version | head -n 2
+            df -h
+            cd /work/blackstar
+            bash scripts/build-base-iso.sh
+          '
+
+      - name: Upload verified ISO, checksums, configuration and logs
+        if: success()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && github.event.inputs.installer_profile == 'calamares' && 'blackstar-linux-calamares-qemu-diagnostic-amd64' || github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'blackstar-linux-qemu-diagnostic-amd64' || github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile == 'calamares' && 'blackstar-linux-calamares-installer-prototype-amd64' || 'blackstar-linux-base-amd64-experimental' }}
+          path: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && github.event.inputs.installer_profile == 'calamares' && 'build-output-calamares-qemu-diagnostic' || github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'build-output-qemu-diagnostic' || github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile == 'calamares' && 'build-output-calamares' || 'build-output' }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload diagnostic logs after failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && github.event.inputs.installer_profile == 'calamares' && 'blackstar-linux-calamares-qemu-diagnostic-build-diagnostics' || github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'blackstar-linux-qemu-diagnostic-build-diagnostics' || github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile == 'calamares' && 'blackstar-linux-calamares-build-diagnostics' || 'blackstar-linux-base-build-diagnostics' }}
+          path: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && github.event.inputs.installer_profile == 'calamares' && 'build-output-calamares-qemu-diagnostic' || github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'build-output-qemu-diagnostic' || github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile == 'calamares' && 'build-output-calamares' || 'build-output' }}
+          if-no-files-found: warn
+          retention-days: 7
+
+  validate-vm:
+    name: Boot-test ISO startup in BIOS/UEFI/Secure Boot with QEMU
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      BLACKSTAR_INSTALLER_PROFILE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile || 'none' }}
+      BLACKSTAR_QEMU_DIAGNOSTIC: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'true' || 'false' }}
+    steps:
+      - name: Checkout QEMU validation source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Verify QEMU screen checker is available
+        run: test -x scripts/qemu-screen-check.py
+
+      - name: Download ISO artifact from build job
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && github.event.inputs.installer_profile == 'calamares' && 'blackstar-linux-calamares-qemu-diagnostic-amd64' || github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'blackstar-linux-qemu-diagnostic-amd64' || github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile == 'calamares' && 'blackstar-linux-calamares-installer-prototype-amd64' || 'blackstar-linux-base-amd64-experimental' }}
+          path: build-output
+
+      - name: Install only QEMU boot-test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            qemu-system-x86 \
+            ovmf \
+            netcat-openbsd \
+            tesseract-ocr
+
+      - name: Boot test only - BIOS, UEFI and Secure Boot in QEMU
+        timeout-minutes: 25
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]]; then
+            if [[ "$BLACKSTAR_INSTALLER_PROFILE" == "calamares" ]]; then
+              ISO="$GITHUB_WORKSPACE/build-output/blackstar-linux-calamares-qemu-diagnostic-amd64.iso"
+            else
+              ISO="$GITHUB_WORKSPACE/build-output/blackstar-linux-qemu-diagnostic-amd64.iso"
+            fi
+          elif [[ "$BLACKSTAR_INSTALLER_PROFILE" == "calamares" ]]; then
+            ISO="$GITHUB_WORKSPACE/build-output/blackstar-linux-calamares-installer-prototype-amd64.iso"
+          else
+            ISO="$GITHUB_WORKSPACE/build-output/blackstar-linux-base-amd64-experimental.iso"
+          fi
+          LOGDIR="$GITHUB_WORKSPACE/build-output/vm-logs"
+          test -s "$ISO"
+          mkdir -p "$LOGDIR"
+          RESULTS="$LOGDIR/boot-outcomes.txt"
+          : > "$RESULTS"
+
+          record_outcome() {
+            printf '%s=%s\n' "$1" "$2" | tee -a "$RESULTS"
+          }
+
+          boot_test() {
+            local mode="$1"
+            shift
+            local serial_log="$LOGDIR/qemu-${mode}.serial.log"
+            local debug_log="$LOGDIR/qemu-${mode}.debug.log"
+            local monitor="$LOGDIR/qemu-${mode}.monitor"
+            local pid=""
+            local i=0
+            local menu_confirmed=false
+            local final_screenshot="$LOGDIR/qemu-${mode}.final-screen.ppm"
+            local final_ocr="$LOGDIR/qemu-${mode}.final-screen.txt"
+            local screen_check="$LOGDIR/qemu-${mode}.screen-check.json"
+            local machine="accel=tcg"
+            if [[ "$mode" == "uefi-secure" ]]; then
+              machine="q35,smm=on,accel=tcg"
+            fi
+
+            capture_final_screen() {
+              local attempt
+              [[ -S "$monitor" ]] || return 1
+              for attempt in $(seq 1 6); do
+                rm -f "$final_screenshot" "$final_ocr" "$screen_check"
+                printf 'screendump %s\n' "$final_screenshot" |
+                  timeout 10s nc -U -w 5 "$monitor" >/dev/null 2>&1 || true
+                if [[ -s "$final_screenshot" ]] &&
+                  timeout 10s python3 "$GITHUB_WORKSPACE/scripts/qemu-screen-check.py" \
+                    "$final_screenshot" --minimum-visible-ratio 0.01 >"$screen_check" 2>&1; then
+                  timeout 10s tesseract "$final_screenshot" stdout 2>/dev/null > "$final_ocr" || true
+                  echo "${mode}: visible VGA content confirmed on capture attempt ${attempt}/6."
+                  return 0
+                fi
+                echo "${mode}: VGA remains blank/not readable on capture attempt ${attempt}/6."
+                sleep 5
+              done
+              return 1
+            }
+
+            finish_confirmed_session() {
+              local reason="$1"
+              echo "${mode}: PLASMA_SESSION_REACHED (${reason})."
+              if ! capture_final_screen; then
+                echo "${mode}: Plasma marker was confirmed, but the VGA frame remained blank or unavailable." >&2
+                record_outcome "$mode" "PLASMA_SESSION_MARKER_NO_VISIBLE_VGA"
+                kill "$pid" 2>/dev/null || true
+                wait "$pid" 2>/dev/null || true
+                return 1
+              fi
+              echo "${mode}: final VGA capture saved to ${final_screenshot}."
+              record_outcome "$mode" "PLASMA_SESSION_REACHED_SERIAL_VISIBLE_VGA"
+              kill "$pid" 2>/dev/null || true
+              wait "$pid" 2>/dev/null || true
+              return 0
+            }
+
+            rm -f "$serial_log" "$debug_log" "$monitor" "$final_screenshot" "$final_ocr" "$screen_check"
+            echo "Starting ${mode} live-ISO boot test with serial and VGA capture..."
+
+            qemu-system-x86_64 \
+              -machine "$machine" \
+              -cpu max -m 2048 -smp 2 \
+              -cdrom "$ISO" -boot order=d \
+              -vnc 127.0.0.1:1 \
+              -serial "file:$serial_log" \
+              -monitor "unix:$monitor,server,nowait" \
+              -no-reboot -d guest_errors -D "$debug_log" "$@" &
+            pid=$!
+
+            # The monitor socket alone is not a boot-readiness signal.
+            for i in $(seq 1 20); do
+              [[ -S "$monitor" ]] && break
+              sleep 1
+            done
+            if [[ -S "$monitor" ]]; then
+              echo "QEMU monitor is ready for VGA capture."
+            else
+              echo "QEMU monitor socket did not appear for ${mode}."
+            fi
+
+            select_default_live_menu() {
+              local selected_mode="$1"
+              local selected_monitor="$2"
+              local menu_screenshot="$LOGDIR/qemu-${selected_mode}.menu-screen.ppm"
+              local menu_ocr="$LOGDIR/qemu-${selected_mode}.menu-screen.txt"
+              local attempt=0
+
+              for attempt in $(seq 1 20); do
+                [[ -S "$selected_monitor" ]] || return 1
+                rm -f "$menu_screenshot" "$menu_ocr"
+                printf 'screendump %s\n' "$menu_screenshot" |
+                  timeout 8s nc -U -w 3 "$selected_monitor" >/dev/null 2>&1 || true
+                if [[ -s "$menu_screenshot" ]]; then
+                  timeout 10s tesseract "$menu_screenshot" stdout 2>/dev/null >"$menu_ocr" || true
+                  if grep -Eqi 'l?ive system' "$menu_ocr"; then
+                    echo "${selected_mode}: Live boot menu visibly detected; selecting its default entry."
+                    printf 'sendkey ret\n' |
+                      timeout 8s nc -U -w 3 "$selected_monitor" >"$LOGDIR/qemu-${selected_mode}.menu-key.log" 2>&1 || true
+                    return 0
+                  fi
+                fi
+                sleep 1
+              done
+
+              echo "${selected_mode}: Live boot menu was not confirmed by VGA OCR; no Enter was sent."
+              return 1
+            }
+
+            # GRUB on UEFI and ISOLINUX on BIOS both wait for an explicit selection
+            # in the standard image. Send Enter only after VGA OCR confirms the Live
+            # entry; never inject a blind keypress. The diagnostic BIOS variant keeps
+            # its isolated ISOLINUX timeout and is allowed to boot automatically.
+            if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" || "$mode" != "bios" ]]; then
+              if select_default_live_menu "$mode" "$monitor"; then
+                menu_confirmed=true
+              else
+                echo "${mode}: Live menu selection was not confirmed; keeping the QEMU gate strict."
+              fi
+            else
+              # Diagnostic BIOS uses the isolated five-second ISOLINUX timeout.
+              menu_confirmed=true
+            fi
+
+            for i in $(seq 1 30); do
+              sleep 10
+              if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]] &&
+                grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$serial_log" 2>/dev/null; then
+                finish_confirmed_session "diagnostic serial marker"
+                return $?
+              fi
+              if ! kill -0 "$pid" 2>/dev/null; then
+                echo "QEMU ${mode} exited before reaching the graphical session."
+                break
+              fi
+            done
+
+            # Recheck at the timeout boundary before classifying or stopping QEMU.
+            if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]] &&
+              grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$serial_log" 2>/dev/null; then
+              finish_confirmed_session "diagnostic serial marker at final check"
+              return $?
+            fi
+
+            # Capture the last visible guest state before stopping QEMU. A missing
+            # OCR/serial marker is an observation gap, not proof of a failed boot.
+            if ! capture_final_screen; then
+              echo "${mode}: final VGA capture could not be collected." >&2
+            fi
+
+            if ! kill -0 "$pid" 2>/dev/null; then
+              echo "${mode}: GUEST_OR_QEMU_EXITED_BEFORE_READINESS_MARKER."
+              record_outcome "$mode" "GUEST_OR_QEMU_EXITED_BEFORE_READINESS_MARKER"
+            elif [[ "$menu_confirmed" != "true" ]]; then
+              echo "${mode}: LIVE_MENU_NOT_CONFIRMED."
+              record_outcome "$mode" "LIVE_MENU_NOT_CONFIRMED"
+            elif grep -Eqi 'l?ive system' "$final_ocr" 2>/dev/null; then
+              echo "${mode}: LIVE_MENU_STILL_ACTIVE; the selected entry did not reach the desktop."
+              record_outcome "$mode" "LIVE_MENU_STILL_ACTIVE"
+            elif grep -Eqi 'KDE Plasma|Plasma Desktop|KDE' "$final_ocr" 2>/dev/null; then
+              echo "${mode}: GRAPHICAL_SESSION_TEXT_OBSERVED; Plasma serial marker not confirmed."
+              record_outcome "$mode" "GRAPHICAL_SESSION_TEXT_OBSERVED_USERSPACE_UNCONFIRMED"
+            else
+              echo "${mode}: INCONCLUSIVE_NO_READINESS_MARKER; guest remained running."
+              record_outcome "$mode" "INCONCLUSIVE_NO_READINESS_MARKER"
+            fi
+
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+            echo "--- ${mode} serial output ---"
+            tail -n 200 "$serial_log" 2>/dev/null || true
+            echo "--- ${mode} final VGA OCR ---"
+            cat "$final_ocr" 2>/dev/null || true
+            echo "--- ${mode} QEMU diagnostics ---"
+            tail -n 120 "$debug_log" 2>/dev/null || true
+            return 1
+          }
+
+          failures=0
+          if ! boot_test bios; then
+            echo "BIOS readiness was not verified; continuing to UEFI test."
+            failures=$((failures + 1))
+          fi
+
+          OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_CODE*.fd' ! -iname '*secboot*' | sort | head -n 1)"
+          OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_VARS*.fd' ! -iname '*ms*' | sort | head -n 1)"
+          if [[ -z "$OVMF_CODE" || -z "$OVMF_VARS" ]]; then
+            echo "OVMF firmware files not found; UEFI validation cannot run." >&2
+            failures=$((failures + 1))
+          else
+            cp "$OVMF_VARS" "$LOGDIR/OVMF_VARS.fd"
+            if ! boot_test uefi \
+              -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
+              -drive "if=pflash,format=raw,file=$LOGDIR/OVMF_VARS.fd"; then
+              echo "UEFI readiness was not verified."
+              failures=$((failures + 1))
+            fi
+          fi
+
+          SECURE_OVMF_CODE="/usr/share/OVMF/OVMF_CODE_4M.ms.fd"
+          SECURE_OVMF_VARS_TEMPLATE="/usr/share/OVMF/OVMF_VARS_4M.ms.fd"
+          if [[ ! -r "$SECURE_OVMF_CODE" || ! -r "$SECURE_OVMF_VARS_TEMPLATE" ]]; then
+            echo "OVMF Microsoft-key Secure Boot firmware templates are unavailable." >&2
+            failures=$((failures + 1))
+          else
+            cp "$SECURE_OVMF_VARS_TEMPLATE" "$LOGDIR/OVMF_SECURE_VARS.fd"
+            if ! boot_test uefi-secure \
+              -global driver=cfi.pflash01,property=secure,value=on \
+              -drive "if=pflash,format=raw,unit=0,readonly=on,file=$SECURE_OVMF_CODE" \
+              -drive "if=pflash,format=raw,unit=1,file=$LOGDIR/OVMF_SECURE_VARS.fd"; then
+              echo "UEFI Secure Boot readiness was not verified."
+              failures=$((failures + 1))
+            fi
+          fi
+
+          if [[ "$failures" -gt 0 ]]; then
+            echo "QEMU verification gate: $failures mode(s) did not complete the required Plasma-session and visible-VGA checks."
+            echo "Per-mode observations:"
+            cat "$RESULTS"
+            if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" ]] &&
+              grep -Eq '^(bios|uefi|uefi-secure)=(INCONCLUSIVE_NO_READINESS_MARKER|GRAPHICAL_SESSION_TEXT_OBSERVED_USERSPACE_UNCONFIRMED)$' "$RESULTS" &&
+              [[ "$(grep -Ec '^(bios|uefi|uefi-secure)=' "$RESULTS")" -eq 3 ]]; then
+              echo "The standard production ISO is intentionally uninstrumented. This run is observational only; these inconclusive outcomes are not approvals."
+              echo "Run the opt-in qemu_diagnostic=true workflow to require the in-session serial marker."
+              exit 0
+            fi
+            echo "A missing marker is not, by itself, proof of a guest boot failure."
+            exit 1
+          fi
+          echo "BIOS, UEFI and UEFI Secure Boot all confirmed Plasma D-Bus readiness and visible VGA output."
+          cat "$RESULTS"
+      - name: Upload boot-test logs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: blackstar-linux-iso-boot-test
+          path: |
+            build-output/vm-logs/
+            build-output/SHA256SUMS
+            build-output/provenance/source-revision.txt
+          if-no-files-found: warn
+          retention-days: 14

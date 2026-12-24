@@ -1,0 +1,538 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT"
+
+for script in scripts/*.sh scripts/tests/*.sh; do
+    bash -n "$script"
+done
+python3 -m py_compile scripts/blackstar-redact.py scripts/blackstar-bug-report.py
+
+python3 - <<'PY'
+from pathlib import Path
+
+required = [
+    "README.md",
+    "ROADMAP.md",
+    "docs/ARCHITECTURE.md",
+    "docs/BUILDING.md",
+    "docs/SECURITY.md",
+    "docs/CHECKLISTS.md",
+    "docs/HARDWARE-OPTIMIZATION.md",
+    "scripts/blackstar-test.sh",
+    "scripts/blackstar-redact.py",
+    "scripts/blackstar-bug-report.py",
+    "scripts/tests/test-bug-report.sh",
+    "docs/BUG-REPORTING.md",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
+    "build/includes.chroot/usr/share/applications/blackstar-bug-report.desktop",
+    "scripts/tests/test-privacy-redaction.sh",
+    "scripts/blackstar-t495-audit.sh",
+    "scripts/blackstar-t495-dolby-detect.sh",
+    "scripts/tests/test-t495-audit-privacy.sh",
+    "scripts/tests/test-t495-dolby-detect.sh",
+    "docs/THINKPAD-T495-COMPATIBILITY.md",
+    "docs/THINKPAD-T495-DOLBY-AUDIO.md",
+    "scripts/blackstar-mr9a-audit.sh",
+    "docs/MR9A-PRO.md",
+    "build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop",
+    "build/includes.chroot/usr/share/applications/blackstar-test.desktop",
+    "build/packages/base-live.list.chroot",
+    "build/packages/desktop.list.chroot",
+    "build/packages/amd.list.chroot",
+    "build/packages/installer-calamares.list.chroot",
+    "build/includes.chroot/usr/share/applications/calamares-install-debian.desktop",
+    "scripts/tests/test-installer-profile.sh",
+    "scripts/tests/test-installer-apt-sources.sh",
+    "build/installer/calamares-sources-final",
+    "scripts/tests/test-system-defaults.sh",
+    "scripts/configure-qemu-diagnostic-bootloader.sh",
+    "scripts/configure-qemu-diagnostic-readiness.sh",
+    "scripts/tests/test-qemu-diagnostic-readiness.sh",
+    "docs/INSTALLER-PROTOTYPE.md",
+    ".github/workflows/validate.yml",
+    ".github/workflows/iso-base.yml",
+]
+missing = [path for path in required if not Path(path).is_file()]
+if missing:
+    raise SystemExit("Arquivos obrigatórios ausentes: " + ", ".join(missing))
+
+def packages(path):
+    return {
+        line.strip()
+        for line in Path(path).read_text().splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    }
+
+desktop = packages("build/packages/desktop.list.chroot")
+expected_desktop = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop", "kdialog", "xdg-utils"}
+missing_desktop = expected_desktop - desktop
+if missing_desktop:
+    raise SystemExit("Pacotes KDE ausentes: " + ", ".join(sorted(missing_desktop)))
+
+base = packages("build/packages/base-live.list.chroot")
+if "debian-archive-keyring" not in base:
+    raise SystemExit("Chaveiro oficial Debian ausente do manifesto base.")
+if "systemd-timesyncd" not in base:
+    raise SystemExit("Cliente NTP oficial systemd-timesyncd ausente do manifesto base.")
+expected_hardware = {
+    "intel-microcode", "amd64-microcode", "firmware-iwlwifi", "firmware-realtek",
+    "zram-tools", "power-profiles-daemon", "python3-minimal",
+    "alsa-utils", "pulseaudio-utils", "usbutils", "iputils-ping",
+    "pciutils", "dmidecode", "mesa-utils", "vulkan-tools", "lm-sensors", "sysbench",
+    "firmware-amd-graphics", "libgl1-mesa-dri", "mesa-vulkan-drivers",
+}
+missing_hardware = expected_hardware - base
+if missing_hardware:
+    raise SystemExit("Pacotes de hardware/diagnóstico ausentes: " + ", ".join(sorted(missing_hardware)))
+
+amd = packages("build/packages/amd.list.chroot")
+expected_amd = {"firmware-amd-graphics", "mesa-vulkan-drivers", "libgl1-mesa-dri", "mesa-va-drivers"}
+if expected_amd - amd:
+    raise SystemExit("Manifesto AMD incompleto: " + ", ".join(sorted(expected_amd - amd)))
+
+installer = packages("build/packages/installer-calamares.list.chroot")
+expected_installer = {"calamares", "calamares-settings-debian", "x11-xserver-utils"}
+if expected_installer - installer:
+    raise SystemExit("Perfil Calamares incompleto: " + ", ".join(sorted(expected_installer - installer)))
+if installer & (base | desktop | amd):
+    raise SystemExit("Calamares deve permanecer fora dos manifestos padrão.")
+
+
+for path in (
+    "scripts/blackstar-hw-audit.sh",
+    "scripts/blackstar-mr9a-audit.sh",
+    "scripts/blackstar-apply-profile.sh",
+    "scripts/blackstar-benchmark.sh",
+    "scripts/blackstar-test.sh",
+):
+    if not Path(path).is_file():
+        raise SystemExit(f"Script de hardware ausente: {path}")
+
+mr9a_script = Path("scripts/blackstar-mr9a-audit.sh").read_text()
+for feature in (
+    "dmidecode --string",
+    "/sys/bus/pci/devices",
+    "current_link_speed",
+    "/sys/kernel/iommu_groups",
+    "/sys/devices/system/edac/mc",
+    "/sys/class/hwmon/hwmon*",
+    "journalctl -k -b",
+):
+    if feature not in mr9a_script:
+        raise SystemExit(f"Auditoria MR9A incompleta: {feature}")
+for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
+    if forbidden in mr9a_script:
+        raise SystemExit(f"Operação proibida encontrada na auditoria MR9A: {forbidden}")
+
+build_script = Path("scripts/build-base-iso.sh").read_text()
+if 'LIVE_BOOT_APPEND="boot=live components"' not in build_script:
+    raise SystemExit("O perfil de produção deve manter somente boot=live components.")
+for debug_parameter in ("earlycon=", "systemd.show_status=1", "loglevel=7"):
+    if debug_parameter in build_script:
+        raise SystemExit(f"Parâmetro não autorizado no boot Live: {debug_parameter}")
+diagnostic_console_block = (
+    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then\n'
+    '    LIVE_BOOT_APPEND+=" console=ttyS0,115200 console=tty0"\n'
+    'fi'
+)
+if diagnostic_console_block not in build_script:
+    raise SystemExit("As consoles VGA/serial devem ser acrescentadas somente dentro do modo QEMU diagnóstico.")
+diagnostic_helper = 'bash "$ROOT/scripts/configure-qemu-diagnostic-bootloader.sh"'
+helper_index = build_script.find(diagnostic_helper)
+diagnostic_gate_index = build_script.find(
+    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then',
+    build_script.find('--bootappend-live "$LIVE_BOOT_APPEND"'),
+)
+diagnostic_gate_end = build_script.find("\nfi", diagnostic_gate_index)
+if (
+    helper_index < 0
+    or diagnostic_gate_index < 0
+    or diagnostic_gate_end < 0
+    or not diagnostic_gate_index < helper_index < diagnostic_gate_end
+):
+    raise SystemExit("O timeout ISOLINUX deve ser aplicado após lb config e somente dentro do modo QEMU diagnóstico.")
+readiness_guard = (
+    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then\n'
+    '    echo "Instalando marcador de sessão Plasma exclusivo da imagem QEMU diagnóstica..."\n'
+    '    bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$LIVE_ROOT"\n'
+    'fi'
+)
+if readiness_guard not in build_script:
+    raise SystemExit("O marcador Plasma deve ser instalado somente na imagem QEMU diagnóstica.")
+readiness_helper = Path("scripts/configure-qemu-diagnostic-readiness.sh").read_text()
+for readiness_guard in (
+    'PathExists=/run/blackstar-qemu/plasma-session-ready',
+    'Unit=blackstar-qemu-plasma-readiness.service',
+    'RemainAfterExit=yes',
+    'WantedBy=graphical.target',
+):
+    if readiness_guard not in readiness_helper:
+        raise SystemExit(f"Ativação assíncrona do marcador Plasma incompleta: {readiness_guard}")
+if 'WantedBy=graphical.target' in readiness_helper.split('[Service]', 1)[1].split('EOF', 1)[0]:
+    raise SystemExit("O serviço que emite a readiness serial não deve bloquear graphical.target.")
+if 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' not in build_script:
+    raise SystemExit("O modo diagnóstico QEMU deve ser opt-in e desabilitado por padrão.")
+for time_sync_guard in (
+    'chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ enable systemd-timesyncd.service',
+    'LIVE_SYSTEMCTL="$LIVE_ROOT/usr/bin/systemctl"',
+    'LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"',
+    'chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ is-enabled systemd-timesyncd.service',
+):
+    if time_sync_guard not in build_script:
+        raise SystemExit(f"Sincronização automática NTP não integrada corretamente: {time_sync_guard}")
+for apt_installer_guard in (
+    'CALAMARES_SOURCES_HELPER="/usr/share/calamares/helpers/calamares-sources-final"',
+    'chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --local --add --rename',
+    'build/installer/calamares-sources-final',
+):
+    if apt_installer_guard not in build_script:
+        raise SystemExit(f"Fontes APT do sistema instalado não são normalizadas pelo Calamares: {apt_installer_guard}")
+for installer_guard in (
+    'INSTALLER_PROFILE="${BLACKSTAR_INSTALLER_PROFILE:-none}"',
+    'WORK="$ROOT/.build-calamares-work"',
+    'OUT="$ROOT/build-output-calamares"',
+    'blackstar-linux-calamares-installer-prototype-amd64.iso',
+    'installer-calamares.list.chroot',
+    'calamares-install-debian.desktop',
+    '--debian-installer false',
+    'installer_profile=%s',
+):
+    if installer_guard not in build_script:
+        raise SystemExit(f"Perfil de instalador isolado ou registro de proveniência ausente: {installer_guard}")
+if 'install -m 0644 "$ROOT/scripts/blackstar-redact.py" config/includes.chroot/usr/local/bin/blackstar-redact.py' not in build_script:
+    raise SystemExit("Redator de privacidade não está integrado ao filesystem da ISO.")
+if 'install -m 0755 "$ROOT/scripts/blackstar-bug-report.py" config/includes.chroot/usr/local/bin/blackstar-bug-report' not in build_script:
+    raise SystemExit("Relator de bugs não está integrado ao filesystem da ISO.")
+if 'blackstar-bug-report.desktop' not in build_script:
+    raise SystemExit("Atalho KDE do relator de bugs não está integrado à ISO.")
+if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/usr/local/bin/blackstar-mr9a-audit' not in build_script:
+    raise SystemExit("Auditoria MR9A não está integrada ao filesystem da ISO.")
+if 'install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit' not in build_script:
+    raise SystemExit("Auditoria geral de hardware não está integrada ao filesystem da ISO.")
+workflow = Path(".github/workflows/iso-base.yml").read_text()
+# The GRUB/ISOLINUX banner is not a userspace marker. The diagnostic image
+# must emit the explicit KDE session marker; standard images remain observational.
+for qemu_readiness_guard in (
+    "grep -Eqi 'l?ive system' \"$menu_ocr\"",
+    "grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' \"$serial_log\"",
+    "capture_final_screen() {",
+    "finish_confirmed_session() {",
+    'local final_screenshot="$LOGDIR/qemu-${mode}.final-screen.ppm"',
+    "PLASMA_SESSION_MARKER_NO_VISIBLE_VGA",
+    'finish_confirmed_session "diagnostic serial marker"',
+    'finish_confirmed_session "diagnostic serial marker at final check"',
+):
+    if qemu_readiness_guard not in workflow:
+        raise SystemExit(f"QEMU boot readiness guard missing: {qemu_readiness_guard}")
+if "grep -Eqi 'Debian GNU/Linux|login:'" in workflow or "grep -Eqi 'login:'" in workflow:
+    raise SystemExit("QEMU readiness must not confuse the bootloader banner or a getty prompt with a Plasma-session marker.")
+capture_finish_start = workflow.find("finish_confirmed_session() {")
+capture_finish_end = workflow.find("\n            }", capture_finish_start)
+if capture_finish_start < 0 or capture_finish_end < 0:
+    raise SystemExit("QEMU diagnostic success handler is missing or malformed.")
+capture_finish_body = workflow[capture_finish_start:capture_finish_end]
+capture_call = capture_finish_body.find("capture_final_screen")
+stop_call = capture_finish_body.find('kill "$pid"')
+if capture_call < 0 or stop_call < 0 or capture_call > stop_call:
+    raise SystemExit("A successful Plasma marker must be captured on VGA before QEMU is stopped.")
+for included_audit in ("scripts/blackstar-mr9a-audit.sh", "scripts/blackstar-hw-audit.sh"):
+    if included_audit not in workflow:
+        raise SystemExit(f"Workflow da ISO não aciona rebuild quando muda: {included_audit}")
+if "scripts/blackstar-bug-report.py" not in workflow:
+    raise SystemExit("Workflow da ISO não aciona rebuild quando o relator de bugs muda.")
+
+mr9a_launcher = Path("build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop").read_text()
+if "Exec=konsole -e sudo /usr/local/bin/blackstar-mr9a-audit" not in mr9a_launcher:
+    raise SystemExit("Launcher KDE da auditoria MR9A inválido.")
+if "blackstar-mr9a-audit.desktop" not in build_script:
+    raise SystemExit("Launcher KDE da auditoria MR9A não está integrado à ISO.")
+
+bug_report_launcher = Path("build/includes.chroot/usr/share/applications/blackstar-bug-report.desktop").read_text()
+if "Exec=/usr/local/bin/blackstar-bug-report" not in bug_report_launcher:
+    raise SystemExit("Atalho KDE do relator de bugs inválido.")
+desktop_entry = Path("build/includes.chroot/usr/share/applications/blackstar-test.desktop").read_text()
+if "Exec=konsole -e /usr/local/bin/blackstar-test" not in desktop_entry:
+    raise SystemExit("Launcher gráfico do teste automático inválido.")
+test_script = Path("scripts/blackstar-test.sh").read_text()
+for diagnostic_script in (
+    "scripts/blackstar-test.sh",
+    "scripts/blackstar-mr9a-audit.sh",
+    "scripts/blackstar-hw-audit.sh",
+):
+    diagnostic_text = Path(diagnostic_script).read_text()
+    if "umask 077" not in diagnostic_text or "set -o noclobber" not in diagnostic_text or "REPORT_FD" not in diagnostic_text:
+        raise SystemExit(f"Criação exclusiva e permissões restritivas ausentes: {diagnostic_script}")
+    if "blackstar-redact.py" not in diagnostic_text:
+        raise SystemExit(f"Redator de privacidade não integrado: {diagnostic_script}")
+for forbidden in ("MOUNTPOINTS", "/proc/cmdline"):
+    if forbidden in Path("scripts/blackstar-mr9a-audit.sh").read_text() + Path("scripts/blackstar-hw-audit.sh").read_text():
+        raise SystemExit(f"Auditoria de hardware não deve expor: {forbidden}")
+for privacy_guard in (
+    'basename "$REPORT"',
+    'lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE',
+    '[IP-REDACTED]',
+    r's/[0-9]{1,3}(\.[0-9]{1,3}){3}/[IP-REDACTED]/g',
+    r's#/home/[^/[:space:]]+#/home/[USER]#g',
+):
+    if privacy_guard not in test_script:
+        raise SystemExit(f"Proteção de privacidade ausente: {privacy_guard}")
+if "MOUNTPOINTS" in test_script:
+    raise SystemExit("Relatório de hardware não deve expor caminhos de montagem.")
+redactor_script = Path("scripts/blackstar-redact.py").read_text()
+for redaction_guard in ("EMAIL", "SECRET_ASSIGNMENT", "SSID", "SERIAL", "HOSTNAME-REDACTED", "MACHINE-ID-REDACTED", "ROOT_PATH", "URL_CREDENTIALS", "[REDACTED-CREDENTIALS]"):
+    if redaction_guard not in redactor_script:
+        raise SystemExit(f"Redação de privacidade adicional ausente: {redaction_guard}")
+if redactor_script.index("URL_CREDENTIALS.sub") > redactor_script.index("EMAIL.sub"):
+    raise SystemExit("Credenciais em URLs devem ser mascaradas antes da redação de e-mails.")
+
+bug_reporter_script = Path("scripts/blackstar-bug-report.py").read_text()
+for reporter_guard in (
+    'journalctl', '--priority=warning', '--lines=',
+    '--dmesg', 'coredumpctl', 'systemctl", "--failed',
+    'pkexec', 'tarfile.open', 'info.uname = ""',
+    'info.gname = ""', 'os.chmod(archive, 0o600)',
+    'ISSUE_TEMPLATE = "bug_report.yml"',
+    'urllib.parse.urlencode', 'não envia este arquivo automaticamente',
+):
+    if reporter_guard not in bug_reporter_script:
+        raise SystemExit(f"Coleta/privacidade do relator de bugs incompleta: {reporter_guard}")
+for forbidden_network in ("urllib.request", "requests.", "urlopen(", "http.client", "socket.create_connection"):
+    if forbidden_network in bug_reporter_script:
+        raise SystemExit(f"Envio de rede direto não permitido no relator: {forbidden_network}")
+installer_launcher = Path("build/includes.chroot/usr/share/applications/calamares-install-debian.desktop").read_text()
+for launcher_guard in (
+    "Name=Instalar BLACKSTAR (protótipo)",
+    "Exec=calamares-install-debian",
+    "TryExec=calamares-install-debian",
+    "GenericName=Instalador gráfico experimental",
+    "Icon=install-debian",
+    "disco virtual descartável",
+):
+    if launcher_guard not in installer_launcher:
+        raise SystemExit(f"Launcher experimental do instalador inválido: {launcher_guard}")
+
+issue_form = Path(".github/ISSUE_TEMPLATE/bug_report.yml").read_text()
+for issue_field in ("id: component", "id: application", "id: timeframe", "id: description", "id: steps", "type: upload", "id: diagnostic", "id: screenshot"):
+    if issue_field not in issue_form:
+        raise SystemExit(f"Campo do formulário de bugs ausente: {issue_field}")
+
+for diagnostic in (
+    'VERSION="1.3"',
+    'section "NVME TEMPERATURES"',
+    '/sys/class/hwmon/hwmon*',
+    'nvme smart-log',
+    'readlink -f "$hwmon/device"',
+    'Sensor auxiliar NVMe >= 85°C',
+    'Nenhum erro não classificado no journal deste boot.',
+    'obexd.*(Evolution Data Server|evolution-source-registry)',
+    'journalctl -b -p err -o short-iso',
+    '[MAC-REDACTED]',
+    '[IP-REDACTED]',
+    'NR <= 30',
+):
+    if diagnostic not in test_script:
+        raise SystemExit(f"Diagnóstico automático ausente ou incompleto: {diagnostic}")
+
+build_script = Path("scripts/build-base-iso.sh").read_text()
+if '--apt-options "--yes -o APT::Update::Error-Mode=any -o Acquire::Retries=5 -o Acquire::https::Timeout=30 -o Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt"' not in build_script:
+    raise SystemExit("Política APT estrita e bundle CAInfo explícito não estão aplicados ao live-build.")
+for removed_iso_inspection in ("unsquashfs -no-progress -d", "APT_CHECK=", "filesystem.squashfs", "apt-sources-live"):
+    if removed_iso_inspection in build_script:
+        raise SystemExit(f"Inspeção automática pós-build da ISO deveria ser manual: {removed_iso_inspection}")
+if "-o Acquire::https::CAInfo=/etc/ssl/certs/ca-certificates.crt" not in Path(".github/workflows/iso-base.yml").read_text():
+    raise SystemExit("O bootstrap APT não aponta para o bundle de CAs atualizado.")
+bootstrap_stage = build_script.find("lb bootstrap")
+ca_copy_stage = build_script.find('install -D -m 0644 "$CA_BUNDLE" "$bootstrap_root/etc/ssl/certs/ca-certificates.crt"')
+chroot_stage = build_script.find("lb chroot", ca_copy_stage)
+if min(bootstrap_stage, ca_copy_stage, chroot_stage) < 0 or not bootstrap_stage < ca_copy_stage < chroot_stage:
+    raise SystemExit("O bundle CA precisa ser copiado ao chroot/cache entre bootstrap e chroot.")
+for stage in ("lb installer", "lb binary", "lb source"):
+    if stage not in build_script:
+        raise SystemExit(f"Etapa live-build ausente: {stage}")
+if "cache/bootstrap" not in build_script or "cmp -s" not in build_script:
+    raise SystemExit("O bundle CA precisa ser preparado/verificado também no cache bootstrap.")
+if "https://cloudfront.debian.net/debian-security/" not in build_script:
+    raise SystemExit("CDN HTTPS Debian para o arquivo de segurança não está configurado.")
+for deb822_guard in (
+    "Types: deb deb-src",
+    "URIs: https://deb.debian.org/debian/",
+    "Suites: trixie trixie-updates",
+    "URIs: https://cloudfront.debian.net/debian-security/",
+    "Suites: trixie-security",
+    "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg",
+    "ID=debian",
+    "VERSION_ID=",
+    "VERSION_CODENAME=trixie",
+    "debian.sources",
+    'LIVE_ROOT="$WORK/chroot/chroot"',
+    'LIVE_ROOT_APT="$LIVE_ROOT/etc/apt"',
+    'LIVE_APT_SOURCES_DIR="$LIVE_ROOT_APT/sources.list.d"',
+    'LIVE_OS_RELEASE="$LIVE_ROOT/etc/os-release"',
+    'LIVE_DEBIAN_VERSION_FILE="$LIVE_ROOT/etc/debian_version"',
+    'debian_version=%s\\n',
+    'cp -a "$LIVE_ROOT_APT" "$OUT/provenance/apt-sources-chroot"',
+    'chroot "$LIVE_ROOT" /usr/bin/dpkg-query',
+):
+    if deb822_guard not in build_script:
+        raise SystemExit(f"Fonte APT deb822 ou identidade Debian ausente: {deb822_guard}")
+if not (
+    build_script.index("lb chroot\n")
+    < build_script.index("lb installer\n")
+    < build_script.index("lb binary_chroot")
+    < build_script.index('LIVE_ROOT="$WORK/chroot/chroot"')
+    < build_script.index("Configurando as fontes APT Deb822 diretamente no snapshot final")
+    < build_script.index("lb binary\n")
+):
+    raise SystemExit("As fontes Deb822 devem ser aplicadas ao snapshot final após lb binary_chroot, sem duplicar fontes no chroot temporário.")
+if "https://security.debian.org/debian-security/" in build_script or "https://deb.debian.org/debian-security/" in build_script:
+    raise SystemExit("O mirror de segurança deve usar o endpoint CloudFront definido.")
+for insecure in (
+    'Acquire::https::Verify-Peer "false"',
+    'Acquire::https::Verify-Host "false"',
+    "trusted=yes",
+    "--no-check-certificate",
+):
+    if insecure in build_script:
+        raise SystemExit(f"Configuração APT/TLS insegura detectada: {insecure}")
+if "blackstar-amd.list.chroot" not in build_script:
+    raise SystemExit("Manifesto de pacotes AMD não está integrado ao build.")
+if 'rm -rf "$OUT/provenance/apt-sources-chroot"' not in build_script:
+    raise SystemExit("A proveniência APT anterior precisa ser removida antes de copiar os sources atuais.")
+
+workflow_text = Path(".github/workflows/iso-base.yml").read_text()
+if 'mkdir -p "$OUTPUT_DIR/provenance"' not in workflow_text:
+    raise SystemExit("O diretório de proveniência precisa existir antes do registro da execução.")
+if workflow_text.index('mkdir -p "$OUTPUT_DIR/provenance"') > workflow_text.index('> "$OUTPUT_DIR/provenance/source-revision.txt"'):
+    raise SystemExit("O arquivo source-revision não pode ser escrito antes de criar o diretório provenance.")
+
+iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
+if '      - "scripts/qemu-screen-check.py"' in iso_workflow:
+    raise SystemExit("Mudanças apenas no verificador host QEMU não devem reconstruir a ISO.")
+for tls_guard in (
+    "update-ca-certificates --fresh",
+    "https://cloudfront.debian.net/debian-security/dists/trixie-security/InRelease",
+    "-connect cloudfront.debian.net:443",
+    "-servername cloudfront.debian.net",
+    "-verify_return_error -showcerts",
+    "APT::Update::Error-Mode=any",
+):
+    if tls_guard not in iso_workflow:
+        raise SystemExit(f"Proteção/diagnóstico TLS ausente no workflow ISO: {tls_guard}")
+if "https://security.debian.org/debian-security/" in iso_workflow or "http://cloudfront.debian.net/debian-security/" in iso_workflow:
+    raise SystemExit("O diagnóstico do mirror de segurança deve permanecer no CloudFront HTTPS.")
+
+for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-base.yml"):
+    workflow_text = Path(workflow_path).read_text()
+    for line in workflow_text.splitlines():
+        if "uses:" in line and "@" in line and not __import__("re").search(r"@[0-9a-f]{40}$", line.strip()):
+            raise SystemExit(f"Action não fixada por SHA completo em {workflow_path}: {line.strip()}")
+
+t495_audit = Path("scripts/blackstar-t495-audit.sh").read_text()
+for required_guard in (
+    "umask 077",
+    "set -o noclobber",
+    '[[ -L "$REPORT" ]]',
+    "blackstar-redact.py",
+    'tee "/proc/$BASHPID/fd/$REPORT_FD"',
+    'basename "$REPORT"',
+):
+    if required_guard not in t495_audit:
+        raise SystemExit(f"Proteção de privacidade T495 ausente: {required_guard}")
+for unsafe in ('exec > >(tee "$REPORT")', 'touch "$REPORT"', 'REPORT="/tmp/'):
+    if unsafe in t495_audit:
+        raise SystemExit(f"Escrita insegura de relatório T495 detectada: {unsafe}")
+iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
+for installer_workflow_guard in (
+    "installer_profile:",
+    "default: none",
+    "options:",
+    "- calamares",
+    "BLACKSTAR_INSTALLER_PROFILE",
+    "build-output-calamares",
+    "qemu_diagnostic:",
+    "type: boolean",
+    "BLACKSTAR_QEMU_DIAGNOSTIC",
+    "build-output-qemu-diagnostic",
+):
+    if installer_workflow_guard not in iso_workflow:
+        raise SystemExit(f"Opção de build experimental do Calamares ausente: {installer_workflow_guard}")
+if "pull_request:" in iso_workflow:
+    raise SystemExit("Build privilegiado da ISO não pode executar em pull_request.")
+menu_detection = 'if grep -Eqi \'l?ive system\' "$menu_ocr"; then'
+menu_detection_index = iso_workflow.find(menu_detection)
+menu_key_index = iso_workflow.find("sendkey ret")
+if menu_detection_index < 0 or menu_key_index < menu_detection_index:
+    raise SystemExit("Enter só pode ser enviado após confirmação OCR da entrada Live.")
+if 'if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" || "$mode" != "bios" ]]; then' not in iso_workflow:
+    raise SystemExit("A seleção por OCR deve cobrir UEFI e BIOS normal; BIOS diagnóstico mantém timeout ISOLINUX.")
+if "BLACKSTAR_QEMU_PLASMA_SESSION_READY" not in iso_workflow:
+    raise SystemExit("Readiness QEMU diagnóstico precisa do marcador de sessão Plasma via serial.")
+if "if [[ \"$BLACKSTAR_QEMU_DIAGNOSTIC\" != \"true\" ]]" not in iso_workflow:
+    raise SystemExit("A ISO de produção sem instrumentação deve permanecer observacional no CI.")
+
+vm_job_start = iso_workflow.find("\n  validate-vm:\n")
+if vm_job_start < 0:
+    raise SystemExit("QEMU validate-vm job is missing.")
+vm_job = iso_workflow[vm_job_start:]
+checkout_step = vm_job.find("      - name: Checkout QEMU validation source\n")
+preflight_step = vm_job.find("      - name: Verify QEMU screen checker is available\n")
+download_step = vm_job.find("      - name: Download ISO artifact from build job\n")
+if min(checkout_step, preflight_step, download_step) < 0 or not checkout_step < preflight_step < download_step:
+    raise SystemExit("QEMU validation source must be checked out and its screen checker verified before the ISO artifact is downloaded.")
+if "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" not in vm_job[checkout_step:preflight_step]:
+    raise SystemExit("QEMU validation checkout must use the repository-pinned actions/checkout SHA.")
+if "persist-credentials: false" not in vm_job[checkout_step:preflight_step]:
+    raise SystemExit("QEMU validation checkout must not persist GitHub credentials.")
+if "run: test -x scripts/qemu-screen-check.py" not in vm_job[preflight_step:download_step]:
+    raise SystemExit("QEMU screen checker must be verified before downloading/build-testing the ISO.")
+
+screen_checker = Path("scripts/qemu-screen-check.py").read_text()
+for screen_check_guard in ("P6", "minimum_visible_ratio", "minimum_center_visible_ratio", "center_visible_ratio", "visible_pixels", "visible_ratio"):
+    if screen_check_guard not in screen_checker:
+        raise SystemExit(f"QEMU visible-screen checker is incomplete: {screen_check_guard}")
+for qemu_screen_guard in (
+    "timeout-minutes: 25",
+    "timeout-minutes: 35",
+    "timeout 10s nc -U -w 5",
+    "qemu-screen-check.py",
+    "PLASMA_SESSION_MARKER_NO_VISIBLE_VGA",
+    "PLASMA_SESSION_REACHED_SERIAL_VISIBLE_VGA",
+):
+    if qemu_screen_guard not in iso_workflow:
+        raise SystemExit(f"QEMU visible-screen/timeout guard missing: {qemu_screen_guard}")
+
+for boot_guard in (
+    "boot_test bios",
+    "boot_test uefi ",
+    "OVMF_CODE_4M.ms.fd",
+    "OVMF_VARS_4M.ms.fd",
+    "q35,smm=on,accel=tcg",
+    "driver=cfi.pflash01,property=secure,value=on",
+    "boot_test uefi-secure",
+    "select_default_live_menu",
+    "l?ive system",
+    "PLASMA_SESSION_REACHED_SERIAL",
+    "no Enter was sent",
+):
+    if boot_guard not in iso_workflow:
+        raise SystemExit(f"Teste de inicialização BIOS/UEFI/Secure Boot ausente no workflow ISO: {boot_guard}")
+for removed_iso_inspection in ("sbsigntool", "sbverify --list", "unsquashfs", "mtools", "sha256sum --check"):
+    if removed_iso_inspection in iso_workflow:
+        raise SystemExit(f"Inspeção automatizada da ISO deveria ser manual: {removed_iso_inspection}")
+
+print("Validação estrutural, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE, auditorias e relator de bugs aprovados.")
+PY
+
+bash scripts/tests/test-privacy-redaction.sh
+bash scripts/tests/test-t495-audit-privacy.sh
+bash scripts/tests/test-t495-dolby-detect.sh
+bash scripts/tests/test-bug-report.sh
+bash scripts/tests/test-installer-profile.sh
+bash scripts/tests/test-system-defaults.sh
+bash scripts/tests/test-installer-apt-sources.sh
+bash scripts/tests/test-qemu-diagnostic-readiness.sh
+python3 scripts/tests/test-qemu-screen-check.py
+bash scripts/blackstar-apply-profile.sh universal
+bash scripts/blackstar-apply-profile.sh performance

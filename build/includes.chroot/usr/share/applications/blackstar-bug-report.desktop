@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=BLACKSTAR — Relatar um problema
+Comment=Collect privacy-filtered logs and prepare a bug report
+Exec=/usr/local/bin/blackstar-bug-report
+Icon=tools-report-bug
+Terminal=false
+Categories=System;Utility;

@@ -1,0 +1,9 @@
+sudo
+ca-certificates
+curl
+wget
+nano
+vim-tiny
+less
+bash-completion
+network-manager

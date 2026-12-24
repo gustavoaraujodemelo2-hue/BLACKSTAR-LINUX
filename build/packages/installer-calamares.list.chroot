@@ -1,0 +1,5 @@
+# Optional installer profile. Included only when BLACKSTAR_INSTALLER_PROFILE=calamares.
+# These packages are intentionally absent from the default live ISO.
+calamares
+calamares-settings-debian
+x11-xserver-utils

@@ -1,0 +1,66 @@
+# Protótipo do instalador gráfico BLACKSTAR
+
+## Estado
+
+Esta é uma avaliação experimental, não um instalador aprovado para uso geral. A ISO padrão continua sem instalador e continua usando o mesmo fluxo de boot. O perfil `calamares` só é ativado manualmente no workflow **Build base ISO (experimental)**.
+
+## Primeira geração e validação manual — 23/12/2026
+
+A execução manual [#216](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650) da branch `main` construiu com sucesso o perfil `calamares` no commit `0f44d7d1cae90d1c3e0e01f0e3d7b842a728de7c`.
+
+- Artefato: [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650/artifacts/17675627829) (ID `17675627829`).
+- SHA-256 da ISO: `729a3d852e6dfc566d1313ede42a90e361b3831374fedd8418bedb96047d6648`.
+- Digest SHA-256 do ZIP do artefato GitHub: `785424a73626d5a29d6e2c0fcb4c4964375f10d9ffd05bacf0dd42f8c319ad06` (é o hash do arquivo compactado, não da ISO).
+- O usuário confirmou três resultados manuais positivos: geração da ISO, inicialização no computador real e instalação pelo Calamares.
+
+**Evidência adicional de hardware real:** uma captura de tela compartilhada em 23/12/2026 mostra o sistema em execução no Lenovo ThinkPad T495 com Debian GNU/Linux 13 (Trixie) x86_64, kernel `6.12.12+deb13-amd64`, AMD Ryzen 7 PRO 3700U, Radeon Vega 10 integrada, KDE Plasma 6.3.6 sob KWin/Wayland, locale `pt_BR.UTF-8` e interface Wi-Fi conectada. Nome da conta e endereço IP visíveis na captura não foram reproduzidos aqui. Em conjunto com a confirmação do usuário, isso registra o primeiro boot do sistema instalado em hardware real e a sessão Plasma funcional. O usuário confirmou também, em 23/12/2026, que o APT funciona normalmente e que data/hora são sincronizadas automaticamente no sistema instalado. Essas confirmações são relatos manuais, sem saídas de comandos anexadas. Ainda não há evidência registrada da inspeção das fontes Deb822/duplicidade, `timedatectl timesync-status`, GRUB/Secure Boot pós-instalação, recuperação ou estabilidade prolongada; os logs detalhados da instalação também não foram anexados.
+
+O job automatizado de boot QEMU desse mesmo run terminou reprovado porque não encontrou o marcador textual Debian de userspace/login em BIOS, UEFI ou UEFI Secure Boot. A inspeção das capturas mostra tela preta nos modos BIOS e UEFI; no modo UEFI Secure Boot, aparece o painel inferior do KDE, mas o OCR não reconhece o marcador. O serial confirma Secure Boot ativo e initrd carregado, sem logs de userspace porque a linha padrão não habilita console serial. Portanto, o critério automatizado falhou, porém não prova por si só que os três boots falharam; a evidência UEFI Secure Boot é compatível com a sessão gráfica iniciada. Refinar o teste de detecção e investigar os dois modos de tela preta, preservando a configuração já confirmada pelo usuário no hardware real. A ISO ainda não deve ser anunciada como release estável.
+
+## Por que começar pelo Calamares
+
+O Debian Stable/Trixie publica o pacote `calamares` e o pacote oficial `calamares-settings-debian`. O primeiro fornece a infraestrutura do instalador; o segundo fornece configurações, integração de mídia live e scripts Debian para instalações EFI. A própria documentação do Debian descreve suas imagens live de instalação KDE como imagens que incluem Calamares, e o pacote de configurações diz explicitamente que também serve de exemplo para distribuições derivadas.
+
+Fontes oficiais consultadas:
+- [Debian — Live install images](https://www.debian.org/CD/live/index.html)
+- [Debian Trixie — pacote calamares](https://packages.debian.org/trixie/amd64/calamares)
+- [Debian Trixie — pacote calamares-settings-debian](https://packages.debian.org/trixie/utils/calamares-settings-debian)
+- [Calamares — documentação de particionamento](https://calamares.io/docs/partitions/)
+- [Calamares — recomendações de configuração da distribuição](https://calamares.euroquis.nl/docs/deploy-configuration/)
+
+A versão dos pacotes não é fixada manualmente: o APT usa somente os repositórios Debian Trixie já configurados, com TLS e verificação de assinaturas ativos. A proveniência registra as versões exatas resolvidas em cada build.
+
+## Implementação isolada
+
+- `BLACKSTAR_INSTALLER_PROFILE=none` permanece o padrão para builds automáticos e manuais.
+- `BLACKSTAR_INSTALLER_PROFILE=calamares` adiciona somente o manifesto opcional `build/packages/installer-calamares.list.chroot`.
+- O perfil usa `calamares`, `calamares-settings-debian` e `x11-xserver-utils`, sem repositórios de terceiros. O último pacote fornece o `xhost` invocado pelo helper oficial Debian; ele fica restrito ao perfil experimental e não é adicionado à ISO padrão.
+- A opção live-build `--debian-installer false` permanece inalterada; Calamares é uma aplicação da sessão live, não o Debian Installer.
+- O protótipo usa workspace, diretório de saída, nome de ISO e proveniência próprios. A ISO base não é sobrescrita.
+- O helper Debian `calamares-sources-final` é localmente desviado com `dpkg-divert` apenas no protótipo e substituído por uma implementação BLACKSTAR que deixa uma única fonte Deb822 assinada, alinhada aos espelhos HTTPS oficiais já usados na mídia. Isso evita que o hook final crie uma segunda lista APT.
+- O atalho exibe o nome BLACKSTAR, mas o conjunto de configurações, módulos e branding ainda é o fornecido pelo Debian. Não apresentar o protótipo como instalador final da distribuição.
+
+A documentação do Calamares recomenda manter as configurações específicas de cada distribuição separadas do próprio programa. Por isso, esta primeira etapa não altera os arquivos de configuração fornecidos pelo Debian; primeiro precisamos testar o fluxo instalado e auditar todos os módulos. O branding BLACKSTAR será uma etapa posterior, depois da validação funcional.
+
+## Como gerar
+
+Depois que a PR for integrada à `main`, abra **Actions → Build base ISO (experimental) → Run workflow** e selecione `calamares` em **Perfil experimental do instalador**. O build automático por push continua selecionando `none`.
+
+O artefato separado terá o nome `blackstar-linux-calamares-installer-prototype-amd64`. Ele inclui ISO, SHA-256, manifesto, fontes APT, logs e proveniência. O build e o teste QEMU existente verificam a construção e a inicialização BIOS/UEFI/Secure Boot; ainda não executam uma instalação automática.
+
+## Segurança e critérios de aprovação
+
+**Não executar a instalação em disco físico nesta fase.** Para testar, inicialize o artefato em uma máquina virtual com um disco virtual descartável de pelo menos 40 GiB. Não passe discos do host para a VM.
+
+A primeira aprovação exige instalação completa em disco virtual GPT/UEFI, primeiro boot, login Plasma, rede, Discover, atualização APT sem alvos duplicados nem erro de assinatura e sincronização automática do relógio por NTP. Testes separados devem cobrir BIOS/Legacy e Secure Boot após a instalação, sem inferir esses resultados a partir do boot da mídia live.
+
+Antes de qualquer adoção final, revisar:
+- particionamento automático, manual e detecção de outros sistemas;
+- instalação do GRUB em UEFI e BIOS;
+- Secure Boot e chaves/assinaturas do bootloader instalado;
+- fontes APT: apenas `/etc/apt/sources.list.d/debian.sources`, sem `/etc/apt/sources.list` nem entradas duplicadas; atualização do sistema instalado com assinaturas válidas;
+- remoção de componentes exclusivos da sessão live;
+- logs e comportamento após cancelamento/falha;
+- criptografia, somente em etapa posterior e com novos testes dedicados.
+
+Não habilitar instalação lado a lado com Windows nem criptografia para distribuição pública antes dos testes dedicados. Só depois de todos os itens aprovados escolheremos entre Calamares, Debian Installer ou outra alternativa. A ISO padrão e o boot existente ficam preservados até essa decisão.
