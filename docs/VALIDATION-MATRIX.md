@@ -6,11 +6,11 @@ O build da ISO, o boot em máquina virtual e o teste em computador físico são 
 
 A partir desta política:
 - **Automático para o repositório:** Validate repository e CodeQL.
-- **Automático para a ISO:** somente smoke test de inicialização no QEMU, em BIOS, UEFI e UEFI Secure Boot, até o marcador Debian de userspace/login.
+- **Automático para a ISO:** smoke test de inicialização no QEMU, em BIOS, UEFI e UEFI Secure Boot, exigindo marcador explícito da sessão Plasma e conteúdo VGA no quadro inteiro e na região central.
 - **Build e segurança:** o workflow precisa concluir o build, atualizar APT com TLS e assinaturas válidas, manter `trixie-security`, gerar checksum e proveniência.
 - **Manual no computador físico:** todas as demais validações da ISO, incluindo hash após download, conteúdo/pacotes, desktop, rede, áudio, GPU, periféricos, suspensão e comportamento geral.
 
-O teste automatizado de boot não verifica sessão Plasma interativa. Os testes manuais devem ser registrados antes de considerar uma ISO candidata aprovada.
+O teste automatizado confirma somente que a sessão Plasma foi iniciada e que há conteúdo gráfico visível na VM; não verifica a interação completa com aplicações, hardware físico ou estabilidade prolongada. Os testes manuais devem ser registrados antes de considerar uma ISO candidata aprovada.
 
 ## Referência histórica: ISO #24
 
@@ -77,7 +77,7 @@ Este registro não declara o instalador pronto para uso geral. Continuam pendent
 
 ## Escopo do teste QEMU
 
-O QEMU só deve aprovar quando a ISO alcançar o marcador Debian de userspace/login. A finalidade é detectar regressões básicas de inicialização em firmware BIOS, UEFI e Secure Boot.
+O QEMU só deve aprovar quando a ISO alcançar o marcador explícito da sessão Plasma e apresentar conteúdo VGA visível: pelo menos 1% dos pixels acima do limiar no quadro inteiro e pelo menos 1% também na região central de 80% × 80%. O requisito central evita que apenas o painel inferior ou o cursor aprove uma tela sem a área de trabalho renderizada. A finalidade é detectar regressões básicas de inicialização em BIOS, UEFI e Secure Boot.
 
 Não executar no CI inspeção do SquashFS, conferência de lista de pacotes, validação de aplicações, inspeção El Torito, verificação isolada de assinaturas EFI ou outros testes funcionais da ISO. Essas verificações ficam no procedimento físico de [TESTING.md](TESTING.md).
 

@@ -46,24 +46,72 @@ def _ppm_header(data: bytes) -> tuple[int, int, int]:
         offset += 1
     return width, height, offset
 
-def analyze_ppm(path: Path, *, threshold: int = 16, minimum_visible_ratio: float = 0.01) -> dict[str, object]:
+def analyze_ppm(
+    path: Path,
+    *,
+    threshold: int = 16,
+    minimum_visible_ratio: float = 0.01,
+    minimum_center_visible_ratio: float = 0.01,
+) -> dict[str, object]:
+    if not 0 <= threshold <= 255:
+        raise ValueError("threshold must be between 0 and 255")
+    if not 0.0 <= minimum_visible_ratio <= 1.0:
+        raise ValueError("minimum_visible_ratio must be between 0 and 1")
+    if not 0.0 <= minimum_center_visible_ratio <= 1.0:
+        raise ValueError("minimum_center_visible_ratio must be between 0 and 1")
+
     data = path.read_bytes()
     width, height, raster_offset = _ppm_header(data)
     raster = memoryview(data)[raster_offset:]
     expected = width * height * 3
     if len(raster) != expected:
         raise ValueError(f"PPM raster has {len(raster)} bytes; expected {expected}")
+
+    center_left = width // 10
+    center_right = width - center_left
+    center_top = height // 10
+    center_bottom = height - center_top
+    center_total_pixels = (center_right - center_left) * (center_bottom - center_top)
+
     visible_pixels = 0
+    center_visible_pixels = 0
     for index in range(0, expected, 3):
         if max(raster[index], raster[index + 1], raster[index + 2]) > threshold:
             visible_pixels += 1
+            pixel_index = index // 3
+            x = pixel_index % width
+            y = pixel_index // width
+            if center_left <= x < center_right and center_top <= y < center_bottom:
+                center_visible_pixels += 1
+
     total_pixels = width * height
-    ratio = visible_pixels / total_pixels
+    visible_ratio = visible_pixels / total_pixels
+    center_visible_ratio = center_visible_pixels / center_total_pixels
+    global_visible = visible_ratio >= minimum_visible_ratio
+    center_visible = center_visible_ratio >= minimum_center_visible_ratio
+
     return {
-        "file": str(path), "format": "P6", "width": width, "height": height,
-        "total_pixels": total_pixels, "visible_pixels": visible_pixels,
-        "visible_ratio": ratio, "minimum_visible_ratio": minimum_visible_ratio,
-        "visible": ratio >= minimum_visible_ratio,
+        "file": str(path),
+        "format": "P6",
+        "width": width,
+        "height": height,
+        "total_pixels": total_pixels,
+        "visible_pixels": visible_pixels,
+        "visible_ratio": visible_ratio,
+        "minimum_visible_ratio": minimum_visible_ratio,
+        "center_region": {
+            "left": center_left,
+            "top": center_top,
+            "width": center_right - center_left,
+            "height": center_bottom - center_top,
+        },
+        "center_total_pixels": center_total_pixels,
+        "center_visible_pixels": center_visible_pixels,
+        "center_visible_ratio": center_visible_ratio,
+        "minimum_center_visible_ratio": minimum_center_visible_ratio,
+        "global_visible": global_visible,
+        "center_visible": center_visible,
+        "visible": global_visible and center_visible,
     }
 
 def main() -> int:
@@ -71,9 +119,15 @@ def main() -> int:
     parser.add_argument("ppm", type=Path)
     parser.add_argument("--threshold", type=int, default=16)
     parser.add_argument("--minimum-visible-ratio", type=float, default=0.01)
+    parser.add_argument("--minimum-center-visible-ratio", type=float, default=0.01)
     args = parser.parse_args()
     try:
-        result = analyze_ppm(args.ppm, threshold=args.threshold, minimum_visible_ratio=args.minimum_visible_ratio)
+        result = analyze_ppm(
+            args.ppm,
+            threshold=args.threshold,
+            minimum_visible_ratio=args.minimum_visible_ratio,
+            minimum_center_visible_ratio=args.minimum_center_visible_ratio,
+        )
     except (OSError, ValueError) as exc:
         print(json.dumps({"file": str(args.ppm), "visible": False, "error": str(exc)}, sort_keys=True))
         return 2

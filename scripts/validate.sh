@@ -408,6 +408,8 @@ if workflow_text.index('mkdir -p "$OUTPUT_DIR/provenance"') > workflow_text.inde
     raise SystemExit("O arquivo source-revision não pode ser escrito antes de criar o diretório provenance.")
 
 iso_workflow = Path(".github/workflows/iso-base.yml").read_text()
+if '      - "scripts/qemu-screen-check.py"' in iso_workflow:
+    raise SystemExit("Mudanças apenas no verificador host QEMU não devem reconstruir a ISO.")
 for tls_guard in (
     "update-ca-certificates --fresh",
     "https://cloudfront.debian.net/debian-security/dists/trixie-security/InRelease",
@@ -487,7 +489,7 @@ if "run: test -x scripts/qemu-screen-check.py" not in vm_job[preflight_step:down
     raise SystemExit("QEMU screen checker must be verified before downloading/build-testing the ISO.")
 
 screen_checker = Path("scripts/qemu-screen-check.py").read_text()
-for screen_check_guard in ("P6", "minimum_visible_ratio", "visible_pixels", "visible_ratio"):
+for screen_check_guard in ("P6", "minimum_visible_ratio", "minimum_center_visible_ratio", "center_visible_ratio", "visible_pixels", "visible_ratio"):
     if screen_check_guard not in screen_checker:
         raise SystemExit(f"QEMU visible-screen checker is incomplete: {screen_check_guard}")
 for qemu_screen_guard in (

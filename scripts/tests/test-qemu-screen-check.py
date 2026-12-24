@@ -37,6 +37,17 @@ class QemuScreenCheckTests(unittest.TestCase):
         self.assertTrue(result["visible"])
         self.assertEqual(result["visible_pixels"], 3000)
 
+    def test_bottom_panel_without_center_content_is_not_visible_desktop(self) -> None:
+        # A KDE panel can exceed 1% of the whole screen while the desktop remains black.
+        pixels = bytes((0, 0, 0)) * (100 * 90) + bytes((35, 70, 110)) * (100 * 10)
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "panel-only.ppm"
+            path.write_bytes(make_ppm(100, 100, pixels))
+            result = MODULE.analyze_ppm(path)
+        self.assertGreater(result["visible_ratio"], 0.01)
+        self.assertEqual(result["center_visible_ratio"], 0.0)
+        self.assertFalse(result["visible"])
+
     def test_malformed_raster_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "truncated.ppm"
