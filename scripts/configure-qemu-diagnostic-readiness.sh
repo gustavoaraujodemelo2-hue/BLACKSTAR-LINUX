@@ -17,23 +17,27 @@ TMPFILES_DIR="$TARGET_ROOT/usr/lib/tmpfiles.d"
 AUTOSTART_DIR="$TARGET_ROOT/etc/xdg/autostart"
 LIBEXEC_DIR="$TARGET_ROOT/usr/local/libexec"
 WANTS_DIR="$TARGET_ROOT/etc/systemd/system/graphical.target.wants"
+TIMERS_WANTS_DIR="$TARGET_ROOT/etc/systemd/system/timers.target.wants"
 
 SERVICE="$UNIT_DIR/blackstar-qemu-plasma-readiness.service"
+DIAGNOSTICS_SERVICE="$UNIT_DIR/blackstar-qemu-diagnostics.service"
+DIAGNOSTICS_TIMER="$UNIT_DIR/blackstar-qemu-diagnostics.timer"
 PATH_UNIT="$UNIT_DIR/blackstar-qemu-plasma-readiness.path"
 TMPFILES="$TMPFILES_DIR/blackstar-qemu-readiness.conf"
 AUTOSTART="$AUTOSTART_DIR/blackstar-qemu-plasma-readiness.desktop"
 MARKER_HELPER="$LIBEXEC_DIR/blackstar-qemu-mark-plasma-session"
 EMIT_HELPER="$LIBEXEC_DIR/blackstar-qemu-emit-plasma-session"
 PATH_LINK="$WANTS_DIR/blackstar-qemu-plasma-readiness.path"
+TIMER_LINK="$TIMERS_WANTS_DIR/blackstar-qemu-diagnostics.timer"
 
-for path in "$SERVICE" "$PATH_UNIT" "$TMPFILES" "$AUTOSTART" "$MARKER_HELPER" "$EMIT_HELPER" "$PATH_LINK"; do
+for path in "$SERVICE" "$DIAGNOSTICS_SERVICE" "$DIAGNOSTICS_TIMER" "$PATH_UNIT" "$TMPFILES" "$AUTOSTART" "$MARKER_HELPER" "$EMIT_HELPER" "$PATH_LINK" "$TIMER_LINK"; do
     if [[ -e "$path" || -L "$path" ]]; then
         echo "Recusando substituir arquivo existente: $path" >&2
         exit 1
     fi
 done
 
-install -d -m 0755 "$UNIT_DIR" "$TMPFILES_DIR" "$AUTOSTART_DIR" "$LIBEXEC_DIR" "$WANTS_DIR"
+install -d -m 0755 "$UNIT_DIR" "$TMPFILES_DIR" "$AUTOSTART_DIR" "$LIBEXEC_DIR" "$WANTS_DIR" "$TIMERS_WANTS_DIR"
 
 cat >"$MARKER_HELPER" <<'EOF'
 #!/bin/sh
@@ -94,6 +98,12 @@ chmod 0755 "$MARKER_HELPER"
 cat >"$EMIT_HELPER" <<'EOF'
 #!/bin/sh
 set -eu
+
+case "${1:-}" in
+    --snapshot-only) emit_ready=false ;;
+    --session-ready) emit_ready=true ;;
+    *) echo "Uso: $0 --snapshot-only|--session-ready" >&2; exit 2 ;;
+esac
 
 serial_device="/dev/ttyS0"
 diagnostic_dir="/run/blackstar-qemu"
@@ -158,10 +168,36 @@ ConditionKernelCommandLine=console=ttyS0,115200
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-ExecStart=/usr/local/libexec/blackstar-qemu-emit-plasma-session
-TimeoutStartSec=30s
+ExecStart=/usr/local/libexec/blackstar-qemu-emit-plasma-session --session-ready
+TimeoutStartSec=45s
 EOF
 chmod 0644 "$SERVICE"
+
+cat >"$DIAGNOSTICS_SERVICE" <<'EOF'
+[Unit]
+Description=BLACKSTAR QEMU diagnostic snapshot independent of Plasma readiness
+ConditionKernelCommandLine=console=ttyS0,115200
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/libexec/blackstar-qemu-emit-plasma-session --snapshot-only
+TimeoutStartSec=45s
+EOF
+chmod 0644 "$DIAGNOSTICS_SERVICE"
+
+cat >"$DIAGNOSTICS_TIMER" <<'EOF'
+[Unit]
+Description=Capture BLACKSTAR QEMU guest diagnostics before the boot-test timeout
+
+[Timer]
+OnBootSec=270s
+AccuracySec=1s
+Unit=blackstar-qemu-diagnostics.service
+
+[Install]
+WantedBy=timers.target
+EOF
+chmod 0644 "$DIAGNOSTICS_TIMER"
 
 cat >"$PATH_UNIT" <<'EOF'
 [Unit]
@@ -190,8 +226,9 @@ EOF
 chmod 0644 "$AUTOSTART"
 
 ln -s /usr/lib/systemd/system/blackstar-qemu-plasma-readiness.path "$PATH_LINK"
+ln -s /usr/lib/systemd/system/blackstar-qemu-diagnostics.timer "$TIMER_LINK"
 
-for path in "$SERVICE" "$PATH_UNIT" "$TMPFILES" "$AUTOSTART" "$MARKER_HELPER" "$EMIT_HELPER"; do
+for path in "$SERVICE" "$DIAGNOSTICS_SERVICE" "$DIAGNOSTICS_TIMER" "$PATH_UNIT" "$TMPFILES" "$AUTOSTART" "$MARKER_HELPER" "$EMIT_HELPER"; do
     [[ -s "$path" ]] || {
         echo "Arquivo de prontidão QEMU não foi criado: $path" >&2
         exit 1
@@ -201,5 +238,9 @@ done
     echo "Path unit de prontidão QEMU não foi habilitada em graphical.target." >&2
     exit 1
 }
+[[ -L "$TIMER_LINK" ]] || {
+    echo "Timer de diagnóstico QEMU não foi habilitado em timers.target." >&2
+    exit 1
+}
 
-echo "Marcador de sessão Plasma e coleta de logs instalados somente na imagem QEMU diagnóstica."
+echo "Marcador Plasma e snapshots temporizados instalados somente na imagem QEMU diagnóstica."
