@@ -31,6 +31,7 @@ A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoarau
 | Boot BIOS/Legacy | QEMU no CI e depois hardware físico se houver suporte | Log QEMU e resultado físico | Automático em VM; físico pendente |
 | Boot UEFI | QEMU no CI e computador físico | Log QEMU e resultado físico | Automático em VM; físico pendente |
 | Boot UEFI Secure Boot | QEMU/OVMF com chaves provisionadas e computador físico quando aplicável | Log QEMU e resultado físico | Automático em VM; físico pendente |
+| Boot físico da ISO live | Lenovo ThinkPad T495 e computador Machinist | Relato do usuário em 24/12/2026; commit, artefato, SHA-256 e modo de firmware não associados | Inicialização reportada nos dois computadores; identificação da candidata e modo de firmware pendentes |
 | Estrutura e conteúdo da ISO | Verificar no computador do usuário | Inspeção e checklist da ISO | Manual |
 | Pacotes KDE, SDDM e firmware | Verificar no ambiente live físico | Inventário/relatório | Manual |
 | Sessão Plasma | Abrir e usar a sessão live | Resultado, fotos/logs se necessário | Manual |
@@ -60,6 +61,10 @@ A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoarau
 - Em 23/12/2026, o usuário confirmou que o APT funciona normalmente e que data/hora estão sincronizadas automaticamente no sistema instalado. Isso é registrado como validação manual informada pelo usuário; não foram anexadas saídas de `apt update`, `timedatectl` ou `timedatectl timesync-status`.
 - A inspeção explícita das fontes Deb822/duplicidade, GRUB/Secure Boot do sistema instalado, recuperação e estabilidade prolongada continuam pendentes.
 - Teste automático QEMU do mesmo run: o job terminou **reprovado** porque não encontrou o marcador textual Debian userspace/login em nenhum dos três modos. A inspeção do artefato `blackstar-linux-iso-boot-test` refinou a interpretação: as capturas finais BIOS e UEFI estão pretas; a captura UEFI Secure Boot mostra visualmente o painel inferior do KDE com lançadores e relógio, enquanto o OCR não reconheceu o marcador. O log serial desse modo confirma que o firmware habilitou Secure Boot e carregou o initrd, mas não fornece log de userspace porque a linha padrão deliberadamente não habilita console serial. Assim, o gate automatizado falhou, mas o artefato não prova que os três boots falharam; o modo UEFI Secure Boot apresenta indício visual de inicialização gráfica. O resultado físico confirmado pelo usuário permanece uma evidência independente.
+
+## Relato adicional de inicialização física — 24/12/2026
+
+O usuário confirmou que iniciou a ISO em dois computadores físicos: Lenovo ThinkPad T495 e um computador Machinist. Este é um registro de inicialização reportada, não uma certificação integral desses equipamentos. O relato não identifica o ID do workflow/artefato, commit, SHA-256 ou se o boot ocorreu em BIOS, UEFI ou UEFI Secure Boot. Por isso, não se deve marcar as linhas específicas de UEFI/BIOS/Secure Boot como aprovadas a partir desse relato genérico. O plano para associar testes futuros a uma candidata identificada está em [RELEASE-STABILIZATION.md](RELEASE-STABILIZATION.md).
 
 ## Registro da ISO padrão #217 — 23/12/2026
 
