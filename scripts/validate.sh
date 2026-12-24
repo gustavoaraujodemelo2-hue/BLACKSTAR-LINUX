@@ -217,11 +217,26 @@ workflow = Path(".github/workflows/iso-base.yml").read_text()
 for qemu_readiness_guard in (
     "grep -Eqi 'l?ive system' \"$menu_ocr\"",
     "grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' \"$serial_log\"",
+    "capture_final_screen() {",
+    "finish_confirmed_session() {",
+    'local final_screenshot="$LOGDIR/qemu-${mode}.final-screen.ppm"',
+    "PLASMA_SESSION_REACHED_SERIAL_VGA_CAPTURE_FAILED",
+    'finish_confirmed_session "diagnostic serial marker"',
+    'finish_confirmed_session "diagnostic serial marker at final check"',
 ):
     if qemu_readiness_guard not in workflow:
         raise SystemExit(f"QEMU boot readiness guard missing: {qemu_readiness_guard}")
 if "grep -Eqi 'Debian GNU/Linux|login:'" in workflow or "grep -Eqi 'login:'" in workflow:
     raise SystemExit("QEMU readiness must not confuse the bootloader banner or a getty prompt with a Plasma-session marker.")
+capture_finish_start = workflow.find("finish_confirmed_session() {")
+capture_finish_end = workflow.find("\n            }", capture_finish_start)
+if capture_finish_start < 0 or capture_finish_end < 0:
+    raise SystemExit("QEMU diagnostic success handler is missing or malformed.")
+capture_finish_body = workflow[capture_finish_start:capture_finish_end]
+capture_call = capture_finish_body.find("capture_final_screen")
+stop_call = capture_finish_body.find('kill "$pid"')
+if capture_call < 0 or stop_call < 0 or capture_call > stop_call:
+    raise SystemExit("A successful Plasma marker must be captured on VGA before QEMU is stopped.")
 for included_audit in ("scripts/blackstar-mr9a-audit.sh", "scripts/blackstar-hw-audit.sh"):
     if included_audit not in workflow:
         raise SystemExit(f"Workflow da ISO não aciona rebuild quando muda: {included_audit}")

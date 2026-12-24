@@ -247,12 +247,40 @@ jobs:
             local pid=""
             local i=0
             local menu_confirmed=false
+            local final_screenshot="$LOGDIR/qemu-${mode}.final-screen.ppm"
+            local final_ocr="$LOGDIR/qemu-${mode}.final-screen.txt"
             local machine="accel=tcg"
             if [[ "$mode" == "uefi-secure" ]]; then
               machine="q35,smm=on,accel=tcg"
             fi
 
-            rm -f "$serial_log" "$debug_log" "$monitor"
+            capture_final_screen() {
+              [[ -S "$monitor" ]] || return 1
+              rm -f "$final_screenshot" "$final_ocr"
+              printf 'screendump %s\n' "$final_screenshot" |
+                nc -U -w 5 "$monitor" >/dev/null 2>&1 || true
+              [[ -s "$final_screenshot" ]] || return 1
+              tesseract "$final_screenshot" stdout 2>/dev/null > "$final_ocr" || true
+            }
+
+            finish_confirmed_session() {
+              local reason="$1"
+              echo "${mode}: PLASMA_SESSION_REACHED (${reason})."
+              if ! capture_final_screen; then
+                echo "${mode}: serial marker confirmed, but final VGA capture failed." >&2
+                record_outcome "$mode" "PLASMA_SESSION_REACHED_SERIAL_VGA_CAPTURE_FAILED"
+                kill "$pid" 2>/dev/null || true
+                wait "$pid" 2>/dev/null || true
+                return 1
+              fi
+              echo "${mode}: final VGA capture saved to ${final_screenshot}."
+              record_outcome "$mode" "PLASMA_SESSION_REACHED_SERIAL"
+              kill "$pid" 2>/dev/null || true
+              wait "$pid" 2>/dev/null || true
+              return 0
+            }
+
+            rm -f "$serial_log" "$debug_log" "$monitor" "$final_screenshot" "$final_ocr"
             echo "Starting ${mode} live-ISO boot test with serial and VGA capture..."
 
             qemu-system-x86_64 \
@@ -323,11 +351,8 @@ jobs:
               sleep 10
               if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]] &&
                 grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$serial_log" 2>/dev/null; then
-                echo "${mode}: PLASMA_SESSION_REACHED (diagnostic serial marker)."
-                record_outcome "$mode" "PLASMA_SESSION_REACHED_SERIAL"
-                kill "$pid" 2>/dev/null || true
-                wait "$pid" 2>/dev/null || true
-                return 0
+                finish_confirmed_session "diagnostic serial marker"
+                return $?
               fi
               if ! kill -0 "$pid" 2>/dev/null; then
                 echo "QEMU ${mode} exited before reaching the graphical session."
@@ -338,22 +363,14 @@ jobs:
             # Recheck at the timeout boundary before classifying or stopping QEMU.
             if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]] &&
               grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$serial_log" 2>/dev/null; then
-              echo "${mode}: PLASMA_SESSION_REACHED (diagnostic serial marker at final check)."
-              record_outcome "$mode" "PLASMA_SESSION_REACHED_SERIAL"
-              kill "$pid" 2>/dev/null || true
-              wait "$pid" 2>/dev/null || true
-              return 0
+              finish_confirmed_session "diagnostic serial marker at final check"
+              return $?
             fi
 
             # Capture the last visible guest state before stopping QEMU. A missing
             # OCR/serial marker is an observation gap, not proof of a failed boot.
-            local final_screenshot="$LOGDIR/qemu-${mode}.final-screen.ppm"
-            local final_ocr="$LOGDIR/qemu-${mode}.final-screen.txt"
-            if [[ -S "$monitor" ]]; then
-              printf 'screendump %s\n' "$final_screenshot" | nc -U -w 3 "$monitor" >/dev/null 2>&1 || true
-            fi
-            if [[ -s "$final_screenshot" ]]; then
-              tesseract "$final_screenshot" stdout 2>/dev/null > "$final_ocr" || true
+            if ! capture_final_screen; then
+              echo "${mode}: final VGA capture could not be collected." >&2
             fi
 
             if ! kill -0 "$pid" 2>/dev/null; then
@@ -422,7 +439,7 @@ jobs:
           fi
 
           if [[ "$failures" -gt 0 ]]; then
-            echo "QEMU readiness gate: $failures mode(s) did not produce a confirmed Plasma-session marker."
+            echo "QEMU verification gate: $failures mode(s) did not complete the required session-readiness and VGA-evidence checks."
             echo "Per-mode observations:"
             cat "$RESULTS"
             if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" ]] &&
