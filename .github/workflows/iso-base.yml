@@ -33,7 +33,6 @@ on:
       - "build/packages/desktop.list.chroot"
       - "build/packages/amd.list.chroot"
       - "build/installer/**"
-      - ".github/workflows/iso-base.yml"
 
 permissions:
   contents: read
@@ -200,6 +199,14 @@ jobs:
       BLACKSTAR_INSTALLER_PROFILE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile || 'none' }}
       BLACKSTAR_QEMU_DIAGNOSTIC: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'true' || 'false' }}
     steps:
+      - name: Checkout QEMU validation source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Verify QEMU screen checker is available
+        run: test -x scripts/qemu-screen-check.py
+
       - name: Download ISO artifact from build job
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
