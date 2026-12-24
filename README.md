@@ -15,13 +15,15 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 
 ## Estado real
 - [x] ISO #24 aprovada no workflow [50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262); o usuário confirmou instalação e funcionamento normal em hardware físico.
+- [x] Em 24/12/2026, o usuário confirmou inicialização física da ISO no Lenovo ThinkPad T495 e em um computador Machinist. Os relatos ainda não estão associados a commit, artefato e SHA-256 específicos; não equivalem a uma certificação completa de compatibilidade.
 - [x] APT do Debian Trixie, incluindo `trixie-security`, executado com HTTPS, validação TLS e verificação de assinaturas.
 - [x] Na validação histórica da ISO #24: SHA-256, estrutura El Torito, SquashFS Debian 13 e manifesto de pacotes KDE/firmware verificados. Para novas ISOs, os testes funcionais além do boot serão executados no computador físico.
 - [x] Boot BIOS, UEFI e Secure Boot testados na validação da ISO #24; isso não substitui novos testes físicos para cada ISO.
 - [x] Conteúdo do repositório restaurado à árvore da ISO #24 na integração [PR #43](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/43).
 - [x] Auditoria geral de hardware e auditoria MR9A incluídas na ISO live.
 - [ ] Revalidar a sessão gráfica e os periféricos em cada nova ISO candidata; a validação física da #24 não transfere automaticamente para builds futuras.
-- [ ] Instalador, drivers e jogos validados em hardware físico.
+- [x] Instalação experimental pelo Calamares concluída no ThinkPad T495, com primeiro boot do sistema instalado e funcionamento básico de APT e sincronização de horário informados pelo usuário; recuperação e ampla compatibilidade do instalador continuam pendentes.
+- [ ] Drivers, suspensão/retomada e jogos validados de forma abrangente em hardware físico.
 - [ ] Primeira release estável, após cumprir os portões da [política de estabilidade](docs/STABILITY-POLICY.md).
 
 Criar um workflow ou arquivo não equivale a concluir a validação funcional. O trabalho ThinkPad T495 é pesquisa/diagnóstico apenas; nenhum suporte físico nem processamento Dolby está certificado. Consulte [ROADMAP.md](ROADMAP.md), [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md) e os planos específicos do T495.
@@ -38,6 +40,7 @@ Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Esse hardware orien
 
 ## Estabilidade e releases
 - [Política de estabilidade, atualizações e releases](docs/STABILITY-POLICY.md)
+- [Plano de estabilização e prontidão para release](docs/RELEASE-STABILIZATION.md)
 
 ## Documentação
 - [Comparação de bases](docs/BASE-COMPARISON.md)
