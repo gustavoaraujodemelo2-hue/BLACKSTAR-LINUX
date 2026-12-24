@@ -26,7 +26,7 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 - [ ] Drivers, suspensão/retomada e jogos validados de forma abrangente em hardware físico.
 - [ ] Primeira release estável, após cumprir os portões da [política de estabilidade](docs/STABILITY-POLICY.md).
 
-Criar um workflow ou arquivo não equivale a concluir a validação funcional. O trabalho ThinkPad T495 é pesquisa/diagnóstico apenas; nenhum suporte físico nem processamento Dolby está certificado. Consulte [ROADMAP.md](ROADMAP.md), [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md) e os planos específicos do T495.
+Criar um workflow ou arquivo não equivale a concluir a validação funcional. O T495 já tem validação física parcial reportada, mas a matriz de componentes ainda está incompleta; nenhum perfil específico nem processamento Dolby está certificado. Consulte [ROADMAP.md](ROADMAP.md), [docs/VALIDATION-MATRIX.md](docs/VALIDATION-MATRIX.md), [docs/RELEASE-STABILIZATION.md](docs/RELEASE-STABILIZATION.md) e os planos específicos do T495.
 
 ## Arquitetura
 A arquitetura provisória e os critérios de decisão estão em [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) e [docs/decisions/0003-provisional-base-and-architecture.md](docs/decisions/0003-provisional-base-and-architecture.md).
