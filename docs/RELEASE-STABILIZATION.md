@@ -24,7 +24,7 @@ A revisão foi iniciada sobre `main` no commit `4ca2e459ce301bcebd2cd85cb2c73e28
 - A instrumentação diagnóstica da PR #64 foi integrada e permanece restrita ao caminho `qemu_diagnostic=true`.
 - Os runs diagnósticos #236 (`none`) e #237 (`calamares`) foram executados sobre o commit anterior `640929d`. Eles exibiram problemas/inconclusões em QEMU, incluindo falhas de `llvmpipe` no perfil `none`; não há evidência de que esses eventos ocorram nos dois computadores físicos.
 - Os resultados QEMU são mantidos para diagnóstico, mas a matriz diagnóstica completa não será tratada como bloqueio automático para continuar a estabilização física. Um problema reproduzido no hardware ou um defeito que comprometa o objetivo declarado continua exigindo correção.
-- A execução #239 estava em andamento durante esta revisão. Ela só deve ser contabilizada após concluir e inspecionar seu resultado, a configuração selecionada, logs e artefatos. A existência de um run em andamento não é aprovação da ISO.
+- A execução manual #239 foi cancelada antes de concluir o build; o job de build terminou como `cancelled` e não há artefatos gerados. Portanto, ela não constitui aprovação nem reprovação funcional da ISO. A execução #238, disparada por push no mesmo commit, também foi cancelada e não produziu candidata validada.
 
 Não reduzir o limite de visibilidade VGA, não transformar resultados inconclusivos em aprovação e não alterar o boot de produção para fazer o QEMU passar.
 
