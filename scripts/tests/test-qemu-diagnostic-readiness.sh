@@ -29,6 +29,9 @@ grep -Fqx 'marker="/run/blackstar-qemu/plasma-session-ready"' "$MARKER"
 grep -Fq 'pgrep -u "$(id -u)" -x plasmashell' "$MARKER"
 grep -Fq 'busctl --user --no-pager status org.kde.plasmashell' "$MARKER"
 grep -Fq 'sleep 10' "$MARKER"
+grep -Fq 'journalctl --user --boot --no-pager --output=short-monotonic --lines=250' "$MARKER"
+grep -Fq 'chmod 0600 "$user_log"' "$MARKER"
+grep -Fq 'user-session-diagnostics.log' "$MARKER"
 grep -Fq 'deadline=$(( $(date +%s) + 180 ))' "$MARKER"
 grep -Fq 'printf' "$EMITTER"
 grep -Fqx 'ConditionKernelCommandLine=console=ttyS0,115200' "$SERVICE"
@@ -38,7 +41,19 @@ grep -Fqx 'Unit=blackstar-qemu-plasma-readiness.service' "$PATH_UNIT"
 grep -Fqx 'WantedBy=graphical.target' "$PATH_UNIT"
 grep -Fqx 'OnlyShowIn=KDE;' "$AUTOSTART"
 grep -Fqx 'NoDisplay=true' "$AUTOSTART"
+grep -Fq 'BLACKSTAR_QEMU_DIAGNOSTICS_BEGIN' "$EMITTER"
+grep -Fq 'BLACKSTAR_QEMU_DIAGNOSTICS_END' "$EMITTER"
+grep -Fq 'journalctl --boot --no-pager --output=short-monotonic --lines=300' "$EMITTER"
+grep -Fq 'journalctl --boot --kernel --no-pager --output=short-monotonic' "$EMITTER"
+grep -Fq 'coredumpctl --no-pager list' "$EMITTER"
+grep -Fq 'segfault|llvmpipe|drm|amdgpu' "$EMITTER"
 grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$EMITTER"
+DIAGNOSTICS_END_LINE="$(grep -nF 'BLACKSTAR_QEMU_DIAGNOSTICS_END' "$EMITTER" | cut -d: -f1)"
+READY_LINE="$(grep -nF 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$EMITTER" | cut -d: -f1)"
+if ((DIAGNOSTICS_END_LINE >= READY_LINE)); then
+    echo "O marcador de prontidão deve ser emitido somente depois da coleta diagnóstica." >&2
+    exit 1
+fi
 grep -Fqx 'd /run/blackstar-qemu 1777 root root -' "$TMPFILES"
 
 if grep -Fq 'WantedBy=graphical.target' "$SERVICE"; then

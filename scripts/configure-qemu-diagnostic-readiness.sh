@@ -39,7 +39,9 @@ cat >"$MARKER_HELPER" <<'EOF'
 #!/bin/sh
 set -eu
 
-marker="/run/blackstar-qemu/plasma-session-ready"
+diagnostic_dir="/run/blackstar-qemu"
+marker="$diagnostic_dir/plasma-session-ready"
+user_log="$diagnostic_dir/user-session-diagnostics.log"
 deadline=$(( $(date +%s) + 180 ))
 
 # XDG autostart can run before the Plasma shell has finished starting.
@@ -47,9 +49,36 @@ deadline=$(( $(date +%s) + 180 ))
 while [ "$(date +%s)" -lt "$deadline" ]; do
     if pgrep -u "$(id -u)" -x plasmashell >/dev/null 2>&1 &&
         busctl --user --no-pager status org.kde.plasmashell >/dev/null 2>&1; then
-        # Give the shell time to complete its first render before signaling QEMU.
+        # Give the shell time to complete its first render before collecting evidence.
         sleep 10
         umask 077
+        {
+            printf '%s\n' '=== BLACKSTAR QEMU user-session diagnostics ==='
+            date --iso-8601=ns
+            printf 'uptime='
+            cat /proc/uptime
+            printf 'uid=%s user=%s\n' "$(id -u)" "$(id -un)"
+            printf 'DISPLAY=%s\n' "$(printenv DISPLAY || echo '<unset>')"
+            printf 'WAYLAND_DISPLAY=%s\n' "$(printenv WAYLAND_DISPLAY || echo '<unset>')"
+            printf 'XDG_SESSION_TYPE=%s\n' "$(printenv XDG_SESSION_TYPE || echo '<unset>')"
+            printf 'XDG_CURRENT_DESKTOP=%s\n' "$(printenv XDG_CURRENT_DESKTOP || echo '<unset>')"
+            printf 'XDG_SESSION_ID=%s\n' "$(printenv XDG_SESSION_ID || echo '<unset>')"
+            echo '--- Plasma/KWin process snapshot ---'
+            ps -u "$(id -un)" -o pid,ppid,stat,comm --sort=pid || true
+            echo '--- KDE session bus names ---'
+            if command -v busctl >/dev/null 2>&1; then
+                busctl --user --no-pager list 2>&1 | grep -Ei 'org\.kde|plasma|kwin' || true
+            else
+                echo 'busctl unavailable'
+            fi
+            echo '--- user journal (last 250 entries, monotonic timestamps) ---'
+            if command -v journalctl >/dev/null 2>&1; then
+                journalctl --user --boot --no-pager --output=short-monotonic --lines=250 || true
+            else
+                echo 'journalctl unavailable'
+            fi
+        } >"$user_log" 2>&1
+        chmod 0600 "$user_log"
         : >"$marker"
         chmod 0600 "$marker"
         exit 0
@@ -66,8 +95,51 @@ cat >"$EMIT_HELPER" <<'EOF'
 #!/bin/sh
 set -eu
 
-[ -c /dev/ttyS0 ] || exit 1
-printf '%s\n' 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' >/dev/ttyS0
+serial_device="/dev/ttyS0"
+diagnostic_dir="/run/blackstar-qemu"
+user_log="$diagnostic_dir/user-session-diagnostics.log"
+
+[ -c "$serial_device" ] || exit 1
+exec >>"$serial_device" 2>&1
+
+printf '%s\n' 'BLACKSTAR_QEMU_DIAGNOSTICS_BEGIN'
+printf '%s\n' '=== BLACKSTAR QEMU system diagnostics ==='
+date --iso-8601=ns
+printf 'uptime='
+cat /proc/uptime
+echo '--- kernel and boot command line ---'
+uname -a
+cat /proc/cmdline
+echo '--- failed systemd units ---'
+systemctl --failed --no-pager --full || true
+echo '--- display manager journal (SDDM/display-manager, monotonic timestamps) ---'
+journalctl --boot --no-pager --output=short-monotonic --lines=200 \
+    -u sddm.service -u display-manager.service || true
+echo '--- system journal (last 300 entries, monotonic timestamps) ---'
+journalctl --boot --no-pager --output=short-monotonic --lines=300 || true
+echo '--- graphics/kernel warnings (monotonic timestamps) ---'
+journalctl --boot --kernel --no-pager --output=short-monotonic |
+    grep -Ei 'segfault|llvmpipe|drm|amdgpu|i915|gpu|general protection|trap|fault' || true
+echo '--- relevant process snapshot ---'
+ps -eo pid,ppid,user,stat,comm --sort=pid |
+    grep -Ei '(^[[:space:]]*PID|sddm|Xorg|Xwayland|kwin|plasmashell|llvmpipe)' || true
+echo '--- coredump index ---'
+if command -v coredumpctl >/dev/null 2>&1; then
+    coredumpctl --no-pager list || true
+else
+    echo 'coredumpctl unavailable; systemd-coredump is not installed in this image.'
+fi
+echo '--- user-session diagnostics collected inside Plasma ---'
+if [ -s "$user_log" ]; then
+    cat "$user_log"
+else
+    echo 'User-session diagnostics file is absent or empty.'
+fi
+printf '%s\n' 'BLACKSTAR_QEMU_DIAGNOSTICS_END'
+
+# The host watches for this line. Emit it only after all diagnostic output
+# has reached the serial log, so QEMU is not stopped while evidence is written.
+printf '%s\n' 'BLACKSTAR_QEMU_PLASMA_SESSION_READY'
 EOF
 chmod 0755 "$EMIT_HELPER"
 
@@ -128,4 +200,4 @@ done
     exit 1
 }
 
-echo "Marcador de sessão Plasma instalado somente na imagem QEMU diagnóstica."
+echo "Marcador de sessão Plasma e coleta de logs instalados somente na imagem QEMU diagnóstica."
