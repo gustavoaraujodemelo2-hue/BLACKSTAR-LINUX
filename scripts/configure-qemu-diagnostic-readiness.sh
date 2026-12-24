@@ -40,8 +40,25 @@ cat >"$MARKER_HELPER" <<'EOF'
 set -eu
 
 marker="/run/blackstar-qemu/plasma-session-ready"
-: >"$marker"
-chmod 0600 "$marker"
+deadline=$(( $(date +%s) + 180 ))
+
+# XDG autostart can run before the Plasma shell has finished starting.
+# Require both the process and its well-known session D-Bus name.
+while [ "$(date +%s)" -lt "$deadline" ]; do
+    if pgrep -u "$(id -u)" -x plasmashell >/dev/null 2>&1 &&
+        busctl --user --no-pager status org.kde.plasmashell >/dev/null 2>&1; then
+        # Give the shell time to complete its first render before signaling QEMU.
+        sleep 10
+        umask 077
+        : >"$marker"
+        chmod 0600 "$marker"
+        exit 0
+    fi
+    sleep 1
+done
+
+echo "Plasma shell did not become ready within 180 seconds." >&2
+exit 1
 EOF
 chmod 0755 "$MARKER_HELPER"
 

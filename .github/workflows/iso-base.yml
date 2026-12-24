@@ -21,6 +21,8 @@ on:
     paths:
       - "scripts/build-base-iso.sh"
       - "scripts/configure-qemu-diagnostic-bootloader.sh"
+      - "scripts/configure-qemu-diagnostic-readiness.sh"
+      - "scripts/qemu-screen-check.py"
       - "scripts/blackstar-test.sh"
       - "scripts/blackstar-redact.py"
       - "scripts/blackstar-bug-report.py"
@@ -193,7 +195,7 @@ jobs:
     name: Boot-test ISO startup in BIOS/UEFI/Secure Boot with QEMU
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 35
     env:
       BLACKSTAR_INSTALLER_PROFILE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile || 'none' }}
       BLACKSTAR_QEMU_DIAGNOSTIC: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'true' || 'false' }}
@@ -214,6 +216,7 @@ jobs:
             tesseract-ocr
 
       - name: Boot test only - BIOS, UEFI and Secure Boot in QEMU
+        timeout-minutes: 25
         shell: bash
         run: |
           set -Eeuo pipefail
@@ -249,38 +252,50 @@ jobs:
             local menu_confirmed=false
             local final_screenshot="$LOGDIR/qemu-${mode}.final-screen.ppm"
             local final_ocr="$LOGDIR/qemu-${mode}.final-screen.txt"
+            local screen_check="$LOGDIR/qemu-${mode}.screen-check.json"
             local machine="accel=tcg"
             if [[ "$mode" == "uefi-secure" ]]; then
               machine="q35,smm=on,accel=tcg"
             fi
 
             capture_final_screen() {
+              local attempt
               [[ -S "$monitor" ]] || return 1
-              rm -f "$final_screenshot" "$final_ocr"
-              printf 'screendump %s\n' "$final_screenshot" |
-                nc -U -w 5 "$monitor" >/dev/null 2>&1 || true
-              [[ -s "$final_screenshot" ]] || return 1
-              tesseract "$final_screenshot" stdout 2>/dev/null > "$final_ocr" || true
+              for attempt in $(seq 1 6); do
+                rm -f "$final_screenshot" "$final_ocr" "$screen_check"
+                printf 'screendump %s\n' "$final_screenshot" |
+                  timeout 10s nc -U -w 5 "$monitor" >/dev/null 2>&1 || true
+                if [[ -s "$final_screenshot" ]] &&
+                  timeout 10s python3 "$GITHUB_WORKSPACE/scripts/qemu-screen-check.py" \
+                    "$final_screenshot" --minimum-visible-ratio 0.01 >"$screen_check" 2>&1; then
+                  timeout 10s tesseract "$final_screenshot" stdout 2>/dev/null > "$final_ocr" || true
+                  echo "\${mode}: visible VGA content confirmed on capture attempt \${attempt}/6."
+                  return 0
+                fi
+                echo "\${mode}: VGA remains blank/not readable on capture attempt \${attempt}/6."
+                sleep 5
+              done
+              return 1
             }
 
             finish_confirmed_session() {
               local reason="$1"
               echo "${mode}: PLASMA_SESSION_REACHED (${reason})."
               if ! capture_final_screen; then
-                echo "${mode}: serial marker confirmed, but final VGA capture failed." >&2
-                record_outcome "$mode" "PLASMA_SESSION_REACHED_SERIAL_VGA_CAPTURE_FAILED"
+                echo "${mode}: Plasma marker was confirmed, but the VGA frame remained blank or unavailable." >&2
+                record_outcome "$mode" "PLASMA_SESSION_MARKER_NO_VISIBLE_VGA"
                 kill "$pid" 2>/dev/null || true
                 wait "$pid" 2>/dev/null || true
                 return 1
               fi
               echo "${mode}: final VGA capture saved to ${final_screenshot}."
-              record_outcome "$mode" "PLASMA_SESSION_REACHED_SERIAL"
+              record_outcome "$mode" "PLASMA_SESSION_REACHED_SERIAL_VISIBLE_VGA"
               kill "$pid" 2>/dev/null || true
               wait "$pid" 2>/dev/null || true
               return 0
             }
 
-            rm -f "$serial_log" "$debug_log" "$monitor" "$final_screenshot" "$final_ocr"
+            rm -f "$serial_log" "$debug_log" "$monitor" "$final_screenshot" "$final_ocr" "$screen_check"
             echo "Starting ${mode} live-ISO boot test with serial and VGA capture..."
 
             qemu-system-x86_64 \
@@ -317,11 +332,11 @@ jobs:
                 printf 'screendump %s\n' "$menu_screenshot" |
                   nc -U -w 3 "$selected_monitor" >/dev/null 2>&1 || true
                 if [[ -s "$menu_screenshot" ]]; then
-                  tesseract "$menu_screenshot" stdout 2>/dev/null >"$menu_ocr" || true
+                  timeout 10s tesseract "$menu_screenshot" stdout 2>/dev/null >"$menu_ocr" || true
                   if grep -Eqi 'l?ive system' "$menu_ocr"; then
                     echo "${selected_mode}: Live boot menu visibly detected; selecting its default entry."
                     printf 'sendkey ret\n' |
-                      nc -U -w 3 "$selected_monitor" >"$LOGDIR/qemu-${selected_mode}.menu-key.log" 2>&1 || true
+                      timeout 8s nc -U -w 3 "$selected_monitor" >"$LOGDIR/qemu-${selected_mode}.menu-key.log" 2>&1 || true
                     return 0
                   fi
                 fi
@@ -439,7 +454,7 @@ jobs:
           fi
 
           if [[ "$failures" -gt 0 ]]; then
-            echo "QEMU verification gate: $failures mode(s) did not complete the required session-readiness and VGA-evidence checks."
+            echo "QEMU verification gate: $failures mode(s) did not complete the required Plasma-session and visible-VGA checks."
             echo "Per-mode observations:"
             cat "$RESULTS"
             if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" ]] &&
@@ -452,7 +467,7 @@ jobs:
             echo "A missing marker is not, by itself, proof of a guest boot failure."
             exit 1
           fi
-          echo "BIOS, UEFI and UEFI Secure Boot all reached the Plasma graphical session marker."
+          echo "BIOS, UEFI and UEFI Secure Boot all confirmed Plasma D-Bus readiness and visible VGA output."
           cat "$RESULTS"
       - name: Upload boot-test logs
         if: always()

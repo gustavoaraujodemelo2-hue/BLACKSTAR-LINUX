@@ -470,6 +470,21 @@ if "BLACKSTAR_QEMU_PLASMA_SESSION_READY" not in iso_workflow:
 if "if [[ \"$BLACKSTAR_QEMU_DIAGNOSTIC\" != \"true\" ]]" not in iso_workflow:
     raise SystemExit("A ISO de produção sem instrumentação deve permanecer observacional no CI.")
 
+screen_checker = Path("scripts/qemu-screen-check.py").read_text()
+for screen_check_guard in ("P6", "minimum_visible_ratio", "visible_pixels", "visible_ratio"):
+    if screen_check_guard not in screen_checker:
+        raise SystemExit(f"QEMU visible-screen checker is incomplete: {screen_check_guard}")
+for qemu_screen_guard in (
+    "timeout-minutes: 25",
+    "timeout-minutes: 35",
+    "timeout 10s nc -U -w 5",
+    "qemu-screen-check.py",
+    "PLASMA_SESSION_MARKER_NO_VISIBLE_VGA",
+    "PLASMA_SESSION_REACHED_SERIAL_VISIBLE_VGA",
+):
+    if qemu_screen_guard not in iso_workflow:
+        raise SystemExit(f"QEMU visible-screen/timeout guard missing: {qemu_screen_guard}")
+
 for boot_guard in (
     "boot_test bios",
     "boot_test uefi ",
@@ -500,5 +515,6 @@ bash scripts/tests/test-installer-profile.sh
 bash scripts/tests/test-system-defaults.sh
 bash scripts/tests/test-installer-apt-sources.sh
 bash scripts/tests/test-qemu-diagnostic-readiness.sh
+python3 scripts/tests/test-qemu-screen-check.py
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance

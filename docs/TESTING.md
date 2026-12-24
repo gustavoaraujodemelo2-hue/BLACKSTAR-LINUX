@@ -19,7 +19,7 @@ A verificação de APT durante o build é uma proteção de segurança da constr
 
 Na execução manual do workflow **Build base ISO (experimental)** na branch `main`, marque `qemu_diagnostic=true`. Escolha `installer_profile=none` para a imagem-base ou `installer_profile=calamares` para a imagem com instalador. Cada combinação gera artefato, diretório de saída e workspace independentes. A variante diagnóstica acrescenta `console=ttyS0,115200 console=tty0`, instala a instrumentação de prontidão exclusiva para o teste e, somente no BIOS, aplica `timeout 50` (cinco segundos) ao menu ISOLINUX. A ISO normal não recebe esses parâmetros, serviço, autostart ou timeout.
 
-Use os artefatos diagnósticos exclusivamente na VM de CI/QEMU. Não grave a variante diagnóstica em pendrive nem a confunda com a ISO normal. O marcador serial é emitido a partir do autostart da sessão Plasma e confirma que o ambiente gráfico do usuário iniciou. Antes de encerrar o QEMU após esse marcador, o workflow salva a captura VGA final em `qemu-<modo>.final-screen.ppm` e o OCR correspondente em `qemu-<modo>.final-screen.txt`; ambos ficam no artefato de diagnóstico. Ele não comprova estabilidade prolongada, instalação em disco ou funcionamento de hardware físico. Execute os perfis `none` e `calamares` em duas execuções manuais separadas e avalie BIOS, UEFI e UEFI Secure Boot em cada uma.
+Use os artefatos diagnósticos exclusivamente na VM de CI/QEMU. Não grave a variante diagnóstica em pendrive nem a confunda com a ISO normal. O autostart diagnóstico só grava o marcador depois que o processo `plasmashell` existe, o nome D-Bus `org.kde.plasmashell` responde e há mais dez segundos para o primeiro desenho da área de trabalho. Depois do marcador, o CI exige uma captura VGA com pelo menos 1% dos pixels visivelmente diferentes de preto; faz até seis tentativas, com limites por chamada. Os arquivos `qemu-<modo>.final-screen.ppm`, `qemu-<modo>.final-screen.txt` e `qemu-<modo>.screen-check.json` são preservados no artefato. Assim, um marcador serial isolado ou uma tela preta com apenas o cursor não aprova o teste. Essa verificação ainda não comprova estabilidade prolongada, instalação em disco ou funcionamento de hardware físico. Execute os perfis `none` e `calamares` em duas execuções manuais separadas e avalie BIOS, UEFI e UEFI Secure Boot em cada uma.
 
 ## Registro de validação manual da ISO Calamares — 23/12/2026
 
@@ -45,6 +45,10 @@ O job QEMU falhou no critério de prontidão e gerou o artefato [blackstar-linux
 - UEFI Secure Boot: captura VGA final preta; log serial confirma Secure Boot habilitado e initrd carregado, sem marcador de userspace.
 
 Não marcar os modos como aprovados nem declarar falha conclusiva do Linux com base somente nesses resultados. É necessário um marcador de prontidão determinístico aplicado exclusivamente ao boot QEMU de teste, sem persistir parâmetros de diagnóstico na mídia ou no sistema instalado. A linha de boot de produção permanece `boot=live components`. A ISO #217 é perfil `none`, não Calamares, e não tem validação física reportada.
+
+## Observação sobre a validação QEMU do perfil Calamares
+
+Uma execução diagnóstica Calamares que não produza o marcador dentro do prazo, ou seja interrompida antes de completar BIOS/UEFI/Secure Boot, permanece inconclusiva e não deve ser contabilizada como aprovação. A ausência do marcador precisa ser acompanhada dos logs e capturas de cada modo; o job possui um timeout separado para que a etapa de upload dos diagnósticos ainda possa executar.
 
 ## Procedimento de teste no computador físico
 
