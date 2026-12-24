@@ -220,7 +220,7 @@ for qemu_readiness_guard in (
     "capture_final_screen() {",
     "finish_confirmed_session() {",
     'local final_screenshot="$LOGDIR/qemu-${mode}.final-screen.ppm"',
-    "PLASMA_SESSION_REACHED_SERIAL_VGA_CAPTURE_FAILED",
+    "PLASMA_SESSION_MARKER_NO_VISIBLE_VGA",
     'finish_confirmed_session "diagnostic serial marker"',
     'finish_confirmed_session "diagnostic serial marker at final check"',
 ):
