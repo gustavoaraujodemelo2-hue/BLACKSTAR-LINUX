@@ -8,6 +8,7 @@ Preservar a última combinação do BLACKSTAR validada em hardware, reduzir regr
 
 - A ISO #24, construída a partir do commit `60cda1687886213794a3be08c144a40ca43e5891`, é a referência histórica que o usuário instalou e confirmou funcionar em seu computador.
 - A restauração do conteúdo dessa referência foi integrada em `main`; a árvore de arquivos foi preservada, mas os commits posteriores continuam no histórico Git.
+- Em 24/12/2026, o usuário confirmou inicialização física da ISO no ThinkPad T495 e em um computador Machinist. Como o relato não foi associado a commit, artefato e SHA-256 específicos, ele é evidência física válida do projeto, mas não aprova automaticamente uma ISO candidata posterior; consulte `docs/RELEASE-STABILIZATION.md`.
 - A referência histórica não é automaticamente uma release atualizada nem substitui os testes da ISO recompilada.
 
 ## Regras de mudança

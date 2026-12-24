@@ -4,11 +4,11 @@
 
 This document expands the T495 work beyond Dolby audio. It defines the expected Linux support surface, the hardware inventory required to select the correct drivers, and the acceptance tests for a future optional ThinkPad profile.
 
-**Current status: research and test plan only.** No claim is made that the BLACKSTAR ISO has been booted or validated on a physical T495. The repository's current ISO/CI and the desktop Xeon/MR9A tests do not establish T495 compatibility. The T495-specific Dolby work remains separate from the Machinist MR9A PRO/X99 profile.
+**Current status: partial physical validation reported.** The user confirmed that BLACKSTAR booted on a physical ThinkPad T495; a Calamares installation and first boot of the installed system were also confirmed. A later report additionally confirms ISO boot on the T495, but its exact artifact, commit, checksum and firmware mode were not recorded. This does not complete the device compatibility matrix. The T495-specific Dolby work remains separate from the Machinist MR9A PRO/X99 profile.
 
 Known from the supplied information:
 - Lenovo ThinkPad T495.
-- AMD Ryzen 7 PRO family; exact CPU SKU still needs confirmation from Linux.
+- AMD Ryzen 7 PRO 3700U, visible in the installed-system screenshot shared on 23/12/2026.
 - Windows driver inventory identifies Realtek ALC257 (10EC:0257), subsystem 17AA:5125.
 - The Dolby device tuning file matches that codec/subsystem. See [T495 Dolby DAX3 research](THINKPAD-T495-DOLBY-AUDIO.md).
 
@@ -20,13 +20,13 @@ The table describes the expected Linux driver path, not a pass result for BLACKS
 
 | Component | Expected Linux path / candidates | Required validation | Current status |
 |---|---|---|---|
-| AMD Ryzen 7 PRO CPU | Mainline amd64 kernel; AMD CPU topology and microcode; amd-pstate only when supported and selected by firmware/kernel | Exact SKU, microcode, frequency scaling, idle residency, sustained load and thermal behavior | Not tested on T495 |
-| Integrated Radeon graphics | amdgpu, linux-firmware AMD blobs, Mesa; RADV for Vulkan | Kernel logs, firmware load, OpenGL/Vulkan, video decode, external displays, brightness and suspend/resume | Not tested on T495 |
+| AMD Ryzen 7 PRO CPU | Mainline amd64 kernel; AMD CPU topology and microcode; amd-pstate only when supported and selected by firmware/kernel | Exact SKU, microcode, frequency scaling, idle residency, sustained load and thermal behavior | Ryzen 7 PRO 3700U identificada; microcode, carga sustentada e comportamento térmico não documentados |
+| Integrated Radeon graphics | amdgpu, linux-firmware AMD blobs, Mesa; RADV for Vulkan | Kernel logs, firmware load, OpenGL/Vulkan, video decode, external displays, brightness and suspend/resume | Radeon Vega 10 e sessão Plasma observadas; OpenGL/Vulkan, decode, telas externas, brilho e suspensão não documentados |
 | Internal panel | AMDGPU display stack and kernel backlight interface | Native resolution, refresh rate, brightness keys, backlight range and resume | Not tested |
-| Wi-Fi | Intel 9260 commonly uses iwlwifi; Realtek 8822BE uses rtw88; exact PCI ID decides | PCI ID, firmware, association, roaming, throughput, power-save stability and reconnect after resume | Card variant unknown |
+| Wi-Fi | Intel 9260 commonly uses iwlwifi; Realtek 8822BE uses rtw88; exact PCI ID decides | PCI ID, firmware, association, roaming, throughput, power-save stability and reconnect after resume | Conexão Wi-Fi observada na captura do sistema instalado; ID do adaptador, roaming e retomada não documentados |
 | Bluetooth | btusb plus matching firmware; often shares the WLAN module | Adapter identity, pairing, audio/HID and resume/reconnect | Variant unknown |
-| Wired Ethernet | Realtek RTL8111-family commonly uses r8169; confirm PCI ID | Link negotiation, DHCP, sustained transfer, suspend/resume | Not tested |
-| Audio codec / speakers | snd_hda_intel with Realtek ALC257; PipeWire/WirePlumber | Internal speakers, headphone jack, mic, jack detection, mute keys, channel routing and no distortion | Codec identity known; Linux path untested |
+| Wired Ethernet | Realtek RTL8111-family commonly uses r8169; confirm PCI ID | Link negotiation, DHCP, sustained transfer, suspend/resume | Conectividade cabeada básica informada pelo usuário; throughput e retomada não documentados |
+| Audio codec / speakers | snd_hda_intel with Realtek ALC257; PipeWire/WirePlumber | Internal speakers, headphone jack, mic, jack detection, mute keys, channel routing and no distortion | Reprodução básica de áudio informada no hardware; codec ALSA/PipeWire, microfone, jack e controles não documentados |
 | Dolby DAX3 tuning | Pinned DAX3-to-EasyEffects converter, diagnostic-only first; never run EasyEffects and a separate PipeWire filter-chain together | Review `music` dry-run, gain-rail warnings, headroom, clipping, CPU, latency, xruns, sink targeting and bypass; compare with Windows | Known upstream T495 report found audible distortion; no local conversion or BLACKSTAR hardware test yet |
 | Keyboard / Fn keys | ThinkPad ACPI and standard input/HID stack, subject to firmware | Every Fn hotkey, OSD, keyboard layout, mute/brightness/volume and special keys | Not tested |
 | TrackPoint | libinput / kernel input stack; model-specific quirks only if evidence requires them | Pointer movement, buttons, middle-button scrolling and acceleration | Not tested |
@@ -34,7 +34,7 @@ The table describes the expected Linux driver path, not a pass result for BLACKS
 | Webcam and microphones | UVC/V4L2 for USB camera; audio capture via ALSA/PipeWire | Camera enumeration, privacy shutter/indicator, image, microphone capture and conferencing | Not tested |
 | Fingerprint reader | USB device plus a supported libfprint driver, if sensor is supported | USB ID, libfprint enrollment, unlock policy and reliability | Optional sensor/ID unknown |
 | SD card reader | Driver selected from PCI/USB ID; some configurations use Realtek readers | Card insertion/removal, read/write and suspend/resume | Device ID unknown |
-| USB-A / USB-C | xHCI and USB class drivers; USB-C/PD and DisplayPort Alt Mode depend on platform firmware and kernel | All ports, hotplug, charging negotiation, docks, DP display and data transfer | Not tested |
+| USB-A / USB-C | xHCI and USB class drivers; USB-C/PD and DisplayPort Alt Mode depend on platform firmware and kernel | All ports, hotplug, charging negotiation, docks, DP display and data transfer | Teste básico de USB/pendrive informado; portas individuais, USB-C/PD e DP não documentados |
 | HDMI / DisplayPort | AMDGPU display engine; USB-C DP Alt Mode where supported | Resolution, audio, hotplug, multi-display and resume | Not tested |
 | Battery / charging | ACPI battery and platform firmware interfaces | Capacity, charge/discharge rate, thresholds if exposed, USB-C charging and reporting accuracy | Not tested |
 | Suspend / resume | ACPI, AMD platform support and device drivers | Repeated suspend/resume on AC and battery; verify Wi-Fi, audio, USB, display and input after wake | Not tested |
