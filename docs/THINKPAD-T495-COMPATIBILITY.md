@@ -98,7 +98,7 @@ A screenshot of the installed T495 system shows the KDE battery/energy panel wit
 ### What has been verified in the project
 
 - The Calamares build manifests for both ISO #216 and candidate #240 include `power-profiles-daemon` in `build/packages/base-live.list.chroot`.
-- The package is not listed in `base.list.chroot` or `desktop.list.chroot`, and those manifests do not list TLP. This proves the daemon is selected for the live image builds, but it does **not** prove that the installed T495 system has the package installed, that its service is active, or that Calamares retained it after installation.
+- The package is not listed in `base.list.chroot` or `desktop.list.chroot`, and those manifests do not list TLP. The manifests prove its inclusion in the generated live images; the subsequent user-provided report below separately confirms that it is installed and active in the currently running installed T495 system.
 - Debian's Plasma `powerdevil` package recommends `power-profiles-daemon` to provide the D-Bus power-profile interface. PowerDevil and the profile backend are separate pieces.
 
 ### User-provided read-only output from the installed T495
@@ -132,7 +132,7 @@ The next non-mutating evidence to collect, if needed, is:
 
 ```bash
 echo "=== CPPC CPU flag ==="
-grep -m1 -o '\\<cppc\\>' /proc/cpuinfo || echo "cppc flag not exposed in /proc/cpuinfo"
+grep -m1 -o 'cppc' /proc/cpuinfo || echo "cppc flag not exposed in /proc/cpuinfo"
 
 echo "=== Kernel command line ==="
 cat /proc/cmdline
