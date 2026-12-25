@@ -17,6 +17,19 @@ A execução manual [#216](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR
 
 O job automatizado de boot QEMU desse mesmo run terminou reprovado porque não encontrou o marcador textual Debian de userspace/login em BIOS, UEFI ou UEFI Secure Boot. A inspeção das capturas mostra tela preta nos modos BIOS e UEFI; no modo UEFI Secure Boot, aparece o painel inferior do KDE, mas o OCR não reconhece o marcador. O serial confirma Secure Boot ativo e initrd carregado, sem logs de userspace porque a linha padrão não habilita console serial. Portanto, o critério automatizado falhou, porém não prova por si só que os três boots falharam; a evidência UEFI Secure Boot é compatível com a sessão gráfica iniciada. Refinar o teste de detecção e investigar os dois modos de tela preta, preservando a configuração já confirmada pelo usuário no hardware real. A ISO ainda não deve ser anunciada como release estável.
 
+## Nova candidata Calamares — execução #240 (24/12/2026)
+
+A execução [#240](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51682691831) construiu a imagem do perfil `calamares` no commit `53806b86e4ef3c1eed050026090586fe0776c15b`, com `qemu_diagnostic=false`.
+
+- Artefato: [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51682691831/artifacts/17808666729), ID `17808666729`.
+- SHA-256 da ISO: `7445ccfcc9dfe921d21a2137da7068afa0cd30eb485b4e25b8c96418d48aec70`.
+- Digest SHA-256 do ZIP do artefato: `sha256:6edaacdb856cda5c300f8716531c8836ea59544039f7968c40f4daf049ad11b7` (não confundir com o hash da ISO).
+- Build aprovado e pacote de artefato gerado; as fontes de segurança `trixie-security` foram acessadas por HTTPS no build.
+
+O teste QEMU normal produziu capturas que mostram visualmente a área de trabalho KDE completa em BIOS, UEFI e UEFI Secure Boot. Os JSONs confirmam `global_visible=true` e `center_visible=true` nos três modos. Entretanto, como essa ISO não recebeu a instrumentação de prontidão, os três resultados formais são `INCONCLUSIVE_NO_READINESS_MARKER`. No modo Secure Boot, o serial informa explicitamente que Secure Boot está habilitado e que o EFI stub carregou o initrd. Isso é evidência gráfica favorável, mas não equivale ao gate estrito serial instrumentado nem a uma instalação em disco.
+
+**Status:** candidata experimental construída; a conferência local do SHA-256, o boot físico desta exata ISO, a instalação desta geração e o primeiro boot instalado ainda não foram registrados. Os resultados físicos da ISO #216 não são transferidos automaticamente para a #240.
+
 ## Por que começar pelo Calamares
 
 O Debian Stable/Trixie publica o pacote `calamares` e o pacote oficial `calamares-settings-debian`. O primeiro fornece a infraestrutura do instalador; o segundo fornece configurações, integração de mídia live e scripts Debian para instalações EFI. A própria documentação do Debian descreve suas imagens live de instalação KDE como imagens que incluem Calamares, e o pacote de configurações diz explicitamente que também serve de exemplo para distribuições derivadas.

@@ -22,7 +22,8 @@ Distribuição Linux comunitária em desenvolvimento, com foco em desempenho men
 - [x] Conteúdo do repositório restaurado à árvore da ISO #24 na integração [PR #43](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/43).
 - [x] Auditoria geral de hardware e auditoria MR9A incluídas na ISO live.
 - [ ] Revalidar a sessão gráfica e os periféricos em cada nova ISO candidata; a validação física da #24 não transfere automaticamente para builds futuras.
-- [x] Instalação experimental pelo Calamares concluída no ThinkPad T495, com primeiro boot do sistema instalado e funcionamento básico de APT e sincronização de horário informados pelo usuário; recuperação e ampla compatibilidade do instalador continuam pendentes.
+- [x] Instalação experimental pelo Calamares concluída no ThinkPad T495 com a ISO #216, com primeiro boot do sistema instalado e funcionamento básico de APT e sincronização de horário informados pelo usuário; recuperação e ampla compatibilidade do instalador continuam pendentes.
+- [x] Execução #240 gerou uma nova candidata Calamares no commit `53806b86`; SHA-256 `7445ccfcc9dfe921d21a2137da7068afa0cd30eb485b4e25b8c96418d48aec70`. QEMU mostrou a área de trabalho nos três modos, mas o marcador serial da ISO normal ficou inconclusivo; hash local e validação física desta candidata ainda pendentes.
 - [ ] Drivers, suspensão/retomada e jogos validados de forma abrangente em hardware físico.
 - [ ] Primeira release estável, após cumprir os portões da [política de estabilidade](docs/STABILITY-POLICY.md).
 
