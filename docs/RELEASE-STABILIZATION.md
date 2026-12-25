@@ -10,8 +10,8 @@ Os itens abaixo são relatos de testes físicos do usuário e não foram convert
 
 | Equipamento | Resultado informado | Limite do registro |
 |---|---|---|
-| Lenovo ThinkPad T495 | A ISO iniciou em hardware físico. O perfil Calamares também concluiu a instalação; o sistema instalado iniciou. | A instalação pertence ao teste documentado da execução #216. O relato adicional de boot não foi associado a um novo ID de artefato/commit/SHA-256 nem a um modo de firmware específico. |
-| Computador Machinist | A ISO iniciou em hardware físico. | Modelo/revisão exatos, execução, commit, SHA-256 e modo BIOS/UEFI/Secure Boot não foram associados ao relato. Isso confirma o boot informado, não a compatibilidade completa da placa. |
+| Lenovo ThinkPad T495 | A candidata Calamares #240 iniciou normalmente, conforme confirmação do usuário; a instalação anterior pelo Calamares e o primeiro boot instalado pertencem à ISO #216. | O boot live da #240 foi associado pelo usuário ao run #240; SHA-256 local e modo BIOS/UEFI/Secure Boot não foram informados. A instalação da #240 não foi repetida. |
+| Computador Machinist | A candidata Calamares #240 iniciou normalmente, conforme confirmação do usuário. | O boot live foi associado pelo usuário ao run #240; modelo/revisão exatos, SHA-256 local e modo de firmware não foram informados. Isso não certifica a compatibilidade completa da placa. |
 
 No sistema instalado do T495, o usuário informou que APT funciona normalmente e que data/hora sincronizam automaticamente. A captura compartilhada em 23/12/2026 mostra Debian 13 Trixie, Ryzen 7 PRO 3700U, Radeon Vega 10, KDE Plasma 6.3.6/KWin Wayland e conexão Wi-Fi. O usuário também já confirmou testes básicos de internet cabeada, áudio, reprodução de vídeo, USB e pendrives no hardware físico. Não foram anexados logs de todos esses testes.
 
@@ -37,9 +37,11 @@ A candidata Calamares normal já foi construída:
 - Artifact: [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51682691831/artifacts/17808666729), ID `17808666729`.
 - ISO SHA-256: `7445ccfcc9dfe921d21a2137da7068afa0cd30eb485b4e25b8c96418d48aec70`.
 
-Nos três modos QEMU, os screenshots mostram a área de trabalho KDE completa e os JSONs passam as métricas global e central. O marcador serial, porém, não existe na ISO normal sem instrumentação; por isso os três `boot-outcomes` são `INCONCLUSIVE_NO_READINESS_MARKER`. Esse resultado é observacional, não uma aprovação formal do gate serial. A candidata ainda não foi fisicamente validada pelo usuário, e sua instalação Calamares não foi repetida.
+Nos três modos QEMU, os screenshots mostram a área de trabalho KDE completa e os JSONs passam as métricas global e central. O marcador serial, porém, não existe na ISO normal sem instrumentação; por isso os três `boot-outcomes` são `INCONCLUSIVE_NO_READINESS_MARKER`. Esse resultado é observacional, não uma aprovação formal do gate serial.
 
-**Próximo portão:** baixar o artefato, extrair a ISO e conferir o SHA-256 acima. Só depois executar o boot live da mesma candidata no T495 e na Machinist, registrando o resultado por equipamento. Não instalar no disco de uso diário do T495; se a instalação desta geração for necessária, utilizar disco separado ou ambiente descartável.
+Em 24/12/2026, o usuário confirmou que a candidata identificada como #240 iniciou normalmente no Lenovo ThinkPad T495 e no computador Machinist. Esse é um resultado de boot live reportado em hardware físico para a candidata identificada pelo run #240. O modo BIOS/UEFI/Secure Boot não foi informado e a conferência local do SHA-256 não foi confirmada. A instalação Calamares desta geração também não foi repetida.
+
+**Próximos portões:** confirmar localmente o SHA-256 da ISO baixada; registrar o modo de firmware utilizado em cada computador, se conhecido; e, caso seja necessário validar a instalação desta geração, fazê-lo em disco separado ou ambiente descartável — nunca no disco de uso diário do T495.
 
 ## 4. Congelamento de escopo
 
@@ -68,6 +70,6 @@ Cada resultado deve ser classificado como **aprovado**, **reprovado**, **inconcl
 
 A ISO continua **experimental** até que uma candidata com commit e SHA-256 próprios conclua os portões aplicáveis da política de estabilidade e tenha seus resultados registrados em `docs/VALIDATION-MATRIX.md`.
 
-Os boots físicos já relatados no T495 e na Machinist não são descartados; eles são mantidos como evidência. O que falta é associá-los a um artefato/commit específico e repetir somente o que for necessário para validar a candidata que se pretende publicar.
+O boot físico da candidata #240 já foi associado ao run correspondente pelo relato do usuário e registrado nos dois computadores. Ainda faltam a confirmação local do SHA-256, a identificação do modo de firmware e os testes funcionais/instalação que forem exigidos para o escopo de release. Repetir somente o que for necessário; não transferir a aprovação de boot para recursos não testados.
 
 Secure Boot físico, BIOS legado, Bluetooth, suspensão/retomada, recuperação e estabilidade prolongada não devem ser anunciados como suportados/aprovados sem testes correspondentes. A ausência desses testes não é, por si só, evidência de defeito; é uma limitação que deve ser declarada conforme o escopo da release.
