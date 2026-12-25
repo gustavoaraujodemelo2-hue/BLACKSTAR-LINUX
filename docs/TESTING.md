@@ -87,21 +87,27 @@ Não execute instalação em disco com o artefato base de perfil `none`: ele nã
 
 O perfil `calamares` é opcional e experimental. Ele não está presente na ISO normal. Para gerar a imagem separada, execute manualmente **Build base ISO (experimental)** na branch `main` e escolha `calamares`. O CI verifica somente o boot BIOS/UEFI/Secure Boot; isso **não** comprova que o instalador consegue concluir uma instalação.
 
-Faça toda a avaliação em QEMU/KVM ou outra máquina virtual com um disco virtual descartável de pelo menos 40 GiB e sem discos físicos passados para a VM. Não use o disco do computador real, não selecione partições reais e não execute as opções de apagar disco ou particionamento manual em hardware físico.
+A validação funcional e a instalação desta ISO devem ser feitas manualmente no hardware físico de teste, conforme o plano do projeto. O QEMU/CI continua limitado ao smoke test de inicialização da mídia live; não é necessário criar testes virtuais adicionais de instalação.
+
+**Proteção obrigatória dos dados:** não instale no disco que contém o sistema de uso diário do ThinkPad T495 nem em qualquer disco com dados que devam ser preservados. Use um SSD/HDD separado, dedicado ao teste, com pelo menos 40 GiB e sem dados importantes. Faça backup dos dados que existirem nele. Sempre que possível, desligue o computador e desconecte temporariamente o disco do sistema diário antes de iniciar o instalador. Se não for possível isolar o disco de uso diário, não prossiga com a instalação até conseguir um alvo de teste inequivocamente separado.
+
+Antes de confirmar o particionamento, confira no Calamares o modelo e a capacidade do disco selecionado. Se aparecer mais de um disco e houver qualquer dúvida sobre o destino, cancele sem aplicar alterações. Nesta primeira rodada, use UEFI/GPT e o particionamento automático somente no disco de teste. Não testar instalação ao lado do Windows, criptografia ou particionamento manual nesta etapa. Uma VM com disco virtual descartável de pelo menos 40 GiB pode ser usada como pré-verificação opcional, sem discos físicos do host conectados, mas não substitui a validação física prevista para o projeto.
 
 Checklist exclusivo do protótipo:
 - [ ] O atalho **Instalar BLACKSTAR (protótipo)** aparece no menu KDE.
-- [ ] O Calamares abre e identifica o disco virtual correto.
+- [ ] O Calamares abre e identifica o disco físico dedicado ao teste.
 - [ ] O idioma, teclado, fuso horário e criação de usuário podem ser configurados.
-- [ ] A instalação em disco virtual GPT/UEFI termina sem erro.
+- [ ] O instalador apresenta como destino somente o disco de teste previamente identificado.
+- [ ] A instalação em disco de teste GPT/UEFI termina sem erro.
 - [ ] O sistema instalado inicia novamente em UEFI.
-- [ ] O sistema instalado inicia em BIOS/Legacy, se esse modo for mantido.
-- [ ] O boot do sistema instalado com Secure Boot é testado separadamente; não presumir que o boot da mídia live valida o bootloader instalado.
-- [ ] KDE Plasma, Discover, rede, áudio e atualização APT funcionam no sistema instalado.
+- [ ] O KDE Plasma e o login funcionam no sistema instalado.
+- [ ] Discover, rede, áudio e atualização APT funcionam no sistema instalado.
+- [ ] Não há fontes APT duplicadas nem erros de assinatura.
 - [ ] `systemd-timesyncd` fica ativo após conectar à rede e `timedatectl` informa `System clock synchronized: yes`.
 - [ ] Os logs do Calamares e os erros do primeiro boot são revisados.
+- [ ] BIOS/Legacy e Secure Boot pós-instalação são avaliados separadamente somente se fizerem parte do escopo e houver hardware apropriado.
 
-Ainda não testar instalação ao lado do Windows nem criptografia até o primeiro ciclo simples de instalação/boot ser aprovado. Para qualquer teste de coexistência, use uma VM exclusiva com snapshot e um Windows virtual descartável. A configuração/branding atual do Calamares vem do pacote oficial Debian; a identidade gráfica final do BLACKSTAR e a revisão de todos os módulos continuam pendentes.
+Ainda não testar instalação ao lado do Windows nem criptografia até o primeiro ciclo simples de instalação/boot ser aprovado. Para qualquer teste posterior de coexistência, use uma VM exclusiva com snapshot e um Windows virtual descartável. A configuração/branding atual do Calamares vem do pacote oficial Debian; a identidade gráfica final do BLACKSTAR e a revisão de todos os módulos continuam pendentes.
 
 ## Diagnóstico disponível na sessão live
 

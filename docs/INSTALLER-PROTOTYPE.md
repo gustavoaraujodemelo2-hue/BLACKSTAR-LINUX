@@ -65,9 +65,13 @@ O artefato separado terá o nome `blackstar-linux-calamares-installer-prototype-
 
 ## Segurança e critérios de aprovação
 
-**Não executar a instalação em disco físico nesta fase.** Para testar, inicialize o artefato em uma máquina virtual com um disco virtual descartável de pelo menos 40 GiB. Não passe discos do host para a VM.
+A validação de instalação desta candidata deve seguir o plano de testes físicos do projeto. O QEMU permanece responsável pelo smoke test de inicialização da mídia live; ele não substitui a avaliação do instalador em hardware real.
 
-A primeira aprovação exige instalação completa em disco virtual GPT/UEFI, primeiro boot, login Plasma, rede, Discover, atualização APT sem alvos duplicados nem erro de assinatura e sincronização automática do relógio por NTP. Testes separados devem cobrir BIOS/Legacy e Secure Boot após a instalação, sem inferir esses resultados a partir do boot da mídia live.
+**Não instalar no disco de uso diário do T495.** Usar um SSD/HDD separado, dedicado ao teste, com pelo menos 40 GiB e sem dados importantes. Fazer backup de qualquer dado que exista no disco de teste e, sempre que possível, desconectar temporariamente o disco de uso diário antes de iniciar a mídia. Conferir modelo e capacidade do disco de destino dentro do Calamares; se houver dúvida sobre qual disco será alterado, cancelar. A primeira rodada deve usar UEFI/GPT e particionamento automático apenas no disco de teste. Não testar coexistência com Windows, criptografia ou particionamento manual nesta fase.
+
+Uma VM com disco virtual descartável de pelo menos 40 GiB e sem acesso a discos físicos do host pode servir como pré-verificação opcional, mas não é o critério final de validação física da distribuição.
+
+A primeira aprovação exige instalação completa no disco físico de teste GPT/UEFI, primeiro boot, login Plasma, rede, Discover, atualização APT sem alvos duplicados nem erro de assinatura e sincronização automática do relógio por NTP. Testes separados devem cobrir BIOS/Legacy e Secure Boot após a instalação, em hardware compatível, sem inferir esses resultados a partir do boot da mídia live.
 
 Antes de qualquer adoção final, revisar:
 - particionamento automático, manual e detecção de outros sistemas;
