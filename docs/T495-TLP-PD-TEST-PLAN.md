@@ -28,6 +28,31 @@ Dados fornecidos pelo usuário a partir do sistema instalado:
 
 A disponibilidade de governadores para este kernel ainda não foi fornecida pelo usuário. Não inferir a lista a partir do nome do driver nem de documentação de outra máquina.
 
+## Nova coleta do usuário — governadores CPUFreq e índice APT (25/12/2026)
+
+O usuário executou a coleta somente-leitura no sistema instalado do T495. Em todas as políticas CPUFreq de `policy0` a `policy7`, reportou:
+
+- driver: `acpi-cpufreq`;
+- governor atual: `schedutil`;
+- governadores disponíveis: somente `performance schedutil`.
+
+Isso confirma que não há governor `powersave`, `ondemand` ou `conservative` disponível no estado atual do kernel. A própria documentação do TLP orienta selecionar somente governadores presentes em `scaling_available_governors`/`tlp-stat -p`; exemplos que configuram `powersave` não podem ser copiados para esta máquina. O TLP 1.10 usa os sufixos `_AC`, `_BAT` e `_SAV` para configuração de governor; a partir de 1.11 os nomes foram renomeados para `_PRF`, `_BAL` e `_SAV`.
+
+Consequência: com base apenas no CPUFreq, o sistema tem duas opções selecionáveis, e não três. `schedutil` já está ativo; `performance` é a única alternativa disponível. Não definir automaticamente `performance` em modo AC nem em perfil performance, e não atribuir `powersave` a balanced ou power-saver. Isso poderia impor política de frequência inadequada e não cria suporte a AMD P-State/EPP. Uma implementação TLP-PD poderia apresentar os perfis KDE via D-Bus, mas não se deve afirmar que os três perfis proporcionarão três estados CPU distintos. Outras categorias de ajuste do TLP existem, mas não foram avaliadas nem devem ser habilitadas sem teste específico.
+
+O usuário também forneceu a saída de `apt-cache policy`:
+- `tlp`: instalado nenhum; candidato `1.8.0-1`, vindo de `trixie/main`.
+- `power-profiles-daemon`: instalado/candidato `0.30-1.1`, vindo de `trixie/main`.
+- `tlp-pd`: não encontrado no índice APT local.
+
+O Debian publica `tlp` e `tlp-pd` `1.10.2-2~bpo13+1` no Trixie Backports, e `tlp-pd` depende exatamente da mesma versão do TLP. A saída do usuário não mostra esse Backports como fonte candidata. Isso pode significar que a suíte não está configurada ou que os índices locais ainda não foram atualizados; a saída isolada não permite distinguir as duas situações. Não adicionar Backports nem instalar nada antes de decidir se o teste isolado ainda se justifica.
+
+### Reavaliação da recomendação
+
+A coleta reduz a vantagem esperada de TLP-PD para este caso. Ele continua tecnicamente capaz de expor uma interface de perfis no KDE, mas o único controle de governor alternativo ao padrão `schedutil` é `performance`. Como o objetivo é resolver uma limitação de backend AMD de hardware, TLP-PD não é uma correção equivalente e não deve ser instalado no sistema diário somente para fazer o seletor desaparecer.
+
+**Decisão atual:** não instalar TLP/TLP-PD, não adicionar Trixie Backports à instalação diária e não modificar o perfil CPUFreq. Manter `acpi-cpufreq + schedutil` e o `power-profiles-daemon` existente. Só considerar teste TLP-PD em instalação separada se houver interesse em avaliar o conjunto de políticas de economia do TLP — não como solução presumida para AMD P-State ou como requisito do BLACKSTAR.
+
 ## Pacotes do Debian
 
 - Trixie Stable: o pacote TLP está na série 1.8.0; não há `tlp-pd` publicado no Trixie Stable.
