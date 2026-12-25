@@ -248,6 +248,14 @@ If the machine exposes no supported platform profile and the CPU/firmware does n
 
 The Debian Trixie Backports alternative is documented in [T495 TLP-PD test plan](T495-TLP-PD-TEST-PLAN.md). It may provide KDE-selectable profiles through TLP's D-Bus compatibility daemon while using CPUFreq controls available to `acpi-cpufreq`; it does not enable AMD P-State or CPPC. Do not install it on the user's daily system or include it in the universal ISO without a successful physical test on a separate installation.
 
+### Updated CPUFreq and package-index report — 25/12/2026
+
+The user supplied another read-only collection from the installed T495. All eight CPUFreq policies (`policy0` through `policy7`) reported `acpi-cpufreq`, current governor `schedutil`, and available governors `performance schedutil`. Therefore, no `powersave`, `ondemand`, or `conservative` governor was available in that boot. Do not copy generic TLP examples that select `powersave`, and do not force `performance` without a measured reason. This result does not change the earlier conclusion that AMD P-State is not active.
+
+The same user report showed APT candidates only from `trixie/main`: TLP `1.8.0-1` (not installed), `power-profiles-daemon` `0.30-1.1` (installed), and no local candidate for `tlp-pd`. Debian publishes TLP and TLP-PD `1.10.2-2~bpo13+1` in Trixie Backports, but that suite is not visible in the supplied local APT policy output. The output alone does not prove whether Backports is absent from sources or its package index is stale.
+
+**Revised decision:** keep `acpi-cpufreq + schedutil` and the existing PPD on the daily installation. Do not add Backports or install TLP/TLP-PD just to make the KDE selector available. TLP-PD can expose the KDE D-Bus profile interface, but with only two CPUFreq governors it cannot provide three distinct CPU governor states, and it does not enable CPPC, AMD P-State or AMD EPP. Consider it only in a separate test installation if evaluating TLP's broader battery/device policies is independently worthwhile. Detailed evidence and the conditional test procedure are in [T495 TLP-PD test plan](T495-TLP-PD-TEST-PLAN.md).
+
 ## BLACKSTAR design
 
 Keep one distribution image and separate hardware profiles:
