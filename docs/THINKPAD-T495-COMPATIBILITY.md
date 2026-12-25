@@ -91,6 +91,77 @@ For audio, confirm the live codec and subsystem independently: ALC257 / 10EC:025
 
 For optional devices, use PCI/USB IDs and driver binding (lspci -nnk, lsusb, rfkill) rather than guessing from marketing specifications. Redact sensitive identifiers before sharing reports.
 
+## KDE power profiles unavailable — observation 24/12/2026
+
+A screenshot of the installed T495 system shows the KDE battery/energy panel with **Power profile: Not available**. The panel also displayed 75% battery health; that battery-health reading is separate from the power-profile backend and is not evidence of a CPU-frequency problem.
+
+### What has been verified in the project
+
+- The Calamares build manifests for both ISO #216 and candidate #240 include `power-profiles-daemon` in `build/packages/base-live.list.chroot`.
+- The package is not listed in `base.list.chroot` or `desktop.list.chroot`, and those manifests do not list TLP. This proves the daemon is selected for the live image builds, but it does **not** prove that the installed T495 system has the package installed, that its service is active, or that Calamares retained it after installation.
+- Debian's Plasma `powerdevil` package recommends `power-profiles-daemon` to provide the D-Bus power-profile interface. PowerDevil and the profile backend are separate pieces.
+
+### Hardware/backend hypothesis
+
+The Debian Trixie `power-profiles-daemon` 0.30 README says its AMD CPU power-saving backend requires CPPC support, a laptop/workstation platform, and `amd_pstate` in `active` mode when no usable `platform_profile` provider is available. If those conditions are not met, the daemon may select a placeholder driver rather than a hardware-backed profile.
+
+The kernel 6.12 AMD P-State documentation says initialization requires the ACPI `_CPC` entry and describes support as applying to some Zen 2/Zen 3 processors. AMD identifies the Ryzen 7 PRO 3700U as Picasso. The published documentation does not establish that this exact T495 CPU/firmware combination exposes the required `_CPC` interface or a usable `platform_profile` provider. Therefore, do not assume that adding `amd_pstate=active` will work or is safe for this machine.
+
+A public Arch Linux forum report describes the same T495 + Ryzen 7 PRO 3700U combination and the same “Power profile: Not available” message, even with `power-profiles-daemon` installed and running; its `powerprofilesctl` output showed placeholder drivers. This is useful corroboration, not proof of the state of the BLACKSTAR installation or a confirmed fix.
+
+References:
+- [Debian Trixie power-profiles-daemon 0.30 README](https://sources.debian.org/src/power-profiles-daemon/0.30-1.1/README.md)
+- [Linux 6.12 AMD P-State documentation](https://www.kernel.org/doc/html/v6.12/admin-guide/pm/amd-pstate.html)
+- [AMD Ryzen 7 PRO 3700U specifications](https://www.amd.com/pt/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-3000-series/amd-ryzen-7-pro-3700u.html)
+- [ThinkPad T495 power-profile report](https://bbs.archlinux.org/viewtopic.php?id=300320)
+
+### Read-only diagnosis required before changes
+
+Run the following on the installed T495 system and share the output after reviewing it for private details. These commands only inspect installed packages, services, sysfs and the current boot's kernel log; they do not change power settings:
+
+```bash
+echo "=== Pacotes ==="
+dpkg-query -W -f='${Package} ${Version} ${db:Status-Abbrev}\n' power-profiles-daemon powerdevil tlp 2>/dev/null || true
+
+echo "=== Serviços ==="
+systemctl is-active power-profiles-daemon.service 2>&1 || true
+systemctl is-active tlp.service 2>&1 || true
+
+echo "=== Perfis e backend ==="
+powerprofilesctl 2>&1 || true
+
+echo "=== Interfaces do kernel ==="
+for f in \
+  /sys/firmware/acpi/platform_profile_choices \
+  /sys/firmware/acpi/platform_profile \
+  /sys/class/platform-profile/*/choices \
+  /sys/class/platform-profile/*/profile \
+  /sys/devices/system/cpu/amd_pstate/status \
+  /sys/devices/system/cpu/cpufreq/policy*/scaling_driver \
+  /sys/devices/system/cpu/cpufreq/policy*/scaling_governor; do
+  if [ -r "$f" ]; then
+    printf '%s: ' "$f"
+    cat "$f"
+  fi
+done
+
+echo "=== Mensagens do kernel relacionadas ==="
+sudo journalctl -b -k --no-pager |
+  grep -Ei 'amd[-_]pstate|CPPC|_CPC|platform.?profile|acpi-cpufreq' |
+  tail -n 60
+```
+
+### Policy
+
+Until the read-only report is reviewed:
+- Do not add `amd_pstate=active` to GRUB or change the boot line.
+- Do not force a CPUFreq governor or write directly to sysfs.
+- Do not install TLP as a workaround; avoid running competing power-management policies.
+- Do not change BIOS/UEFI settings, kernel, or battery charge thresholds.
+- Keep the existing automatic suspend, lid, brightness and battery behavior intact.
+
+If the machine exposes no supported platform profile and the CPU/firmware does not provide the AMD P-State prerequisites, the correct result may be to keep KDE's profile selector unavailable on this model while retaining normal PowerDevil battery, brightness and suspend functions. Do not simulate profile choices that have no hardware-backed effect.
+
 ## BLACKSTAR design
 
 Keep one distribution image and separate hardware profiles:
