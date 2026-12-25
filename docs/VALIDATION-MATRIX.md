@@ -25,6 +25,7 @@ A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoarau
 | Validate repository | GitHub Actions em PR | Log do workflow | Automático |
 | CodeQL | GitHub CodeQL (Actions/Python) | Resultado CodeQL | Automático |
 | Build ISO | GitHub Actions, Debian Trixie | Log e artefato da execução | Automático |
+| Candidata Calamares #240 | Build na main, perfil calamares, sem instrumentação QEMU | Run #51682691831; ISO SHA-256 registrado abaixo | Build aprovado; validação física desta candidata pendente |
 | APT e segurança | Atualização APT, TLS, assinaturas e `trixie-security` durante o build | Logs e fontes APT registradas | Portão obrigatório do build |
 | Proveniência | Manifesto de pacotes, versões de ferramentas, fontes APT, commit e ID da execução | Artefatos `provenance/` | Gerado no build |
 | SHA-256 | Calcular no computador após download e comparar com `SHA256SUMS` | Hash calculado localmente | Manual |
@@ -65,6 +66,29 @@ A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoarau
 ## Relato adicional de inicialização física — 24/12/2026
 
 O usuário confirmou que iniciou a ISO em dois computadores físicos: Lenovo ThinkPad T495 e um computador Machinist. Este é um registro de inicialização reportada, não uma certificação integral desses equipamentos. O relato não identifica o ID do workflow/artefato, commit, SHA-256 ou se o boot ocorreu em BIOS, UEFI ou UEFI Secure Boot. Por isso, não se deve marcar as linhas específicas de UEFI/BIOS/Secure Boot como aprovadas a partir desse relato genérico. O plano para associar testes futuros a uma candidata identificada está em [RELEASE-STABILIZATION.md](RELEASE-STABILIZATION.md).
+
+## Candidata Calamares — execução #240 (24/12/2026)
+
+A execução manual [#240](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51682691831) gerou com sucesso uma ISO normal do perfil `calamares`, sem instrumentação QEMU (`qemu_diagnostic=false`).
+
+- Commit de origem: `53806b86e4ef3c1eed050026090586fe0776c15b`.
+- Proveniência do artefato: perfil `calamares`, `qemu_diagnostic=false`, run ID `51682691831`.
+- Artefato: [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51682691831/artifacts/17808666729), ID `17808666729`.
+- SHA-256 da ISO, conferido entre o `SHA256SUMS` do build e o artefato de teste: `7445ccfcc9dfe921d21a2137da7068afa0cd30eb485b4e25b8c96418d48aec70`.
+- Digest SHA-256 do ZIP do artefato: `sha256:6edaacdb856cda5c300f8716531c8836ea59544039f7968c40f4daf049ad11b7`. Esse valor identifica o ZIP do GitHub Actions, não substitui o SHA-256 da ISO.
+- Os jobs de build e smoke test QEMU encerraram com sucesso. O build consumiu repositórios Debian Trixie oficiais, incluindo índices/pacotes de `trixie-security` via HTTPS, e concluiu a geração da ISO e do checksum.
+
+### Leitura correta do QEMU
+
+O perfil normal não contém o marcador serial de prontidão do diagnóstico. Portanto, `boot-outcomes.txt` classificou BIOS, UEFI e UEFI Secure Boot como `INCONCLUSIVE_NO_READINESS_MARKER`. Isso não é uma aprovação do gate estrito de prontidão.
+
+Ainda assim, os três screenshots finais foram inspecionados visualmente e mostram a área de trabalho KDE completa, com wallpaper e painel. Os três JSONs de visibilidade registram os mesmos resultados: `global_visible=true`, `center_visible=true`, 1.023.913/1.024.000 pixels visíveis (99,9915%) e 655.273/655.360 pixels visíveis na região central (99,9867%). O serial UEFI informa que o EFI stub carregou o initrd; no modo UEFI Secure Boot, o serial informa explicitamente `UEFI Secure Boot is enabled` e o initrd carregado. O serial BIOS não contém saída.
+
+Interpretação: há evidência visual forte de que o desktop chegou a ser desenhado nos três modos virtuais; o resultado formal do marcador permanece inconclusivo. O sucesso do job QEMU decorre do modo observacional da ISO normal e não deve ser descrito como aprovação do gate serial instrumentado. Não inferir estabilidade prolongada, instalação em disco ou suporte físico a partir disso.
+
+### Validação ainda pendente
+
+Esta candidata específica ainda precisa de conferência local do SHA-256 após o download e validação física no T495 e na Machinist. Os boots físicos anteriormente relatados pelo usuário não devem ser atribuídos automaticamente a este novo artefato porque não foram associados ao seu hash. A instalação Calamares desta candidata e o primeiro boot instalado também não foram testados. Até essas etapas, o artefato continua experimental.
 
 ## Registro da ISO padrão #217 — 23/12/2026
 
