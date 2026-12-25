@@ -126,24 +126,33 @@ No readable `platform_profile_choices`, `platform_profile`, platform-profile cla
 
 The observed `acpi-cpufreq` driver with `schedutil` governor confirms that generic CPU frequency scaling is active. It does not provide the AMD CPPC EPP backend required by power-profiles-daemon for its AMD CPU profiles. Both profiles are currently backed only by the daemon's `placeholder` driver, matching the KDE "Power profile: Not available" observation.
 
-**Kernel log result remains unknown.** The pasted shell command was malformed around the final `grep | tail` pipeline, and no usable kernel log lines were returned. This must not be interpreted as proof that the kernel logged no CPPC or ACPI error.
+### Second user-provided read-only collection
 
-The next non-mutating evidence to collect, if needed, is:
+The user subsequently supplied these results:
 
-```bash
-echo "=== CPPC CPU flag ==="
-grep -m1 -o 'cppc' /proc/cpuinfo || echo "cppc flag not exposed in /proc/cpuinfo"
-
-echo "=== Kernel command line ==="
-cat /proc/cmdline
-
-echo "=== AMD P-State / ACPI kernel messages ==="
-sudo journalctl -b -k --no-pager |
-  grep -Ei 'amd[-_]pstate|CPPC|_CPC|platform.?profile|acpi-cpufreq' |
-  tail -n 80
+```text
+CPPC não exposto
+BOOT_IMAGE=/boot/vmlinuz-6.12.122+deb13-amd64 root=UUID=<redacted> ro quiet splash resume=UUID=<redacted>
+=== LOGS AMD / ACPI ===
+(no matching lines printed)
 ```
 
-Do not change the current governor, boot parameters, BIOS settings, or daemon configuration while collecting these results.
+The user-provided `grep -qw cppc /proc/cpuinfo` did not find the `cppc` CPU flag. This supports the absence of the exposed CPPC capability flag, but it is not by itself proof that the ACPI `_CPC` object is missing; the CPU feature flag and ACPI object are related but distinct indicators in the kernel documentation.
+
+The supplied `/proc/cmdline` shows kernel image `6.12.122+deb13-amd64` and no `amd_pstate=active` parameter. The UUIDs are intentionally not reproduced in this document. The filtered kernel journal emitted no matching lines for the requested terms. This only establishes that the filtered command produced no matching lines; it does not prove that there are no relevant ACPI/CPPC messages elsewhere in the journal or that the kernel encountered no initialization issue.
+
+Together with the first collection, the currently confirmed state is:
+- `power-profiles-daemon` and `powerdevil` installed; daemon active.
+- TLP not installed and inactive.
+- `balanced` and `power-saver` both report `PlatformDriver: placeholder`.
+- No `platform_profile` or `amd_pstate/status` sysfs path was present in the first supplied collection.
+- CPUFreq uses `acpi-cpufreq` with `schedutil` on all eight policies.
+- The CPPC flag was not found in `/proc/cpuinfo`.
+- The kernel-log grep produced no matching lines.
+
+This makes it highly likely that this T495 firmware/kernel combination does not currently expose a hardware backend usable by power-profiles-daemon. The precise root cause (missing ACPI `_CPC`, firmware exposure, kernel support, or another initialization condition) remains unproven. Do not claim that _CPC is absent without direct ACPI/kernel evidence.
+
+No further command-line or kernel changes are justified at this point. Keep the existing `acpi-cpufreq` + `schedutil` configuration rather than forcing `amd_pstate=active`. The existing dynamic CPU frequency scaling works; only the selectable PPD hardware profiles are unavailable. Do not alter or attempt to rewrite the user's boot command line.
 
 ### Hardware/backend hypothesis
 
