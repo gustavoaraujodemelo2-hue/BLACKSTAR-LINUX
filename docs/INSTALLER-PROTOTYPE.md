@@ -1,4 +1,4 @@
-# Protótipo do instalador gráfico BLACKSTAR
+# Protótipo do instalador gráfico BL CKSTAR
 
 ## Estado
 

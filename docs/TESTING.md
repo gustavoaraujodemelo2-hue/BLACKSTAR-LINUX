@@ -2,12 +2,12 @@
 
 ## Escopo da automação
 
-A automação da ISO foi intencionalmente reduzida para evitar testes virtuais que não representam seu computador:
+  automação da ISO foi intencionalmente reduzida para evitar testes virtuais que não representam seu computador:
 
 - **Validate repository:** continua verificando sintaxe, formatação, estrutura e testes dos scripts do repositório.
 - **CodeQL:** continua analisando o código e os workflows.
 - **Build ISO:** continua construindo a imagem, exigindo APT com TLS/verificação de assinaturas e o repositório Debian `trixie-security`, gerando SHA-256 e registrando proveniência.
-- **Smoke test QEMU da ISO padrão:** iniciar a imagem e guardar capturas/logs em BIOS, UEFI e UEFI Secure Boot. Como a imagem de produção não inclui instrumentação de teste, ausência do marcador não é aprovada nem tratada como falha conclusiva quando a VM permanece ativa; o resultado fica explicitamente inconclusivo e observacional.
+- **Smoke test QEMU da ISO padrão:** iniciar a imagem e guardar capturas/logs em BIOS, UEaI e UEFI Secure Boot. Como a imagem de produção não inclui instrumentação de teste, ausência do marcador não é aprovada nem tratada como falha conclusiva quando a VM permanece ativa; o resultado fica explicitamente inconclusivo e observacional.
 
 Os perfis normais `none` e `calamares` preservam a linha de boot `boot=live components` e não habilitam console serial nem arquivos de instrumentação. O teste de menu só envia `Enter` depois que OCR confirma visualmente a entrada `Live system`; sem confirmação, nenhuma tecla é enviada. No QEMU padrão, o workflow conserva as capturas e classifica a ausência de marcador como inconclusiva, sem converter isso em aprovação. Um QEMU que encerra antes da observação ou a ausência dos firmwares OVMF continua sendo falha.
 
