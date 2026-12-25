@@ -28,7 +28,20 @@ A revisão foi iniciada sobre `main` no commit `4ca2e459ce301bcebd2cd85cb2c73e28
 
 Não reduzir o limite de visibilidade VGA, não transformar resultados inconclusivos em aprovação e não alterar o boot de produção para fazer o QEMU passar.
 
-## 3. Congelamento de escopo
+## 3. Candidata atual — execução #240
+
+A candidata Calamares normal já foi construída:
+- Run: [#240](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51682691831).
+- Commit: `53806b86e4ef3c1eed050026090586fe0776c15b`.
+- Perfil: `calamares`; `qemu_diagnostic=false`.
+- Artifact: [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51682691831/artifacts/17808666729), ID `17808666729`.
+- ISO SHA-256: `7445ccfcc9dfe921d21a2137da7068afa0cd30eb485b4e25b8c96418d48aec70`.
+
+Nos três modos QEMU, os screenshots mostram a área de trabalho KDE completa e os JSONs passam as métricas global e central. O marcador serial, porém, não existe na ISO normal sem instrumentação; por isso os três `boot-outcomes` são `INCONCLUSIVE_NO_READINESS_MARKER`. Esse resultado é observacional, não uma aprovação formal do gate serial. A candidata ainda não foi fisicamente validada pelo usuário, e sua instalação Calamares não foi repetida.
+
+**Próximo portão:** baixar o artefato, extrair a ISO e conferir o SHA-256 acima. Só depois executar o boot live da mesma candidata no T495 e na Machinist, registrando o resultado por equipamento. Não instalar no disco de uso diário do T495; se a instalação desta geração for necessária, utilizar disco separado ou ambiente descartável.
+
+## 4. Congelamento de escopo
 
 Até a primeira candidata identificada ser validada:
 
@@ -39,7 +52,7 @@ Até a primeira candidata identificada ser validada:
 - Fazer mudanças por branch e PR, com diff pequeno, testes e revisão.
 - Preservar a instalação funcional do T495; não usar o sistema instalado como ambiente de experimentação para correções não comprovadas.
 
-## 4. Sequência mínima para uma ISO candidata
+## 5. Sequência mínima para uma ISO candidata
 
 1. **Build identificado:** executar o build normal na `main`; guardar commit, ID do workflow, perfil, proveniência, manifesto de pacotes e `SHA256SUMS`. Não usar a variante `qemu_diagnostic=true` como candidata.
 2. **Integridade:** baixar a ISO normal e conferir localmente o SHA-256 contra `SHA256SUMS`.
@@ -51,7 +64,7 @@ Até a primeira candidata identificada ser validada:
 
 Cada resultado deve ser classificado como **aprovado**, **reprovado**, **inconclusivo** ou **não testado**. Não marcar como aprovado algo que só foi inferido.
 
-## 5. Critério para promoção
+## 6. Critério para promoção
 
 A ISO continua **experimental** até que uma candidata com commit e SHA-256 próprios conclua os portões aplicáveis da política de estabilidade e tenha seus resultados registrados em `docs/VALIDATION-MATRIX.md`.
 
