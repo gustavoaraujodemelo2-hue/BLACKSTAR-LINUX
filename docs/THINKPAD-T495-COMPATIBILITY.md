@@ -244,6 +244,10 @@ Until the read-only report is reviewed:
 
 If the machine exposes no supported platform profile and the CPU/firmware does not provide the AMD P-State prerequisites, the correct result may be to keep KDE's profile selector unavailable on this model while retaining normal PowerDevil battery, brightness and suspend functions. Do not simulate profile choices that have no hardware-backed effect.
 
+## TLP-PD alternative — isolated evaluation only
+
+The Debian Trixie Backports alternative is documented in [T495 TLP-PD test plan](T495-TLP-PD-TEST-PLAN.md). It may provide KDE-selectable profiles through TLP's D-Bus compatibility daemon while using CPUFreq controls available to `acpi-cpufreq`; it does not enable AMD P-State or CPPC. Do not install it on the user's daily system or include it in the universal ISO without a successful physical test on a separate installation.
+
 ## BLACKSTAR design
 
 Keep one distribution image and separate hardware profiles:
