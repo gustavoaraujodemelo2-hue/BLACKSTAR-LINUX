@@ -154,6 +154,25 @@ This makes it highly likely that this T495 firmware/kernel combination does not 
 
 No further command-line or kernel changes are justified at this point. Keep the existing `acpi-cpufreq` + `schedutil` configuration rather than forcing `amd_pstate=active`. The existing dynamic CPU frequency scaling works; only the selectable PPD hardware profiles are unavailable. Do not alter or attempt to rewrite the user's boot command line.
 
+### Newer kernel assessment
+
+A newer kernel is a reasonable controlled experiment, but current evidence does not make it a likely guaranteed fix for this particular CPU/platform combination.
+
+- The installed system reports Linux `6.12.122+deb13-amd64`.
+- Debian bug [#1153882](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1153882) documents an AMD P-State initialization regression in Debian kernels `6.12.111-1` and `6.12.116-1`, including fallback to `acpi-cpufreq` after an `auto_sel` write failure. Debian marks it fixed in `6.12.117-1`. Since the observed T495 kernel is `6.12.122`, that specific regression is already past the fixed version; it must not be assumed to explain this T495 result.
+- Debian Trixie stable currently publishes `linux-image-amd64 6.12.122-1`. Debian Trixie Backports currently publishes `linux-image-amd64 7.3.4-1~bpo13+1` (check current package availability before any future test).
+- Linux 6.12's AMD P-State documentation describes support for only some Zen 2/Zen 3 processors and requires a valid ACPI `_CPC` object. AMD identifies the Ryzen 7 PRO 3700U as Picasso, 12 nm. Therefore, upstream documentation does not establish AMD P-State support for this CPU. A newer kernel can contain fixes and more platform quirks, but cannot safely be assumed to enable `amd-pstate` for this Picasso processor.
+- Lenovo's `thinkpad_acpi` history explicitly disabled unusable platform-profile reporting on AMD Lenovo platforms when the required MMC capability was unavailable. Later ThinkPad profile work for newer models is not evidence that the older T495 firmware exposes a working profile interface.
+- The newer kernel is therefore worth evaluating only as a reversible, isolated test. Do not replace the working `6.12.122` kernel or upgrade the daily installed T495 system solely to chase the KDE selector.
+
+References:
+- [Debian bug #1153882 — regression fixed in 6.12.117](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1153882)
+- [Debian Trixie stable kernel package](https://packages.debian.org/trixie/amd64/linux-image-amd64)
+- [Debian Trixie Backports kernel package](https://packages.debian.org/trixie-backports/amd64/linux-image-amd64)
+- [Linux 6.12 AMD P-State support requirements](https://www.kernel.org/doc/html/v6.12/admin-guide/pm/amd-pstate.html)
+- [AMD Ryzen 7 PRO 3700U specifications](https://www.amd.com/pt/support/downloads/drivers.html/processors/ryzen-pro/ryzen-pro-3000-series/amd-ryzen-7-pro-3700u.html)
+- [Lenovo AMD ThinkPad platform-profile limitation in thinkpad_acpi](https://kernel.googlesource.com/pub/scm/linux/kernel/git/mcgrof/linux/%2B/refs/tags/platform-drivers-x86-v5.17-2)
+
 ### Hardware/backend hypothesis
 
 The Debian Trixie `power-profiles-daemon` 0.30 README says its AMD CPU power-saving backend requires CPPC support, a laptop/workstation platform, and `amd_pstate` in `active` mode when no usable `platform_profile` provider is available. If those conditions are not met, the daemon may select a placeholder driver rather than a hardware-backed profile.
