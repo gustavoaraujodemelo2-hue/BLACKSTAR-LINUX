@@ -25,14 +25,14 @@ A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoarau
 | Validate repository | GitHub Actions em PR | Log do workflow | Automático |
 | CodeQL | GitHub CodeQL (Actions/Python) | Resultado CodeQL | Automático |
 | Build ISO | GitHub Actions, Debian Trixie | Log e artefato da execução | Automático |
-| Candidata Calamares #240 | Build na main, perfil calamares, sem instrumentação QEMU | Run #51682691831; ISO SHA-256 registrado abaixo | Build aprovado; validação física desta candidata pendente |
+| Candidata Calamares #240 | Build na main, perfil calamares, sem instrumentação QEMU | Run #51682691831; ISO SHA-256 registrado abaixo; relato de boot físico em dois computadores | Build aprovado; boot físico reportado no T495 e Machinist; hash local, modo de firmware e instalação desta geração pendentes |
 | APT e segurança | Atualização APT, TLS, assinaturas e `trixie-security` durante o build | Logs e fontes APT registradas | Portão obrigatório do build |
 | Proveniência | Manifesto de pacotes, versões de ferramentas, fontes APT, commit e ID da execução | Artefatos `provenance/` | Gerado no build |
 | SHA-256 | Calcular no computador após download e comparar com `SHA256SUMS` | Hash calculado localmente | Manual |
 | Boot BIOS/Legacy | QEMU no CI e depois hardware físico se houver suporte | Log QEMU e resultado físico | Automático em VM; físico pendente |
 | Boot UEFI | QEMU no CI e computador físico | Log QEMU e resultado físico | Automático em VM; físico pendente |
 | Boot UEFI Secure Boot | QEMU/OVMF com chaves provisionadas e computador físico quando aplicável | Log QEMU e resultado físico | Automático em VM; físico pendente |
-| Boot físico da ISO live | Lenovo ThinkPad T495 e computador Machinist | Relato do usuário em 24/12/2026; commit, artefato, SHA-256 e modo de firmware não associados | Inicialização reportada nos dois computadores; identificação da candidata e modo de firmware pendentes |
+| Boot físico da ISO live | Lenovo ThinkPad T495 e computador Machinist | Confirmação do usuário em 24/12/2026, identificando a mídia como candidata #240 (run #51682691831); SHA-256 local e modo de firmware não informados | Boot da candidata #240 reportado nos dois computadores; modo BIOS/UEFI/Secure Boot não especificado |
 | Estrutura e conteúdo da ISO | Verificar no computador do usuário | Inspeção e checklist da ISO | Manual |
 | Pacotes KDE, SDDM e firmware | Verificar no ambiente live físico | Inventário/relatório | Manual |
 | Sessão Plasma | Abrir e usar a sessão live | Resultado, fotos/logs se necessário | Manual |
@@ -86,9 +86,13 @@ Ainda assim, os três screenshots finais foram inspecionados visualmente e mostr
 
 Interpretação: há evidência visual forte de que o desktop chegou a ser desenhado nos três modos virtuais; o resultado formal do marcador permanece inconclusivo. O sucesso do job QEMU decorre do modo observacional da ISO normal e não deve ser descrito como aprovação do gate serial instrumentado. Não inferir estabilidade prolongada, instalação em disco ou suporte físico a partir disso.
 
-### Validação ainda pendente
+### Validação física reportada — 24/12/2026
 
-Esta candidata específica ainda precisa de conferência local do SHA-256 após o download e validação física no T495 e na Machinist. Os boots físicos anteriormente relatados pelo usuário não devem ser atribuídos automaticamente a este novo artefato porque não foram associados ao seu hash. A instalação Calamares desta candidata e o primeiro boot instalado também não foram testados. Até essas etapas, o artefato continua experimental.
+O usuário confirmou que a ISO identificada como candidata #240 iniciou normalmente nos dois computadores físicos: Lenovo ThinkPad T495 e computador Machinist. O registro associa o teste ao run #240 conforme identificação informada pelo usuário. Ele comprova o boot live reportado, mas não informa se a inicialização foi em BIOS, UEFI ou UEFI Secure Boot e não comprova a conferência local do SHA-256.
+
+### Itens ainda pendentes
+
+A conferência local do SHA-256 após o download continua pendente de confirmação. A instalação Calamares desta candidata e o primeiro boot do sistema instalado também não foram testados. Não inferir funcionamento completo da sessão live, suporte a todos os modos de firmware, estabilidade prolongada ou compatibilidade integral a partir do relato de boot. Até os portões restantes, o artefato continua experimental.
 
 ## Registro da ISO padrão #217 — 23/12/2026
 

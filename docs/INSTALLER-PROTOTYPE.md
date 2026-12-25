@@ -28,7 +28,9 @@ A execução [#240](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/
 
 O teste QEMU normal produziu capturas que mostram visualmente a área de trabalho KDE completa em BIOS, UEFI e UEFI Secure Boot. Os JSONs confirmam `global_visible=true` e `center_visible=true` nos três modos. Entretanto, como essa ISO não recebeu a instrumentação de prontidão, os três resultados formais são `INCONCLUSIVE_NO_READINESS_MARKER`. No modo Secure Boot, o serial informa explicitamente que Secure Boot está habilitado e que o EFI stub carregou o initrd. Isso é evidência gráfica favorável, mas não equivale ao gate estrito serial instrumentado nem a uma instalação em disco.
 
-**Status:** candidata experimental construída; a conferência local do SHA-256, o boot físico desta exata ISO, a instalação desta geração e o primeiro boot instalado ainda não foram registrados. Os resultados físicos da ISO #216 não são transferidos automaticamente para a #240.
+**Boot físico reportado — 24/12/2026:** o usuário confirmou que a ISO identificada como candidata #240 iniciou normalmente no Lenovo ThinkPad T495 e no computador Machinist. O registro identifica o run #240 pelo número informado pelo usuário, mas não confirma a conferência local do SHA-256 nem os modos BIOS/UEFI/Secure Boot usados.
+
+**Status:** candidata experimental construída e com boot live reportado nos dois computadores. A conferência local do SHA-256, a instalação Calamares desta geração e o primeiro boot instalado ainda não foram confirmados. Os testes da instalação #216 não são transferidos automaticamente para a #240.
 
 ## Por que começar pelo Calamares
 
