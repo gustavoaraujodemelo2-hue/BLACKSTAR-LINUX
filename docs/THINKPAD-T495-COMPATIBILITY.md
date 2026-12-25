@@ -137,7 +137,7 @@ BOOT_IMAGE=/boot/vmlinuz-6.12.122+deb13-amd64 root=UUID=<redacted> ro quiet spla
 (no matching lines printed)
 ```
 
-The user-provided `grep -qw cppc /proc/cpuinfo` did not find the `cppc` CPU flag. This supports the absence of the exposed CPPC capability flag, but it is not by itself proof that the ACPI `_CPC` object is missing; the CPU feature flag and ACPI object are related but distinct indicators in the kernel documentation.
+The user-provided `grep -qw cppc /proc/cpuinfo` did not find the `cppc` CPU flag (`X86_FEATURE_CPPC`). This does **not** prove that CPPC is entirely unavailable: the kernel documentation explicitly describes a shared-memory CPPC implementation that uses the `cppc_acpi` helpers even when `X86_FEATURE_CPPC` is not set. The CPU feature flag and the ACPI `_CPC` object are distinct indicators. The missing `amd_pstate/status` path and active `acpi-cpufreq` driver establish that AMD P-State is not active in this boot, but the precise initialization reason (including whether `_CPC` is exposed) remains unverified because the filtered kernel log returned no matching lines.
 
 The supplied `/proc/cmdline` shows kernel image `6.12.122+deb13-amd64` and no `amd_pstate=active` parameter. The UUIDs are intentionally not reproduced in this document. The filtered kernel journal emitted no matching lines for the requested terms. This only establishes that the filtered command produced no matching lines; it does not prove that there are no relevant ACPI/CPPC messages elsewhere in the journal or that the kernel encountered no initialization issue.
 
