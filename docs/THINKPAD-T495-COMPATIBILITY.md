@@ -101,6 +101,50 @@ A screenshot of the installed T495 system shows the KDE battery/energy panel wit
 - The package is not listed in `base.list.chroot` or `desktop.list.chroot`, and those manifests do not list TLP. This proves the daemon is selected for the live image builds, but it does **not** prove that the installed T495 system has the package installed, that its service is active, or that Calamares retained it after installation.
 - Debian's Plasma `powerdevil` package recommends `power-profiles-daemon` to provide the D-Bus power-profile interface. PowerDevil and the profile backend are separate pieces.
 
+### User-provided read-only output from the installed T495
+
+The user supplied the following diagnostic results from the installed T495 system. The output is a manual report, not a directly collected CI artifact:
+
+```text
+power-profiles-daemon 0.30-1.1 ii
+powerdevil 4:6.3.6-1 ii
+tlp un
+power-profiles-daemon.service: active
+tlp.service: inactive
+
+powerprofilesctl:
+  balanced:
+    PlatformDriver: placeholder
+  power-saver:
+    PlatformDriver: placeholder
+
+/sys/devices/system/cpu/cpufreq/policy[0-7]/scaling_driver: acpi-cpufreq
+/sys/devices/system/cpu/cpufreq/policy[0-7]/scaling_governor: schedutil
+```
+
+No readable `platform_profile_choices`, `platform_profile`, platform-profile class, or `/sys/devices/system/cpu/amd_pstate/status` entry appeared in the supplied output. The user-provided `dpkg-query` result indicates that `power-profiles-daemon` and `powerdevil` are installed; `power-profiles-daemon.service` is active; and TLP is not installed/active. Therefore, this is not explained by a missing daemon, an inactive daemon, or a TLP conflict.
+
+The observed `acpi-cpufreq` driver with `schedutil` governor confirms that generic CPU frequency scaling is active. It does not provide the AMD CPPC EPP backend required by power-profiles-daemon for its AMD CPU profiles. Both profiles are currently backed only by the daemon's `placeholder` driver, matching the KDE "Power profile: Not available" observation.
+
+**Kernel log result remains unknown.** The pasted shell command was malformed around the final `grep | tail` pipeline, and no usable kernel log lines were returned. This must not be interpreted as proof that the kernel logged no CPPC or ACPI error.
+
+The next non-mutating evidence to collect, if needed, is:
+
+```bash
+echo "=== CPPC CPU flag ==="
+grep -m1 -o '\\<cppc\\>' /proc/cpuinfo || echo "cppc flag not exposed in /proc/cpuinfo"
+
+echo "=== Kernel command line ==="
+cat /proc/cmdline
+
+echo "=== AMD P-State / ACPI kernel messages ==="
+sudo journalctl -b -k --no-pager |
+  grep -Ei 'amd[-_]pstate|CPPC|_CPC|platform.?profile|acpi-cpufreq' |
+  tail -n 80
+```
+
+Do not change the current governor, boot parameters, BIOS settings, or daemon configuration while collecting these results.
+
 ### Hardware/backend hypothesis
 
 The Debian Trixie `power-profiles-daemon` 0.30 README says its AMD CPU power-saving backend requires CPPC support, a laptop/workstation platform, and `amd_pstate` in `active` mode when no usable `platform_profile` provider is available. If those conditions are not met, the daemon may select a placeholder driver rather than a hardware-backed profile.
