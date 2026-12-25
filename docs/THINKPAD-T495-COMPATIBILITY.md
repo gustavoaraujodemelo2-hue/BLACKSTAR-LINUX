@@ -154,13 +154,23 @@ This makes it highly likely that this T495 firmware/kernel combination does not 
 
 No further command-line or kernel changes are justified at this point. Keep the existing `acpi-cpufreq` + `schedutil` configuration rather than forcing `amd_pstate=active`. The existing dynamic CPU frequency scaling works; only the selectable PPD hardware profiles are unavailable. Do not alter or attempt to rewrite the user's boot command line.
 
+### Firmware version reported by the user
+
+The user confirmed that the ThinkPad T495 reports UEFI BIOS version **1.36**. Lenovo's current support listing for T495 types 20NJ/20NK identifies BIOS 1.36 as the current published release, dated 18 June 2026. Lenovo's release notes identify the package as UEFI BIOS 1.36 / ECP 1.36 and describe updates to Windows UEFI CA 2023 and Microsoft KEK2K CA 2023 certificates. The listed notes do not mention AMD CPPC, `amd-pstate`, ACPI `_CPC`, or Linux power-profile support.
+
+The user's confirmation establishes the BIOS version shown on the machine; it does not independently establish the embedded-controller version. No further BIOS update is indicated by the current Lenovo listing, and BIOS settings should not be changed as part of this investigation.
+
+References:
+- [Lenovo Brazil — ThinkPad T495 BIOS downloads](https://pcsupport.lenovo.com/br/pt/products/laptops-and-netbooks/thinkpad-t-series-laptops/thinkpad-t495-type-20nj-20nk/downloads/driver-list/component?id=5AC6A815-321D-440E-8833-B07A93E0428C&name=BIOS%2FUEFI)
+- [Lenovo — BIOS 1.36 release details](https://think.lenovo.com.cn/support/driver/driverdetail.aspx?DEditid=160290)
+
 ### Newer kernel assessment
 
 A newer kernel is a reasonable controlled experiment, but current evidence does not make it a likely guaranteed fix for this particular CPU/platform combination.
 
 - The installed system reports Linux `6.12.122+deb13-amd64`.
 - Debian bug [#1153882](https://bugs.debian.org/cgi-bin/bugreport.cgi?bug=1153882) documents an AMD P-State initialization regression in Debian kernels `6.12.111-1` and `6.12.116-1`, including fallback to `acpi-cpufreq` after an `auto_sel` write failure. Debian marks it fixed in `6.12.117-1`. Since the observed T495 kernel is `6.12.122`, that specific regression is already past the fixed version; it must not be assumed to explain this T495 result.
-- Debian Trixie stable currently publishes `linux-image-amd64 6.12.122-1`. Debian Trixie Backports currently publishes `linux-image-amd64 7.3.4-1~bpo13+1` (check current package availability before any future test).
+- Debian Trixie stable currently publishes `linux-image-amd64 6.12.122-1`, matching the reported upstream kernel version `6.12.122` on the T495. Debian package search currently lists `linux-image-amd64 7.3.8-1~bpo13+1` in Trixie Backports; this is the current package candidate to evaluate, not a recommendation to replace the installed kernel.
 - Linux 6.12's AMD P-State documentation describes support for only some Zen 2/Zen 3 processors and requires a valid ACPI `_CPC` object. AMD identifies the Ryzen 7 PRO 3700U as Picasso, 12 nm. Therefore, upstream documentation does not establish AMD P-State support for this CPU. A newer kernel can contain fixes and more platform quirks, but cannot safely be assumed to enable `amd-pstate` for this Picasso processor.
 - Lenovo's `thinkpad_acpi` history explicitly disabled unusable platform-profile reporting on AMD Lenovo platforms when the required MMC capability was unavailable. Later ThinkPad profile work for newer models is not evidence that the older T495 firmware exposes a working profile interface.
 - The newer kernel is therefore worth evaluating only as a reversible, isolated test. Do not replace the working `6.12.122` kernel or upgrade the daily installed T495 system solely to chase the KDE selector.
