@@ -59,6 +59,11 @@ assert_original_sources_preserved() {
         fail "A fonte Deb822 original foi removida após uma falha."
     [[ ! -e "$target/etc/apt/sources.list.d/debian.sources" ]] ||
         fail "Uma fonte final incompleta foi deixada após uma falha."
+    local temporary_source
+    for temporary_source in "$target/etc/apt/sources.list.d"/.debian.sources.*; do
+        [[ ! -e "$temporary_source" ]] ||
+            fail "Um arquivo temporário APT permaneceu após uma falha."
+    done
 }
 
 # Caminho de sucesso: normaliza as fontes para um único arquivo Deb822.
