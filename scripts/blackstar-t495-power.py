@@ -139,6 +139,35 @@ def configure_action(
     return get_action_state(runner=runner)
 
 
+def enable_default_if_eligible(
+    sysfs_root: Path = Path("/sys"),
+    state_dir: Path = Path("/var/lib/brasil-linux"),
+    runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
+) -> str:
+    """Enable the tested AMDGPU action once, only on the supported T495."""
+    try:
+        _vendor, product = detect_t495(sysfs_root)
+        find_supported_gpu(sysfs_root)
+    except SupportError:
+        return "unsupported"
+
+    marker = state_dir / "t495-amdgpu-dpm-default-applied"
+    if marker.exists():
+        return "already-applied"
+
+    # The official PPD setting persists across reboot in its state.ini.
+    if not get_action_state(runner=runner):
+        configure_action(True, runner=runner)
+
+    try:
+        state_dir.mkdir(parents=True, exist_ok=True)
+        marker.touch(mode=0o644, exist_ok=True)
+    except OSError as exc:
+        raise SupportError(f"A ação foi configurada, mas não foi possível registrar a aplicação única: {exc}") from exc
+
+    return f"enabled:{product}"
+
+
 def read_current_dpm(control: Path) -> str:
     try:
         return control.read_text(encoding="ascii").strip()
@@ -230,7 +259,26 @@ def main(argv: Sequence[str] | None = None) -> int:
     group.add_argument("--status", action="store_true", help="Mostra o suporte e o estado atual sem alterar nada.")
     group.add_argument("--enable", action="store_true", help="Ativa a ação oficial amdgpu_dpm.")
     group.add_argument("--disable", action="store_true", help="Desativa a ação oficial amdgpu_dpm.")
+    group.add_argument(
+        "--enable-default-if-eligible",
+        action="store_true",
+        help="Habilita uma única vez a ação no ThinkPad T495/Radeon compatíveis.",
+    )
     args = parser.parse_args(argv)
+
+    if args.enable_default_if_eligible:
+        try:
+            result = enable_default_if_eligible()
+        except SupportError as exc:
+            print(f"Não foi possível ativar o padrão de energia do T495: {exc}", file=sys.stderr)
+            return 1
+        if result == "unsupported":
+            print("Modelo/GPU fora do alvo T495; nenhuma alteração realizada.")
+        elif result == "already-applied":
+            print("Padrão do T495 já aplicado anteriormente; preferência atual preservada.")
+        else:
+            print("Ação amdgpu_dpm ativada para o padrão do T495; Balanced mantém DPM em auto.")
+        return 0
 
     try:
         _vendor, product = detect_t495()
