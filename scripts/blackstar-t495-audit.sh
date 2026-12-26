@@ -189,7 +189,7 @@ if has lsblk; then lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE 2>&1 || true; else e
 section "FIRMWARE AND DEVICE-SUPPORT PACKAGES"
 if has dpkg-query; then
     for package in firmware-amd-graphics firmware-iwlwifi firmware-realtek amd64-microcode intel-microcode fprintd libfprint-2-2 fwupd libpam-fprintd; do
-        dpkg-query -W -f='\${Package} \${Version} \${db:Status-Abbrev}\n' "$package" 2>/dev/null ||
+        dpkg-query -W -f='${Package} ${Version} ${db:Status-Abbrev}\n' "$package" 2>/dev/null ||
             printf '%s: not installed or not known to dpkg\n' "$package"
     done
 else echo "dpkg-query unavailable; package status omitted"; fi
@@ -209,9 +209,9 @@ IWLWIFI_9260_FILES=(
     /usr/lib/firmware/iwlwifi-9260*.ucode
     /usr/lib/firmware/intel/iwlwifi/iwlwifi-9260*.ucode
 )
-if (("\${#IWLWIFI_9260_FILES[@]}")); then
+if (("${#IWLWIFI_9260_FILES[@]}")); then
     printf 'Intel Wireless-AC 9260 firmware files:'
-    printf ' %s' "\${IWLWIFI_9260_FILES[@]##*/}"
+    printf ' %s' "${IWLWIFI_9260_FILES[@]##*/}"
     printf '\n'
 else
     echo "Intel Wireless-AC 9260 firmware file: not found in current root filesystem"
