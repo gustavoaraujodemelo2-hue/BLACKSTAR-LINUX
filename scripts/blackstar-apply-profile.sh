@@ -25,7 +25,7 @@ if [[ "$MODE" == "--apply" && "$EUID" -ne 0 ]]; then
     exit 1
 fi
 
-echo "BLACKSTAR profile: $PROFILE"
+echo "BRASIL Linux profile: $PROFILE"
 echo "Mode: $MODE"
 echo "No kernel boot parameters, overclocking, undervolting, or unsafe sysctl values are changed."
 
