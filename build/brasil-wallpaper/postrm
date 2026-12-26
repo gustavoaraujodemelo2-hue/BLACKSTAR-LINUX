@@ -1,0 +1,19 @@
+#!/bin/sh
+set -e
+
+DPKG_ROOT="${DPKG_ROOT:-}"
+DPKG_ROOT="${DPKG_ROOT%/}"
+ALT_DIR="${DPKG_ROOT}/etc/alternatives"
+ALT_ADMIN_DIR="${DPKG_ROOT}/var/lib/dpkg/alternatives"
+
+case "$1" in
+    remove | purge)
+        DPKG_ROOT= update-alternatives \
+            --admindir "$ALT_ADMIN_DIR" \
+            --altdir "$ALT_DIR" \
+            --remove desktop-plasma5-wallpaper \
+            "${DPKG_ROOT}/usr/share/desktop-base/brasil-theme/wallpaper"
+        ;;
+esac
+
+exit 0

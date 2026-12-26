@@ -39,6 +39,9 @@ on:
       - "build/packages/desktop.list.chroot"
       - "build/packages/amd.list.chroot"
       - "build/brasil-release/**"
+      - "build/brasil-wallpaper/**"
+      - "scripts/tests/test-brasil-wallpaper-package.sh"
+      - "scripts/validate.sh"
 
 permissions:
   actions: read

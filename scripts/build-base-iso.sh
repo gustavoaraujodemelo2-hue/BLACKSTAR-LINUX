@@ -124,6 +124,30 @@ install -m 0755 "$ROOT/build/brasil-release/postrm" "$BRASIL_RELEASE_PACKAGE_DIR
 install -m 0644 "$ROOT/build/brasil-release/os-release" "$BRASIL_RELEASE_PACKAGE_DIR/usr/lib/os-release"
 dpkg-deb --build --root-owner-group "$BRASIL_RELEASE_PACKAGE_DIR" "config/packages.chroot/$BRASIL_RELEASE_PACKAGE_NAME" >/dev/null
 
+echo "Preparando o pacote de papel de parede BRASIL Linux..."
+BRASIL_WALLPAPER_PACKAGE_DIR="$WORK/brasil-wallpaper-package"
+BRASIL_WALLPAPER_PACKAGE_NAME="brasil-wallpaper_1.0.0_all.deb"
+mkdir -p "$BRASIL_WALLPAPER_PACKAGE_DIR/DEBIAN" \
+    "$BRASIL_WALLPAPER_PACKAGE_DIR/usr/share/doc/brasil-wallpaper" \
+    "$BRASIL_WALLPAPER_PACKAGE_DIR/usr/share/desktop-base/brasil-theme/wallpaper/contents/images"
+install -m 0644 "$ROOT/build/brasil-wallpaper/control" "$BRASIL_WALLPAPER_PACKAGE_DIR/DEBIAN/control"
+install -m 0755 "$ROOT/build/brasil-wallpaper/postinst" "$BRASIL_WALLPAPER_PACKAGE_DIR/DEBIAN/postinst"
+install -m 0755 "$ROOT/build/brasil-wallpaper/postrm" "$BRASIL_WALLPAPER_PACKAGE_DIR/DEBIAN/postrm"
+install -m 0644 "$ROOT/build/brasil-wallpaper/copyright" \
+    "$BRASIL_WALLPAPER_PACKAGE_DIR/usr/share/doc/brasil-wallpaper/copyright"
+install -m 0644 "$ROOT/build/brasil-wallpaper/wallpaper/metadata.json" \
+    "$BRASIL_WALLPAPER_PACKAGE_DIR/usr/share/desktop-base/brasil-theme/wallpaper/metadata.json"
+for wallpaper_svg in "$ROOT"/build/brasil-wallpaper/wallpaper/contents/images/*.svg; do
+    [[ -f "$wallpaper_svg" ]] || {
+        echo "ERRO: nenhuma variante SVG do wallpaper BRASIL foi encontrada." >&2
+        exit 1
+    }
+    install -m 0644 "$wallpaper_svg" \
+        "$BRASIL_WALLPAPER_PACKAGE_DIR/usr/share/desktop-base/brasil-theme/wallpaper/contents/images/$(basename "$wallpaper_svg")"
+done
+dpkg-deb --build --root-owner-group "$BRASIL_WALLPAPER_PACKAGE_DIR" \
+    "config/packages.chroot/$BRASIL_WALLPAPER_PACKAGE_NAME" >/dev/null
+
 echo "Validando configuração persistida do live-build..."
 grep -Eq '^LB_SECURITY="true"$' config/chroot || {
     echo "ERRO: LB_SECURITY não está habilitado em config/chroot." >&2

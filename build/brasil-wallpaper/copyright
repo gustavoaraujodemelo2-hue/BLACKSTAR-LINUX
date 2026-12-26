@@ -1,0 +1,10 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: BRASIL Linux wallpaper
+Source: BRASIL Linux project artwork
+
+Files: *
+Copyright: 2026 BRASIL Linux Project
+License: LicenseRef-BRASIL-Linux-Artwork
+ The wallpaper artwork is supplied by the BRASIL Linux project. This package
+ does not assert a separate public license grant for the artwork; redistribution
+ and modification remain subject to the rights and permissions of its owner.

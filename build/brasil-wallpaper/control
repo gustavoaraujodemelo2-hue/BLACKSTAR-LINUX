@@ -1,0 +1,12 @@
+Package: brasil-wallpaper
+Version: 1.0.0
+Architecture: all
+Maintainer: BRASIL Linux Project <noreply@github.com>
+Section: kde
+Priority: optional
+Depends: desktop-base, plasma-workspace
+Description: Default KDE Plasma wallpaper for BRASIL Linux
+ Original BRASIL Linux visual identity artwork for the Plasma desktop.
+ The package registers the wallpaper through Debian desktop-base's
+ desktop-plasma5-wallpaper alternatives group. User-selected wallpapers
+ and manual alternatives are preserved.
