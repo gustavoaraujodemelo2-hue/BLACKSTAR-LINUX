@@ -2,7 +2,7 @@
   "KPlugin": {
     "Name": "BRASIL Linux",
     "Id": "BrasilLinux",
-    "License": "CC-BY-4.0",
+    "License": "LicenseRef-BRASIL-Linux-Artwork",
     "Authors": [
       {
         "Name": "BRASIL Linux Project"
