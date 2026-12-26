@@ -64,7 +64,7 @@ Important engineering finding from its documentation:
 - Its "enhanced" set deliberately removes the multiband compressor because the upstream author reports that the Windows DAX3 APO's content classifier is not reproduced on Linux and that the stage can cause audible artifacts.
 - The enhanced set substitutes other processing stages. Those substitutions are subjective enhancements, not faithful Dolby reproduction.
 
-License/provenance: the repository describes its scripts/docs as MIT, but also states that derived audio assets carry Lenovo distribution terms. Do not copy its generated IRS or preset assets into BLACKSTAR without a separate rights review.
+License/provenance: the repository describes its scripts/docs as MIT, but also states that derived audio assets carry Lenovo distribution terms. Do not copy its generated IRS or preset assets into BRASIL without a separate rights review.
 
 Decision: use its documented pipeline and stage analysis as a second implementation/reference. Do not reuse Z16 presets on the T495.
 
@@ -97,7 +97,7 @@ Decision: use as a validation-method reference, not as a source of T495 presets.
 - DA4Linux: the previously shared repository URL could not be verified as a publicly accessible GitHub repository during this audit (GitHub API returned 404). Do not make it a build dependency or claim verified compatibility until a working canonical repository URL and license are confirmed.
 - OpenDolby, SpatialWire, PipeWireController, FxLinux and similar DSP tools remain exploratory. None is required for the first T495 proof of concept.
 
-## Proposed BLACKSTAR architecture
+## Proposed BRASIL architecture
 
 1. Hardware detection: require DMI identity `ThinkPad T495` and match the active ALSA/HDA codec/subsystem pair `10EC:0257` + `17AA:5125`. The read-only helper `scripts/blackstar-t495-dolby-detect.sh` checks both. This establishes eligibility only; it does not select or activate DSP.
 2. Local source import: accept the matching Lenovo XML as a local input. Never fetch it automatically from Windows paths without the user's explicit action.
@@ -116,7 +116,7 @@ Decision: use as a validation-method reference, not as a source of T495 presets.
 - [x] Validate XML well-formedness for all five XML files in the archive.
 - [x] Identify the device endpoint, profile names, sample rate, channel count and per-profile enable flags. Keep any source hash local; do not publish it if it can identify a proprietary file supplied privately.
 - [ ] Inspect the full numerical transfer functions, FIR and dynamics/limiter mapping against converter output.
-- [ ] Run the upstream converter in a temporary directory as a normal user. The current upstream revision reviewed is fd1a6c50a6e146f8644850d389a91317a8ce13f5; this is a review pin, not yet a tested BLACKSTAR dependency.
+- [ ] Run the upstream converter in a temporary directory as a normal user. The current upstream revision reviewed is fd1a6c50a6e146f8644850d389a91317a8ce13f5; this is a review pin, not yet a tested BRASIL dependency.
 - [x] Confirm the supplied filename encodes DEV_0257 and SUBSYS_17AA5125. Important: passing a file path directly selects that file; it does not independently prove that the running Linux machine has matching hardware. Hardware matching must be checked separately before activation.
 - [ ] Inspect generated output schema and ensure no other device's tuning was selected.
 - [ ] Document unsupported fields and conversion warnings.
@@ -205,7 +205,7 @@ These flags are source observations, not proof that the Linux conversion will re
 
 This procedure deliberately starts with a no-write diagnostic. The T495 tuning has a documented gain-rail/profile-selection issue in upstream issue #46, so do not begin with `--all-profiles`, `--autoload`, or installation.
 
-Run as an ordinary user. Keep the Lenovo XML outside the BLACKSTAR checkout.
+Run as an ordinary user. Keep the Lenovo XML outside the BRASIL checkout.
 
 1. Confirm the live codec before treating the output as T495-specific:
 
@@ -264,9 +264,9 @@ This example creates the `music` profile's available IEQ voicings (normally Bala
 
 ## Converter and alternate-pipeline comparison
 
-The primary converter accepts a Dolby tuning XML as a positional input and parses its endpoint/profile data. Its discovery code can match a tuning filename against detected codec/subsystem identifiers, but supplying a path directly bypasses that discovery step; BLACKSTAR must independently verify 10EC:0257 plus 17AA:5125 before any activation. Its documented EasyEffects path targets version 8.x and generates FIR/IRS data plus a preset; its PipeWire route has a separate plugin dependency set. The reviewed upstream branch head was fd1a6c50a6e146f8644850d389a91317a8ce13f5 (MIT license). No upstream code is vendored into BLACKSTAR yet.
+The primary converter accepts a Dolby tuning XML as a positional input and parses its endpoint/profile data. Its discovery code can match a tuning filename against detected codec/subsystem identifiers, but supplying a path directly bypasses that discovery step; BRASIL must independently verify 10EC:0257 plus 17AA:5125 before any activation. Its documented EasyEffects path targets version 8.x and generates FIR/IRS data plus a preset; its PipeWire route has a separate plugin dependency set. The reviewed upstream branch head was fd1a6c50a6e146f8644850d389a91317a8ce13f5 (MIT license). No upstream code is vendored into BRASIL yet.
 
-The ThinkPad-specific reference documents a generation path from Lenovo's driver package and supports locating DEV_0257 files by subsystem ID. However, its published assets are Z16 Gen 1 only. Its helper script's built-in known-ID list does not contain the T495 subsystem 17AA5125; therefore its helper's known-device message cannot validate this T495. The generic generator can search the extracted driver tree for SUBSYS_17AA5125, but the script clones the converter's moving default branch and its optional --install copies generated files directly into EasyEffects. Do not use that installation mode in BLACKSTAR. For a reproducible comparison, pin both source revisions, generate into isolated temporary directories, and keep installation disabled.
+The ThinkPad-specific reference documents a generation path from Lenovo's driver package and supports locating DEV_0257 files by subsystem ID. However, its published assets are Z16 Gen 1 only. Its helper script's built-in known-ID list does not contain the T495 subsystem 17AA5125; therefore its helper's known-device message cannot validate this T495. The generic generator can search the extracted driver tree for SUBSYS_17AA5125, but the script clones the converter's moving default branch and its optional --install copies generated files directly into EasyEffects. Do not use that installation mode in BRASIL. For a reproducible comparison, pin both source revisions, generate into isolated temporary directories, and keep installation disabled.
 
 Execution status: the source ZIP was available and inspected locally, but the current execution environment could not resolve github.com for cloning the converter repository. Consequently, neither converter has been run against the T495 XML, and no generated presets, IRS files, or PipeWire configuration are claimed. The upstream converter revision above is recorded for a later reproducible run; no network-dependent build step or proprietary asset was added to the ISO.
 
