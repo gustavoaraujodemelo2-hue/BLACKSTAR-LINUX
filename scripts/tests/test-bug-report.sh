@@ -78,6 +78,7 @@ cat >"$BIN/kdialog" <<'MOCK'
 #!/usr/bin/env bash
 printf '%q ' "$@" >>"$KDL_LOG"
 printf '\n' >>"$KDL_LOG"
+printf '%s\n' "$@" >>"$KDL_PLAIN_LOG"
 for arg in "$@"; do
     if [[ "$arg" == "0" ]]; then
         echo "Unexpected zero geometry argument passed to KDialog." >&2
@@ -126,9 +127,10 @@ chmod 700 "$BIN/kdialog" "$BIN/xdg-open"
 GUI_DATA="$TMP/gui-data"
 mkdir -p "$GUI_DATA"
 KDL_LOG="$TMP/kdialog.log"
+KDL_PLAIN_LOG="$TMP/kdialog-plain.log"
 KDL_YES_COUNT="$TMP/kdialog-yes-count"
 XDG_OPEN_LOG="$TMP/xdg-open.log"
-export KDL_LOG KDL_YES_COUNT XDG_OPEN_LOG
+export KDL_LOG KDL_PLAIN_LOG KDL_YES_COUNT XDG_OPEN_LOG
 TEST_HOST="$TEST_HOST" BLACKSTAR_REDACT_HOSTNAME="$TEST_HOST" \
     XDG_DATA_HOME="$GUI_DATA" PATH="$BIN:$PATH" \
     python3 "$ROOT/scripts/blackstar-bug-report.py"
@@ -143,7 +145,7 @@ grep -Fq 'template=bug_report.yml' "$XDG_OPEN_LOG"
 grep -Fq 'application=kwin' "$XDG_OPEN_LOG"
 grep -Fq 'component=' "$XDG_OPEN_LOG"
 grep -Fq -- '--menu' "$KDL_LOG"
-grep -Fq 'BRASIL\ —\ Relatar\ um\ problema' "$KDL_LOG"
+grep -Fq 'BRASIL — Relatar um problema' "$KDL_PLAIN_LOG"
 if grep -Fq ' 0 ' "$KDL_LOG"; then
     echo "KDialog received an invalid zero placeholder argument." >&2
     exit 1
