@@ -4,7 +4,7 @@
 
 This document expands the T495 work beyond Dolby audio. It defines the expected Linux support surface, the hardware inventory required to select the correct drivers, and the acceptance tests for a future optional ThinkPad profile.
 
-**Current status: partial physical validation reported.** The user confirmed that BRASIL booted on a physical ThinkPad T495; a Calamares installation and first boot of the installed system were also confirmed. A later report additionally confirms ISO boot on the T495, but its exact artifact, commit, checksum and firmware mode were not recorded. This does not complete the device compatibility matrix. The T495-specific Dolby work remains separate from the Machinist MR9A PRO/X99 profile.
+**Current status: partial physical validation reported.** The user confirmed that a pre-rebranding BLACKSTAR-LINUX build booted on a physical ThinkPad T495; a Calamares installation and first boot of that earlier installed system were also confirmed. These reports do not validate the newly rebranded BRASIL ISO. A later report additionally confirms ISO boot on the T495, but its exact artifact, commit, checksum and firmware mode were not recorded. This does not complete the device compatibility matrix. The T495-specific Dolby work remains separate from the Machinist MR9A PRO/X99 profile.
 
 Known from the supplied information:
 - Lenovo ThinkPad T495.
@@ -189,7 +189,7 @@ The Debian Trixie `power-profiles-daemon` 0.30 README says its AMD CPU power-sav
 
 The kernel 6.12 AMD P-State documentation says initialization requires the ACPI `_CPC` entry and describes support as applying to some Zen 2/Zen 3 processors. AMD identifies the Ryzen 7 PRO 3700U as Picasso. The published documentation does not establish that this exact T495 CPU/firmware combination exposes the required `_CPC` interface or a usable `platform_profile` provider. Therefore, do not assume that adding `amd_pstate=active` will work or is safe for this machine.
 
-A public Arch Linux forum report describes the same T495 + Ryzen 7 PRO 3700U combination and the same “Power profile: Not available” message, even with `power-profiles-daemon` installed and running; its `powerprofilesctl` output showed placeholder drivers. This is useful corroboration, not proof of the state of the BRASIL installation or a confirmed fix.
+A public Arch Linux forum report describes the same T495 + Ryzen 7 PRO 3700U combination and the same “Power profile: Not available” message, even with `power-profiles-daemon` installed and running; its `powerprofilesctl` output showed placeholder drivers. This is useful corroboration, not proof of the state of the user's previously installed BLACKSTAR-LINUX system or a confirmed fix.
 
 References:
 - [Debian Trixie power-profiles-daemon 0.30 README](https://sources.debian.org/src/power-profiles-daemon/0.30-1.1/README.md)
@@ -577,7 +577,7 @@ The first deliverable is a sanitized T495 inventory report. The second is a repr
 
 ## Atualização dos testes físicos reportados pelo usuário
 
-Os testes abaixo foram reportados pelo usuário após as seções anteriores deste documento. Eles atualizam os estados de validação que antes apareciam como "Not tested", "não documentado" ou "unknown". São testes físicos manuais no ThinkPad T495 com BRASIL-LINUX instalado; não representam testes automatizados nem validação em todos os modelos T495.
+Os testes abaixo foram reportados pelo usuário após as seções anteriores deste documento. Eles atualizam os estados de validação que antes apareciam como "Not tested", "não documentado" ou "unknown". São testes físicos manuais no ThinkPad T495 com a instalação anterior, ainda denominada BLACKSTAR-LINUX; não representam testes automatizados nem validação em todos os modelos T495.
 
 | Componente / função | Resultado físico reportado |
 |---|---|
@@ -614,7 +614,7 @@ Nenhuma alteração de pacote, kernel, firmware, BIOS, GRUB, Secure Boot, TPM, p
 
 ## Validação da ação AMDGPU do Power Profiles Daemon — 25/12/2026
 
-O usuário realizou um teste manual no ThinkPad T495 instalado com BRASIL-LINUX, usando o Power Profiles Daemon 0.30. A ação oficial `amdgpu_dpm` foi habilitada com `powerprofilesctl configure-action amdgpu_dpm --enable`. A ação passou a aparecer como `Enabled: True` em `powerprofilesctl list-actions`.
+O usuário realizou um teste manual no ThinkPad T495 instalado com a versão anterior, denominada BLACKSTAR-LINUX, usando o Power Profiles Daemon 0.30. A ação oficial `amdgpu_dpm` foi habilitada com `powerprofilesctl configure-action amdgpu_dpm --enable`. A ação passou a aparecer como `Enabled: True` em `powerprofilesctl list-actions`.
 
 O usuário então alternou os perfis e observou os seguintes valores em `/sys/class/drm/card0/device/power_dpm_force_performance_level`:
 
