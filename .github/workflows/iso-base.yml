@@ -247,7 +247,8 @@ jobs:
           run-id: ${{ env.REUSE_BASE_ISO_RUN_ID }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Verify ISO checksum and reused artifact provenance
+      - name: Verify reused ISO checksum and artifact provenance
+        if: env.REUSE_BASE_ISO_RUN_ID != ''
         shell: bash
         run: |
           set -Eeuo pipefail
