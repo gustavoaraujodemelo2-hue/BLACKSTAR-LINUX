@@ -65,6 +65,7 @@ apt-get install -y --no-install-recommends \
     gawk \
     gnupg \
     kmod \
+    libdw-dev \
     libelf-dev \
     libncurses-dev \
     libssl-dev \
@@ -234,7 +235,7 @@ fi
 
 echo "Kernel release: $KERNEL_RELEASE"
 echo "== Compilando pacotes binários Debian =="
-make -j"$BUILD_JOBS" bindeb-pkg \
+KDEB_CHANGELOG_DIST=trixie make -j"$BUILD_JOBS" bindeb-pkg \
     LOCALVERSION=-brasil-vanilla \
     KDEB_PKGVERSION="${KERNEL_VERSION}-1brasil1"
 
@@ -268,6 +269,16 @@ install -m "$(stat -c '%a' "$KERNEL_IMAGE")" \
     "$WORK_ROOT/vmlinuz-${KERNEL_RELEASE}.signed" "$KERNEL_IMAGE"
 sbverify --cert "$WORK_ROOT/kernel-signing.crt" "$KERNEL_IMAGE"
 sbverify --list "$KERNEL_IMAGE"
+
+# Keep the Debian package's integrity manifest synchronized with the signed EFI image.
+(
+    cd "$IMAGE_STAGE"
+    find . -type f ! -path './DEBIAN/*' -print0 |
+        LC_ALL=C sort -z |
+        xargs -0 -r md5sum |
+        sed 's#  \./#  #' >DEBIAN/md5sums
+    md5sum --quiet --check DEBIAN/md5sums
+)
 
 echo "== Verificando assinatura de todos os módulos do pacote =="
 MODULE_ROOT="$IMAGE_STAGE/lib/modules/${KERNEL_RELEASE}"
