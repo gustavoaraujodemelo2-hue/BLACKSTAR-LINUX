@@ -182,3 +182,29 @@ Fontes de implementação:
 - `debian/postrm`: https://browse.dgit.debian.org/calamares-settings-debian.git/diff/debian/postrm?id=5ac2abe528e723263b9491b4c4963a8adf21d218
 - `debian/install`: https://browse.dgit.debian.org/calamares-settings-debian.git/diff/debian/install?id=5ac2abe528e723263b9491b4c4963a8adf21d218
 - `debian/control`: https://browse.dgit.debian.org/calamares-settings-debian.git/tree/debian/control?id=5ac2abe528e723263b9491b4c4963a8adf21d218
+
+
+
+### Auditoria dos helpers e wrapper — fonte Debian Trixie 13.0.13-1
+
+A leitura direta dos arquivos do pacote-fonte correspondente ao commit dgit `5ac2abe528e723263b9491b4c4963a8adf21d218` confirmou comportamentos que precisam ser considerados no desenho BLACKSTAR:
+
+- **Wrapper `calamares-install-debian`:** move `/etc/fstab` para um nome temporário, exporta `QT_AUTO_SCREEN_SCALE_FACTOR=1`, concede acesso temporário ao usuário root via `xhost`, executa `pkexec calamares`, revoga a ACL X e move o arquivo de volta. O script não instala um `trap` para garantir a restauração de `fstab` e a revogação de `xhost` se for interrompido ou se uma etapa falhar abruptamente. A adaptação BLACKSTAR deve tratar limpeza em todos os caminhos de saída, validar a existência/estado de `fstab` antes de movê-lo e comprovar compatibilidade com Plasma/Wayland; não copiar o wrapper sem essa revisão.
+- **`calamares-bootloader-config`:** detecta o ambiente UEFI pela presença de `/sys/firmware/efi/efivars`, instala `grub-efi` ou `grub-pc` no chroot e executa `update-grub`. Também reabilita `os-prober` no `/etc/default/grub`. A seleção do pacote de bootloader e a reativação de detecção de outros sistemas exigem testes próprios em UEFI, BIOS e cenários com outros sistemas; não habilitar coexistência com Windows só porque o helper padrão faz essa alteração.
+- **`calamares-sources-media`:** identifica a mídia em `/run/live/medium` ou `/run/initramfs/live`, faz bind mount no destino e cria temporariamente uma fonte APT local com `[trusted=yes]` para instalar pacotes a partir da mídia. Na etapa de desmontagem remove a fonte, desmonta o bind mount e executa `apt-get update`. Essa confiança é restrita à mídia local do instalador e não deve ser copiada para repositórios de rede; o caminho de limpeza precisa ser testado também em falha/cancelamento.
+- **`calamares-sources-final`:** escreve `/etc/apt/sources.list` com entradas HTTP para Trixie, updates, security e backports, incluindo `deb-src`. Portanto, ele substitui o arquivo tradicional no sistema-alvo e não preserva automaticamente uma fonte Deb822 previamente criada. O helper próprio BLACKSTAR deve produzir uma configuração coerente com a política APT da distribuição, sem fontes duplicadas, mantendo verificação de assinatura e sem habilitar backports ou código-fonte sem decisão explícita.
+- **`calamares-dpkg-unsafe-io`:** ativa temporariamente `force-unsafe-io` no chroot e o helper de undo remove o arquivo e executa `sync`. A otimização afeta garantias de sincronização durante operações dpkg; preservar o pareamento ativar/desativar e comprovar que a limpeza acontece mesmo após falha é requisito de segurança de dados.
+
+### Sequência de instalação e riscos de integração
+
+O `settings.conf` Debian 13.0.13-1 organiza três fases: páginas de preparação (`welcome`, `locale`, `keyboard`, `partition`, `users`, `summary`); execução que inclui montagem, extração, configuração de bootloader/GRUB, pacotes, initramfs, fontes APT e desmontagem; e página final. A sequência inclui explicitamente `sources-media` antes de `packages`, `sources-media-unmount` antes de `sources-final`, e `umount` ao final. Alterar a ordem pode quebrar a disponibilidade de pacotes da mídia ou deixar mounts ativos. O arquivo Debian define `prompt-install: false`, logo a configuração BLACKSTAR deve avaliar confirmação explícita antes da fase irreversível e validar o comportamento real da interface.
+
+**Conclusão desta rodada:** não há justificativa para copiar os helpers Debian integralmente sem adaptação. O caminho mais seguro é manter os módulos upstream necessários, escrever wrappers/helpers BLACKSTAR pequenos e auditáveis apenas onde a política da distribuição difere, preservar a sequência funcional e testar falhas/cancelamento em ambiente descartável. Permanecem bloqueados a substituição do pacote, a ativação na ISO padrão e qualquer teste no disco diário do T495.
+
+Fontes exatas:
+- [Wrapper Trixie 13.0.13-1](https://browse.dgit.debian.org/calamares-settings-debian.git/tree/calamares-install-debian?id=5ac2abe528e723263b9491b4c4963a8adf21d218)
+- [settings.conf Trixie 13.0.13-1](https://browse.dgit.debian.org/calamares-settings-debian.git/tree/calamares/settings.conf?id=5ac2abe528e723263b9491b4c4963a8adf21d218)
+- [calamares-bootloader-config](https://browse.dgit.debian.org/calamares-settings-debian.git/plain/helpers/calamares-bootloader-config?id=5ac2abe528e723263b9491b4c4963a8adf21d218)
+- [calamares-sources-media](https://browse.dgit.debian.org/calamares-settings-debian.git/plain/helpers/calamares-sources-media?id=5ac2abe528e723263b9491b4c4963a8adf21d218)
+- [calamares-sources-final](https://browse.dgit.debian.org/calamares-settings-debian.git/plain/helpers/calamares-sources-final?id=5ac2abe528e723263b9491b4c4963a8adf21d218)
+- [calamares-dpkg-unsafe-io](https://browse.dgit.debian.org/calamares-settings-debian.git/plain/helpers/calamares-dpkg-unsafe-io?id=5ac2abe528e723263b9491b4c4963a8adf21d218)
