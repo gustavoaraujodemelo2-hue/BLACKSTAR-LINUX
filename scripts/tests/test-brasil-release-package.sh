@@ -32,7 +32,7 @@ VERSION_CODENAME=trixie
 EOF
 ln -s ../usr/lib/os-release "$TEST_ROOT/etc/os-release"
 
-DPKG_ROOT="$TEST_ROOT" dpkg --root="$TEST_ROOT" --force-script-chrootless --force-depends \
+DPKG_ROOT="$TEST_ROOT" dpkg --force-not-root --log="$TMP/dpkg.log" --root="$TEST_ROOT" --force-script-chrootless --force-depends \
     --admindir="$TEST_ROOT/var/lib/dpkg" --instdir="$TEST_ROOT" \
     --install "$PACKAGE" >"$TMP/install.log" 2>&1 || {
     cat "$TMP/install.log" >&2
@@ -65,7 +65,7 @@ EOF
 grep -Fq 'Debian GNU/Linux 13.9' "$TEST_ROOT/usr/lib/os-release.debian"
 grep -Fq 'BRASIL Linux' "$TEST_ROOT/usr/lib/os-release"
 
-DPKG_ROOT="$TEST_ROOT" dpkg --root="$TEST_ROOT" --force-script-chrootless --force-depends \
+DPKG_ROOT="$TEST_ROOT" dpkg --force-not-root --log="$TMP/dpkg.log" --root="$TEST_ROOT" --force-script-chrootless --force-depends \
     --admindir="$TEST_ROOT/var/lib/dpkg" --instdir="$TEST_ROOT" \
     --remove brasil-release >"$TMP/remove.log" 2>&1 || {
     cat "$TMP/remove.log" >&2
