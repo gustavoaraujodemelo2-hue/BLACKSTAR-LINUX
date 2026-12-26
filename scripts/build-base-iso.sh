@@ -173,7 +173,7 @@ lb binary_chroot
 LIVE_ROOT="$WORK/chroot/chroot"
 LIVE_ROOT_APT="$LIVE_ROOT/etc/apt"
 LIVE_APT_SOURCES_DIR="$LIVE_ROOT_APT/sources.list.d"
-LIVE_DEBIAN_KEYRING="$LIVE_ROOT/usr/share/keyrings/debian-archive-keyring.gpg"
+LIVE_DEBIAN_KEYRING="$LIVE_ROOT/usr/share/keyrings/debian-archive-keyring.pgp"
 LIVE_OS_RELEASE="$LIVE_ROOT/etc/os-release"
 LIVE_DEBIAN_VERSION_FILE="$LIVE_ROOT/etc/debian_version"
 LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"
@@ -236,13 +236,13 @@ Types: deb deb-src
 URIs: https://deb.debian.org/debian/
 Suites: trixie trixie-updates
 Components: main contrib non-free non-free-firmware
-Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
 
 Types: deb deb-src
 URIs: https://cloudfront.debian.net/debian-security/
 Suites: trixie-security
 Components: main contrib non-free non-free-firmware
-Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
+Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
 EOF
 chmod 0644 "$LIVE_APT_SOURCES_DIR/debian.sources"
 
@@ -272,7 +272,7 @@ if [[ ! -d "$LIVE_ROOT" ]] ||
     ! grep -Fqx 'Suites: trixie trixie-updates' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
     ! grep -Fqx 'URIs: https://cloudfront.debian.net/debian-security/' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
     ! grep -Fqx 'Suites: trixie-security' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
-    ! grep -Fqx 'Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
+    ! grep -Fqx 'Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
     find "$LIVE_APT_SOURCES_DIR" -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) ! -name 'debian.sources' -print -quit | grep -q .; then
     echo "ERRO: o snapshot final não contém somente as fontes APT deb822 esperadas para Debian Trixie." >&2
     find "$LIVE_ROOT_APT" -maxdepth 3 -type f -print 2>/dev/null || true
