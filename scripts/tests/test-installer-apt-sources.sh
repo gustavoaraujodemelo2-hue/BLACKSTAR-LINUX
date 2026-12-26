@@ -121,5 +121,33 @@ if run_helper "$TARGET" >/dev/null 2>&1; then
     fail "O helper ignorou a falha ao criar o arquivo temporário."
 fi
 assert_original_sources_preserved "$TARGET"
+rm -f "$FAKE_BIN/mktemp"
 
-echo "Testes APT Deb822: sucesso e falhas de pré-condição/preparação aprovados."
+# Falha durante a gravação: remover o temporário parcial e preservar as fontes.
+TARGET="$(new_target write-failure)"
+cat >"$FAKE_BIN/cat" <<'EOF'
+#!/bin/sh
+/bin/cat
+exit 1
+EOF
+chmod 0755 "$FAKE_BIN/cat"
+if run_helper "$TARGET" >/dev/null 2>&1; then
+    fail "O helper ignorou a falha durante a gravação das fontes."
+fi
+assert_original_sources_preserved "$TARGET"
+rm -f "$FAKE_BIN/cat"
+
+# Falha na substituição atômica: preservar as fontes antigas e limpar o temporário.
+TARGET="$(new_target rename-failure)"
+cat >"$FAKE_BIN/mv" <<'EOF'
+#!/bin/sh
+exit 1
+EOF
+chmod 0755 "$FAKE_BIN/mv"
+if run_helper "$TARGET" >/dev/null 2>&1; then
+    fail "O helper ignorou a falha na substituição atômica."
+fi
+assert_original_sources_preserved "$TARGET"
+rm -f "$FAKE_BIN/mv"
+
+echo "Testes APT Deb822: sucesso, pré-condições, gravação e substituição aprovados."
