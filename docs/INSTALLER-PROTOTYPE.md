@@ -163,3 +163,22 @@ Fontes:
 - Lista oficial de arquivos do binário Trixie: https://packages.debian.org/trixie/all/calamares-settings-debian/filelist
 - Metadados/dependências do pacote Trixie: https://packages.debian.org/trixie/calamares-settings-debian
 - Registro dgit do pacote-fonte 13.0.13-1 (controle, copyright, install, preinst e postrm): https://browse.dgit.debian.org/calamares-settings-debian.git/commit/?id=5ac2abe528e723263b9491b4c4963a8adf21d218
+
+
+### Scripts de manutenção Debian — leitura do pacote-fonte 13.0.13-1
+
+A leitura dos arquivos de empacotamento confirma que a migração não envolve somente arquivos em `/etc`:
+
+- `debian/preinst`: em instalação/atualização, registra um `dpkg-divert` para mover `/usr/share/applications/calamares.desktop` para `calamares.desktop.orig`, ocultando o launcher genérico do Calamares.
+- `debian/postrm`: na remoção, desfaz esse `dpkg-divert` e restaura o launcher original.
+- `debian/install`: instala o diretório `calamares` em `/etc`, módulos adicionais, helpers, launchers, imagem, override GSettings e autostart.
+
+**Implicação:** o pacote BLACKSTAR não deve simplesmente copiar os arquivos do pacote Debian e declarar `Conflicts/Replaces`. A transição precisa prever o estado do desvio existente em `/usr/share/applications/calamares.desktop`, upgrades a partir de instalações já existentes e remoção do pacote substituto. A ordem de scripts e a propriedade dpkg devem ser testadas em ambos os sentidos (Debian → BLACKSTAR e BLACKSTAR → remoção/retorno), em snapshots descartáveis.
+
+O inventário de caminhos do binário também mostra que o launcher principal é `calamares-install-debian.desktop`, enquanto o wrapper chama `pkexec calamares` e aplica permissões temporárias ao X server. Esse wrapper precisa de revisão de segurança e compatibilidade com a sessão KDE/Wayland usada pela BLACKSTAR; não o renomear cegamente nem manter comandos de elevação/acesso X sem necessidade demonstrada.
+
+Fontes de implementação:
+- `debian/preinst`: https://browse.dgit.debian.org/calamares-settings-debian.git/diff/debian/preinst?id=5ac2abe528e723263b9491b4c4963a8adf21d218
+- `debian/postrm`: https://browse.dgit.debian.org/calamares-settings-debian.git/diff/debian/postrm?id=5ac2abe528e723263b9491b4c4963a8adf21d218
+- `debian/install`: https://browse.dgit.debian.org/calamares-settings-debian.git/diff/debian/install?id=5ac2abe528e723263b9491b4c4963a8adf21d218
+- `debian/control`: https://browse.dgit.debian.org/calamares-settings-debian.git/tree/debian/control?id=5ac2abe528e723263b9491b4c4963a8adf21d218
