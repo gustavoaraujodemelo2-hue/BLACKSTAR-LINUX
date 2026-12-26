@@ -451,6 +451,10 @@ for diversion_guard in (
         raise SystemExit(f"Diversion de os-release incompleta: {diversion_guard}")
 if "--package brasil-release --quiet --remove --rename" not in Path("build/brasil-release/postrm").read_text():
     raise SystemExit("A remoção do pacote brasil-release deve restaurar a identidade Debian original.")
+if 'diversion_owner="$(dpkg-divert --root="$DPKG_ROOT" --listpackage /usr/lib/os-release)"' not in Path("build/brasil-release/preinst").read_text():
+    raise SystemExit("O preinst do brasil-release deve detectar diversions já registradas para ser idempotente em upgrades.")
+if "brasil-release)" not in Path("build/brasil-release/preinst").read_text():
+    raise SystemExit("O preinst do brasil-release deve aceitar a diversion já pertencente ao próprio pacote.")
 if 'rm -rf "$OUT/provenance/apt-sources-chroot"' not in build_script:
     raise SystemExit("A proveniência APT anterior precisa ser removida antes de copiar os sources atuais.")
 
