@@ -1,0 +1,15 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: BRASIL Linux wallpaper
+Source: BRASIL Linux project artwork
+
+Files: *
+Copyright: 2026 BRASIL Linux Project
+License: CC-BY-4.0
+ The original BRASIL Linux wallpaper composition and the embedded project
+ mark are provided under the Creative Commons Attribution 4.0 International
+ license.
+ .
+ You may share and adapt this material for any purpose, provided appropriate
+ credit is given, a link to the license is supplied, and changes are indicated.
+ .
+ https://creativecommons.org/licenses/by/4.0/
