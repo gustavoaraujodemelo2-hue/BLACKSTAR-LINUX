@@ -23,7 +23,7 @@ Use os artefatos diagnósticos exclusivamente na VM de CI/QEMU. Não grave a var
 
 ## Registro de validação manual da ISO Calamares — 23/12/2026
 
-A execução manual [#216](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650) construiu com sucesso o perfil `calamares` no commit `0f44d7d1cae90d1c3e0e01f0e3d7b842a728de7c`. O artefato é [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650/artifacts/17675627829).
+A execução manual [#216](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51362310650) construiu com sucesso o perfil `calamares` no commit `0f44d7d1cae90d1c3e0e01f0e3d7b842a728de7c`. O artefato é [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51362310650/artifacts/17675627829).
 
 - SHA-256 da ISO: `729a3d852e6dfc566d1313ede42a90e361b3831374fedd8418bedb96047d6648`.
 - O usuário confirmou que a ISO foi gerada, iniciou no computador real e concluiu a instalação pelo Calamares.
@@ -36,9 +36,9 @@ A aprovação manual relatada é um marco funcional importante. O usuário confi
 
 ## Resultado QEMU da ISO padrão #217 — 23/12/2026
 
-A execução [#217](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817) construiu com sucesso o perfil padrão `none` no commit `1f3c7466b826c1aa7aff9f7c1bcfbc2c75d93c14`. A ISO está no artefato [blackstar-linux-base-amd64-experimental](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817/artifacts/17685387503), SHA-256 `1d0fa6a9f7a105afb7e33044c2a75b2807bcb054f2992ca5a70760f5ab95d199`.
+A execução [#217](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51385036817) construiu com sucesso o perfil padrão `none` no commit `1f3c7466b826c1aa7aff9f7c1bcfbc2c75d93c14`. A ISO está no artefato [blackstar-linux-base-amd64-experimental](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51385036817/artifacts/17685387503), SHA-256 `1d0fa6a9f7a105afb7e33044c2a75b2807bcb054f2992ca5a70760f5ab95d199`.
 
-O job QEMU falhou no critério de prontidão e gerou o artefato [blackstar-linux-iso-boot-test](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817/artifacts/17686757751). O arquivo `vm-logs/boot-outcomes.txt` classificou BIOS, UEFI e UEFI Secure Boot como `INCONCLUSIVE_NO_READINESS_MARKER`:
+O job QEMU falhou no critério de prontidão e gerou o artefato [blackstar-linux-iso-boot-test](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51385036817/artifacts/17686757751). O arquivo `vm-logs/boot-outcomes.txt` classificou BIOS, UEFI e UEFI Secure Boot como `INCONCLUSIVE_NO_READINESS_MARKER`:
 
 - BIOS: captura VGA final preta e log serial vazio.
 - UEFI: captura mostra painel inferior/lançadores e relógio sobre fundo preto; OCR não reconheceu texto de login.
@@ -94,7 +94,7 @@ A validação funcional e a instalação desta ISO devem ser feitas manualmente 
 Antes de confirmar o particionamento, confira no Calamares o modelo e a capacidade do disco selecionado. Se aparecer mais de um disco e houver qualquer dúvida sobre o destino, cancele sem aplicar alterações. Nesta primeira rodada, use UEFI/GPT e o particionamento automático somente no disco de teste. Não testar instalação ao lado do Windows, criptografia ou particionamento manual nesta etapa. Uma VM com disco virtual descartável de pelo menos 40 GiB pode ser usada como pré-verificação opcional, sem discos físicos do host conectados, mas não substitui a validação física prevista para o projeto.
 
 Checklist exclusivo do protótipo:
-- [ ] O atalho **Instalar BLACKSTAR (protótipo)** aparece no menu KDE.
+- [ ] O atalho **Instalar BRASIL Linux (protótipo)** aparece no menu KDE.
 - [ ] O Calamares abre e identifica o disco físico dedicado ao teste.
 - [ ] O idioma, teclado, fuso horário e criação de usuário podem ser configurados.
 - [ ] O instalador apresenta como destino somente o disco de teste previamente identificado.
@@ -107,7 +107,7 @@ Checklist exclusivo do protótipo:
 - [ ] Os logs do Calamares e os erros do primeiro boot são revisados.
 - [ ] BIOS/Legacy e Secure Boot pós-instalação são avaliados separadamente somente se fizerem parte do escopo e houver hardware apropriado.
 
-Ainda não testar instalação ao lado do Windows nem criptografia até o primeiro ciclo simples de instalação/boot ser aprovado. Para qualquer teste posterior de coexistência, use uma VM exclusiva com snapshot e um Windows virtual descartável. A configuração/branding atual do Calamares vem do pacote oficial Debian; a identidade gráfica final do BLACKSTAR e a revisão de todos os módulos continuam pendentes.
+Ainda não testar instalação ao lado do Windows nem criptografia até o primeiro ciclo simples de instalação/boot ser aprovado. Para qualquer teste posterior de coexistência, use uma VM exclusiva com snapshot e um Windows virtual descartável. A configuração/branding atual do Calamares vem do pacote oficial Debian; a identidade gráfica final do BRASIL Linux e a revisão de todos os módulos continuam pendentes.
 
 ## Diagnóstico disponível na sessão live
 
@@ -115,7 +115,7 @@ O procedimento separado para o protótipo opcional do instalador está em [INSTA
 
 A ISO inclui os comandos `blackstar-test`, `blackstar-hw-audit` e `blackstar-mr9a-audit`. Eles auxiliam na coleta de informações, mas os relatórios precisam ser revisados antes de compartilhar para evitar divulgar dados pessoais ou identificadores do hardware.
 
-O menu KDE também inclui **BLACKSTAR — Relatar um problema**. Ele pergunta onde/quando ocorreu a falha, coleta journal do sistema/kernel/sessão, serviços com falha, metadados de coredumps e inventário limitado de hardware/pacotes. O resultado é um `.tar.gz` em `~/.local/share/blackstar/bug-reports/`. O pacote usa o redator de privacidade e permissões restritas; revise-o antes de anexar manualmente à issue do GitHub. O aplicativo não envia relatórios automaticamente. Consulte [BUG-REPORTING.md](BUG-REPORTING.md).
+O menu KDE também inclui **BRASIL — Relatar um problema**. Ele pergunta onde/quando ocorreu a falha, coleta journal do sistema/kernel/sessão, serviços com falha, metadados de coredumps e inventário limitado de hardware/pacotes. O resultado é um `.tar.gz` em `~/.local/share/blackstar/bug-reports/`. O pacote usa o redator de privacidade e permissões restritas; revise-o antes de anexar manualmente à issue do GitHub. O aplicativo não envia relatórios automaticamente. Consulte [BUG-REPORTING.md](BUG-REPORTING.md).
 
 ## Evidências obrigatórias
 
