@@ -31,10 +31,10 @@ Não reduzir o limite de visibilidade VGA, não transformar resultados inconclus
 ## 3. Candidata atual — execução #240
 
 A candidata Calamares normal já foi construída:
-- Run: [#240](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51682691831).
+- Run: [#240](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51682691831).
 - Commit: `53806b86e4ef3c1eed050026090586fe0776c15b`.
 - Perfil: `calamares`; `qemu_diagnostic=false`.
-- Artifact: [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51682691831/artifacts/17808666729), ID `17808666729`.
+- Artifact: [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51682691831/artifacts/17808666729), ID `17808666729`.
 - ISO SHA-256: `7445ccfcc9dfe921d21a2137da7068afa0cd30eb485b4e25b8c96418d48aec70`.
 
 Nos três modos QEMU, os screenshots mostram a área de trabalho KDE completa e os JSONs passam as métricas global e central. O marcador serial, porém, não existe na ISO normal sem instrumentação; por isso os três `boot-outcomes` são `INCONCLUSIVE_NO_READINESS_MARKER`. Esse resultado é observacional, não uma aprovação formal do gate serial.
