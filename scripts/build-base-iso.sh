@@ -112,12 +112,6 @@ install -m 0755 "$ROOT/scripts/blackstar-bug-report.py" config/includes.chroot/u
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-bug-report.desktop" config/includes.chroot/usr/share/applications/blackstar-bug-report.desktop
 install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/usr/local/bin/blackstar-mr9a-audit
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop" config/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop
-install -m 0755 "$ROOT/scripts/blackstar-t495-power.py" config/includes.chroot/usr/local/bin/blackstar-t495-power
-install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-t495-power.desktop" config/includes.chroot/usr/share/applications/blackstar-t495-power.desktop
-install -m 0644 "$ROOT/build/includes.chroot/etc/systemd/system/brasil-t495-amdgpu-dpm-default.service" config/includes.chroot/usr/lib/systemd/system/brasil-t495-amdgpu-dpm-default.service
-mkdir -p config/includes.chroot/etc/systemd/system/multi-user.target.wants
-ln -sfn /usr/lib/systemd/system/brasil-t495-amdgpu-dpm-default.service \
-    config/includes.chroot/etc/systemd/system/multi-user.target.wants/brasil-t495-amdgpu-dpm-default.service
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-test.desktop" config/includes.chroot/usr/share/applications/blackstar-test.desktop
 
 echo "Preparando o pacote de identidade da distribuição BRASIL..."
@@ -153,6 +147,25 @@ for wallpaper_svg in "$ROOT"/build/brasil-wallpaper/wallpaper/contents/images/*.
 done
 dpkg-deb --build --root-owner-group "$BRASIL_WALLPAPER_PACKAGE_DIR" \
     "config/packages.chroot/$BRASIL_WALLPAPER_PACKAGE_NAME" >/dev/null
+
+echo "Preparando o pacote Debian de integração de energia do ThinkPad T495..."
+BRASIL_T495_POWER_PACKAGE_DIR="$WORK/brasil-t495-power-package"
+BRASIL_T495_POWER_PACKAGE_NAME="brasil-t495-power_1.0.0_all.deb"
+mkdir -p "$BRASIL_T495_POWER_PACKAGE_DIR/DEBIAN" \
+    "$BRASIL_T495_POWER_PACKAGE_DIR/usr/libexec" \
+    "$BRASIL_T495_POWER_PACKAGE_DIR/usr/lib/systemd/system" \
+    "$BRASIL_T495_POWER_PACKAGE_DIR/usr/share/applications"
+install -m 0644 "$ROOT/build/brasil-t495-power/control" "$BRASIL_T495_POWER_PACKAGE_DIR/DEBIAN/control"
+install -m 0755 "$ROOT/build/brasil-t495-power/postinst" "$BRASIL_T495_POWER_PACKAGE_DIR/DEBIAN/postinst"
+install -m 0755 "$ROOT/build/brasil-t495-power/prerm" "$BRASIL_T495_POWER_PACKAGE_DIR/DEBIAN/prerm"
+install -m 0755 "$ROOT/build/brasil-t495-power/postrm" "$BRASIL_T495_POWER_PACKAGE_DIR/DEBIAN/postrm"
+install -m 0755 "$ROOT/scripts/blackstar-t495-power.py" "$BRASIL_T495_POWER_PACKAGE_DIR/usr/libexec/brasil-t495-power"
+install -m 0644 "$ROOT/build/brasil-t495-power/systemd/brasil-t495-amdgpu-dpm-default.service" \
+    "$BRASIL_T495_POWER_PACKAGE_DIR/usr/lib/systemd/system/brasil-t495-amdgpu-dpm-default.service"
+install -m 0644 "$ROOT/build/brasil-t495-power/desktop/blackstar-t495-power.desktop" \
+    "$BRASIL_T495_POWER_PACKAGE_DIR/usr/share/applications/blackstar-t495-power.desktop"
+dpkg-deb --build --root-owner-group "$BRASIL_T495_POWER_PACKAGE_DIR" \
+    "config/packages.chroot/$BRASIL_T495_POWER_PACKAGE_NAME" >/dev/null
 
 echo "Validando configuração persistida do live-build..."
 grep -Eq '^LB_SECURITY="true"$' config/chroot || {
