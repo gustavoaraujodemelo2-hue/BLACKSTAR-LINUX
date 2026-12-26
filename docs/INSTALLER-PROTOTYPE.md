@@ -47,8 +47,8 @@ A versão dos pacotes não é fixada manualmente: o APT usa somente os repositó
 
 ## Implementação isolada
 
-- `BRASIL_INSTALLER_PROFILE=none` permanece o padrão para builds automáticos e manuais.
-- `BRASIL_INSTALLER_PROFILE=calamares` adiciona somente o manifesto opcional `build/packages/installer-calamares.list.chroot`.
+- `BLACKSTAR_INSTALLER_PROFILE=none` permanece o padrão para builds automáticos e manuais.
+- `BLACKSTAR_INSTALLER_PROFILE=calamares` adiciona somente o manifesto opcional `build/packages/installer-calamares.list.chroot`.
 - O perfil usa `calamares`, `calamares-settings-debian` e `x11-xserver-utils`, sem repositórios de terceiros. O último pacote fornece o `xhost` invocado pelo helper oficial Debian; ele fica restrito ao perfil experimental e não é adicionado à ISO padrão.
 - A opção live-build `--debian-installer false` permanece inalterada; Calamares é uma aplicação da sessão live, não o Debian Installer.
 - O protótipo usa workspace, diretório de saída, nome de ISO e proveniência próprios. A ISO base não é sobrescrita.
@@ -61,7 +61,7 @@ A documentação do Calamares recomenda manter as configurações específicas d
 
 Depois que a PR for integrada à `main`, abra **Actions → Build base ISO (experimental) → Run workflow** e selecione `calamares` em **Perfil experimental do instalador**. O build automático por push continua selecionando `none`.
 
-O artefato separado terá o nome `blackstar-linux-calamares-installer-prototype-amd64`. Ele inclui ISO, SHA-256, manifesto, fontes APT, logs e proveniência. O build e o teste QEMU existente verificam a construção e a inicialização BIOS/UEFI/Secure Boot; ainda não executam uma instalação automática.
+O artefato separado terá o nome `brasil-linux-calamares-installer-prototype-amd64`. Ele inclui ISO, SHA-256, manifesto, fontes APT, logs e proveniência. O build e o teste QEMU existente verificam a construção e a inicialização BIOS/UEFI/Secure Boot; ainda não executam uma instalação automática.
 
 ## Segurança e critérios de aprovação
 
@@ -110,7 +110,7 @@ O manual do Calamares documenta a opção `-c/--config`, mas a descreve como op�
 
 ### Direção técnica escolhida para investigação
 
-- Criar um pacote binário próprio `blackstar-calamares-settings`, seguindo o modelo de pacote de configurações de distribuição descrito pelo próprio Debian.
+- Criar um pacote binário próprio `brasil-calamares-settings`, seguindo o modelo de pacote de configurações de distribuição descrito pelo próprio Debian.
 - O pacote deverá declarar corretamente a relação de substituição com `calamares-settings-debian` (incluindo `Provides: calamares-settings` e relações `Conflicts/Replaces` somente após revisão da migração), para que o APT/dpkg nunca mantenha dois pacotes donos dos mesmos caminhos.
 - Basear os arquivos e scripts necessários na versão Debian Trixie efetivamente utilizada, preservando os ajustes essenciais de EFI, montagem, instalação de pacotes, fontes APT e remoção de componentes live. Não copiar cegamente a configuração inteira: revisar módulo por módulo e registrar a origem/licença de cada arquivo.
 - O pacote próprio deverá fornecer `/etc/calamares/settings.conf`, configurações de módulos e branding BRASIL. O helper APT específico da distribuição deve ser integrado de forma declarativa pelo pacote, eliminando a necessidade de substituir arquivos de `/usr/share` por comandos improvisados durante o build.
