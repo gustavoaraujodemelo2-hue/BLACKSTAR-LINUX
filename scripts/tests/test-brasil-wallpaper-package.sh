@@ -85,8 +85,8 @@ TEST_ROOT="$TMP/root"
 DEBIAN_WALLPAPER="$TEST_ROOT/usr/share/desktop-base/ceratopsian-theme/wallpaper"
 BRASIL_WALLPAPER="$TEST_ROOT/usr/share/desktop-base/brasil-theme/wallpaper"
 mkdir -p "$DEBIAN_WALLPAPER" "$BRASIL_WALLPAPER" "$TEST_ROOT/usr/share/wallpapers"
-printf 'Debian wallpaper fixture\n' > "$DEBIAN_WALLPAPER/fixture"
-printf 'BRASIL wallpaper fixture\n' > "$BRASIL_WALLPAPER/fixture"
+printf 'Debian wallpaper fixture\n' >"$DEBIAN_WALLPAPER/fixture"
+printf 'BRASIL wallpaper fixture\n' >"$BRASIL_WALLPAPER/fixture"
 
 # Model the alternative registered by Debian desktop-base before this package.
 update-alternatives --root="$TEST_ROOT" --install \
@@ -119,7 +119,7 @@ CURRENT="$(update-alternatives --root="$TEST_ROOT" --query desktop-plasma5-wallp
 DPKG_ROOT="$TEST_ROOT" sh "$ROOT/build/brasil-wallpaper/postrm" remove
 CURRENT="$(update-alternatives --root="$TEST_ROOT" --query desktop-plasma5-wallpaper | sed -n 's/^Value: //p')"
 [[ "$CURRENT" == "/usr/share/desktop-base/ceratopsian-theme/wallpaper" ]]
-if update-alternatives --root="$TEST_ROOT" --query desktop-plasma5-wallpaper | \
+if update-alternatives --root="$TEST_ROOT" --query desktop-plasma5-wallpaper |
     grep -Fq '/usr/share/desktop-base/brasil-theme/wallpaper'; then
     echo "A alternativa BRASIL permaneceu registrada após remoção." >&2
     exit 1
