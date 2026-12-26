@@ -8,3 +8,7 @@ xserver-xorg
 konsole
 kdialog
 xdg-utils
+# Firmware updates in the existing KDE Discover application
+fwupd
+fwupd-amd64-signed
+plasma-discover-backend-fwupd
