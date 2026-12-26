@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Preservar a última combinação do BLACKSTAR validada em hardware, reduzir regressões e manter atualizações de segurança. Esta política segue práticas documentadas por projetos de distribuição: mudanças revisadas por etapas, testes antes da promoção, proveniência dos pacotes e critérios explícitos para atualizações estáveis.
+Preservar a última combinação do BRASIL validada em hardware, reduzir regressões e manter atualizações de segurança. Esta política segue práticas documentadas por projetos de distribuição: mudanças revisadas por etapas, testes antes da promoção, proveniência dos pacotes e critérios explícitos para atualizações estáveis.
 
 ## Referência conhecida
 
