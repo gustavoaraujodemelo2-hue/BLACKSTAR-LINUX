@@ -161,23 +161,29 @@ if (
     or not diagnostic_gate_index < helper_index < diagnostic_gate_end
 ):
     raise SystemExit("O timeout ISOLINUX deve ser aplicado após lb config e somente dentro do modo QEMU diagnóstico.")
-readiness_guard = (
-    'if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then\n'
-    '    echo "Instalando marcador de sessão Plasma exclusivo da imagem QEMU diagnóstica..."\n'
-    '    bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$LIVE_ROOT"\n'
-    'fi'
-)
-if readiness_guard not in build_script:
-    raise SystemExit("O marcador Plasma deve ser instalado somente na imagem QEMU diagnóstica.")
+readiness_install = 'bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$LIVE_ROOT"'
+if build_script.count(readiness_install) != 1:
+    raise SystemExit("O marcador de prontidão Plasma deve ser incorporado a toda ISO, uma única vez.")
+readiness_install_index = build_script.find(readiness_install)
+live_root_index = build_script.find('LIVE_ROOT="$WORK/chroot/chroot"')
+binary_index = build_script.find("\nlb binary\n", live_root_index)
+if live_root_index < 0 or binary_index < 0 or not live_root_index < readiness_install_index < binary_index:
+    raise SystemExit("O marcador de prontidão deve ser instalado no snapshot live antes da montagem da ISO.")
 readiness_helper = Path("scripts/configure-qemu-diagnostic-readiness.sh").read_text()
 for readiness_guard in (
+    'systemd-detect-virt --quiet --vm',
+    '[ ! -c "$serial_device" ]',
+    'ConditionVirtualization=vm',
+    'ConditionPathExists=/dev/ttyS0',
     'PathExists=/run/blackstar-qemu/plasma-session-ready',
     'Unit=blackstar-qemu-plasma-readiness.service',
     'RemainAfterExit=yes',
     'WantedBy=graphical.target',
 ):
     if readiness_guard not in readiness_helper:
-        raise SystemExit(f"Ativação assíncrona do marcador Plasma incompleta: {readiness_guard}")
+        raise SystemExit(f"Ativação segura do marcador Plasma incompleta: {readiness_guard}")
+if 'ConditionKernelCommandLine=console=ttyS0,115200' in readiness_helper:
+    raise SystemExit("Readiness QEMU não deve depender de parâmetros extras no boot padrão.")
 if 'WantedBy=graphical.target' in readiness_helper.split('[Service]', 1)[1].split('EOF', 1)[0]:
     raise SystemExit("O serviço que emite a readiness serial não deve bloquear graphical.target.")
 if 'QEMU_DIAGNOSTIC="${BLACKSTAR_QEMU_DIAGNOSTIC:-false}"' not in build_script:
@@ -220,8 +226,8 @@ if 'install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chro
 if 'install -m 0755 "$ROOT/scripts/blackstar-hw-audit.sh" config/includes.chroot/usr/local/bin/blackstar-hw-audit' not in build_script:
     raise SystemExit("Auditoria geral de hardware não está integrada ao filesystem da ISO.")
 workflow = Path(".github/workflows/iso-base.yml").read_text()
-# The GRUB/ISOLINUX banner is not a userspace marker. The diagnostic image
-# must emit the explicit KDE session marker; standard images remain observational.
+# A bootloader banner or screenshot alone is not readiness. Every built ISO
+# must emit the in-session Plasma marker over a VM-only serial port.
 for qemu_readiness_guard in (
     "grep -Eqi 'l?ive system' \"$menu_ocr\"",
     "grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' \"$serial_log\"",
@@ -478,13 +484,28 @@ if 'if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" || "$mode" != "bios" ]]; then' 
     raise SystemExit("A seleção por OCR deve cobrir UEFI e BIOS normal; BIOS diagnóstico mantém timeout ISOLINUX.")
 if "BLACKSTAR_QEMU_PLASMA_SESSION_READY" not in iso_workflow:
     raise SystemExit("Readiness QEMU diagnóstico precisa do marcador de sessão Plasma via serial.")
-if "if [[ \"$BLACKSTAR_QEMU_DIAGNOSTIC\" != \"true\" ]]" not in iso_workflow:
-    raise SystemExit("A ISO de produção sem instrumentação deve permanecer observacional no CI.")
+if "The standard production ISO is intentionally uninstrumented" in iso_workflow or "observational only" in iso_workflow:
+    raise SystemExit("Nenhum boot QEMU sem marcador pode ser tratado como aprovação observacional.")
+if "exit 0" in iso_workflow[iso_workflow.find("INCONCLUSIVE_NO_READINESS_MARKER"):iso_workflow.find("      - name: Upload boot-test logs")]:
+    raise SystemExit("Um boot inconclusivo nunca pode terminar com sucesso no gate QEMU.")
+
 
 vm_job_start = iso_workflow.find("\n  validate-vm:\n")
 if vm_job_start < 0:
     raise SystemExit("QEMU validate-vm job is missing.")
 vm_job = iso_workflow[vm_job_start:]
+boot_policy_start = iso_workflow.find("          failures=0", vm_job_start)
+boot_matrix_start = iso_workflow.find('          if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]]; then', boot_policy_start)
+boot_policy_end = iso_workflow.find("      - name: Upload boot-test logs", boot_policy_start)
+if min(boot_policy_start, boot_matrix_start, boot_policy_end) < 0:
+    raise SystemExit("O bloco de política de boot QEMU está incompleto.")
+standard_boot = iso_workflow[boot_policy_start:boot_matrix_start]
+diagnostic_boot = iso_workflow[boot_matrix_start:boot_policy_end]
+if "boot_test uefi " not in standard_boot or "boot_test bios" in standard_boot or "boot_test uefi-secure" in standard_boot:
+    raise SystemExit("O smoke test recorrente deve executar somente um boot UEFI.")
+if "boot_test bios" not in diagnostic_boot or "boot_test uefi-secure" not in diagnostic_boot:
+    raise SystemExit("BIOS e Secure Boot devem permanecer apenas na matriz manual de diagnóstico.")
+
 checkout_step = vm_job.find("      - name: Checkout QEMU validation source\n")
 preflight_step = vm_job.find("      - name: Verify QEMU screen checker is available\n")
 download_step = vm_job.find("      - name: Download ISO artifact from build job\n")
@@ -513,8 +534,9 @@ for qemu_screen_guard in (
         raise SystemExit(f"QEMU visible-screen/timeout guard missing: {qemu_screen_guard}")
 
 for boot_guard in (
-    "boot_test bios",
     "boot_test uefi ",
+    'if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]]; then',
+    "boot_test bios",
     "OVMF_CODE_4M.ms.fd",
     "OVMF_VARS_4M.ms.fd",
     "q35,smm=on,accel=tcg",

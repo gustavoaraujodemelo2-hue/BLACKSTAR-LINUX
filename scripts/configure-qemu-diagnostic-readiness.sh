@@ -46,6 +46,14 @@ set -eu
 diagnostic_dir="/run/blackstar-qemu"
 marker="$diagnostic_dir/plasma-session-ready"
 user_log="$diagnostic_dir/user-session-diagnostics.log"
+serial_device="/dev/ttyS0"
+
+# This desktop entry is shipped with the live image, but must be a no-op on
+# physical computers. Only a virtual machine with a serial device is tested.
+if ! systemd-detect-virt --quiet --vm 2>/dev/null || [ ! -c "$serial_device" ]; then
+    exit 0
+fi
+
 deadline=$(( $(date +%s) + 180 ))
 
 # XDG autostart can run before the Plasma shell has finished starting.
@@ -163,7 +171,8 @@ chmod 0644 "$TMPFILES"
 cat >"$SERVICE" <<'EOF'
 [Unit]
 Description=BLACKSTAR QEMU diagnostic Plasma session readiness
-ConditionKernelCommandLine=console=ttyS0,115200
+ConditionVirtualization=vm
+ConditionPathExists=/dev/ttyS0
 
 [Service]
 Type=oneshot
@@ -176,7 +185,8 @@ chmod 0644 "$SERVICE"
 cat >"$DIAGNOSTICS_SERVICE" <<'EOF'
 [Unit]
 Description=BLACKSTAR QEMU diagnostic snapshot independent of Plasma readiness
-ConditionKernelCommandLine=console=ttyS0,115200
+ConditionVirtualization=vm
+ConditionPathExists=/dev/ttyS0
 
 [Service]
 Type=oneshot
@@ -188,6 +198,8 @@ chmod 0644 "$DIAGNOSTICS_SERVICE"
 cat >"$DIAGNOSTICS_TIMER" <<'EOF'
 [Unit]
 Description=Capture BLACKSTAR QEMU guest diagnostics before the boot-test timeout
+ConditionVirtualization=vm
+ConditionPathExists=/dev/ttyS0
 
 [Timer]
 OnBootSec=270s
@@ -202,7 +214,8 @@ chmod 0644 "$DIAGNOSTICS_TIMER"
 cat >"$PATH_UNIT" <<'EOF'
 [Unit]
 Description=Watch for the BLACKSTAR QEMU diagnostic Plasma session marker
-ConditionKernelCommandLine=console=ttyS0,115200
+ConditionVirtualization=vm
+ConditionPathExists=/dev/ttyS0
 
 [Path]
 PathExists=/run/blackstar-qemu/plasma-session-ready
@@ -243,4 +256,4 @@ done
     exit 1
 }
 
-echo "Marcador Plasma e snapshots temporizados instalados somente na imagem QEMU diagnóstica."
+echo "Marcador de prontidão Plasma instalado; só atua em VMs com porta serial."

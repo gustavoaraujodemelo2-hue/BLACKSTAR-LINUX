@@ -40,16 +40,25 @@ grep -Fq 'sleep 10' "$MARKER"
 grep -Fq 'journalctl --user --boot --no-pager --output=short-monotonic --lines=250' "$MARKER"
 grep -Fq 'chmod 0600 "$user_log"' "$MARKER"
 grep -Fq 'user-session-diagnostics.log' "$MARKER"
+grep -Fq 'systemd-detect-virt --quiet --vm' "$MARKER"
+grep -Fq '[ ! -c "$serial_device" ]' "$MARKER"
 grep -Fq 'deadline=$(( $(date +%s) + 180 ))' "$MARKER"
 grep -Fq 'printf' "$EMITTER"
-grep -Fqx 'ConditionKernelCommandLine=console=ttyS0,115200' "$SERVICE"
+grep -Fqx 'ConditionVirtualization=vm' "$SERVICE"
+grep -Fqx 'ConditionPathExists=/dev/ttyS0' "$SERVICE"
 grep -Fqx 'RemainAfterExit=yes' "$SERVICE"
 grep -Fqx 'ExecStart=/usr/local/libexec/blackstar-qemu-emit-plasma-session --session-ready' "$SERVICE"
+grep -Fqx 'ConditionVirtualization=vm' "$DIAGNOSTICS_SERVICE"
+grep -Fqx 'ConditionPathExists=/dev/ttyS0' "$DIAGNOSTICS_SERVICE"
 grep -Fqx 'ExecStart=/usr/local/libexec/blackstar-qemu-emit-plasma-session --snapshot-only' "$DIAGNOSTICS_SERVICE"
 grep -Fqx 'OnBootSec=270s' "$DIAGNOSTICS_TIMER"
 grep -Fqx 'AccuracySec=1s' "$DIAGNOSTICS_TIMER"
 grep -Fqx 'Unit=blackstar-qemu-diagnostics.service' "$DIAGNOSTICS_TIMER"
+grep -Fqx 'ConditionVirtualization=vm' "$DIAGNOSTICS_TIMER"
+grep -Fqx 'ConditionPathExists=/dev/ttyS0' "$DIAGNOSTICS_TIMER"
 grep -Fqx 'WantedBy=timers.target' "$DIAGNOSTICS_TIMER"
+grep -Fqx 'ConditionVirtualization=vm' "$PATH_UNIT"
+grep -Fqx 'ConditionPathExists=/dev/ttyS0' "$PATH_UNIT"
 grep -Fqx 'PathExists=/run/blackstar-qemu/plasma-session-ready' "$PATH_UNIT"
 grep -Fqx 'Unit=blackstar-qemu-plasma-readiness.service' "$PATH_UNIT"
 grep -Fqx 'WantedBy=graphical.target' "$PATH_UNIT"
@@ -79,9 +88,25 @@ if grep -Fq 'WantedBy=graphical.target' "$SERVICE"; then
     exit 1
 fi
 
+# Simulate a physical host: the hidden autostart helper must exit without
+# probing Plasma or trying to access a serial device.
+NO_VM_BIN="$TMP/no-vm-bin"
+mkdir -p "$NO_VM_BIN"
+cat >"$NO_VM_BIN/systemd-detect-virt" <<'EOF'
+#!/bin/sh
+exit 1
+EOF
+chmod 0755 "$NO_VM_BIN/systemd-detect-virt"
+PATH="$NO_VM_BIN:$PATH" "$MARKER"
+
+if grep -Fq 'ConditionKernelCommandLine=console=ttyS0,115200' "$SERVICE" "$DIAGNOSTICS_SERVICE" "$PATH_UNIT"; then
+    echo "A readiness unit still depends on kernel boot-parameter injection." >&2
+    exit 1
+fi
+
 if bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$TARGET" >/dev/null 2>&1; then
     echo "A instalação duplicada deveria ser recusada." >&2
     exit 1
 fi
 
-echo "Teste de instrumentação de sessão Plasma QEMU aprovado."
+echo "Teste de prontidão Plasma QEMU: unidades protegidas por virtualização/serial e no-op físico aprovados."

@@ -189,7 +189,7 @@ jobs:
           retention-days: 7
 
   validate-vm:
-    name: Boot-test ISO startup in BIOS/UEFI/Secure Boot with QEMU
+    name: Boot-test ISO live Plasma session in QEMU (UEFI smoke; optional diagnostic matrix)
     needs: build
     runs-on: ubuntu-24.04
     timeout-minutes: 35
@@ -220,7 +220,7 @@ jobs:
             netcat-openbsd \
             tesseract-ocr
 
-      - name: Boot test only - BIOS, UEFI and Secure Boot in QEMU
+      - name: Boot one UEFI smoke test; extend firmware matrix only for diagnostics
         timeout-minutes: 25
         shell: bash
         run: |
@@ -369,8 +369,7 @@ jobs:
 
             for i in $(seq 1 30); do
               sleep 10
-              if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]] &&
-                grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$serial_log" 2>/dev/null; then
+              if grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$serial_log" 2>/dev/null; then
                 finish_confirmed_session "diagnostic serial marker"
                 return $?
               fi
@@ -381,8 +380,7 @@ jobs:
             done
 
             # Recheck at the timeout boundary before classifying or stopping QEMU.
-            if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]] &&
-              grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$serial_log" 2>/dev/null; then
+            if grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$serial_log" 2>/dev/null; then
               finish_confirmed_session "diagnostic serial marker at final check"
               return $?
             fi
@@ -422,57 +420,59 @@ jobs:
           }
 
           failures=0
-          if ! boot_test bios; then
-            echo "BIOS readiness was not verified; continuing to UEFI test."
-            failures=$((failures + 1))
-          fi
 
           OVMF_CODE="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_CODE*.fd' ! -iname '*secboot*' | sort | head -n 1)"
           OVMF_VARS="$(find /usr/share/OVMF -maxdepth 1 -type f -name 'OVMF_VARS*.fd' ! -iname '*ms*' | sort | head -n 1)"
           if [[ -z "$OVMF_CODE" || -z "$OVMF_VARS" ]]; then
-            echo "OVMF firmware files not found; UEFI validation cannot run." >&2
+            echo "OVMF firmware files not found; the required UEFI smoke test cannot run." >&2
+            exit 1
+          fi
+          cp "$OVMF_VARS" "$LOGDIR/OVMF_VARS.fd"
+          if ! boot_test uefi \
+            -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
+            -drive "if=pflash,format=raw,file=$LOGDIR/OVMF_VARS.fd"; then
+            echo "Required UEFI live-session readiness smoke test failed." >&2
             failures=$((failures + 1))
-          else
-            cp "$OVMF_VARS" "$LOGDIR/OVMF_VARS.fd"
-            if ! boot_test uefi \
-              -drive "if=pflash,format=raw,readonly=on,file=$OVMF_CODE" \
-              -drive "if=pflash,format=raw,file=$LOGDIR/OVMF_VARS.fd"; then
-              echo "UEFI readiness was not verified."
-              failures=$((failures + 1))
-            fi
           fi
 
-          SECURE_OVMF_CODE="/usr/share/OVMF/OVMF_CODE_4M.ms.fd"
-          SECURE_OVMF_VARS_TEMPLATE="/usr/share/OVMF/OVMF_VARS_4M.ms.fd"
-          if [[ ! -r "$SECURE_OVMF_CODE" || ! -r "$SECURE_OVMF_VARS_TEMPLATE" ]]; then
-            echo "OVMF Microsoft-key Secure Boot firmware templates are unavailable." >&2
-            failures=$((failures + 1))
-          else
-            cp "$SECURE_OVMF_VARS_TEMPLATE" "$LOGDIR/OVMF_SECURE_VARS.fd"
-            if ! boot_test uefi-secure \
-              -global driver=cfi.pflash01,property=secure,value=on \
-              -drive "if=pflash,format=raw,unit=0,readonly=on,file=$SECURE_OVMF_CODE" \
-              -drive "if=pflash,format=raw,unit=1,file=$LOGDIR/OVMF_SECURE_VARS.fd"; then
-              echo "UEFI Secure Boot readiness was not verified."
+          # The recurring CI gate stays small. BIOS and Secure Boot are retained
+          # for an explicit diagnostic run when bootloader changes justify them.
+          if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]]; then
+            if ! boot_test bios; then
+              echo "Diagnostic BIOS readiness was not verified."
               failures=$((failures + 1))
+            fi
+
+            SECURE_OVMF_CODE="/usr/share/OVMF/OVMF_CODE_4M.ms.fd"
+            SECURE_OVMF_VARS_TEMPLATE="/usr/share/OVMF/OVMF_VARS_4M.ms.fd"
+            if [[ ! -r "$SECURE_OVMF_CODE" || ! -r "$SECURE_OVMF_VARS_TEMPLATE" ]]; then
+              echo "OVMF Microsoft-key Secure Boot firmware templates are unavailable." >&2
+              failures=$((failures + 1))
+            else
+              cp "$SECURE_OVMF_VARS_TEMPLATE" "$LOGDIR/OVMF_SECURE_VARS.fd"
+              if ! boot_test uefi-secure \
+                -global driver=cfi.pflash01,property=secure,value=on \
+                -drive "if=pflash,format=raw,unit=0,readonly=on,file=$SECURE_OVMF_CODE" \
+                -drive "if=pflash,format=raw,unit=1,file=$LOGDIR/OVMF_SECURE_VARS.fd"; then
+                echo "Diagnostic UEFI Secure Boot readiness was not verified."
+                failures=$((failures + 1))
+              fi
             fi
           fi
 
           if [[ "$failures" -gt 0 ]]; then
-            echo "QEMU verification gate: $failures mode(s) did not complete the required Plasma-session and visible-VGA checks."
+            echo "QEMU verification gate failed: $failures required/selected mode(s) did not confirm the Plasma session marker and visible VGA."
             echo "Per-mode observations:"
             cat "$RESULTS"
-            if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" ]] &&
-              grep -Eq '^(bios|uefi|uefi-secure)=(INCONCLUSIVE_NO_READINESS_MARKER|GRAPHICAL_SESSION_TEXT_OBSERVED_USERSPACE_UNCONFIRMED)$' "$RESULTS" &&
-              [[ "$(grep -Ec '^(bios|uefi|uefi-secure)=' "$RESULTS")" -eq 3 ]]; then
-              echo "The standard production ISO is intentionally uninstrumented. This run is observational only; these inconclusive outcomes are not approvals."
-              echo "Run the opt-in qemu_diagnostic=true workflow to require the in-session serial marker."
-              exit 0
-            fi
-            echo "A missing marker is not, by itself, proof of a guest boot failure."
+            echo "A missing readiness marker is a failed smoke test, not an approval or an observational pass." >&2
             exit 1
           fi
-          echo "BIOS, UEFI and UEFI Secure Boot all confirmed Plasma D-Bus readiness and visible VGA output."
+
+          if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]]; then
+            echo "UEFI, BIOS and UEFI Secure Boot confirmed Plasma-session readiness and visible VGA."
+          else
+            echo "The single UEFI smoke test confirmed Plasma-session readiness and visible VGA."
+          fi
           cat "$RESULTS"
       - name: Upload boot-test logs
         if: always()
