@@ -52,10 +52,10 @@ Uma execução diagnóstica Calamares que não produza o marcador dentro do praz
 
 ## Procedimento de teste no computador físico
 
-1. Baixe o artefato `blackstar-linux-base-amd64-experimental` e extraia a ISO e o arquivo `SHA256SUMS`.
+1. Baixe o artefato `brasil-linux-base-amd64-experimental` e extraia a ISO e o arquivo `SHA256SUMS`.
 2. No Windows PowerShell, calcule o hash:
    ```powershell
-   (Get-FileHash .\blackstar-linux-base-amd64-experimental.iso -Algorithm SHA256).Hash
+   (Get-FileHash .\brasil-linux-base-amd64-experimental.iso -Algorithm SHA256).Hash
    Get-Content .\SHA256SUMS
    ```
    Compare os 64 caracteres do hash calculado com o valor listado no arquivo. Não teste uma ISO cujo hash não corresponda.
