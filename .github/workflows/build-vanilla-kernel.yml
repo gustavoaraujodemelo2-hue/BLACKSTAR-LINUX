@@ -1,0 +1,70 @@
+name: Build vanilla Linux 6.18 LTS kernel
+
+on:
+  workflow_dispatch:
+    inputs:
+      kernel_version:
+        description: "Versão estável da série LTS 6.18 publicada no kernel.org"
+        required: true
+        default: "6.18.71"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: brasil-vanilla-kernel-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    container: debian:trixie
+    timeout-minutes: 330
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+
+      - name: Check signing secrets and prepare private key file
+        shell: bash
+        env:
+          KERNEL_MOK_SIGNING_PEM: ${{ secrets.KERNEL_MOK_SIGNING_PEM }}
+        run: |
+          set -Eeuo pipefail
+          if [[ -z "$KERNEL_MOK_SIGNING_PEM" ]]; then
+            echo "::error::Configure o secret KERNEL_MOK_SIGNING_PEM antes de executar este workflow."
+            exit 1
+          fi
+          install -m 600 /dev/null "$RUNNER_TEMP/kernel-signing.pem"
+          printf '%s\n' "$KERNEL_MOK_SIGNING_PEM" > "$RUNNER_TEMP/kernel-signing.pem"
+          echo "KERNEL_MOK_SIGNING_PEM_FILE=$RUNNER_TEMP/kernel-signing.pem" >> "$GITHUB_ENV"
+
+      - name: Build and sign vanilla kernel from kernel.org
+        shell: bash
+        env:
+          KERNEL_VERSION: ${{ inputs.kernel_version }}
+          KERNEL_MOK_PASSPHRASE: ${{ secrets.KERNEL_MOK_PASSPHRASE }}
+        run: |
+          set -Eeuo pipefail
+          if [[ -z "$KERNEL_MOK_PASSPHRASE" ]]; then
+            echo "::error::Configure o secret KERNEL_MOK_PASSPHRASE antes de executar este workflow."
+            exit 1
+          fi
+          bash scripts/build-vanilla-kernel.sh "$KERNEL_VERSION"
+
+      - name: Upload signed kernel packages and public enrollment certificate
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: brasil-linux-vanilla-kernel-${{ inputs.kernel_version }}-amd64
+          path: kernel-artifacts/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Remove temporary signing material
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$RUNNER_TEMP/kernel-signing.pem"
