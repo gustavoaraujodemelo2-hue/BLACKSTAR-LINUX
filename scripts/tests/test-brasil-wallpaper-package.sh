@@ -47,7 +47,7 @@ metadata = json.loads(Path(sys.argv[1]).read_text())
 plugin = metadata["KPlugin"]
 if plugin.get("Name") != "BRASIL Linux" or plugin.get("Id") != "BrasilLinux":
     raise SystemExit("Metadados do wallpaper Plasma inválidos.")
-if plugin.get("License") != "CC-BY-4.0":
+if plugin.get("License") != "LicenseRef-BRASIL-Linux-Artwork":
     raise SystemExit("Licença do wallpaper ausente ou inesperada.")
 
 svg_path = Path(sys.argv[2])
