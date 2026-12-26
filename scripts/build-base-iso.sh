@@ -112,6 +112,8 @@ install -m 0755 "$ROOT/scripts/blackstar-bug-report.py" config/includes.chroot/u
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-bug-report.desktop" config/includes.chroot/usr/share/applications/blackstar-bug-report.desktop
 install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/usr/local/bin/blackstar-mr9a-audit
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop" config/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop
+install -m 0755 "$ROOT/scripts/blackstar-t495-power.py" config/includes.chroot/usr/local/bin/blackstar-t495-power
+install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-t495-power.desktop" config/includes.chroot/usr/share/applications/blackstar-t495-power.desktop
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-test.desktop" config/includes.chroot/usr/share/applications/blackstar-test.desktop
 
 echo "Preparando o pacote de identidade da distribuição BRASIL..."
