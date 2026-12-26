@@ -19,7 +19,16 @@ Intel microcode, AMD graphics firmware, Mesa/Vulkan diagnostics, PCI and sensor 
 The live image enables Debian's `non-free-firmware` component and includes redistributable firmware packages for AMD graphics, Intel graphics and wireless/audio devices, Realtek, Broadcom/Cypress, Qualcomm Atheros, MediaTek, Marvell, Bluetooth, Cirrus audio, and TI connectivity. The `firmware-linux` metapackage also brings in Debian's general kernel-firmware baseline. These firmware blobs are loaded only by matching kernel drivers; this does not replace the in-kernel drivers with proprietary kernel modules.
 
 The package set is validated against Debian Trixie in CI with APT simulation. Firmware redistribution follows the license terms of the Debian packages and archive. Hardware-specific vendor kernel modules such as NVIDIA's proprietary driver or Broadcom STA are not forced into the default live image: they require device detection and separate checks for kernel updates, DKMS, Secure Boot signing and recovery. A guided optional installation path can be added when a supported device actually requires one.
- Intel microcode is loaded only on matching Intel CPUs. Debian package verification remains enabled.
+
+Intel microcode is loaded only on matching Intel CPUs. Debian package verification remains enabled.
+
+## Firmware updates in KDE Discover
+
+The desktop image includes Debian's `fwupd` daemon, the signed amd64 UEFI updater binary and `plasma-discover-backend-fwupd`. This integrates supported device-firmware updates into the existing KDE Discover interface; it does not install a second software center.
+
+Discover only offers updates when the detected device and its vendor firmware are supported by fwupd/LVFS. A device with no published update may show no firmware update at all. Firmware updates are hardware-specific operations and should be applied only when offered for the exact device, following the vendor's power and reboot requirements. The signed UEFI helper is included for systems using Secure Boot; it does not disable or bypass Secure Boot.
+
+CI verifies all three packages resolve from Debian Trixie using APT simulation with recommends disabled.
 
 ## Automatic hardware test
 The live ISO installs `blackstar-test`, `blackstar-hw-audit` and `blackstar-mr9a-audit`, plus a KDE application-menu entry named **BRASIL — Teste de hardware**.

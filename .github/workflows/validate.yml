@@ -52,3 +52,5 @@ jobs:
         run: bash scripts/tests/test-calamares-helper-diversion.sh
       - name: Verify firmware packages resolve from Debian Trixie
         run: bash scripts/tests/test-firmware-manifest.sh --apt-simulate
+      - name: Verify KDE Discover firmware updates resolve from Debian Trixie
+        run: bash scripts/tests/test-discover-fwupd.sh --apt-simulate
