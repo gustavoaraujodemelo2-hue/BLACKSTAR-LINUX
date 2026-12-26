@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Redact common personal identifiers and secrets from BLACKSTAR diagnostic streams."""
+"""Redact common personal identifiers and secrets from BRASIL Linux diagnostic streams."""
 import ipaddress
 import os
 import re
@@ -35,7 +35,7 @@ def redact_ipv6(match):
 
 hostname = os.environ.get("BLACKSTAR_REDACT_HOSTNAME", "").strip()
 hostname_pattern = None
-if len(hostname) >= 4 and hostname.lower() not in {"localhost", "debian", "blackstar", "linux"}:
+if len(hostname) >= 4 and hostname.lower() not in {"localhost", "debian", "blackstar", "brasil", "linux"}:
     hostname_pattern = re.compile(
         r"(?i)(?<![A-Za-z0-9_.-])" + re.escape(hostname) + r"(?![A-Za-z0-9_.-])"
     )
