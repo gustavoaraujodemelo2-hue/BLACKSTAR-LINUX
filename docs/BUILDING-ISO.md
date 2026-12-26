@@ -77,6 +77,8 @@ O resultado esperado, após a primeira sincronização, é `NTP service: active`
 
 Depois que o live-build termina de instalar os pacotes no chroot, o script grava as fontes APT finais em `/etc/apt/sources.list.d/debian.sources`, usando o formato deb822 recomendado nas notas de lançamento do Debian 13. O arquivo separa o arquivo principal (`trixie` e `trixie-updates`) do repositório de segurança (`trixie-security`) e declara explicitamente `Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp`. As entradas incluem `deb` e `deb-src`, mantendo o suporte a fontes de pacotes já habilitado no live-build.
 
+O caminho `.pgp` é o nome canônico do chaveiro de arquivos Debian em Trixie. As notas de lançamento alertam que os caminhos `.gpg` são links de compatibilidade retroativa e serão removidos; por isso, a imagem live e o perfil Calamares usam explicitamente `debian-archive-keyring.pgp`.
+
 Depois de `lb binary_chroot`, o script grava o arquivo no caminho `/etc/apt/sources.list.d/debian.sources` dentro da raiz copiada `$WORK/chroot/chroot`. Essa é a árvore usada para gerar a imagem live. O chroot temporário continua com as fontes transitórias que o live-build administra, sem carregar uma segunda configuração Deb822 e sem emitir avisos de índices duplicados.
 
 O build registra `debian_version` (por exemplo, `13.8`), `ID=debian`, `VERSION_ID=13`, `VERSION_CODENAME=trixie` e a versão instalada de `base-files` em `provenance/build-environment.txt`. O script interrompe a geração se a raiz live não identificar Debian 13 Trixie; isso não fixa a atualização pontual e permite receber versões de correção posteriores dentro da série 13.
