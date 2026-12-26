@@ -489,6 +489,7 @@ if "The standard production ISO is intentionally uninstrumented" in iso_workflow
 if "exit 0" in iso_workflow[iso_workflow.find("INCONCLUSIVE_NO_READINESS_MARKER"):iso_workflow.find("      - name: Upload boot-test logs")]:
     raise SystemExit("Um boot inconclusivo nunca pode terminar com sucesso no gate QEMU.")
 
+
 boot_policy_start = iso_workflow.find("          failures=0", vm_job_start)
 boot_matrix_start = iso_workflow.find('          if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]]; then', boot_policy_start)
 boot_policy_end = iso_workflow.find("      - name: Upload boot-test logs", boot_policy_start)
