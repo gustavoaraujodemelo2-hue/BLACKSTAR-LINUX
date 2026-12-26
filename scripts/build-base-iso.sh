@@ -114,6 +114,10 @@ install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/u
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop" config/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop
 install -m 0755 "$ROOT/scripts/blackstar-t495-power.py" config/includes.chroot/usr/local/bin/blackstar-t495-power
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-t495-power.desktop" config/includes.chroot/usr/share/applications/blackstar-t495-power.desktop
+install -m 0644 "$ROOT/build/includes.chroot/etc/systemd/system/brasil-t495-amdgpu-dpm-default.service" config/includes.chroot/usr/lib/systemd/system/brasil-t495-amdgpu-dpm-default.service
+mkdir -p config/includes.chroot/etc/systemd/system/multi-user.target.wants
+ln -sfn /usr/lib/systemd/system/brasil-t495-amdgpu-dpm-default.service \
+    config/includes.chroot/etc/systemd/system/multi-user.target.wants/brasil-t495-amdgpu-dpm-default.service
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-test.desktop" config/includes.chroot/usr/share/applications/blackstar-test.desktop
 
 echo "Preparando o pacote de identidade da distribuição BRASIL..."
