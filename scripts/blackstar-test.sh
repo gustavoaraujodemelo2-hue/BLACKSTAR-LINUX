@@ -41,7 +41,7 @@ has() {
     command -v "$1" >/dev/null 2>&1
 }
 
-printf 'BLACKSTAR-LINUX - AUTOMATIC HARDWARE TEST\n'
+printf 'BRASIL Linux - AUTOMATIC HARDWARE TEST\n'
 printf 'Suite version: %s\nDate UTC: %s\n' "$VERSION" "$(date -u --iso-8601=seconds)"
 printf 'Report file: %s\n' "$(basename "$REPORT")"
 printf 'Privacy: MAC addresses, serial numbers and machine IDs are not collected.\n'
