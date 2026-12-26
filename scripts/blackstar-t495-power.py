@@ -143,8 +143,12 @@ def enable_default_if_eligible(
     sysfs_root: Path = Path("/sys"),
     state_dir: Path = Path("/var/lib/brasil-linux"),
     runner: Callable[..., subprocess.CompletedProcess[str]] = subprocess.run,
+    live_marker: Path = Path("/run/live/medium"),
 ) -> str:
-    """Enable the tested AMDGPU action once, only on the supported T495."""
+    """Enable the tested AMDGPU action once, only on an installed T495."""
+    if live_marker.exists():
+        return "live-session"
+
     try:
         _vendor, product = detect_t495(sysfs_root)
         find_supported_gpu(sysfs_root)
