@@ -24,7 +24,7 @@ section() {
     printf '\n===== %s =====\n' "$1"
 }
 
-section "BLACKSTAR hardware audit"
+section "BRASIL Linux hardware audit"
 date -u
 section "System"
 printf 'Kernel: '
