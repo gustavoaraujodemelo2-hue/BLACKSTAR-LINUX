@@ -224,7 +224,7 @@ A configuração atual é deliberadamente Debian-only: não inclui backports, e 
 **Status da revisão:** nenhum código foi modificado nesta rodada. O helper existente é mais cuidadoso que o helper Debian em transporte e escrita atômica, mas a limpeza ampla das fontes APT e a inclusão de `deb-src` devem ser validadas/documentadas antes de aprovar o instalador para uso geral.
 
 
-### Cobertura do CI para o helper APT — atualização após PR #76
+### Cobertura do CI para o helper APT e o desvio local do Calamares
 
 O teste-base `scripts/tests/test-installer-apt-sources.sh` já existia antes desta auditoria e era executado por `scripts/validate.sh`. Naquele estágio, ele cobria o caminho de sucesso, validava o arquivo Deb822 final e executava `sh -n` no helper.
 
@@ -236,12 +236,13 @@ A PR #76 (`c6d2533c9140038b66d0e4a5b18df75795a8c47a` na `main`) ampliou a implem
 - falha na substituição atômica;
 - preservação de `sources.list`, arquivos `.list` e `.sources` antigos e limpeza de temporários quando a preparação/substituição falha.
 
-A checagem de formatação `shfmt` também passou a incluir o helper POSIX em `build/installer/calamares-sources-final`. Foi adicionado o job `validate-calamares-apt-debian`, que executa o teste completo em contêiner `debian:trixie-slim`, usando `dash` como `/bin/sh`. No head integrado da PR #76, os cinco checks passaram: validação geral, teste no Debian Trixie, CodeQL sem novos alertas e análises de Python e GitHub Actions.
+A checagem de formatação `shfmt` também inclui o helper POSIX em `build/installer/calamares-sources-final` e todos os scripts em `scripts/`. O job `validate-calamares-apt-debian` executa os testes em contêiner `debian:trixie-slim`, usando ferramentas do próprio Debian Trixie e `dash` como `/bin/sh`.
 
 **Limitações que continuam abertas:**
 - Não há teste específico de interrupção por HUP/INT/TERM; os testes exercitam erros de gravação e substituição, não sinais.
 - O caminho de sucesso remove todos os arquivos e links `.list` e `.sources` diretamente em `/etc/apt/sources.list.d`, além de `/etc/apt/sources.list`. O teste confirma que sobra somente `debian.sources`, mas ainda é necessário validar e documentar esse efeito no fluxo real de instalação, sobretudo em um alvo que contenha repositórios adicionais intencionalmente configurados.
 - O chaveiro usado no teste é fictício e `mount` é simulado. Portanto, o teste não comprova a validação criptográfica de um repositório remoto nem a conectividade TLS/APT.
-- O contêiner Debian Trixie executa o helper isoladamente; ele não instala o pacote `calamares-settings-debian`, não exercita a migração via `dpkg-divert` e não executa uma instalação real pelo Calamares.
+- O teste `scripts/tests/test-calamares-helper-diversion.sh` constrói dois pacotes Debian sintéticos em uma raiz temporária e exercita o mesmo `dpkg-divert --local --add --rename` usado pelo build: a atualização do pacote substitui somente o helper desviado (`.debian`), preserva o helper BLACKSTAR ativo e uma tentativa de remover o desvio enquanto o caminho original contém o override falha sem sobrescrevê-lo. O teste também demonstra a restauração segura quando o override é movido para backup.
+- Esse teste cobre a semântica de `dpkg-divert` no Debian Trixie, mas não instala nem atualiza o pacote real `calamares-settings-debian`, não executa seus scripts maintainer e não substitui uma instalação completa pelo Calamares em uma VM descartável.
 
-**Conclusão:** a robustez do helper e a compatibilidade básica com as ferramentas do Debian Trixie passaram a ter cobertura automatizada maior. Isso não substitui o teste do ciclo de vida do pacote, a validação de `dpkg-divert`, nem a instalação completa em ambiente descartável. O Calamares permanece experimental e não está habilitado na ISO padrão.
+**Conclusão:** agora há cobertura automatizada tanto para as falhas do helper APT quanto para o comportamento essencial do desvio local no `dpkg-divert` do Debian Trixie. A cobertura continua sendo isolada/sintética: não comprova o ciclo de vida dos scripts do pacote Debian real nem uma instalação completa em VM descartável. O Calamares permanece experimental e não está habilitado na ISO padrão.
