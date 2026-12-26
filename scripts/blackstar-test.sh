@@ -90,9 +90,9 @@ fi
 section "GRAPHICS / PCI"
 GPU_INFO=""
 if has lspci; then
-    GPU_INFO="$(lspci -nnk 2>/dev/null | awk 'BEGIN { RS=""; ORS="\\n\\n" } /VGA compatible controller|3D controller|Display controller/ { print }' || true)"
+    GPU_INFO="$(lspci -nnk 2>/dev/null | awk 'BEGIN { RS=""; ORS="\n\n" } /VGA compatible controller|3D controller|Display controller/ { print }' || true)"
     if [[ -n "$GPU_INFO" ]]; then
-        printf '%s\\n' "$GPU_INFO"
+        printf '%s\n' "$GPU_INFO"
         pass "Controlador(es) gráfico(s) detectado(s) no barramento PCI."
 
         if grep -qi 'Kernel driver in use: amdgpu' <<<"$GPU_INFO"; then
@@ -108,15 +108,15 @@ if has lspci; then
             pass "Módulo NVIDIA ativo; flavor aberto/proprietário não inferido automaticamente."
         fi
         if grep -qi 'Kernel driver in use: vfio-pci' <<<"$GPU_INFO"; then
-            printf '[INFO] GPU vinculada ao vfio-pci para passthrough.\\n'
+            printf '[INFO] GPU vinculada ao vfio-pci para passthrough.\n'
         fi
         if ! grep -qi 'Kernel driver in use:' <<<"$GPU_INFO"; then
             warn "Nenhum driver de kernel foi associado aos controladores gráficos."
         fi
 
         section "NVIDIA GPU / DRIVER"
-        NVIDIA_REPORT="$(printf '%s\\n' "$GPU_INFO" | python3 "$SCRIPT_DIR/blackstar-nvidia-gpu-report.py" 2>&1)"
-        printf '%s\\n' "$NVIDIA_REPORT"
+        NVIDIA_REPORT="$(printf '%s\n' "$GPU_INFO" | python3 "$SCRIPT_DIR/blackstar-nvidia-gpu-report.py" 2>&1)"
+        printf '%s\n' "$NVIDIA_REPORT"
         if grep -q '^RESULT: driver-unbound$' <<<"$NVIDIA_REPORT"; then
             warn "GPU NVIDIA detectada sem driver ativo; não instale um pacote sem verificar modelo e compatibilidade."
         fi
@@ -124,7 +124,7 @@ if has lspci; then
             pass "GPU NVIDIA tem driver de kernel associado; o flavor será verificado separadamente."
         fi
         if grep -q '^RESULT: driver-passthrough$' <<<"$NVIDIA_REPORT"; then
-            printf '[INFO] GPU NVIDIA reservada para passthrough; nenhuma alteração foi feita.\\n'
+            printf '[INFO] GPU NVIDIA reservada para passthrough; nenhuma alteração foi feita.\n'
         fi
     else
         warn "Nenhum controlador gráfico PCI foi identificado."
