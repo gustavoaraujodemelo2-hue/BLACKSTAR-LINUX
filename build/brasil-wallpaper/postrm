@@ -9,8 +9,8 @@ ALT_ADMIN_DIR="${DPKG_ROOT}/var/lib/dpkg/alternatives"
 case "$1" in
     remove | purge)
         update-alternatives \
-            --admindir="$ALT_ADMIN_DIR" \
-            --altdir="$ALT_DIR" \
+            --admindir "$ALT_ADMIN_DIR" \
+            --altdir "$ALT_DIR" \
             --remove desktop-plasma5-wallpaper \
             "${DPKG_ROOT}/usr/share/desktop-base/brasil-theme/wallpaper"
         ;;
