@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Interactive BLACKSTAR bug reporter with privacy-filtered diagnostic collection."""
+"""Interactive BRASIL Linux bug reporter with privacy-filtered diagnostic collection."""
 from __future__ import annotations
 
 import argparse
@@ -13,7 +13,7 @@ import tarfile
 import tempfile
 import urllib.parse
 
-REPOSITORY = "gustavoaraujodemelo2-hue/BLACKSTAR-LINUX"
+REPOSITORY = "gustavoaraujodemelo2-hue/BRASIL-LINUX"
 ISSUE_TEMPLATE = "bug_report.yml"
 JOURNALCTL = shutil.which("journalctl") or "/usr/bin/journalctl"
 MAX_CAPTURE_BYTES = 2 * 1024 * 1024
@@ -51,28 +51,28 @@ def run_command(args: list[str], timeout: int = 30) -> tuple[str, int]:
         output = result.stdout or ""
         if len(output.encode("utf-8", errors="replace")) > MAX_CAPTURE_BYTES:
             output = output[-MAX_CAPTURE_BYTES:]
-            output += "\n[BLACKSTAR] Saída truncada por limite de tamanho.\n"
+            output += "\n[BRASIL] Saída truncada por limite de tamanho.\n"
         return output, result.returncode
     except FileNotFoundError:
-        return f"[BLACKSTAR] Comando indisponível: {args[0]}\n", 127
+        return f"[BRASIL] Comando indisponível: {args[0]}\n", 127
     except subprocess.TimeoutExpired as exc:
         raw = exc.stdout or ""
         if isinstance(raw, bytes):
             raw = raw.decode("utf-8", errors="replace")
-        return str(raw) + "\n[BLACKSTAR] Comando excedeu o tempo limite.\n", 124
+        return str(raw) + "\n[BRASIL] Comando excedeu o tempo limite.\n", 124
     except OSError as exc:
-        return f"[BLACKSTAR] Não foi possível executar {args[0]}: {exc}\n", 126
+        return f"[BRASIL] Não foi possível executar {args[0]}: {exc}\n", 126
 
 
 def dialog(args: list[str]) -> str | None:
     """Show a KDE dialog. None means that the user cancelled it."""
     command = shutil.which("kdialog")
     if not command:
-        print("BLACKSTAR Bug Reporter precisa do pacote kdialog.", file=sys.stderr)
+        print("BRASIL — Relatar um problema precisa do pacote kdialog.", file=sys.stderr)
         return None
     try:
         result = subprocess.run(
-            [command, "--title", "BLACKSTAR — Relatar um problema", *args],
+            [command, "--title", "BRASIL — Relatar um problema", *args],
             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, errors="replace",
             timeout=300, check=False,
@@ -91,7 +91,7 @@ def ask_yes_no(message: str) -> bool:
 def redact(text: str, redactor: pathlib.Path) -> str:
     """Redact before writing any diagnostic output to disk."""
     if not redactor.is_file():
-        raise RuntimeError("O redator de privacidade do BLACKSTAR não foi encontrado.")
+        raise RuntimeError("O redator de privacidade do BRASIL Linux não foi encontrado.")
     env = os.environ.copy()
     env["BLACKSTAR_REDACT_HOSTNAME"] = os.environ.get("BLACKSTAR_REDACT_HOSTNAME") or os.uname().nodename
     result = subprocess.run(
@@ -155,9 +155,9 @@ def collect_system_journal(root: pathlib.Path, timeframe: str,
             kernel_output, kernel_rc = run_command(["pkexec", *kernel_args], timeout=60)
 
     if system_rc != 0:
-        system_output += f"\n[BLACKSTAR] journalctl terminou com código {system_rc}.\n"
+        system_output += f"\n[BRASIL] journalctl terminou com código {system_rc}.\n"
     if kernel_rc != 0:
-        kernel_output += f"\n[BLACKSTAR] journalctl do kernel terminou com código {kernel_rc}.\n"
+        kernel_output += f"\n[BRASIL] journalctl do kernel terminou com código {kernel_rc}.\n"
 
     write_text(root, "logs/system-journal-warning-and-errors.txt", system_output, redactor)
     write_text(root, "logs/kernel-journal-warning-and-errors.txt", kernel_output, redactor)
@@ -359,7 +359,7 @@ def main() -> int:
     temporary = pathlib.Path(tempfile.mkdtemp(prefix="blackstar-bug-report-"))
     try:
         summary = (
-            "BLACKSTAR LINUX — RELATÓRIO DE PROBLEMA\n"
+            "BRASIL LINUX — RELATÓRIO DE PROBLEMA\n"
             "=======================================\n\n"
             f"Título: {data['title']}\n"
             f"Componente: {COMPONENTS[data['category']]}\n"
@@ -370,7 +370,7 @@ def main() -> int:
             "Passos para reproduzir:\n"
             f"{data['steps'] or 'não informados'}\n\n"
             "Os logs anexos foram limitados ao período escolhido e passaram pelo redator de privacidade.\n"
-            "Revise o arquivo antes de compartilhá-lo. O BLACKSTAR não envia este arquivo automaticamente.\n"
+            "Revise o arquivo antes de compartilhá-lo. O BRASIL Linux não envia este arquivo automaticamente.\n"
         )
         write_text(temporary, "report-summary.txt", summary, redactor)
         collect_report(temporary, redactor, data["timeframe"], data["category"], data["application"])
@@ -390,7 +390,7 @@ def main() -> int:
                                      stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                      start_new_session=True)
             if ask_yes_no(
-                "Abrir o formulário de bugs do BLACKSTAR no GitHub?\n\n"
+                "Abrir o formulário de bugs do BRASIL Linux no GitHub?\n\n"
                 "O pacote NÃO será enviado automaticamente. Depois de revisar o formulário, "
                 "anexe manualmente o arquivo .tar.gz antes de publicar."
             ):
@@ -413,7 +413,7 @@ def main() -> int:
     except (OSError, RuntimeError, tarfile.TarError, subprocess.SubprocessError) as exc:
         if not args.batch:
             dialog(["--sorry", f"Não foi possível criar o relatório:\n{exc}"])
-        print(f"BLACKSTAR Bug Reporter: {exc}", file=sys.stderr)
+        print(f"BRASIL — Relatar um problema: {exc}", file=sys.stderr)
         return 1
     finally:
         shutil.rmtree(temporary, ignore_errors=True)
