@@ -655,14 +655,29 @@ com `PlatformDriver: placeholder` e o driver de frequência permanece
 `acpi-cpufreq` + `schedutil`. Não anunciar isso como correção do seletor
 de perfis da CPU nem como uma medição comprovada de autonomia.
 
-A ISO inclui o utilitário gráfico **BRASIL — Economia de energia da Radeon
-(ThinkPad T495)**. Ele:
+A instalação em um ThinkPad T495 compatível ativa a ação uma única vez no
+primeiro boot, por meio de um serviço systemd específico do modelo. O serviço
+confirma fabricante, família 20NJ/20NK, GPU PCI `1002:15d8`, driver `amdgpu`
+e existência do controle DPM antes de agir. Ele usa o comando oficial
+`powerprofilesctl configure-action amdgpu_dpm --enable` e grava um marcador
+para não reativar a ação em cada boot. Assim, uma desativação manual posterior
+não é sobrescrita. Em hardware diferente, o serviço termina sem mudanças.
+
+Com a ação habilitada, o padrão é:
+- **Equilibrado:** Radeon DPM `auto` (gerenciamento dinâmico normal).
+- **Economia de energia:** Radeon DPM `low` (estado reduzido, conforme o teste
+  físico já reportado).
+
+A instalação inclui também o utilitário gráfico **BRASIL — Economia de energia
+da Radeon (ThinkPad T495)**. Ele:
 
 - só oferece a alteração quando identifica Lenovo tipo 20NJ/20NK, a Radeon
   Picasso/Raven 2 `1002:15d8`, o driver `amdgpu` e o controle DPM no sysfs;
 - consulta se a ação `amdgpu_dpm` está disponível e se já está ativada;
 - permite habilitar ou desabilitar a ação pela API oficial
   `powerprofilesctl configure-action`, com confirmação gráfica;
+- oferece reversão manual; a configuração escolhida depois da primeira
+  aplicação não é substituída automaticamente;
 - não usa `sudo`, não escreve diretamente no sysfs, não troca o perfil atual,
   não altera governadores, BIOS, kernel, GRUB, firmware ou serviços;
 - mantém a escolha gravada pelo próprio Power Profiles Daemon em
