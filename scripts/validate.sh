@@ -19,6 +19,7 @@ required = [
     "build/brasil-release/preinst",
     "build/brasil-release/postrm",
     "scripts/tests/test-brasil-release-package.sh",
+    "scripts/configure-brasil-live-os-release.sh",
     "ROADMAP.md",
     "docs/ARCHITECTURE.md",
     "docs/POWER-MANAGEMENT.md",
@@ -443,6 +444,8 @@ if 'BRASIL_RELEASE_PACKAGE_NAME="brasil-release_1.0.0_all.deb"' not in build_scr
     raise SystemExit("O pacote brasil-release precisa ser gerado com versão e arquitetura determinísticas.")
 if 'config/packages.chroot/$BRASIL_RELEASE_PACKAGE_NAME' not in build_script:
     raise SystemExit("O pacote de identidade BRASIL precisa ser instalado pelo live-build.")
+if 'sh "$ROOT/scripts/configure-brasil-live-os-release.sh" "$LIVE_ROOT"' not in build_script:
+    raise SystemExit("A identidade BRASIL precisa ser aplicada ao os-release específico da mídia live.")
 for diversion_guard in (
     "--package brasil-release --quiet --add --rename",
     "--divert /usr/lib/os-release.debian /usr/lib/os-release",

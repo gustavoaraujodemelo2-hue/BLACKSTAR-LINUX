@@ -184,26 +184,39 @@ LIVE_ROOT="$WORK/chroot/chroot"
 LIVE_ROOT_APT="$LIVE_ROOT/etc/apt"
 LIVE_APT_SOURCES_DIR="$LIVE_ROOT_APT/sources.list.d"
 LIVE_DEBIAN_KEYRING="$LIVE_ROOT/usr/share/keyrings/debian-archive-keyring.pgp"
+LIVE_VENDOR_OS_RELEASE="$LIVE_ROOT/usr/lib/os-release"
 LIVE_OS_RELEASE="$LIVE_ROOT/etc/os-release"
 LIVE_DEBIAN_VERSION_FILE="$LIVE_ROOT/etc/debian_version"
 LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"
 LIVE_SYSTEMCTL="$LIVE_ROOT/usr/bin/systemctl"
 
+echo "Aplicando a identidade BRASIL aos metadados da mídia live..."
+sh "$ROOT/scripts/configure-brasil-live-os-release.sh" "$LIVE_ROOT"
+
 echo "Verificando a identidade BRASIL Linux e a preservação do arquivo Debian..."
 BRASIL_RELEASE_STATUS="$(chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Status}' brasil-release 2>/dev/null || true)"
+LIVE_BUILD_ID="$(sed -n 's/^BUILD_ID=//p' "$LIVE_OS_RELEASE")"
 if [[ "$BRASIL_RELEASE_STATUS" != "install ok installed" ]] ||
-    [[ ! -L "$LIVE_ROOT/etc/os-release" ]] ||
-    [[ "$(readlink "$LIVE_ROOT/etc/os-release")" != "../usr/lib/os-release" ]] ||
+    [[ ! -s "$LIVE_VENDOR_OS_RELEASE" ]] ||
     [[ ! -s "$LIVE_ROOT/usr/lib/os-release.debian" ]] ||
+    [[ ! -f "$LIVE_OS_RELEASE" ]] ||
+    [[ -L "$LIVE_OS_RELEASE" ]] ||
+    ! grep -Fqx 'NAME="BRASIL Linux"' "$LIVE_VENDOR_OS_RELEASE" ||
+    ! grep -Fqx 'ID=brasil' "$LIVE_VENDOR_OS_RELEASE" ||
+    ! grep -Fqx 'ID_LIKE=debian' "$LIVE_VENDOR_OS_RELEASE" ||
+    ! grep -Fqx 'BRASIL_BASE_ID=debian' "$LIVE_VENDOR_OS_RELEASE" ||
+    ! grep -Fqx 'BRASIL_BASE_VERSION=13' "$LIVE_VENDOR_OS_RELEASE" ||
+    ! grep -Fqx 'BRASIL_BASE_CODENAME=trixie' "$LIVE_VENDOR_OS_RELEASE" ||
     ! grep -Fqx 'NAME="BRASIL Linux"' "$LIVE_OS_RELEASE" ||
     ! grep -Fqx 'ID=brasil' "$LIVE_OS_RELEASE" ||
-    ! grep -Fqx 'ID_LIKE=debian' "$LIVE_OS_RELEASE" ||
-    ! grep -Fqx 'BRASIL_BASE_ID=debian' "$LIVE_OS_RELEASE" ||
-    ! grep -Fqx 'BRASIL_BASE_VERSION=13' "$LIVE_OS_RELEASE" ||
-    ! grep -Fqx 'BRASIL_BASE_CODENAME=trixie' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'IMAGE_ID=live' "$LIVE_OS_RELEASE" ||
+    [[ -z "$LIVE_BUILD_ID" ]] ||
+    ! grep -Fqx "BUILD_ID=$LIVE_BUILD_ID" "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'NAME="Debian GNU/Linux"' "$LIVE_ROOT/usr/lib/os-release.debian" ||
     ! chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --list /usr/lib/os-release | grep -Fq 'diversion of /usr/lib/os-release to /usr/lib/os-release.debian by brasil-release'; then
     echo "ERRO: a identidade BRASIL não foi instalada com a diversion Debian esperada." >&2
     cat "$LIVE_OS_RELEASE" 2>/dev/null || true
+    cat "$LIVE_VENDOR_OS_RELEASE" 2>/dev/null || true
     chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --list /usr/lib/os-release 2>/dev/null || true
     exit 1
 fi
