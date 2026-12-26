@@ -20,6 +20,10 @@ cat >"$BIN/bluetoothctl" <<'MOCK'
 #!/usr/bin/env bash
 printf '%s\n' 'Controller 00:11:22:33:44:55 BLACKSTAR-fixture'
 MOCK
+cat >"$BIN/hostname" <<'MOCK'
+#!/usr/bin/env bash
+printf '%s\n' 'BLACKSTAR-fixture'
+MOCK
 cat >"$BIN/journalctl" <<'MOCK'
 #!/usr/bin/env bash
 printf '%s\n' 'amdgpu kernel fixture IPv6=2001:db8::1 MAC=00:11:22:33:44:55'
@@ -33,13 +37,13 @@ if ! HOME="$TMP/home" PATH="$BIN:$PATH" bash "$ROOT/scripts/blackstar-t495-audit
     exit 1
 fi
 [[ "$(stat -c '%a' "$REPORT")" == "600" ]]
-for marker in '[MAC-REDACTED]' '[IP-REDACTED]' '[IPV6-REDACTED]' '[UUID-REDACTED]' '/home/[USER]'; do
+for marker in '[MAC-REDACTED]' '[IP-REDACTED]' '[IPV6-REDACTED]' '[UUID-REDACTED]' '/home/[USER]' '[HOSTNAME-REDACTED]'; do
     grep -Fq "$marker" "$REPORT" || {
         echo "Expected redaction marker missing: $marker" >&2
         exit 1
     }
 done
-if grep -Eq '00:11:22:33:44:55|192\.0\.2\.44|2001:db8::1|123e4567-e89b-12d3-a456-426614174000|/home/alice' "$REPORT"; then
+if grep -Eq '00:11:22:33:44:55|192\.0\.2\.44|2001:db8::1|123e4567-e89b-12d3-a456-426614174000|/home/alice|BLACKSTAR-fixture' "$REPORT"; then
     echo "Sensitive fixture value survived T495 report redaction." >&2
     exit 1
 fi
