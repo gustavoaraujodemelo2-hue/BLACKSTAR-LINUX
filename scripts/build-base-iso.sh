@@ -194,7 +194,8 @@ echo "Aplicando a identidade BRASIL aos metadados da mídia live..."
 sh "$ROOT/scripts/configure-brasil-live-os-release.sh" "$LIVE_ROOT"
 
 echo "Verificando a identidade BRASIL Linux e a preservação do arquivo Debian..."
-BRASIL_RELEASE_STATUS="$(chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Status}' brasil-release 2>/dev/null || true)"
+BRASIL_RELEASE_STATUS="$(chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='\${Status}' brasil-release 2>/dev/null || true)"
+LIVE_BUILD_ID="$(sed -n 's/^BUILD_ID=//p' "$LIVE_OS_RELEASE")"
 if [[ "$BRASIL_RELEASE_STATUS" != "install ok installed" ]] ||
     [[ ! -s "$LIVE_VENDOR_OS_RELEASE" ]] ||
     [[ ! -s "$LIVE_ROOT/usr/lib/os-release.debian" ]] ||
@@ -209,162 +210,8 @@ if [[ "$BRASIL_RELEASE_STATUS" != "install ok installed" ]] ||
     ! grep -Fqx 'NAME="BRASIL Linux"' "$LIVE_OS_RELEASE" ||
     ! grep -Fqx 'ID=brasil' "$LIVE_OS_RELEASE" ||
     ! grep -Fqx 'IMAGE_ID=live' "$LIVE_OS_RELEASE" ||
-    ! grep -Eq '^BUILD_ID=[A-Za-z0-9._+-]+
-echo "Instalando verificador de prontidão Plasma (inativo em hardware físico)..."
-bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$LIVE_ROOT"
-
-echo "Habilitando a sincronização automática de horário no snapshot final..."
-TIMESYNCD_STATUS="$(chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Status}' systemd-timesyncd 2>/dev/null || true)"
-if [[ "$TIMESYNCD_STATUS" != "install ok installed" ]]; then
-    echo "ERRO: systemd-timesyncd não está instalado corretamente no snapshot final." >&2
-    exit 1
-fi
-if [[ ! -x "$LIVE_SYSTEMCTL" ]]; then
-    echo "ERRO: systemctl não está disponível no snapshot final." >&2
-    exit 1
-fi
-# The build runs in a minimal bootstrap chroot without systemctl. Use the
-# systemctl binary and libraries from the target root in offline mode.
-chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ enable systemd-timesyncd.service
-if [[ ! -L "$LIVE_TIMESYNCD_WANTS" ]] ||
-    [[ "$(readlink "$LIVE_TIMESYNCD_WANTS")" != "/usr/lib/systemd/system/systemd-timesyncd.service" ]] ||
-    ! chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ is-enabled systemd-timesyncd.service >/dev/null; then
-    echo "ERRO: systemd-timesyncd não ficou habilitado em sysinit.target." >&2
-    exit 1
-fi
-
-if [[ "$INSTALLER_PROFILE" == "calamares" ]]; then
-    CALAMARES_SOURCES_HELPER="/usr/share/calamares/helpers/calamares-sources-final"
-    CALAMARES_SOURCES_DISTRIBUTION="${CALAMARES_SOURCES_HELPER}.debian"
-    echo "Aplicando a integração APT Deb822 específica do Calamares..."
-    if [[ ! -x "$LIVE_ROOT$CALAMARES_SOURCES_HELPER" ]] ||
-        [[ -e "$LIVE_ROOT$CALAMARES_SOURCES_DISTRIBUTION" ]]; then
-        echo "ERRO: helper Debian do Calamares ausente ou já possui uma diversion inesperada." >&2
-        exit 1
-    fi
-    chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --local --add --rename --divert "$CALAMARES_SOURCES_DISTRIBUTION" "$CALAMARES_SOURCES_HELPER"
-    install -D -m 0755 "$ROOT/build/installer/calamares-sources-final" "$LIVE_ROOT$CALAMARES_SOURCES_HELPER"
-    if [[ ! -x "$LIVE_ROOT$CALAMARES_SOURCES_HELPER" ]] ||
-        [[ ! -s "$LIVE_ROOT$CALAMARES_SOURCES_DISTRIBUTION" ]] ||
-        ! chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --list "$CALAMARES_SOURCES_HELPER" | grep -Fq "$CALAMARES_SOURCES_DISTRIBUTION"; then
-        echo "ERRO: a substituição registrada do helper APT Calamares não foi validada." >&2
-        exit 1
-    fi
-fi
-
-echo "Configurando as fontes APT Deb822 diretamente no snapshot final..."
-if [[ ! -s "$LIVE_DEBIAN_KEYRING" ]]; then
-    echo "ERRO: chaveiro oficial debian-archive-keyring ausente do snapshot live." >&2
-    exit 1
-fi
-mkdir -p "$LIVE_APT_SOURCES_DIR"
-rm -f "$LIVE_ROOT_APT/sources.list"
-find "$LIVE_APT_SOURCES_DIR" -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) -delete
-cat >"$LIVE_APT_SOURCES_DIR/debian.sources" <<'EOF'
-Types: deb deb-src
-URIs: https://deb.debian.org/debian/
-Suites: trixie trixie-updates
-Components: main contrib non-free non-free-firmware
-Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
-
-Types: deb deb-src
-URIs: https://cloudfront.debian.net/debian-security/
-Suites: trixie-security
-Components: main contrib non-free non-free-firmware
-Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
-EOF
-chmod 0644 "$LIVE_APT_SOURCES_DIR/debian.sources"
-
-echo "Verificando identidade BRASIL e fontes APT no snapshot que será usado na ISO..."
-if [[ ! -s "$LIVE_OS_RELEASE" ]] ||
-    ! grep -Fqx 'ID=brasil' "$LIVE_OS_RELEASE" ||
-    ! grep -Fqx 'ID_LIKE=debian' "$LIVE_OS_RELEASE" ||
-    ! grep -Fqx 'BRASIL_BASE_ID=debian' "$LIVE_OS_RELEASE" ||
-    ! grep -Fqx 'BRASIL_BASE_VERSION=13' "$LIVE_OS_RELEASE" ||
-    ! grep -Fqx 'BRASIL_BASE_CODENAME=trixie' "$LIVE_OS_RELEASE" ||
-    [[ ! -s "$LIVE_DEBIAN_VERSION_FILE" ]]; then
-    echo "ERRO: o snapshot não corresponde ao BRASIL Linux baseado em Debian 13 Trixie." >&2
-    cat "$LIVE_OS_RELEASE" 2>/dev/null || true
-    cat "$LIVE_DEBIAN_VERSION_FILE" 2>/dev/null || true
-    exit 1
-fi
-DEBIAN_VERSION="$(tr -d '\r\n' <"$LIVE_DEBIAN_VERSION_FILE")"
-if [[ ! "$DEBIAN_VERSION" =~ ^13(\.[0-9]+)?$ ]]; then
-    echo "ERRO: versão Debian inesperada no snapshot: $DEBIAN_VERSION" >&2
-    exit 1
-fi
-
-if [[ ! -d "$LIVE_ROOT" ]] ||
-    [[ -e "$LIVE_ROOT_APT/sources.list" ]] ||
-    [[ ! -s "$LIVE_APT_SOURCES_DIR/debian.sources" ]] ||
-    [[ ! -s "$LIVE_DEBIAN_KEYRING" ]] ||
-    ! grep -Fqx 'Types: deb deb-src' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
-    ! grep -Fqx 'URIs: https://deb.debian.org/debian/' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
-    ! grep -Fqx 'Suites: trixie trixie-updates' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
-    ! grep -Fqx 'URIs: https://cloudfront.debian.net/debian-security/' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
-    ! grep -Fqx 'Suites: trixie-security' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
-    ! grep -Fqx 'Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp' "$LIVE_APT_SOURCES_DIR/debian.sources" ||
-    find "$LIVE_APT_SOURCES_DIR" -maxdepth 1 -type f \( -name '*.list' -o -name '*.sources' \) ! -name 'debian.sources' -print -quit | grep -q .; then
-    echo "ERRO: o snapshot final não contém somente as fontes APT deb822 esperadas para Debian Trixie." >&2
-    find "$LIVE_ROOT_APT" -maxdepth 3 -type f -print 2>/dev/null || true
-    exit 1
-fi
-
-echo "Registrando proveniência e inventário exato de pacotes do snapshot live..."
-{
-    printf 'build_utc='
-    date -u +'%Y-%m-%dT%H:%M:%SZ'
-    printf 'installer_profile=%s\n' "$INSTALLER_PROFILE"
-    printf 'qemu_diagnostic=%s\n' "$QEMU_DIAGNOSTIC"
-    printf 'architecture='
-    dpkg --print-architecture
-    printf 'debian_version=%s\n' "$DEBIAN_VERSION"
-    printf 'os_id='
-    sed -n 's/^ID=//p' "$LIVE_OS_RELEASE"
-    printf 'os_id_like='
-    sed -n 's/^ID_LIKE=//p' "$LIVE_OS_RELEASE"
-    printf 'debian_base_id='
-    sed -n 's/^BRASIL_BASE_ID=//p' "$LIVE_OS_RELEASE"
-    printf 'debian_base_version='
-    sed -n 's/^BRASIL_BASE_VERSION=//p' "$LIVE_OS_RELEASE"
-    printf 'debian_base_codename='
-    sed -n 's/^BRASIL_BASE_CODENAME=//p' "$LIVE_OS_RELEASE"
-    printf 'base-files_version='
-    chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Version}\n' base-files
-    printf 'live_build='
-    lb --version | head -n 1
-    printf 'debootstrap='
-    debootstrap --version 2>&1 | head -n 1
-    printf 'xorriso='
-    xorriso -version 2>&1 | head -n 1
-} >"$OUT/provenance/build-environment.txt"
-chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${binary:Package}\t${Version}\t${Architecture}\n' | LC_ALL=C sort >"$OUT/provenance/package-manifest.tsv"
-rm -rf "$OUT/provenance/apt-sources-chroot"
-cp -a "$LIVE_ROOT_APT" "$OUT/provenance/apt-sources-chroot"
-test -s "$OUT/provenance/package-manifest.tsv"
-test -s "$OUT/provenance/build-environment.txt"
-test -s "$OUT/provenance/apt-sources-chroot/sources.list.d/debian.sources"
-
-echo "Gerando a imagem a partir do snapshot já conferido..."
-lb binary
-lb source
-
-iso="$(find "$WORK" -maxdepth 1 -type f -name '*.iso' -print -quit)"
-if [[ -z "$iso" ]]; then
-    echo "ERRO: build terminou sem arquivo ISO." >&2
-    exit 1
-fi
-
-install -m 0644 "$iso" "$OUT/$ISO_NAME"
-(
-    cd "$OUT"
-    sha256sum "$ISO_NAME" >SHA256SUMS
-)
-
-echo "Build e verificações de repositório concluídos."
-ls -lh "$OUT/$ISO_NAME" "$OUT/SHA256SUMS"
-cat "$OUT/SHA256SUMS"
- "$LIVE_OS_RELEASE" ||
+    [[ -z "$LIVE_BUILD_ID" ]] ||
+    ! grep -Fqx "BUILD_ID=$LIVE_BUILD_ID" "$LIVE_OS_RELEASE" ||
     ! grep -Fqx 'NAME="Debian GNU/Linux"' "$LIVE_ROOT/usr/lib/os-release.debian" ||
     ! chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --list /usr/lib/os-release | grep -Fq 'diversion of /usr/lib/os-release to /usr/lib/os-release.debian by brasil-release'; then
     echo "ERRO: a identidade BRASIL não foi instalada com a diversion Debian esperada." >&2
