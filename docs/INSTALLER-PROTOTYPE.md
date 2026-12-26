@@ -126,3 +126,40 @@ O manual do Calamares documenta a opção `-c/--config`, mas a descreve como op�
 6. Não habilitar instalação lado a lado com Windows, criptografia ou particionamento manual até que esses fluxos tenham testes dedicados.
 
 **Decisão:** esta etapa é uma definição de arquitetura e plano de embalagem, não uma implementação do instalador. Nenhum pacote, helper, configuração de boot ou conteúdo da ISO foi alterado. A ISO padrão continua intacta; nenhuma rebuild é necessária.
+
+
+## Inventário confirmado do pacote Debian Trixie — 26/12/2026
+
+A lista oficial de arquivos do binário Trixie 13.0.13-1 permite separar os componentes por responsabilidade. Ela é uma fonte do conteúdo instalado do pacote, mas não substitui a inspeção integral dos scripts e do conteúdo binário em ambiente descartável.
+
+| Grupo | Caminhos instalados confirmados | Tratamento no pacote BLACKSTAR |
+|---|---|---|
+| Configuração e branding | `/etc/calamares/branding/debian/*`, `/etc/calamares/modules/*.conf`, `/etc/calamares/settings.conf` | Fornecer configuração e branding próprios, sem compartilhar propriedade dpkg com o pacote Debian. |
+| Inicialização gráfica | `/usr/bin/calamares-install-debian`, `/usr/share/applications/calamares-install-debian.desktop`, `/usr/share/pixmaps/install-debian.png`, `/etc/xdg/autostart/calamares-desktop-icon.desktop`, `/usr/bin/add-calamares-desktop-icon` | Revisar wrapper e integração KDE; criar launcher BLACKSTAR com nome/ícone coerentes e sem ações inesperadas no desktop. |
+| Módulos adicionais | `/usr/lib/calamares/modules/{bootloader-config,dpkg-unsafe-io-undo,dpkg-unsafe-io,sources-final,sources-media-unmount,sources-media}/module.desc` | Comparar com módulos disponíveis no pacote `calamares` e preservar apenas o que for realmente necessário. |
+| Helpers | `/usr/share/calamares/helpers/calamares-bootloader-config`, `calamares-dpkg-unsafe-io`, `calamares-sources-final`, `calamares-sources-media` | Auditar cada helper e suas operações no live/chroot; adaptar apenas após teste. |
+| Integração GSettings | `/usr/share/glib-2.0/schemas/96_calamares-settings-debian.gschema.override` | Verificar se é necessário para o launcher/ambiente BLACKSTAR e atualizar cache de schemas no pacote, se aplicável. |
+| Documentação/licenças | `/usr/share/doc/calamares-settings-debian/*` | Manter avisos, atribuições e licenças de qualquer material reutilizado. |
+| Lintian | `/usr/share/lintian/overrides/calamares-settings-debian` | Não copiar o override com nome Debian; criar somente se houver justificativa para o pacote BLACKSTAR. |
+
+A página oficial do pacote informa dependências de execução como `calamares`, `cryptsetup`, `dconf-gsettings-backend` (ou `gsettings-backend`), `keyutils`, `libglib2.0-bin`, `pkexec`, módulos QML Qt Quick e `rsync`. A lista final de dependências do pacote BLACKSTAR deverá ser derivada dos módulos e helpers que ele efetivamente mantiver, não copiada sem análise.
+
+O controle de empacotamento Debian da versão 13.0.13-1 declara `Provides: calamares-settings`. Isso é uma pista útil para a relação de substituição, mas **não basta**: o pacote BLACKSTAR ainda precisará definir e testar cuidadosamente `Conflicts` e `Replaces`, scripts de migração e a remoção/upgrade. A presença de `debian/preinst` e `debian/postrm` no pacote-fonte reforça que o comportamento de transição precisa ser lido antes de projetar o pacote substituto.
+
+### Licenças e proveniência
+
+O controle de copyright do pacote Debian distingue pelo menos:
+- arquivos gerais sob ISC;
+- imagens PNG do branding Debian sob CC-BY-SA-3.0;
+- `show.qml` sob GPL-2.
+
+Não reutilizar arte Debian como se fosse material BLACKSTAR nem remover atribuições. Preferir arte original BLACKSTAR; se qualquer arquivo for adaptado, preservar e cumprir a licença correspondente. A licença de cada arquivo efetivamente incorporado deve ser registrada no `debian/copyright` do novo pacote.
+
+### Limite desta auditoria
+
+Esta etapa confirma o inventário publicado, as dependências listadas e metadados de empacotamento da versão exata Trixie. Ela **não declara concluída** a auditoria dos conteúdos internos de todos os helpers, scripts `preinst/postrm`, arquivos de configuração, nem a migração dpkg. Esses itens exigem leitura do pacote-fonte/binário 13.0.13-1 e testes em raiz Debian Trixie descartável. Até lá, não implementar substituição nem habilitar Calamares na ISO padrão.
+
+Fontes:
+- Lista oficial de arquivos do binário Trixie: https://packages.debian.org/trixie/all/calamares-settings-debian/filelist
+- Metadados/dependências do pacote Trixie: https://packages.debian.org/trixie/calamares-settings-debian
+- Registro dgit do pacote-fonte 13.0.13-1 (controle, copyright, install, preinst e postrm): https://browse.dgit.debian.org/calamares-settings-debian.git/commit/?id=5ac2abe528e723263b9491b4c4963a8adf21d218
