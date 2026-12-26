@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1440" viewBox="0 0 2560 1440">
+  <title>BRASIL Linux — papel de parede 2560 × 1440</title>
+  <desc>Versão otimizada para tela 2560 por 1440, com marca central protegida e fundo vetorial verde, amarelo e azul.</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5f7f0"/><stop offset=".52" stop-color="#fffdf6"/><stop offset="1" stop-color="#f8edc9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="60%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".97"/><stop offset=".72" stop-color="#fffef4" stop-opacity=".74"/><stop offset="1" stop-color="#fff6da" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071e51"/><stop offset=".56" stop-color="#073579"/><stop offset="1" stop-color="#041842"/></linearGradient>
+    <linearGradient id="blue" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#1495d3"/><stop offset=".55" stop-color="#0755a9"/><stop offset="1" stop-color="#08265f"/></linearGradient>
+    <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22b451"/><stop offset=".55" stop-color="#00853f"/><stop offset="1" stop-color="#00582f"/></linearGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe45a"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#e89c00"/></linearGradient>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4bb2dc" stop-opacity=".24"/><stop offset="1" stop-color="#d6eff1" stop-opacity=".04"/></linearGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="url(#paper)"/>
+  <ellipse cx="1280" cy="662.4" rx="998.4000000000001" ry="633.6" fill="url(#glow)"/>
+  <path d="M0 0H972.8C691.2 57.6 256 216 0 547.2Z" fill="url(#navy)"/>
+  <path d="M0 0H793.6C537.6 86.4 179.2 259.2 0 446.4Z" fill="url(#green)"/>
+  <path d="M0 273.6C230.4 144 486.4 57.6 742.4 0L281.6 316.8C153.6 460.8 51.2 576 0 676.8Z" fill="url(#blue)" opacity=".72"/>
+  <path d="M2560 0H1587.2C1868.8 57.6 2304 216 2560 547.2Z" fill="url(#sky)"/>
+  <path d="M2560 230.4C2304 100.8 2073.6 57.6 1817.6 0L2252.8 316.8C2406.4 460.8 2508.8 576 2560 676.8Z" fill="url(#green)"/>
+  <path d="M0 1051.2C435.2 979.2 768 1195.2 1228.8 1440H0Z" fill="url(#blue)"/>
+  <path d="M0 1238.4C460.8 1180.8 768 1353.6 1228.8 1440H0Z" fill="url(#navy)"/>
+  <path d="M0 1195.2C384 1195.2 716.8 1353.6 1254.4 1440" fill="none" stroke="url(#gold)" stroke-width="12.96"/>
+  <path d="M2560 1008C2099.2 964.8 1766.4 1180.8 1305.6 1440H2560Z" fill="url(#navy)"/>
+  <path d="M2560 1195.2C2099.2 1123.2 1766.4 1339.2 1331.2 1440H2560Z" fill="url(#green)"/>
+  <path d="M2560 1252.8C2099.2 1180.8 1766.4 1368 1331.2 1440" fill="none" stroke="url(#gold)" stroke-width="12.96"/>
+  <path d="M0 1310.4C307.2 1195.2 537.6 1252.8 819.2 1296C1126.4 1353.6 1382.4 1209.6 1689.6 1267.2C2048 1339.2 2304 1195.2 2560 1296V1440H0Z" fill="#98b8c9" opacity=".22"/>
+  <g id="brasil-linux-mark" text-anchor="middle" transform="translate(1280 720) scale(0.67) translate(-1920 -1080)">
+    <defs>
+      <radialGradient id="emblemGreen" cx="34%" cy="24%" r="82%"><stop offset="0" stop-color="#19ad61"/><stop offset=".68" stop-color="#00843f"/><stop offset="1" stop-color="#00562f"/></radialGradient>
+      <linearGradient id="emblemBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c65bd"/><stop offset="1" stop-color="#061d58"/></linearGradient>
+      <linearGradient id="penguinWhite" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dceaf1"/></linearGradient>
+      <filter id="softShadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="12" result="blur"/><feOffset dy="10" result="offset"/><feComponentTransfer><feFuncA type="linear" slope=".22"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <circle cx="1920" cy="790" r="270" fill="url(#emblemGreen)" stroke="#087a42" stroke-width="14" filter="url(#softShadow)"/>
+    <path d="M1702 777L1920 635L2138 777L1920 948Z" fill="#ffda21" stroke="#ffca09" stroke-width="7"/>
+    <circle cx="1920" cy="792" r="137" fill="url(#emblemBlue)" stroke="#f4f7f6" stroke-width="10"/>
+    <path d="M1794 782C1850 755 1983 754 2049 792M1810 788Q1920 830 2029 795" fill="none" stroke="#fff" stroke-width="10"/>
+    <g fill="#fff"><path d="M1846 708l7 15 16 1-12 10 4 15-15-9-14 9 4-16-12-9 16-1z"/><path d="M1942 705l5 11 12 1-9 8 3 12-11-7-11 7 3-12-9-8 12-1z"/><path d="M1990 756l4 9 10 1-7 7 2 10-9-5-8 5 2-10-7-7 10-1z"/><path d="M1885 850l5 11 12 1-9 8 3 12-11-7-10 7 2-12-9-8 12-1z"/><circle cx="1950" cy="866" r="5"/><circle cx="2014" cy="834" r="4"/></g>
+    <path d="M1772 1024C1780 931 1806 838 1854 785C1894 741 1953 730 1994 759C2045 795 2070 876 2075 962C2080 1043 2048 1113 1982 1144C1924 1171 1848 1154 1804 1108C1778 1081 1767 1053 1772 1024Z" fill="#09265e" stroke="#061b4d" stroke-width="11"/>
+    <path d="M1853 1113C1830 1050 1838 972 1866 913C1887 869 1924 844 1963 851C2010 859 2033 910 2038 969C2043 1034 2023 1094 1980 1122C1940 1148 1887 1148 1853 1113Z" fill="url(#penguinWhite)"/>
+    <path d="M1783 1048C1792 978 1818 902 1852 854C1878 816 1909 792 1944 786C1904 831 1886 900 1890 973C1894 1032 1911 1082 1942 1128C1876 1149 1801 1115 1783 1048Z" fill="#102a68"/>
+    <ellipse cx="1902" cy="793" rx="83" ry="91" fill="url(#penguinWhite)" stroke="#08235c" stroke-width="9"/>
+    <path d="M1960 809Q2014 789 2050 813Q2023 842 1972 839Z" fill="#ffc923" stroke="#dca400" stroke-width="5"/>
+    <ellipse cx="1925" cy="781" rx="13" ry="17" fill="#071d4a"/><circle cx="1930" cy="775" r="5" fill="#fff"/>
+    <path d="M1885 1098Q1921 1116 1964 1099" fill="none" stroke="#f0c72c" stroke-width="13" stroke-linecap="round"/>
+    <text x="1920" y="1325" fill="#009447" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="160" font-weight="800" letter-spacing="3">BRASIL</text>
+    <text x="1920" y="1500" fill="#09245f" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="164" font-weight="800" letter-spacing="5">LINUX</text>
+    <text x="1920" y="1580" fill="#111" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="51" font-weight="700">SISTEMA OPERACIONAL LIVRE</text>
+    <text x="1920" y="1650" fill="#252525" font-family="DejaVu Sans, Noto Sans, sans-serif" font-size="47">A Distro Linux Brasileira</text>
+  </g>
+</svg>
