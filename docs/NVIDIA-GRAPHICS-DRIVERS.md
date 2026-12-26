@@ -37,6 +37,19 @@ A decisão precisa considerar o modelo exato/ID PCI, a arquitetura da GPU, a ver
 
 A auditoria atual `blackstar-hw-audit` coleta identificação PCI e driver em uso, mas isso, sozinho, não constitui uma base de dados de arquiteturas nem autoriza uma instalação automática. A identificação precisa ser associada a dados de suporte mantidos e testados.
 
+## Diagnóstico local somente de leitura
+
+O teste automático `blackstar-test` inclui `blackstar-nvidia-gpu-report.py`. Ele lê a saída local de `lspci -nnk`, seleciona apenas controladores gráficos do fornecedor PCI `10de` e informa o ID PCI exato e o driver de kernel associado. Reconhece separadamente Nouveau, o módulo chamado `nvidia`, ausência de driver e vínculo `vfio-pci`. Em equipamentos híbridos, mostra cada GPU NVIDIA detectada.
+
+O nome do módulo `nvidia` não prova se o sabor de kernel é aberto ou proprietário. O relatório declara essa informação como não verificada e não escolhe um ramo. Não consulta a rede, não instala pacotes, não carrega/descarrega módulos, não altera blacklist, Secure Boot ou configuração do sistema. Uma GPU sem driver ativo gera apenas um aviso para verificação manual do ID PCI e da compatibilidade.
+
+### Ferramentas de detecção avaliadas
+
+- O [NVIDIA nvidia-driver-assistant](https://github.com/NVIDIA/nvidia-driver-assistant) usa uma base de GPUs e tem modo de consulta, mas também oferece `--install`. Na revisão de 26/12/2026, o README ainda lista Debian como não validado (`[ ]`) e o commit upstream mais recente consultado era de 29/01/2025. Não é incorporado como dependência padrão até que a compatibilidade com Debian 13 e os ramos atuais seja verificada.
+- O [Debian nvidia-detect](https://packages.debian.org/trixie/nvidia-detect) de Trixie está na versão 550.163.01-2 e recomenda os metapacotes `nvidia-driver` ou `nvidia-tesla-535-driver`. Ele não é usado para decidir entre os ramos NVIDIA 580/620 nem para orientar automaticamente placas mais recentes.
+
+Essas limitações não impedem a coleta do ID PCI e do driver ativo. Elas impedem apenas uma recomendação automática de instalação baseada em informação de suporte incompleta ou desatualizada.
+
 ## Referências oficiais e comunitárias
 
 - [NVIDIA — Kernel Modules, Driver Installation Guide 620](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/620/kernel-modules.html): estado atual dos módulos publicados e orientação de instalação pelo gerenciador de pacotes para Debian.
