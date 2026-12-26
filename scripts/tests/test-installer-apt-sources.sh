@@ -27,7 +27,7 @@ chmod 0755 "$FAKE_BIN/mount"
 new_target() {
     local target="$TEST_ROOT/$1/calamares-root"
     mkdir -p "$target/proc" "$target/usr/share/keyrings" "$target/etc/apt/sources.list.d"
-    printf 'test-keyring\n' >"$target/usr/share/keyrings/debian-archive-keyring.gpg"
+    printf 'test-keyring\n' >"$target/usr/share/keyrings/debian-archive-keyring.pgp"
     printf 'deb http://deb.debian.org/debian trixie main\n' >"$target/etc/apt/sources.list"
     printf 'deb http://deb.debian.org/debian trixie main\n' >"$target/etc/apt/sources.list.d/old-debian.list"
     cat >"$target/etc/apt/sources.list.d/inherited-debian.sources" <<'EOF'
@@ -90,7 +90,7 @@ for expected in \
     "Suites: trixie trixie-updates" \
     "URIs: https://cloudfront.debian.net/debian-security/" \
     "Suites: trixie-security" \
-    "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg"; do
+    "Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp"; do
     grep -Fqx "$expected" "$SOURCES_DIR/debian.sources" ||
         fail "Fonte Deb822 esperada ausente: $expected"
 done
@@ -101,7 +101,7 @@ fi
 
 # Chaveiro ausente: falhar sem modificar as fontes existentes.
 TARGET="$(new_target missing-keyring)"
-rm -f "$TARGET/usr/share/keyrings/debian-archive-keyring.gpg"
+rm -f "$TARGET/usr/share/keyrings/debian-archive-keyring.pgp"
 if run_helper "$TARGET" >/dev/null 2>&1; then
     fail "O helper aceitou um chaveiro Debian ausente."
 fi
