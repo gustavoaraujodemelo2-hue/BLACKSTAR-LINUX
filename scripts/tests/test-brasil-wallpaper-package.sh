@@ -24,8 +24,9 @@ install -m 0644 "$ROOT/build/brasil-wallpaper/copyright" \
     "$PACKAGE_ROOT/usr/share/doc/brasil-wallpaper/copyright"
 install -m 0644 "$ROOT/build/brasil-wallpaper/wallpaper/metadata.json" \
     "$PACKAGE_ROOT/usr/share/desktop-base/brasil-theme/wallpaper/metadata.json"
-install -m 0644 "$ROOT/build/brasil-wallpaper/wallpaper/contents/images/3840x2160.svg" \
-    "$PACKAGE_ROOT/usr/share/desktop-base/brasil-theme/wallpaper/contents/images/3840x2160.svg"
+for wallpaper_svg in "$ROOT"/build/brasil-wallpaper/wallpaper/contents/images/*.svg; do
+    install -m 0644 "$wallpaper_svg" "$PACKAGE_ROOT/usr/share/desktop-base/brasil-theme/wallpaper/contents/images/$(basename "$wallpaper_svg")"
+done
 
 dpkg-deb --build --root-owner-group "$PACKAGE_ROOT" "$PACKAGE" >/dev/null
 
@@ -35,10 +36,8 @@ dpkg-deb -f "$PACKAGE" Depends | grep -Fq "desktop-base"
 dpkg-deb -f "$PACKAGE" Depends | grep -Fq "plasma-workspace"
 
 python3 - "$PACKAGE_ROOT/usr/share/desktop-base/brasil-theme/wallpaper/metadata.json" \
-    "$PACKAGE_ROOT/usr/share/desktop-base/brasil-theme/wallpaper/contents/images/3840x2160.svg" <<'PY'
-import base64
+    "$PACKAGE_ROOT/usr/share/desktop-base/brasil-theme/wallpaper/contents/images" <<'PY'
 import json
-import re
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -50,17 +49,36 @@ if plugin.get("Name") != "BRASIL Linux" or plugin.get("Id") != "BrasilLinux":
 if plugin.get("License") != "LicenseRef-BRASIL-Linux-Artwork":
     raise SystemExit("Licença do wallpaper ausente ou inesperada.")
 
-svg_path = Path(sys.argv[2])
-svg_text = svg_path.read_text()
-root = ET.fromstring(svg_text)
-if root.attrib.get("viewBox") != "0 0 3840 2160":
-    raise SystemExit("O wallpaper deve manter a proporção 16:9 em 4K.")
-if "BRASIL Linux" not in svg_text or "SISTEMA OPERACIONAL LIVRE" not in svg_text:
-    raise SystemExit("A descrição/identidade do wallpaper está ausente.")
-if not any(node.attrib.get("id") == "brasil-linux-mark" for node in root.iter()):
-    raise SystemExit("O emblema vetorial BRASIL Linux está ausente.")
-if not any(node.tag.endswith("path") and "C" in node.attrib.get("d", "") for node in root.iter()):
-    raise SystemExit("O desenho vetorial do pinguim está ausente.")
+images = Path(sys.argv[2])
+expected_sizes = {
+    "1920x1080": (1920, 1080),
+    "2560x1440": (2560, 1440),
+    "3840x2160": (3840, 2160),
+    "7680x4320": (7680, 4320),
+    "3840x2400": (3840, 2400),
+    "3840x2560": (3840, 2560),
+    "3840x2880": (3840, 2880),
+    "5120x2160": (5120, 2160),
+    "7680x2160": (7680, 2160),
+    "2160x3840": (2160, 3840),
+}
+for stem, size in expected_sizes.items():
+    svg_path = images / f"{stem}.svg"
+    if not svg_path.is_file():
+        raise SystemExit(f"Variante de wallpaper ausente: {svg_path.name}")
+    svg_text = svg_path.read_text()
+    root = ET.fromstring(svg_text)
+    expected_viewbox = f"0 0 {size[0]} {size[1]}"
+    if root.attrib.get("viewBox") != expected_viewbox:
+        raise SystemExit(f"ViewBox incompatível em {svg_path.name}")
+    if root.attrib.get("width") != str(size[0]) or root.attrib.get("height") != str(size[1]):
+        raise SystemExit(f"Dimensão incompatível em {svg_path.name}")
+    if "BRASIL Linux" not in svg_text or "SISTEMA OPERACIONAL LIVRE" not in svg_text:
+        raise SystemExit(f"Identidade visual ausente em {svg_path.name}")
+    if not any(node.attrib.get("id") == "brasil-linux-mark" for node in root.iter()):
+        raise SystemExit(f"Emblema vetorial ausente em {svg_path.name}")
+    if not any(node.tag.endswith("path") and "C" in node.attrib.get("d", "") for node in root.iter()):
+        raise SystemExit(f"Desenho vetorial do pinguim ausente em {svg_path.name}")
 PY
 
 TEST_ROOT="$TMP/root"
