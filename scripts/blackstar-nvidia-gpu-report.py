@@ -9,22 +9,21 @@ from __future__ import annotations
 
 import re
 import sys
-from typing import Any
 
 DISPLAY_RE = re.compile(
-    r"\\b(?:VGA compatible controller|3D controller|Display controller)\\b",
+    r"\b(?:VGA compatible controller|3D controller|Display controller)\b",
     re.IGNORECASE,
 )
-PCI_ID_RE = re.compile(r"\\[([0-9a-f]{4}):([0-9a-f]{4})\\]", re.IGNORECASE)
-DRIVER_RE = re.compile(r"^\\s*Kernel driver in use:\\s*(\\S+)\\s*$", re.MULTILINE)
-MODULES_RE = re.compile(r"^\\s*Kernel modules:\\s*(.+?)\\s*$", re.MULTILINE)
+PCI_ID_RE = re.compile(r"\[([0-9a-f]{4}):([0-9a-f]{4})\]", re.IGNORECASE)
+DRIVER_RE = re.compile(r"^\s*Kernel driver in use:\s*(\S+)\s*$", re.MULTILINE)
+MODULES_RE = re.compile(r"^\s*Kernel modules:\s*(.+?)\s*$", re.MULTILINE)
 
 
 def parse_nvidia_devices(pci_output: str) -> list[dict[str, str]]:
     """Return NVIDIA display controllers found in lspci -nnk text."""
     devices: list[dict[str, str]] = []
 
-    for block in re.split(r"\\n\\s*(?:--\\s*)?\\n", pci_output.strip()):
+    for block in re.split(r"\n\s*(?:--\s*)?\n", pci_output.strip()):
         lines = block.splitlines()
         if not lines:
             continue
@@ -114,7 +113,7 @@ def render_report(pci_output: str) -> str:
 
         output.append("")
 
-    return "\\n".join(output).rstrip()
+    return "\n".join(output).rstrip()
 
 
 def main() -> int:
