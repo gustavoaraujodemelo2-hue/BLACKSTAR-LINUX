@@ -573,3 +573,38 @@ The T495 profile must be additive and reversible:
 Do not mark T495 compatibility as complete, ship a T495-specific profile as enabled by default, or advertise full support until the physical tests above have evidence attached to the project. CI, QEMU, a successful generic ISO build, and the separate Xeon/RX 6600 hardware report are not substitutes for a real T495 test.
 
 The first deliverable is a sanitized T495 inventory report. The second is a reproducible live-boot and device-validation report. Only then should the team decide which optional packages or configuration changes belong in the ThinkPad profile.
+
+
+## Atualização dos testes físicos reportados pelo usuário
+
+Os testes abaixo foram reportados pelo usuário após as seções anteriores deste documento. Eles atualizam os estados de validação que antes apareciam como "Not tested", "não documentado" ou "unknown". São testes físicos manuais no ThinkPad T495 com BLACKSTAR-LINUX instalado; não representam testes automatizados nem validação em todos os modelos T495.
+
+| Componente / função | Resultado físico reportado |
+|---|---|
+| Touchpad | Movimento, clique, rolagem com dois dedos e gestos — aprovado |
+| TrackPoint | Movimento, botões e rolagem pelo botão central — aprovado |
+| Teclas Fn | Volume, mudo e brilho — aprovado |
+| Brilho interno e OSD | Ajuste de brilho e indicador visual — aprovado |
+| Webcam | Funcionando — aprovado |
+| Microfone | Captura de áudio funcionando — aprovado |
+| Wi-Fi | Funcionando — aprovado |
+| Bluetooth | Funcionando — aprovado |
+| Suspensão e retomada | Funcionando; Wi-Fi e Bluetooth permanecem funcionais após a retomada — aprovado |
+| HDMI | Funcionando — aprovado |
+| USB-C | Funcionando — aprovado |
+| Leitor microSD | Funcionando — aprovado |
+| Leitor de impressão digital | Cadastro e verificação aprovados; desbloqueio da sessão KDE confirmado anteriormente |
+
+### Limites do que foi validado
+
+- A confirmação de HDMI e USB-C não especifica resolução, taxa de atualização, áudio HDMI, Power Delivery, dock ou DisplayPort Alt Mode; não anunciar esses detalhes como testados.
+- A confirmação do microSD não especifica modelo/capacidade do cartão nem testes prolongados de leitura/escrita.
+- A suspensão/retomada foi confirmada com Wi-Fi e Bluetooth funcionais após acordar. Não há evidência de ciclos repetidos sob todas as condições de alimentação nem de que todos os dispositivos foram exercitados após cada ciclo.
+- A webcam e o microfone foram confirmados separadamente; não inferir validação de obturador/LED de privacidade, jack de fone ou todas as rotas PipeWire.
+- Os resultados são específicos do equipamento testado e foram reportados pelo usuário. Não generalizar automaticamente para todas as variantes do ThinkPad T495.
+
+### Atualização da prioridade de validação
+
+Os itens acima deixam de ser pendências para este equipamento e configuração. Permanecem como validações opcionais ou ainda não confirmadas: qualidade/resolução e hotplug de monitores externos, áudio HDMI, USB-C Power Delivery/docks, leitura e escrita prolongadas de cartões, conector de fone e rotas de áudio adicionais, ciclos repetidos de suspensão em AC e bateria, comportamento térmico sob carga sustentada e autonomia da bateria.
+
+Nenhuma alteração de pacote, kernel, firmware, BIOS, GRUB, Secure Boot, TPM, política de energia ou conteúdo da ISO foi necessária para registrar estes resultados. Esta atualização é documental; não exige gerar uma nova ISO.
