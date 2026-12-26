@@ -409,6 +409,52 @@ References:
 - [Debian Trixie — fprintd package](https://packages.debian.org/trixie/fprintd)
 - [fwupd — Synaptics Prometheus plugin protocol notes](https://chromium.googlesource.com/chromiumos/third_party/fwupd/+/refs/heads/factory-guybrush-14600.B/plugins/synaptics-prometheus/)
 
+### fwupd inventory supplied by the user — 26/12/2026
+
+The user supplied the output of `fwupdmgr get-devices` and `fwupdmgr get-updates` from the installed T495. This output contains device serial numbers; they are deliberately not reproduced here.
+
+#### Synaptics Prometheus fingerprint firmware
+
+- The Prometheus fingerprint device is recognized by fwupd, with current firmware version `10.01.4028721`.
+- Its Prometheus (IOTA Config) companion is recognized with current version `0028` and minimum version `0028`.
+- Both devices are marked updateable and support signed payloads in the device inventory.
+- The subsequent `fwupdmgr get-updates` result lists both Prometheus components under devices with the latest firmware available and reports no pending update.
+
+This is a strong positive result: the configured fwupd metadata considers both the reader firmware and IOTA configuration current. Do not enable a testing remote, manually flash firmware or downgrade either component. No fingerprint firmware update is recommended now.
+
+The firmware result does not itself prove that libfprint can enroll or verify a finger on this installation. Debian Trixie already has `fprintd 1.94.5-2`, `libfprint-2-2 1:1.94.9-1` and `libpam-fprintd 1.94.5-2`; actual sensor operation remains the final functional check.
+
+Optional user-controlled functional test, only if fingerprint login is desired:
+
+```bash
+echo "=== Impressões já cadastradas para a conta atual ==="
+fprintd-list "$USER"
+
+echo "=== Cadastro do indicador direito (armazena um modelo biométrico local) ==="
+fprintd-enroll -f right-index-finger
+
+echo "=== Verificação do indicador cadastrado ==="
+fprintd-verify -f right-index-finger
+```
+
+Enrollment stores a biometric template locally (by default under `/var/lib/fprint/`). It is not a read-only diagnostic. Run it only when the user chooses to test fingerprint authentication, under the normal user account with a working desktop authorization agent; do not run it with `sudo` for the root account. Keep password login as fallback and do not alter PAM or make fingerprint a requirement. The Debian `fprintd` manual documents `fprintd-enroll`, `fprintd-list` and `fprintd-verify` and confirms enrollment/verification use the current account when no username is supplied.
+
+#### Other fwupd devices
+
+- The Lenovo `System Firmware` ESRT device reports version `0.1.54`, status `Success`; fwupd lists it among devices with the latest firmware available. This ESRT entry is not the same version field as the DMI BIOS version `1.36`.
+- The UEFI `dbx` revocation database reports version `20260707` and is listed as current in the configured fwupd metadata.
+- The AMD Ryzen 7 PRO 3700U microcode/device inventory reports `0x08108109`, matching the v1.3 audit's `/proc/cpuinfo` value `0x8108109`.
+- fwupd reports no available update for the WDC/SanDisk PC SN730 NVMe SSD.
+- The TPM appears as an internal Nuvoton device with firmware `7.2.2.0`. The `get-updates` output did not list a TPM update, so do not infer that a TPM firmware update is available or needed.
+
+Overall, the fwupd result does not justify a firmware operation. Keep BIOS 1.36, Secure Boot and TPM unchanged. Firmware state is already considered current by the configured fwupd metadata for Prometheus, IOTA Config, System Firmware and UEFI dbx.
+
+References:
+- [Debian Trixie — fprintd manual](https://manpages.debian.org/trixie/fprintd/fprintd.1.en.html)
+- [Debian Trixie — fprintd package](https://packages.debian.org/trixie/fprintd)
+- [ArchWiki — Lenovo ThinkPad T495 fingerprint sensor](https://wiki.archlinux.org/title/Lenovo_ThinkPad_T495)
+- [fwupd — Synaptics Prometheus plugin protocol](https://chromium.googlesource.com/chromiumos/third_party/fwupd/+/refs/heads/factory-guybrush-14600.B/plugins/synaptics-prometheus/)
+
 ### Resulting compatibility priorities
 
 The inventory provides good evidence that the core Linux drivers are binding to the T495 hardware without custom vendor drivers: `amdgpu`, `iwlwifi`, `r8169`, `snd_hda_intel`, `snd_pci_acp3x`, `xhci_hcd`, `nvme` and `thinkpad_acpi`. Continue using the Debian kernel and firmware packages already selected; do not add model-specific kernel parameters, out-of-tree drivers or competing power managers without a reproducible hardware failure.
