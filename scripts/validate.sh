@@ -67,7 +67,7 @@ def packages(path):
     }
 
 desktop = packages("build/packages/desktop.list.chroot")
-expected_desktop = {"task-kde-desktop", "sddm", "plasma-workspace", "plasma-desktop", "kdialog", "xdg-utils"}
+expected_desktop = {"task-kde-desktop", "plasma-discover", "sddm", "plasma-workspace", "plasma-desktop", "kdialog", "xdg-utils"}
 missing_desktop = expected_desktop - desktop
 if missing_desktop:
     raise SystemExit("Pacotes KDE ausentes: " + ", ".join(sorted(missing_desktop)))
