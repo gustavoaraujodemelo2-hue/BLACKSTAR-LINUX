@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 077
 
-VERSION="1.2"
+VERSION="1.3"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REDACTOR="$SCRIPT_DIR/blackstar-redact.py"
@@ -85,6 +85,27 @@ if has lsusb; then
     echo "-- USB topology and bound drivers --"
     lsusb -t 2>&1 || true
 else echo "usbutils/lsusb not installed"; fi
+
+section "CAMERA AND VIDEO CAPTURE"
+video_found=0
+for video in /sys/class/video4linux/video*; do
+    [[ -e "$video" ]] || continue
+    video_found=1
+    printf '[%s] ' "$(basename "$video")"
+    if [[ -r "$video/name" ]]; then printf 'name: %s' "$(<"$video/name")"; fi
+    driver_link="$(readlink -f "$video/device/driver" 2>/dev/null || true)"
+    if [[ -n "$driver_link" ]]; then printf ' | driver: %s' "$(basename "$driver_link")"; fi
+    printf '\n'
+done
+if ((video_found == 0)); then
+    echo "No /sys/class/video4linux nodes exposed."
+fi
+if has v4l2-ctl; then
+    echo "-- V4L2 capture devices --"
+    v4l2-ctl --list-devices 2>&1 || true
+else
+    echo "v4l2-ctl unavailable; no video utility is installed by this audit."
+fi
 
 section "WIRELESS AND BLUETOOTH"
 if has rfkill; then rfkill list 2>&1 || true; else echo "rfkill not installed"; fi
@@ -220,7 +241,7 @@ fi
 section "KERNEL DRIVER AND FIRMWARE WARNINGS"
 if has journalctl; then
     journalctl -b -k --no-pager -p warning -o cat 2>/dev/null |
-        grep -Ei 'amdgpu|firmware|iwlwifi|rtw|bluetooth|snd|hda|thinkpad|acpi|i2c|usb|nvme|error|failed|timeout' |
+        grep -Ei 'amdgpu|firmware|iwlwifi|rtw|bluetooth|snd|hda|thinkpad|acpi|i2c|usb|nvme|uvcvideo|video4linux|v4l2|error|failed|timeout' |
         sed -E \
             -e 's/([[:xdigit:]]{2}:){5}[[:xdigit:]]{2}/[MAC-REDACTED]/gI' \
             -e 's/[[:xdigit:]]{8}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{4}-[[:xdigit:]]{12}/[UUID-REDACTED]/gI' \
