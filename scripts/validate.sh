@@ -578,6 +578,9 @@ for firstboot_guard in (
     'configure_action(True, runner=runner)',
     'result == "unsupported"',
     'result == "already-applied"',
+    'live_marker: Path = Path("/run/live/medium")',
+    'if live_marker.exists():',
+    'return "live-session"',
 ):
     if firstboot_guard not in t495_power:
         raise SystemExit(f"Aplicação única do padrão Radeon T495 ausente: {firstboot_guard}")
