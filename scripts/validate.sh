@@ -592,7 +592,7 @@ if "blackstar-base-iso-${{ github.ref }}-${{ github.event.inputs.reuse_base_iso_
 checksum_step = vm_job.find("      - name: Verify reused ISO checksum and artifact provenance\n")
 if checksum_step < reuse_download_step:
     raise SystemExit("The ISO checksum/provenance must be verified after downloading the artifact.")
-checksum_end_step = vm_job.find("      - name: Install only QEMU boot-test dependencies\\n", checksum_step)
+checksum_end_step = vm_job.find("      - name: Install only QEMU boot-test dependencies\n", checksum_step)
 if checksum_end_step < checksum_step:
     raise SystemExit("The ISO integrity check must precede QEMU dependency installation.")
 checksum_block = vm_job[checksum_step:checksum_end_step]
