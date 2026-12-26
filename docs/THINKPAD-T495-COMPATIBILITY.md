@@ -321,6 +321,79 @@ Helper 1.3 adds kernel input-device names/handlers (without physical paths), USB
 
 The filtered kernel-warning section printed no matching lines. This is useful but limited: it is not a complete journal review and does not prove the absence of every kernel or device issue.
 
+### Follow-up audit v1.3 — user-provided report, 26/12/2026
+
+The user ran the updated read-only audit helper version 1.3. This report closes several earlier inventory gaps. These remain observations from the user's machine, not automated physical validation by CI.
+
+#### Inputs and webcam
+
+- Kernel input inventory now lists `SynPS/2 Synaptics TouchPad` with `mouse1 event8`.
+- It lists `TPPS/2 Elan TrackPoint` with `mouse2 event9`.
+- `ThinkPad Extra Buttons` is present as `Vendor=17aa Product=5054`, with keyboard/rfkill handlers; `thinkpad_acpi` remains exposed.
+- USB topology binds the Intel Bluetooth interface to `btusb`.
+- The IMC Networks camera (`13d3:5415`) is bound to `uvcvideo`; `/sys/class/video4linux/video0` and `video1` are present.
+- V4L2 capture was not tested because `v4l2-ctl` is not installed. Do not add it solely to the universal ISO; use an available camera application for a functional test if one is already installed.
+
+The touchpad/TrackPoint and webcam driver paths are now detected, but interactive behavior still needs testing: gestures, palm rejection, TrackPoint scrolling, camera capture, privacy indicator and camera wake after suspend.
+
+#### Intel Wi-Fi firmware and CPU microcode
+
+- CPU microcode revision exposed by `/proc/cpuinfo`: `0x8108109`.
+- Package state: `amd64-microcode 3.20250311.1` and `intel-microcode 3.20260925.1~deb13u1` are installed. The Ryzen platform uses the AMD microcode package; the Intel microcode package remains harmless in a universal installation but is not used by this AMD CPU.
+- `firmware-iwlwifi 20250410-2` is installed.
+- The actual Intel Wireless-AC 9260 firmware images are present under `/usr/lib/firmware`: `iwlwifi-9260-th-b0-jf-b0-38.ucode` and `iwlwifi-9260-th-b0-jf-b0-46.ucode`.
+- The PCI WLAN interface remains bound to `iwlwifi`, Bluetooth is enumerated and bound to `btusb`, and the filtered kernel-warning query returned no matching lines.
+
+This resolves the previous audit v1.1 firmware false-negative. Do not copy firmware manually or add an alternate source.
+
+#### Fingerprint reader and fwupd
+
+The Synaptics Prometheus MIS reader (`06cb:00bd`) is still enumerated on USB as a vendor-specific device and has no kernel USB class driver in `lsusb -t`. This is not by itself a failure: the Prometheus/libfprint and fwupd paths communicate with the USB device from userspace.
+
+The report confirms the following Debian packages are already installed:
+- `fprintd 1.94.5-2`
+- `libfprint-2-2 1:1.94.9-1`
+- `libpam-fprintd 1.94.5-2`
+- `fwupd 2.0.20-1~deb13u1`
+
+The upstream T495 hardware notes list USB ID `06cb:00bd` as a working Prometheus fingerprint reader and state that fwupd can provide Synaptics Prometheus firmware. This is a lead for the next read-only check, not proof that this individual unit has suitable firmware or successful biometric operation.
+
+Before enrollment, use only these read-only fwupd queries:
+`fwupdmgr get-devices` and `fwupdmgr get-updates`.
+Do not run `refresh`, `update`, `install`, `local-install`, `switch-branch`, or enable a testing remote as part of this diagnosis. Inspect the listed device/firmware versions and available releases first. The Debian fwupdmgr manual identifies `get-devices` and `get-updates` as queries, while `refresh` downloads remote metadata and `update/install` deploy firmware.
+
+Only after reviewing the installed Prometheus firmware and available signed LVFS release should an optional update be considered. If a firmware update is ever warranted, document the exact current/target versions, release notes, power/AC conditions and rollback limitations first. Do not change PAM or make fingerprint authentication mandatory. Password login must remain available.
+
+#### Battery capacity and thermals
+
+The new power-supply readings provide enough data to estimate battery wear:
+
+- Reported charge `capacity`: 99% (state of charge, not health).
+- `energy_full`: 37.86 Wh.
+- `energy_full_design`: 50.50 Wh.
+- `cycle_count`: 174.
+- Estimated full-charge capacity relative to design: `37.86 / 50.50 ≈ 75.0%`; estimated capacity loss is approximately 25%.
+
+This is an ACPI-reported estimate and may vary with calibration/firmware. The earlier screenshot's approximate 75% battery health is consistent with this estimate. Do not attempt to correct it by changing charge thresholds or installing a battery-control daemon. Retain the current charging behavior.
+
+At this particular sample, CPU Tctl/GPU edge were approximately 76–77 °C and both fan tachometers about 3200 RPM, with AC connected and battery charging. No workload or ambient temperature was recorded. This single sample does not prove overheating or a fan fault. The GPU sensor's `0.0 °C` and `pwm1: 128%` are not valid values to use for thermal tuning. Do not write fan or PWM controls.
+
+#### Display and power backend
+
+- Internal panel connector `eDP-1` was connected at `1366x768`.
+- `DP-1`, `DP-2` and `HDMI-A-1` were disconnected during this sample; external display capability is not tested by a disconnected connector.
+- Backlight `amdgpu_bl0` remains present, maximum 255.
+- PPD continues to show `placeholder` for `balanced` and `power-saver`; selected profile is `balanced`.
+- CPUFreq remains `acpi-cpufreq` + `schedutil`, with only `performance` and `schedutil` offered by all eight policies; `amd_pstate/status` remains unavailable.
+
+Therefore the earlier power-profile conclusion is unchanged. Do not install TLP-PD or force a governor to address the KDE label.
+
+References:
+- [ArchWiki — Lenovo ThinkPad T495 (device-specific notes)](https://wiki.archlinux.org/title/Lenovo_ThinkPad_T495)
+- [Debian Trixie — fwupdmgr manual](https://manpages.debian.org/trixie/fwupd/fwupdmgr.1.en.html)
+- [Debian Trixie — fprintd package](https://packages.debian.org/trixie/fprintd)
+- [fwupd — Synaptics Prometheus plugin protocol notes](https://chromium.googlesource.com/chromiumos/third_party/fwupd/+/refs/heads/factory-guybrush-14600.B/plugins/synaptics-prometheus/)
+
 ### Resulting compatibility priorities
 
 The inventory provides good evidence that the core Linux drivers are binding to the T495 hardware without custom vendor drivers: `amdgpu`, `iwlwifi`, `r8169`, `snd_hda_intel`, `snd_pci_acp3x`, `xhci_hcd`, `nvme` and `thinkpad_acpi`. Continue using the Debian kernel and firmware packages already selected; do not add model-specific kernel parameters, out-of-tree drivers or competing power managers without a reproducible hardware failure.
