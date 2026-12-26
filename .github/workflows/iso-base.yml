@@ -20,6 +20,7 @@ on:
     branches: [main]
     paths:
       - "scripts/build-base-iso.sh"
+      - "scripts/configure-brasil-live-os-release.sh"
       - "scripts/configure-qemu-diagnostic-bootloader.sh"
       - "scripts/configure-qemu-diagnostic-readiness.sh"
       - "scripts/blackstar-test.sh"
