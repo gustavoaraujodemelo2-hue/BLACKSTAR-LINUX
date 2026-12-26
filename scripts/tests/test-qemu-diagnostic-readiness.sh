@@ -100,7 +100,7 @@ chmod 0755 "$NO_VM_BIN/systemd-detect-virt"
 PATH="$NO_VM_BIN:$PATH" "$MARKER"
 
 if grep -Fq 'ConditionKernelCommandLine=console=ttyS0,115200' "$SERVICE" "$DIAGNOSTICS_SERVICE" "$PATH_UNIT"; then
-    echo "Readiness no longer depends on kernel boot-parameter injection." >&2
+    echo "A readiness unit still depends on kernel boot-parameter injection." >&2
     exit 1
 fi
 
