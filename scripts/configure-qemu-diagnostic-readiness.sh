@@ -171,7 +171,8 @@ chmod 0644 "$TMPFILES"
 cat >"$SERVICE" <<'EOF'
 [Unit]
 Description=BLACKSTAR QEMU diagnostic Plasma session readiness
-ConditionVirtualization=vm\nConditionPathExists=/dev/ttyS0
+ConditionVirtualization=vm
+ConditionPathExists=/dev/ttyS0
 
 [Service]
 Type=oneshot
@@ -184,7 +185,8 @@ chmod 0644 "$SERVICE"
 cat >"$DIAGNOSTICS_SERVICE" <<'EOF'
 [Unit]
 Description=BLACKSTAR QEMU diagnostic snapshot independent of Plasma readiness
-ConditionVirtualization=vm\nConditionPathExists=/dev/ttyS0
+ConditionVirtualization=vm
+ConditionPathExists=/dev/ttyS0
 
 [Service]
 Type=oneshot
@@ -210,7 +212,8 @@ chmod 0644 "$DIAGNOSTICS_TIMER"
 cat >"$PATH_UNIT" <<'EOF'
 [Unit]
 Description=Watch for the BLACKSTAR QEMU diagnostic Plasma session marker
-ConditionVirtualization=vm\nConditionPathExists=/dev/ttyS0
+ConditionVirtualization=vm
+ConditionPathExists=/dev/ttyS0
 
 [Path]
 PathExists=/run/blackstar-qemu/plasma-session-ready
