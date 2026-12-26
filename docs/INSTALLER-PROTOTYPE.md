@@ -208,3 +208,17 @@ Fontes exatas:
 - [calamares-sources-media](https://browse.dgit.debian.org/calamares-settings-debian.git/plain/helpers/calamares-sources-media?id=5ac2abe528e723263b9491b4c4963a8adf21d218)
 - [calamares-sources-final](https://browse.dgit.debian.org/calamares-settings-debian.git/plain/helpers/calamares-sources-final?id=5ac2abe528e723263b9491b4c4963a8adf21d218)
 - [calamares-dpkg-unsafe-io](https://browse.dgit.debian.org/calamares-settings-debian.git/plain/helpers/calamares-dpkg-unsafe-io?id=5ac2abe528e723263b9491b4c4963a8adf21d218)
+
+
+### Revisão do helper APT atualmente usado pelo protótipo BLACKSTAR
+
+Também foi lido `build/installer/calamares-sources-final` na branch do protótipo. A implementação atual melhora pontos importantes em relação ao helper Debian: usa `set -eu`, valida o alvo montado e a presença do chaveiro Debian, grava fontes Deb822 com HTTPS e `Signed-By`, cria o arquivo temporário no próprio diretório de destino e faz a troca por `mv`.
+
+Há, porém, duas decisões que precisam ficar explícitas nos testes e na política do produto:
+
+1. O helper remove `/etc/apt/sources.list` e todos os arquivos/symlinks `*.list` e `*.sources` diretamente em `/etc/apt/sources.list.d` antes de escrever `debian.sources`. Isso garante uma configuração Debian única em uma instalação limpa, mas também descarta quaisquer fontes adicionais presentes no alvo. Confirmar em teste que o módulo só executa em uma instalação nova/partição de sistema que será substituída, e que a interface deixa claro o efeito de formatar o destino. Não ampliar essa limpeza para subdiretórios nem para outros caminhos APT.
+2. A fonte Deb822 inclui `deb-src` junto com `deb`. Isso é válido e segue um padrão usado em configurações Debian, mas o uso de fontes de código-fonte não é necessário para o funcionamento cotidiano do usuário final. Manter apenas se houver uma razão de suporte/manutenção do projeto; caso contrário, avaliar `Types: deb` para reduzir metadados e manter a configuração mais simples.
+
+A configuração atual é deliberadamente Debian-only: não inclui backports, e usa o chaveiro do arquivo Debian. Não alterar esse comportamento para adicionar repositórios externos sem uma decisão de produto, revisão de assinatura/proveniência e testes de atualização.
+
+**Status da revisão:** nenhum código foi modificado nesta rodada. O helper existente é mais cuidadoso que o helper Debian em transporte e escrita atômica, mas a limpeza ampla das fontes APT e a inclusão de `deb-src` devem ser validadas/documentadas antes de aprovar o instalador para uso geral.
