@@ -1,33 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3840" height="2160" viewBox="0 0 3840 2160">
-  <title>BRASIL Linux — papel de parede oficial</title>
-  <desc>Composição 16:9 em verde, amarelo e azul, com a marca BRASIL Linux ao centro.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="3840" height="2160" viewBox="0 0 3840 2160">
+  <title>BRASIL Linux — papel de parede 3840 × 2160</title>
+  <desc>Versão otimizada para tela 3840 por 2160, com marca central protegida e fundo vetorial verde, amarelo e azul.</desc>
   <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f5f7f0"/><stop offset=".52" stop-color="#fffdf6"/><stop offset="1" stop-color="#f8edc9"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="60%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".97"/><stop offset=".72" stop-color="#fffef4" stop-opacity=".74"/><stop offset="1" stop-color="#fff6da" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#071e51"/><stop offset=".56" stop-color="#073579"/><stop offset="1" stop-color="#041842"/></linearGradient>
     <linearGradient id="blue" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#1495d3"/><stop offset=".55" stop-color="#0755a9"/><stop offset="1" stop-color="#08265f"/></linearGradient>
     <linearGradient id="green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22b451"/><stop offset=".55" stop-color="#00853f"/><stop offset="1" stop-color="#00582f"/></linearGradient>
     <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe45a"/><stop offset=".45" stop-color="#ffc400"/><stop offset="1" stop-color="#e89c00"/></linearGradient>
     <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4bb2dc" stop-opacity=".24"/><stop offset="1" stop-color="#d6eff1" stop-opacity=".04"/></linearGradient>
   </defs>
-  <rect width="3840" height="2160" fill="#f8f6ed"/>
-  <path d="M0 0H1450C1185 78 914 177 676 323C409 486 188 681 0 930Z" fill="url(#navy)"/>
-  <path d="M0 0H1190C924 128 694 270 483 470C290 653 132 842 0 1050Z" fill="url(#green)"/>
-  <path d="M0 0H1010C758 121 542 265 355 447C199 600 82 760 0 895Z" fill="url(#blue)" opacity=".68"/>
-  <path d="M0 0H1292C1038 92 800 190 587 326" fill="none" stroke="url(#gold)" stroke-width="26"/>
-  <path d="M0 340C260 265 474 149 650 0" fill="none" stroke="#ffd32a" stroke-width="5"/>
-  <path d="M3300 0H3840V1000C3658 836 3515 638 3444 440C3370 233 3340 100 3300 0Z" fill="url(#sky)"/>
-  <path d="M3690 0C3520 178 3420 382 3390 595C3364 774 3390 931 3450 1090" fill="none" stroke="#d6e9e5" stroke-width="7" opacity=".7"/>
-  <path d="M3840 245C3670 412 3598 617 3590 828C3585 1002 3640 1148 3730 1288L3840 1210Z" fill="url(#green)"/>
-  <path d="M3840 725C3668 914 3607 1108 3606 1298C3605 1472 3660 1584 3745 1695L3840 1620Z" fill="#00643a"/>
-  <path d="M0 1340C280 1450 437 1643 710 1790C1002 1948 1260 2058 1625 2160H0Z" fill="url(#blue)"/>
-  <path d="M0 1530C250 1620 428 1812 678 1936C923 2056 1147 2120 1370 2160H0Z" fill="url(#navy)"/>
-  <path d="M0 1715C288 1750 486 1882 736 1984C1006 2094 1231 2142 1500 2160" fill="none" stroke="url(#gold)" stroke-width="23"/>
-  <path d="M1510 2160C1815 2044 2056 1902 2314 1816C2670 1697 2949 1722 3215 1530C3465 1350 3632 1155 3840 1035V2160Z" fill="url(#navy)"/>
-  <path d="M1640 2160C1926 2038 2150 1902 2415 1818C2754 1710 3016 1691 3264 1487C3506 1288 3675 1098 3840 980V1292C3646 1424 3497 1614 3290 1770C3030 1966 2746 1998 2438 2075C2125 2152 1890 2160 1640 2160Z" fill="url(#green)"/>
-  <path d="M1900 2160C2240 2062 2489 1940 2775 1876C3117 1800 3385 1615 3598 1410C3690 1322 3776 1230 3840 1150V1322C3695 1500 3554 1670 3322 1844C3035 2058 2746 2071 2440 2134C2230 2176 2044 2160 1900 2160Z" fill="url(#gold)"/>
-  <path d="M2380 2160C2660 2060 2940 2018 3195 1862C3460 1700 3640 1508 3840 1350V1620C3615 1785 3450 1934 3190 2042C2925 2152 2654 2160 2380 2160Z" fill="#061b4d"/>
-  <path d="M2490 2160C2800 2054 3065 2036 3332 1862C3540 1727 3708 1576 3840 1458" fill="none" stroke="#0a65b1" stroke-width="22"/>
-  <g id="brasil-linux-mark" text-anchor="middle">
+  <rect width="3840" height="2160" fill="url(#paper)"/>
+  <ellipse cx="1920" cy="993.6" rx="1497.6000000000001" ry="950.4" fill="url(#glow)"/>
+  <path d="M0 0H1459.2C1036.8 86.4 384 324 0 820.8Z" fill="url(#navy)"/>
+  <path d="M0 0H1190.4C806.4 129.6 268.8 388.8 0 669.6Z" fill="url(#green)"/>
+  <path d="M0 410.4C345.6 216 729.6 86.4 1113.6 0L422.4 475.2C230.4 691.2 76.8 864 0 1015.2Z" fill="url(#blue)" opacity=".72"/>
+  <path d="M3840 0H2380.8C2803.2 86.4 3456 324 3840 820.8Z" fill="url(#sky)"/>
+  <path d="M3840 345.6C3456 151.2 3110.4 86.4 2726.4 0L3379.2 475.2C3609.6 691.2 3763.2 864 3840 1015.2Z" fill="url(#green)"/>
+  <path d="M0 1576.8C652.8 1468.8 1152 1792.8 1843.2 2160H0Z" fill="url(#blue)"/>
+  <path d="M0 1857.6C691.2 1771.2 1152 2030.4 1843.2 2160H0Z" fill="url(#navy)"/>
+  <path d="M0 1792.8C576 1792.8 1075.2 2030.4 1881.6 2160" fill="none" stroke="url(#gold)" stroke-width="19.44"/>
+  <path d="M3840 1512C3148.8 1447.2 2649.6 1771.2 1958.4 2160H3840Z" fill="url(#navy)"/>
+  <path d="M3840 1792.8C3148.8 1684.8 2649.6 2008.8 1996.8 2160H3840Z" fill="url(#green)"/>
+  <path d="M3840 1879.2C3148.8 1771.2 2649.6 2052 1996.8 2160" fill="none" stroke="url(#gold)" stroke-width="19.44"/>
+  <path d="M0 1965.6C460.8 1792.8 806.4 1879.2 1228.8 1944C1689.6 2030.4 2073.6 1814.4 2534.4 1900.8C3072 2008.8 3456 1792.8 3840 1944V2160H0Z" fill="#98b8c9" opacity=".22"/>
+  <g id="brasil-linux-mark" text-anchor="middle" transform="translate(1920 1080) scale(1) translate(-1920 -1080)">
     <defs>
       <radialGradient id="emblemGreen" cx="34%" cy="24%" r="82%"><stop offset="0" stop-color="#19ad61"/><stop offset=".68" stop-color="#00843f"/><stop offset="1" stop-color="#00562f"/></radialGradient>
       <linearGradient id="emblemBlue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c65bd"/><stop offset="1" stop-color="#061d58"/></linearGradient>
