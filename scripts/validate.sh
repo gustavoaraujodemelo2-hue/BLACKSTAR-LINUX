@@ -470,7 +470,7 @@ for wallpaper_path in (
         raise SystemExit(f"Arquivo do tema BRASIL não integrado ao pacote: {wallpaper_path}")
 if 'for wallpaper_svg in "$ROOT"/build/brasil-wallpaper/wallpaper/contents/images/*.svg; do' not in wallpaper_build:
     raise SystemExit("O build deve instalar todas as variantes de proporção e resolução do wallpaper.")
-if "test-brasil-wallpaper-package.sh" not in Path("scripts/validate.sh").read_text() or "update-alternatives --auto" not in wallpaper_test:
+if "test-brasil-wallpaper-package.sh" not in Path("scripts/validate.sh").read_text() or "--auto desktop-plasma5-wallpaper" not in wallpaper_test:
     raise SystemExit("O ciclo de instalação, preferência manual e reversão do wallpaper deve ser testado.")
 for release_guard in (
     'NAME="BRASIL Linux"',
