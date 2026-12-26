@@ -234,7 +234,7 @@ def create_archive(root: pathlib.Path, output_dir: pathlib.Path) -> pathlib.Path
     output_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
     os.chmod(output_dir, 0o700)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d-%H%M%S-%f")
-    archive = output_dir / f"blackstar-bug-report-{stamp}.tar.gz"
+    archive = output_dir / f"brasil-bug-report-{stamp}.tar.gz"
     with archive.open("xb") as raw:
         os.chmod(archive, 0o600)
         with tarfile.open(fileobj=raw, mode="w:gz") as bundle:
@@ -356,7 +356,7 @@ def main() -> int:
         os.environ.get("XDG_DATA_HOME", pathlib.Path.home() / ".local" / "share")
     ) / "blackstar" / "bug-reports"
     output_dir = args.output_dir or default_dir
-    temporary = pathlib.Path(tempfile.mkdtemp(prefix="blackstar-bug-report-"))
+    temporary = pathlib.Path(tempfile.mkdtemp(prefix="brasil-bug-report-"))
     try:
         summary = (
             "BRASIL LINUX — RELATÓRIO DE PROBLEMA\n"
