@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+
+DPKG_ROOT="${DPKG_ROOT:-/}"
+
+case "$1" in
+    configure)
+        update-alternatives --root="$DPKG_ROOT" --install \
+            /usr/share/wallpapers/DebianTheme \
+            desktop-plasma5-wallpaper \
+            /usr/share/desktop-base/brasil-theme/wallpaper 60
+        ;;
+esac
+
+exit 0
