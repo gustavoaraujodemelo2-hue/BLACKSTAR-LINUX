@@ -224,12 +224,24 @@ A configuração atual é deliberadamente Debian-only: não inclui backports, e 
 **Status da revisão:** nenhum código foi modificado nesta rodada. O helper existente é mais cuidadoso que o helper Debian em transporte e escrita atômica, mas a limpeza ampla das fontes APT e a inclusão de `deb-src` devem ser validadas/documentadas antes de aprovar o instalador para uso geral.
 
 
-### Cobertura real do CI para o helper APT — revisão de 26/12/2026
+### Cobertura do CI para o helper APT — atualização após PR #76
 
-Correção de precisão em relação à observação anterior sobre testes: o repositório **já possui** `scripts/tests/test-installer-apt-sources.sh`, e `scripts/validate.sh` executa esse teste no workflow `Validate repository`. O teste usa um diretório temporário, simula a saída de `mount`, fornece um chaveiro fictício e executa o helper sem tocar no sistema hospedeiro. Ele verifica a criação de `debian.sources`, a remoção das fontes antigas, a presença dos endpoints HTTPS, suites Trixie, `Signed-By` e a ausência de backports. O mesmo teste chama `sh -n` no helper.
+O teste-base `scripts/tests/test-installer-apt-sources.sh` já existia antes desta auditoria e era executado por `scripts/validate.sh`. Naquele estágio, ele cobria o caminho de sucesso, validava o arquivo Deb822 final e executava `sh -n` no helper.
 
-Portanto, a execução #539 aprovada no commit `61456ff045976626103948294846b62c10bd85b0` inclui esse teste funcional simulado, além das demais validações do script. A limitação encontrada é mais específica: o workflow aplica `shfmt` somente aos arquivos `scripts/*.sh`, não ao helper em `build/installer/`. Isso não significa ausência de verificação sintática, pois o teste executa `sh -n`; significa apenas que o estilo do helper não é coberto pelo format-check.
+A PR #76 (`c6d2533c9140038b66d0e4a5b18df75795a8c47a` na `main`) ampliou a implementação e a cobertura automatizada. O helper agora prepara o arquivo temporário antes de modificar as fontes atuais, faz a troca no mesmo diretório e somente depois remove as entradas antigas. Os cenários de falha verificam:
+- chaveiro Debian ausente;
+- alvo de montagem do Calamares não reconhecido;
+- falha ao criar o arquivo temporário;
+- falha durante a gravação do conteúdo;
+- falha na substituição atômica;
+- preservação de `sources.list`, arquivos `.list` e `.sources` antigos e limpeza de temporários quando a preparação/substituição falha.
 
-**Lacunas restantes do teste APT:** o cenário automatizado cobre o caminho de sucesso, mas não exercita explicitamente chaveiro ausente, alvo Calamares não localizado, erro ao criar/gravar o arquivo temporário, interrupção por sinal, nem preservação/recuperação após falha. Também confirma a limpeza das fontes existentes, mas não valida essa decisão em um alvo que contenha fontes de terceiros intencionalmente mantidas. Esses cenários devem ser adicionados antes de considerar o helper robusto para todas as situações; não são motivo para alterar agora a ISO padrão.
+A checagem de formatação `shfmt` também passou a incluir o helper POSIX em `build/installer/calamares-sources-final`. Foi adicionado o job `validate-calamares-apt-debian`, que executa o teste completo em contêiner `debian:trixie-slim`, usando `dash` como `/bin/sh`. No head integrado da PR #76, os cinco checks passaram: validação geral, teste no Debian Trixie, CodeQL sem novos alertas e análises de Python e GitHub Actions.
 
-**Conclusão:** o helper já tem teste isolado de sucesso e verificação de sintaxe no CI. A próxima melhoria adequada é ampliar testes negativos/recuperação e incluir o diretório `build/installer` na checagem de formatação, preferencialmente em uma alteração de CI separada e com execução aprovada própria. Não confundir a validação atual com teste real de instalação Calamares.
+**Limitações que continuam abertas:**
+- Não há teste específico de interrupção por HUP/INT/TERM; os testes exercitam erros de gravação e substituição, não sinais.
+- O caminho de sucesso remove todos os arquivos e links `.list` e `.sources` diretamente em `/etc/apt/sources.list.d`, além de `/etc/apt/sources.list`. O teste confirma que sobra somente `debian.sources`, mas ainda é necessário validar e documentar esse efeito no fluxo real de instalação, sobretudo em um alvo que contenha repositórios adicionais intencionalmente configurados.
+- O chaveiro usado no teste é fictício e `mount` é simulado. Portanto, o teste não comprova a validação criptográfica de um repositório remoto nem a conectividade TLS/APT.
+- O contêiner Debian Trixie executa o helper isoladamente; ele não instala o pacote `calamares-settings-debian`, não exercita a migração via `dpkg-divert` e não executa uma instalação real pelo Calamares.
+
+**Conclusão:** a robustez do helper e a compatibilidade básica com as ferramentas do Debian Trixie passaram a ter cobertura automatizada maior. Isso não substitui o teste do ciclo de vida do pacote, a validação de `dpkg-divert`, nem a instalação completa em ambiente descartável. O Calamares permanece experimental e não está habilitado na ISO padrão.
