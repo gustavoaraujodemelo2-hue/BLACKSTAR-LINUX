@@ -155,7 +155,7 @@ if has vulkaninfo; then
     if grep -Eqi 'deviceName|GPU id' <<<"$VULKAN_OUTPUT"; then
         pass "Vulkan enumerou pelo menos um dispositivo."
     else
-        warn "Vulkan não enumerou dispositivo; confira firmware/Mesa/RADV."
+        warn "Vulkan não enumerou dispositivo; confira driver, suporte da GPU e implementação Vulkan instalada."
     fi
 else
     warn "vulkaninfo não está instalado."
