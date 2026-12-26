@@ -593,6 +593,8 @@ Os testes abaixo foram reportados pelo usuário após as seções anteriores des
 | HDMI | Funcionando — aprovado |
 | USB-C | Funcionando — aprovado |
 | Leitor microSD | Funcionando — aprovado |
+| Conector de fone de ouvido | Funcionando — aprovado |
+| Áudio pela saída HDMI | Funcionando — aprovado |
 | Leitor de impressão digital | Cadastro e verificação aprovados; desbloqueio da sessão KDE confirmado anteriormente |
 
 ### Limites do que foi validado
