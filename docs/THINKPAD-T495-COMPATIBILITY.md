@@ -638,7 +638,7 @@ O comando final `powerprofilesctl get` confirmou `balanced`. Isso valida, neste 
 **Decisão para a distribuição:** manter a ação oficial `amdgpu_dpm` como candidata à habilitação condicional pelo Power Profiles Daemon em hardware AMDGPU compatível. Antes de adotá-la como padrão universal, validar a detecção de hardware e comportamento em outras GPUs AMD, bem como confirmar a compatibilidade com a versão do PPD empacotada no Debian alvo. Não criar um serviço concorrente nem escrever diretamente em sysfs quando o PPD já oferece a integração.
 
 
-## Controle gráfico opcional da economia de energia da Radeon — T495
+## Controle padrão de energia da Radeon — ThinkPad T495
 
 O relatório físico fornecido pelo usuário em 25/12/2026 validou, neste T495
 (Ryzen 7 PRO 3700U, Radeon Vega 10, PCI `1002:15d8`), a ação oficial
@@ -656,7 +656,9 @@ com `PlatformDriver: placeholder` e o driver de frequência permanece
 de perfis da CPU nem como uma medição comprovada de autonomia.
 
 O pacote Debian `brasil-t495-power` é incluído na ISO e permanece instalado
-no sistema instalado a partir dela. No primeiro boot de um ThinkPad T495
+no sistema instalado a partir dela. A sessão live é detectada por
+`/run/live/medium` e não recebe a alteração: assim, a primeira ativação
+acontece no sistema já instalado. No primeiro boot de um ThinkPad T495
 compatível, um serviço systemd confirma fabricante, família 20NJ/20NK, GPU
 PCI `1002:15d8`, driver `amdgpu` e existência do controle DPM. Só então usa
 o comando oficial `powerprofilesctl configure-action amdgpu_dpm --enable`.
