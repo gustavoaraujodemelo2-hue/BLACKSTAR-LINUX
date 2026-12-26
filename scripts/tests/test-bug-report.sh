@@ -143,7 +143,7 @@ grep -Fq 'template=bug_report.yml' "$XDG_OPEN_LOG"
 grep -Fq 'application=kwin' "$XDG_OPEN_LOG"
 grep -Fq 'component=' "$XDG_OPEN_LOG"
 grep -Fq -- '--menu' "$KDL_LOG"
-grep -Fq 'BRASIL\\ —\\ Relatar\\ um\\ problema' "$KDL_LOG"
+grep -Fq 'BRASIL\ —\ Relatar\ um\ problema' "$KDL_LOG"
 if grep -Fq ' 0 ' "$KDL_LOG"; then
     echo "KDialog received an invalid zero placeholder argument." >&2
     exit 1
