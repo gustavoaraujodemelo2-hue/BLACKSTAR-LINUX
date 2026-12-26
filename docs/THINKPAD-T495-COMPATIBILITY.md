@@ -295,7 +295,7 @@ The libfprint Synaptics driver supports the Prometheus MIS family including USB 
 
 Audit helper 1.1 checked for an `/iwlwifi` directory under `/lib/firmware`. This was an incorrect assumption for Debian Trixie amd64: Debian packages the Intel firmware files directly under `/usr/lib/firmware`, for example `iwlwifi-9260-th-b0-jf-b0-46.ucode`, rather than requiring an `/iwlwifi` directory. The helper's message `/lib/firmware/iwlwifi: absent` is therefore a **false negative**, not evidence of missing firmware.
 
-The same report shows the PCI device bound to `iwlwifi`, a Bluetooth USB device present, and no matching kernel firmware warning in the filtered warning excerpt. In addition, the BLACKSTAR live package manifest already includes `firmware-iwlwifi`. Do not install a different firmware source or copy vendor firmware manually based on this audit 1.1 message. Helper 1.3 now checks the package state and the flat Debian Trixie `iwlwifi-9260*.ucode` filenames in `/usr/lib/firmware`.
+The same report shows the PCI device bound to `iwlwifi`, a Bluetooth USB device present, and no matching kernel firmware warning in the filtered warning excerpt. In addition, the BLACKSTAR live package manifest already includes `firmware-iwlwifi`. Do not install a different firmware source or copy vendor firmware manually based on this audit 1.1 message. Helper 1.4 checks the package state and the flat Debian Trixie `iwlwifi-9260*.ucode` filenames in `/usr/lib/firmware`.
 
 The `amdgpu`, `rtw88` and `rtl_bt` directory checks found those directories present. Since the actual WLAN adapter is Intel, Realtek WLAN firmware is not a requirement for this particular unit, although it remains useful in the universal ISO for other hardware variants.
 
@@ -307,7 +307,7 @@ The `amdgpu`, `rtw88` and `rtl_bt` directory checks found those directories pres
 - The audit helper 1.1 did not have `libinput` installed and did not collect `/proc/bus/input/devices`; touchpad and TrackPoint identity/driver therefore remain unverified in this report.
 - The camera and fingerprint reader are visible on USB, but audit v1.1 did not establish their functional driver paths. Audit v1.3 now lists `/sys/class/video4linux` capture nodes and their bound drivers where exposed.
 
-Helper 1.3 adds kernel input-device names/handlers (without physical paths), USB topology/driver bindings, camera/V4L2 nodes and drivers, DRM connector status/modes, and package-state collection so the next audit can close these gaps without installing diagnostic utilities.
+Helper 1.3 added kernel input-device names/handlers (without physical paths), USB topology/driver bindings, camera/V4L2 nodes and drivers, DRM connector status/modes, and package-state collection so the audit could close these gaps without installing diagnostic utilities.
 
 ### Battery, thermal and power interpretation
 
@@ -317,11 +317,14 @@ Helper 1.3 adds kernel input-device names/handlers (without physical paths), USB
 - CPU Tctl/edge readings were about 61–62 °C and both fan tachometers reported 2700 RPM at the time of collection. Workload, ambient temperature and thermal steady state were not recorded; these numbers alone do not establish overheating or a cooling fault.
 - The `amdgpu` sensor reported a GPU temperature of 0.0 °C, which should not be treated as a valid thermal measurement.
 - One sensor reported `pwm1: 128%`; do not interpret this as a verified fan percentage or attempt to control it. Firmware fan control remains untouched.
-- `powerprofilesctl get` returned `balanced`. This reports the selected profile label only; it does not contradict the earlier full `powerprofilesctl` report where both profiles used the `placeholder` backend. The helper 1.3 now captures the complete profile/backend listing and CPUFreq interfaces.
+- `powerprofilesctl get` returned `balanced`. This reports the selected profile label only; it does not contradict the earlier full `powerprofilesctl` report where both profiles used the `placeholder` backend. The helper 1.3 captures the complete profile/backend listing and CPUFreq interfaces.
 
 The filtered kernel-warning section printed no matching lines. This is useful but limited: it is not a complete journal review and does not prove the absence of every kernel or device issue.
 
 ### Follow-up audit v1.3 — user-provided report, 26/12/2026
+
+The report's Bluetooth controller listing included the machine hostname. Helper v1.4 now detects the local hostname and passes it to the existing redactor before writing the report. The report above remains a user-supplied v1.3 capture; this privacy-only change does not invalidate the hardware findings or require another inventory run.
+
 
 The user ran the updated read-only audit helper version 1.3. This report closes several earlier inventory gaps. These remain observations from the user's machine, not automated physical validation by CI.
 
