@@ -15,6 +15,14 @@ from pathlib import Path
 required = [
     "README.md",
     "build/brasil-release/control",
+    "build/brasil-wallpaper/control",
+    "build/brasil-wallpaper/postinst",
+    "build/brasil-wallpaper/postrm",
+    "build/brasil-wallpaper/copyright",
+    "build/brasil-wallpaper/wallpaper/metadata.json",
+    "build/brasil-wallpaper/wallpaper/contents/images/3840x2160.svg",
+    "docs/BRANDING.md",
+    "scripts/tests/test-brasil-wallpaper-package.sh",
     "build/brasil-release/os-release",
     "build/brasil-release/preinst",
     "build/brasil-release/postrm",
@@ -437,6 +445,22 @@ for insecure in (
 if "blackstar-amd.list.chroot" not in build_script:
     raise SystemExit("Manifesto de pacotes AMD não está integrado ao build.")
 release_metadata = Path("build/brasil-release/os-release").read_text()
+
+wallpaper_control = Path("build/brasil-wallpaper/control").read_text()
+wallpaper_build = Path("scripts/build-base-iso.sh").read_text()
+wallpaper_test = Path("scripts/tests/test-brasil-wallpaper-package.sh").read_text()
+if "Package: brasil-wallpaper" not in wallpaper_control or "Depends: desktop-base, plasma-workspace" not in wallpaper_control:
+    raise SystemExit("O pacote de papel de parede deve depender do desktop-base e do Plasma.")
+if 'BRASIL_WALLPAPER_PACKAGE_NAME="brasil-wallpaper_1.0.0_all.deb"' not in wallpaper_build:
+    raise SystemExit("O pacote de papel de parede deve ser construído com versão e arquitetura determinísticas.")
+for wallpaper_path in (
+    "usr/share/desktop-base/brasil-theme/wallpaper/metadata.json",
+    "usr/share/desktop-base/brasil-theme/wallpaper/contents/images/3840x2160.svg",
+):
+    if wallpaper_path not in wallpaper_build:
+        raise SystemExit(f"Arquivo do tema BRASIL não integrado ao pacote: {wallpaper_path}")
+if "test-brasil-wallpaper-package.sh" not in Path("scripts/validate.sh").read_text() or "update-alternatives --auto" not in wallpaper_test:
+    raise SystemExit("O ciclo de instalação, preferência manual e reversão do wallpaper deve ser testado.")
 for release_guard in (
     'NAME="BRASIL Linux"',
     'PRETTY_NAME="BRASIL Linux (based on Debian GNU/Linux 13 Trixie)"',
@@ -654,6 +678,7 @@ print("Validação estrutural, identidade BRASIL, privacidade, mirrors HTTPS, AP
 PY
 
 bash scripts/tests/test-brasil-release-package.sh
+bash scripts/tests/test-brasil-wallpaper-package.sh
 bash scripts/tests/test-privacy-redaction.sh
 bash scripts/tests/test-t495-audit-privacy.sh
 bash scripts/tests/test-t495-dolby-detect.sh
