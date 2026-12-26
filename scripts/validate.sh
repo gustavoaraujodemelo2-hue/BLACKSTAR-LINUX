@@ -587,6 +587,20 @@ if "REUSE_BASE_ISO_RUN_ID:" not in vm_job or "actions: read" not in iso_workflow
     raise SystemExit("Existing ISO reuse requires a workflow input and read-only Actions permission.")
 if "reuse_base_iso_run_id:" not in iso_workflow or "github.event.inputs.reuse_base_iso_run_id" not in iso_workflow:
     raise SystemExit("Manual recheck input is not wired to the build/validation job conditions.")
+if "blackstar-base-iso-${{ github.ref }}-${{ github.event.inputs.reuse_base_iso_run_id || 'build' }}" not in iso_workflow:
+    raise SystemExit("Artifact rechecks must not cancel a normal ISO build through the concurrency group.")
+checksum_step = vm_job.find("      - name: Verify ISO checksum and reused artifact provenance\\n")
+if checksum_step < reuse_download_step:
+    raise SystemExit("The ISO checksum/provenance must be verified after downloading the artifact.")
+checksum_block = vm_job[checksum_step:]
+for integrity_guard in (
+    "sha256sum --check SHA256SUMS",
+    'grep -Fxq "run_id=$REUSE_BASE_ISO_RUN_ID" provenance/source-revision.txt',
+    "grep -Fxq 'installer_profile=none' provenance/source-revision.txt",
+    "grep -Fxq 'qemu_diagnostic=false' provenance/source-revision.txt",
+):
+    if integrity_guard not in checksum_block:
+        raise SystemExit(f"Existing ISO integrity validation is incomplete: {integrity_guard}")
 if "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" not in vm_job[checkout_step:preflight_step]:
     raise SystemExit("QEMU validation checkout must use the repository-pinned actions/checkout SHA.")
 if "persist-credentials: false" not in vm_job[checkout_step:preflight_step]:
