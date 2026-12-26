@@ -75,7 +75,7 @@ O resultado esperado, após a primeira sincronização, é `NTP service: active`
 
 ## Fontes APT no formato recomendado pelo Debian 13
 
-Depois que o live-build termina de instalar os pacotes no chroot, o script grava as fontes APT finais em `/etc/apt/sources.list.d/debian.sources`, usando o formato deb822 recomendado nas notas de lançamento do Debian 13. O arquivo separa o arquivo principal (`trixie` e `trixie-updates`) do repositório de segurança (`trixie-security`) e declara explicitamente `Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg`. As entradas incluem `deb` e `deb-src`, mantendo o suporte a fontes de pacotes já habilitado no live-build.
+Depois que o live-build termina de instalar os pacotes no chroot, o script grava as fontes APT finais em `/etc/apt/sources.list.d/debian.sources`, usando o formato deb822 recomendado nas notas de lançamento do Debian 13. O arquivo separa o arquivo principal (`trixie` e `trixie-updates`) do repositório de segurança (`trixie-security`) e declara explicitamente `Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp`. As entradas incluem `deb` e `deb-src`, mantendo o suporte a fontes de pacotes já habilitado no live-build.
 
 Depois de `lb binary_chroot`, o script grava o arquivo no caminho `/etc/apt/sources.list.d/debian.sources` dentro da raiz copiada `$WORK/chroot/chroot`. Essa é a árvore usada para gerar a imagem live. O chroot temporário continua com as fontes transitórias que o live-build administra, sem carregar uma segunda configuração Deb822 e sem emitir avisos de índices duplicados.
 
