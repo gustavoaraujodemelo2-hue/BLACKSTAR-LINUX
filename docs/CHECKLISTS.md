@@ -1,4 +1,4 @@
-# Checklists mestres do BLACKSTAR LINUX
+# Checklists mestres do BRASIL Linux
 
 Este documento consolida os portões de trabalho. O roadmap organiza as fases; a matriz de validação guarda resultados e evidências. Não duplicar resultados como concluídos em vários documentos sem apontar para a evidência principal.
 
