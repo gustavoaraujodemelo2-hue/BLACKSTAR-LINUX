@@ -276,7 +276,7 @@ sbverify --list "$KERNEL_IMAGE"
     find . -type f ! -path './DEBIAN/*' -print0 |
         LC_ALL=C sort -z |
         xargs -0 -r md5sum |
-        sed 's#  \\./#  #' >DEBIAN/md5sums
+        sed 's#  \./#  #' >DEBIAN/md5sums
     md5sum --quiet --check DEBIAN/md5sums
 )
 
