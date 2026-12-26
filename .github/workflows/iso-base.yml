@@ -16,6 +16,11 @@ on:
         required: true
         default: false
         type: boolean
+      reuse_base_iso_run_id:
+        description: "Testar novamente uma ISO base já publicada sem reconstruí-la"
+        required: false
+        default: ""
+        type: string
   push:
     branches: [main]
     paths:
@@ -36,6 +41,7 @@ on:
       - "build/brasil-release/**"
 
 permissions:
+  actions: read
   contents: read
 
 concurrency:
@@ -44,7 +50,7 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || github.event.inputs.reuse_base_iso_run_id == '')
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
@@ -194,11 +200,13 @@ jobs:
   validate-vm:
     name: Boot-test ISO live Plasma session in QEMU (UEFI smoke; optional diagnostic matrix)
     needs: build
+    if: ${{ always() && github.ref == 'refs/heads/main' && (needs.build.result == 'success' || (github.event_name == 'workflow_dispatch' && github.event.inputs.reuse_base_iso_run_id != '')) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 35
     env:
       BLACKSTAR_INSTALLER_PROFILE: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile || 'none' }}
       BLACKSTAR_QEMU_DIAGNOSTIC: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'true' || 'false' }}
+      REUSE_BASE_ISO_RUN_ID: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.reuse_base_iso_run_id || '' }}
     steps:
       - name: Checkout QEMU validation source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -208,11 +216,36 @@ jobs:
       - name: Verify QEMU screen checker is available
         run: test -x scripts/qemu-screen-check.py
 
+      - name: Validate optional existing ISO run selection
+        if: env.REUSE_BASE_ISO_RUN_ID != ''
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          if [[ ! "$REUSE_BASE_ISO_RUN_ID" =~ ^[0-9]+$ ]]; then
+            echo "ID da execução da ISO inválido; informe somente dígitos." >&2
+            exit 2
+          fi
+          if [[ "$BLACKSTAR_INSTALLER_PROFILE" != "none" || "$BLACKSTAR_QEMU_DIAGNOSTIC" != "false" ]]; then
+            echo "A reutilização de artefato aceita somente a ISO base padrão (sem Calamares e sem console diagnóstico)." >&2
+            exit 2
+          fi
+
       - name: Download ISO artifact from build job
+        if: env.REUSE_BASE_ISO_RUN_ID == ''
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && github.event.inputs.installer_profile == 'calamares' && 'brasil-linux-calamares-qemu-diagnostic-amd64' || github.event_name == 'workflow_dispatch' && github.event.inputs.qemu_diagnostic == 'true' && 'brasil-linux-qemu-diagnostic-amd64' || github.event_name == 'workflow_dispatch' && github.event.inputs.installer_profile == 'calamares' && 'brasil-linux-calamares-installer-prototype-amd64' || 'brasil-linux-base-amd64-experimental' }}
           path: build-output
+
+      - name: Download previously built base ISO without rebuilding
+        if: env.REUSE_BASE_ISO_RUN_ID != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: brasil-linux-base-amd64-experimental
+          path: build-output
+          repository: ${{ github.repository }}
+          run-id: ${{ env.REUSE_BASE_ISO_RUN_ID }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Install only QEMU boot-test dependencies
         run: |
@@ -370,8 +403,16 @@ jobs:
               menu_confirmed=true
             fi
 
-            for i in $(seq 1 30); do
+            # TCG boot can be slow on shared runners. Keep the virtual desktop
+            # active with a harmless Shift tap while waiting so KDE idle power
+            # management does not blank the VGA capture. This changes no guest
+            # power settings and is confined to the QEMU test harness.
+            for i in $(seq 1 48); do
               sleep 10
+              if [[ "$menu_confirmed" == "true" ]] && ((i % 3 == 0)); then
+                printf 'sendkey shift\n' |
+                  timeout 8s nc -U -w 3 "$monitor" >/dev/null 2>&1 || true
+              fi
               if grep -Fq 'BLACKSTAR_QEMU_PLASMA_SESSION_READY' "$serial_log" 2>/dev/null; then
                 finish_confirmed_session "diagnostic serial marker"
                 return $?
