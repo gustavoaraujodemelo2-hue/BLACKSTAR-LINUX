@@ -39,7 +39,7 @@ A auditoria atual `blackstar-hw-audit` coleta identificação PCI e driver em us
 
 ## Referências oficiais e comunitárias
 
-- [NVIDIA — Kernel Modules, Driver Installation Guide 620](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/620/kernel-modules.html): diferença entre os módulos proprietários e abertos, GPUs suportadas e recomendação para o sabor aberto.
+- [NVIDIA — Kernel Modules, Driver Installation Guide 620](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/620/kernel-modules.html): estado atual dos módulos publicados e orientação de instalação pelo gerenciador de pacotes para Debian.
 - [NVIDIA — Debian Driver Installation Guide](https://docs.nvidia.com/datacenter/tesla/driver-installation-guide/latest/debian.html): instalação gerenciada pelo APT para Debian 12/13 e seleção/pinning de ramo.
 - [NVIDIA — Unix Driver Archive](https://www.nvidia.com/en-us/drivers/unix/): ramo de produção Linux 620.85.02 na data desta revisão (26/12/2026); a versão atual deve ser consultada no momento da instalação.
 - [NVIDIA — Support timeframes for Unix legacy GPU releases](https://nvidia.custhelp.com/app/answers/detail/a_id/3142/kw/display%20manager/related/1): ramos finais 580 (Maxwell/Pascal/Volta), 470 (Kepler), 390 (Fermi) e 340/304 (gerações mais antigas).
