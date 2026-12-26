@@ -358,4 +358,3 @@ echo "== Resultado final =="
 dpkg-deb -f "$ARTIFACT_DIR"/linux-image-"${KERNEL_RELEASE}"_*.deb Package Version Architecture
 sha256sum "$ARTIFACT_DIR"/SHA256SUMS
 find "$ARTIFACT_DIR" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
-
