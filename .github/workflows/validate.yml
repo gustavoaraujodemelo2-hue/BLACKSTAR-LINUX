@@ -36,13 +36,13 @@ jobs:
     runs-on: ubuntu-latest
     container: debian:trixie-slim
     steps:
+      - name: Install checkout and test dependencies
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends bash ca-certificates coreutils dash findutils git grep mawk
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - name: Install helper test dependencies
-        run: |
-          apt-get update
-          apt-get install -y --no-install-recommends bash coreutils dash findutils grep mawk
       - name: Test Calamares APT helper on Debian Trixie
         run: bash scripts/tests/test-installer-apt-sources.sh
