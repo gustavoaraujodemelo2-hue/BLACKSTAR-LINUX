@@ -36,6 +36,7 @@ dpkg-deb --build --root-owner-group "$PACKAGE_ROOT" "$PACKAGE" >/dev/null
 [[ "$(dpkg-deb -f "$PACKAGE" Architecture)" == "all" ]]
 dpkg-deb -f "$PACKAGE" Depends | grep -Fq "power-profiles-daemon (>= 0.30)"
 dpkg-deb -f "$PACKAGE" Depends | grep -Fq "plasma-workspace"
+dpkg-deb -f "$PACKAGE" Depends | grep -Fq "kdialog"
 dpkg-deb -c "$PACKAGE" | grep -Fq "./usr/libexec/brasil-t495-power"
 dpkg-deb -c "$PACKAGE" | grep -Fq "./usr/lib/systemd/system/brasil-t495-amdgpu-dpm-default.service"
 dpkg-deb -c "$PACKAGE" | grep -Fq "./usr/share/applications/blackstar-t495-power.desktop"
