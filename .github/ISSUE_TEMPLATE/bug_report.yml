@@ -81,7 +81,7 @@ body:
     attributes:
       label: Pacote de diagnóstico BRASIL (opcional)
       description: |
-        Depois de revisar o conteúdo do arquivo, anexe aqui o pacote `blackstar-bug-report-*.tar.gz` gerado pelo aplicativo BRASIL — Relatar um problema.
+        Depois de revisar o conteúdo do arquivo, anexe aqui o pacote `brasil-bug-report-*.tar.gz` gerado pelo aplicativo BRASIL — Relatar um problema.
         O aplicativo não envia o pacote automaticamente.
   - type: upload
     id: screenshot
