@@ -1,12 +1,12 @@
 [Desktop Entry]
 Type=Application
 Version=1.0
-Name=Instalar BLACKSTAR (protótipo)
+Name=Instalar BRASIL Linux (protótipo)
 GenericName=Instalador gráfico experimental
 Exec=calamares-install-debian
 TryExec=calamares-install-debian
 Comment=Protótipo experimental. Use apenas em disco virtual descartável.
-Keywords=calamares;system;install;blackstar;installer
+Keywords=calamares;system;install;brasil;installer
 Icon=install-debian
 Terminal=false
 Categories=Qt;System;
