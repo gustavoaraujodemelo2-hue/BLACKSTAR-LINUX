@@ -61,6 +61,7 @@ required = [
     "scripts/tests/test-t495-dolby-detect.sh",
     "scripts/tests/test-t495-power.py",
     "build/includes.chroot/usr/share/applications/blackstar-t495-power.desktop",
+    "build/includes.chroot/etc/systemd/system/brasil-t495-amdgpu-dpm-default.service",
     "docs/THINKPAD-T495-COMPATIBILITY.md",
     "docs/THINKPAD-T495-DOLBY-AUDIO.md",
     "scripts/blackstar-mr9a-audit.sh",
@@ -556,6 +557,25 @@ for forbidden_write in (".write_text(", "os.open(", "Path('/sys"):
         raise SystemExit(f"O utilitário T495 não deve escrever diretamente no sysfs: {forbidden_write}")
 if "Exec=/usr/local/bin/blackstar-t495-power" not in t495_power_desktop:
     raise SystemExit("Atalho KDE de energia AMDGPU do T495 não está integrado corretamente.")
+t495_power_service = Path("build/includes.chroot/etc/systemd/system/brasil-t495-amdgpu-dpm-default.service").read_text()
+for service_guard in (
+    "Wants=power-profiles-daemon.service",
+    "After=power-profiles-daemon.service",
+    "ConditionPathExists=!/var/lib/brasil-linux/t495-amdgpu-dpm-default-applied",
+    "ExecStart=/usr/local/bin/blackstar-t495-power --enable-default-if-eligible",
+    "WantedBy=multi-user.target",
+):
+    if service_guard not in t495_power_service:
+        raise SystemExit(f"Serviço do padrão de energia T495 incompleto: {service_guard}")
+for firstboot_guard in (
+    'def enable_default_if_eligible(',
+    'marker = state_dir / "t495-amdgpu-dpm-default-applied"',
+    'configure_action(True, runner=runner)',
+    'result == "unsupported"',
+    'result == "already-applied"',
+):
+    if firstboot_guard not in t495_power:
+        raise SystemExit(f"Aplicação única do padrão Radeon T495 ausente: {firstboot_guard}")
 if 'blackstar-t495-power.py" config/includes.chroot/usr/local/bin/blackstar-t495-power' not in build_script:
     raise SystemExit("Utilitário gráfico de energia AMDGPU do T495 não está integrado à ISO.")
 if "blackstar-t495-power.desktop" not in build_script:
