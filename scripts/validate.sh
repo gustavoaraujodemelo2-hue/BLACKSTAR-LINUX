@@ -490,6 +490,10 @@ if "exit 0" in iso_workflow[iso_workflow.find("INCONCLUSIVE_NO_READINESS_MARKER"
     raise SystemExit("Um boot inconclusivo nunca pode terminar com sucesso no gate QEMU.")
 
 
+vm_job_start = iso_workflow.find("\n  validate-vm:\n")
+if vm_job_start < 0:
+    raise SystemExit("QEMU validate-vm job is missing.")
+vm_job = iso_workflow[vm_job_start:]
 boot_policy_start = iso_workflow.find("          failures=0", vm_job_start)
 boot_matrix_start = iso_workflow.find('          if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" == "true" ]]; then', boot_policy_start)
 boot_policy_end = iso_workflow.find("      - name: Upload boot-test logs", boot_policy_start)
@@ -502,10 +506,6 @@ if "boot_test uefi " not in standard_boot or "boot_test bios" in standard_boot o
 if "boot_test bios" not in diagnostic_boot or "boot_test uefi-secure" not in diagnostic_boot:
     raise SystemExit("BIOS e Secure Boot devem permanecer apenas na matriz manual de diagnóstico.")
 
-vm_job_start = iso_workflow.find("\n  validate-vm:\n")
-if vm_job_start < 0:
-    raise SystemExit("QEMU validate-vm job is missing.")
-vm_job = iso_workflow[vm_job_start:]
 checkout_step = vm_job.find("      - name: Checkout QEMU validation source\n")
 preflight_step = vm_job.find("      - name: Verify QEMU screen checker is available\n")
 download_step = vm_job.find("      - name: Download ISO artifact from build job\n")
