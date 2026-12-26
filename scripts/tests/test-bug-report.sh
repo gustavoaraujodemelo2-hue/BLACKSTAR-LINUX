@@ -56,6 +56,8 @@ with tarfile.open(archive, "r:gz") as bundle:
         "[EMAIL-REDACTED]", "[HOSTNAME-REDACTED]", "[MACHINE-ID-REDACTED]", "[REDACTED-CREDENTIALS]", "/home/[USER]", "/root/[ROOT]",
     ):
         assert marker in combined, f"missing redaction marker: {marker}"
+    assert "BRASIL LINUX — RELATÓRIO DE PROBLEMA" in combined
+    assert "O BRASIL Linux não envia este arquivo automaticamente." in combined
     for secret in (
         "00:11:22:33:44:55", "192.0.2.44",
         "123e4567-e89b-12d3-a456-426614174000",
@@ -141,6 +143,7 @@ grep -Fq 'template=bug_report.yml' "$XDG_OPEN_LOG"
 grep -Fq 'application=kwin' "$XDG_OPEN_LOG"
 grep -Fq 'component=' "$XDG_OPEN_LOG"
 grep -Fq -- '--menu' "$KDL_LOG"
+grep -Fq 'BRASIL — Relatar um problema' "$KDL_LOG"
 if grep -Fq ' 0 ' "$KDL_LOG"; then
     echo "KDialog received an invalid zero placeholder argument." >&2
     exit 1
