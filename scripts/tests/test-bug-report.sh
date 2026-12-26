@@ -132,7 +132,7 @@ export KDL_LOG KDL_YES_COUNT XDG_OPEN_LOG
 TEST_HOST="$TEST_HOST" BLACKSTAR_REDACT_HOSTNAME="$TEST_HOST" \
     XDG_DATA_HOME="$GUI_DATA" PATH="$BIN:$PATH" \
     python3 "$ROOT/scripts/blackstar-bug-report.py"
-GUI_REPORT="$(find "$GUI_DATA/blackstar/bug-reports" -maxdepth 1 -type f -name 'blackstar-bug-report-*.tar.gz' -print -quit)"
+GUI_REPORT="$(find "$GUI_DATA/blackstar/bug-reports" -maxdepth 1 -type f -name 'brasil-bug-report-*.tar.gz' -print -quit)"
 [[ -s "$GUI_REPORT" ]]
 [[ "$(stat -c '%a' "$GUI_REPORT")" == "600" ]]
 for attempt in {1..20}; do
