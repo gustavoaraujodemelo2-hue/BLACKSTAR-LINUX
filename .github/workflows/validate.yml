@@ -37,6 +37,7 @@ jobs:
     container: debian:trixie-slim
     steps:
       - name: Install checkout and test dependencies
+        shell: sh
         run: |
           apt-get update
           apt-get install -y --no-install-recommends bash ca-certificates coreutils dash findutils git grep mawk
