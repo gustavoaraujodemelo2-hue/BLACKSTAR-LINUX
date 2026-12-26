@@ -32,7 +32,7 @@ read_sysfs() {
     fi
 }
 
-section "BLACKSTAR Machinist MR9A PRO read-only audit"
+section "BRASIL Linux Machinist MR9A PRO read-only audit"
 date -u
 printf 'Kernel: '
 uname -r

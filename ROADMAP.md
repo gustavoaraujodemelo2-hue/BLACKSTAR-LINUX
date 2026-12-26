@@ -1,4 +1,4 @@
-# Roadmap BLACKSTAR LINUX
+# Roadmap BRASIL Linux
 
 Marcar uma tarefa como concluída exige implementação, teste e documentação. Criar arquivo ou workflow não equivale a validar funcionalidade.
 
@@ -80,7 +80,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 - [x] Registrar a confirmação manual do usuário de que data e hora estão sincronizadas automaticamente após a instalação (23/12/2026); ver `docs/INSTALLER-PROTOTYPE.md`.
 - [ ] Inspecionar as fontes APT instaladas para confirmar a presença de um único `debian.sources` Deb822, sem entradas duplicadas, e registrar a saída de `apt update`.
 - [ ] Validar GRUB, boot Secure Boot do sistema instalado e recuperação/cancelamento; registrar evidências antes da aprovação do instalador.
-- [ ] Revisar configuração, módulos, remoção dos pacotes live e instalação do bootloader; criar identidade/branding próprios do BLACKSTAR.
+- [ ] Revisar configuração, módulos, remoção dos pacotes live e instalação do bootloader; revisar identidade visual própria do BRASIL Linux (tema, wallpaper e arte gráfica).
 - [ ] Comparar Calamares com Debian Installer e registrar a decisão antes de escolher o instalador definitivo.
 
 ## 09 — Aplicativos
@@ -107,7 +107,7 @@ Marcar uma tarefa como concluída exige implementação, teste e documentação.
 
 ## 12 — Testes e benchmarks
 - [ ] Aplicar a matriz em docs/VALIDATION-MATRIX.md.
-- [ ] Comparar baseline Debian e BLACKSTAR.
+- [ ] Comparar baseline Debian e BRASIL Linux.
 - [ ] Registrar versões, comandos e resultados.
 - [ ] Bloquear regressões críticas.
 

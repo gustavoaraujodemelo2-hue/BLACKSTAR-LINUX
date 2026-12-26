@@ -30,7 +30,7 @@ fi
 set +o noclobber
 exec > >(tee "/proc/$BASHPID/fd/$REPORT_FD") 2>&1
 
-echo "BLACKSTAR benchmark report"
+echo "BRASIL Linux benchmark report"
 echo "UTC: $STAMP"
 echo "Kernel: $(uname -r)"
 echo "CPU threads: $THREADS"

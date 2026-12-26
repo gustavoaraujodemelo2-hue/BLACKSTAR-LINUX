@@ -15,13 +15,13 @@ The Xeon and RX 6600 remain supported by the generic amd64 build. Never compile 
 Intel microcode, AMD graphics firmware, Mesa/Vulkan diagnostics, PCI and sensor tools, zram-tools, power-profiles-daemon, sysbench and the automatic hardware test suite. Intel microcode is loaded only on matching Intel CPUs. Debian package verification remains enabled.
 
 ## Automatic hardware test
-The live ISO installs `blackstar-test`, `blackstar-hw-audit` and `blackstar-mr9a-audit`, plus a KDE application-menu entry named **BLACKSTAR Hardware Test**.
+The live ISO installs `blackstar-test`, `blackstar-hw-audit` and `blackstar-mr9a-audit`, plus a KDE application-menu entry named **BRASIL — Teste de hardware**.
 
 Run it from a terminal:
 
     blackstar-test
 
-Or open the application menu and select **BLACKSTAR Hardware Test**. The suite writes a timestamped text report in the user's home directory with mode 0600. A supplied report destination must not already exist; symbolic links and overwrites are rejected:
+Or open the application menu and select **BRASIL — Teste de hardware**. The suite writes a timestamped text report in the user's home directory with mode 0600. A supplied report destination must not already exist; symbolic links and overwrites are rejected:
 
     blackstar-test /path/to/report.txt
 

@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Adicionar identificação e coleta diagnóstica conservadora para a placa Machinist MR9A PRO V1.2 no BLACKSTAR Linux (Debian 13/Trixie, amd64). O perfil não presume que todas as revisões de placa, BIOS, Super I/O ou controladores sejam idênticos.
+Adicionar identificação e coleta diagnóstica conservadora para a placa Machinist MR9A PRO V1.2 no BRASIL Linux (Debian 13/Trixie, amd64). O perfil não presume que todas as revisões de placa, BIOS, Super I/O ou controladores sejam idênticos.
 
 **Evidência física parcial:** em 24/12/2026, o usuário confirmou que a ISO iniciou em um computador Machinist. O relato não identifica a revisão exata da placa, o artefato/commit/SHA-256 nem o modo de firmware. Registra apenas o boot informado; não valida todos os dispositivos nem permite declarar compatibilidade completa da MR9A PRO V1.2.
 

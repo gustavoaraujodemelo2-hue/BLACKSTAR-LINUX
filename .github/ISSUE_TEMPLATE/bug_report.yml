@@ -1,12 +1,12 @@
 name: Relatar um problema
-description: Reporte uma falha do BLACKSTAR-LINUX com informações úteis para diagnóstico.
+description: Reporte uma falha do BRASIL Linux com informações úteis para diagnóstico.
 title: "[Bug]: "
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Obrigado por ajudar a melhorar o BLACKSTAR-LINUX.
+        Obrigado por ajudar a melhorar o BRASIL Linux.
         Este repositório é público: anexos publicados podem ser acessados por qualquer pessoa. Revise os dados antes de publicar. Nunca anexe senhas, tokens, chaves privadas ou arquivos pessoais. Não use issues públicas para comunicar vulnerabilidades de segurança.
   - type: dropdown
     id: component
@@ -79,9 +79,9 @@ body:
   - type: upload
     id: diagnostic
     attributes:
-      label: Pacote de diagnóstico BLACKSTAR (opcional)
+      label: Pacote de diagnóstico BRASIL (opcional)
       description: |
-        Depois de revisar o conteúdo do arquivo, anexe aqui o pacote `blackstar-bug-report-*.tar.gz` gerado pelo aplicativo BLACKSTAR — Relatar um problema.
+        Depois de revisar o conteúdo do arquivo, anexe aqui o pacote `brasil-bug-report-*.tar.gz` gerado pelo aplicativo BRASIL — Relatar um problema.
         O aplicativo não envia o pacote automaticamente.
   - type: upload
     id: screenshot

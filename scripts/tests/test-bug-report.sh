@@ -56,6 +56,8 @@ with tarfile.open(archive, "r:gz") as bundle:
         "[EMAIL-REDACTED]", "[HOSTNAME-REDACTED]", "[MACHINE-ID-REDACTED]", "[REDACTED-CREDENTIALS]", "/home/[USER]", "/root/[ROOT]",
     ):
         assert marker in combined, f"missing redaction marker: {marker}"
+    assert "BRASIL LINUX — RELATÓRIO DE PROBLEMA" in combined
+    assert "O BRASIL Linux não envia este arquivo automaticamente." in combined
     for secret in (
         "00:11:22:33:44:55", "192.0.2.44",
         "123e4567-e89b-12d3-a456-426614174000",
@@ -76,6 +78,7 @@ cat >"$BIN/kdialog" <<'MOCK'
 #!/usr/bin/env bash
 printf '%q ' "$@" >>"$KDL_LOG"
 printf '\n' >>"$KDL_LOG"
+printf '%s\n' "$@" >>"$KDL_PLAIN_LOG"
 for arg in "$@"; do
     if [[ "$arg" == "0" ]]; then
         echo "Unexpected zero geometry argument passed to KDialog." >&2
@@ -124,13 +127,14 @@ chmod 700 "$BIN/kdialog" "$BIN/xdg-open"
 GUI_DATA="$TMP/gui-data"
 mkdir -p "$GUI_DATA"
 KDL_LOG="$TMP/kdialog.log"
+KDL_PLAIN_LOG="$TMP/kdialog-plain.log"
 KDL_YES_COUNT="$TMP/kdialog-yes-count"
 XDG_OPEN_LOG="$TMP/xdg-open.log"
-export KDL_LOG KDL_YES_COUNT XDG_OPEN_LOG
+export KDL_LOG KDL_PLAIN_LOG KDL_YES_COUNT XDG_OPEN_LOG
 TEST_HOST="$TEST_HOST" BLACKSTAR_REDACT_HOSTNAME="$TEST_HOST" \
     XDG_DATA_HOME="$GUI_DATA" PATH="$BIN:$PATH" \
     python3 "$ROOT/scripts/blackstar-bug-report.py"
-GUI_REPORT="$(find "$GUI_DATA/blackstar/bug-reports" -maxdepth 1 -type f -name 'blackstar-bug-report-*.tar.gz' -print -quit)"
+GUI_REPORT="$(find "$GUI_DATA/blackstar/bug-reports" -maxdepth 1 -type f -name 'brasil-bug-report-*.tar.gz' -print -quit)"
 [[ -s "$GUI_REPORT" ]]
 [[ "$(stat -c '%a' "$GUI_REPORT")" == "600" ]]
 for attempt in {1..20}; do
@@ -141,6 +145,7 @@ grep -Fq 'template=bug_report.yml' "$XDG_OPEN_LOG"
 grep -Fq 'application=kwin' "$XDG_OPEN_LOG"
 grep -Fq 'component=' "$XDG_OPEN_LOG"
 grep -Fq -- '--menu' "$KDL_LOG"
+grep -Fq 'BRASIL — Relatar um problema' "$KDL_PLAIN_LOG"
 if grep -Fq ' 0 ' "$KDL_LOG"; then
     echo "KDialog received an invalid zero placeholder argument." >&2
     exit 1
@@ -148,4 +153,4 @@ fi
 
 echo "KDE dialog flow, GitHub issue URL prefill and manual review flow passed."
 
-echo "BLACKSTAR bug reporter archive and privacy test passed."
+echo "BRASIL bug reporter archive and privacy test passed."

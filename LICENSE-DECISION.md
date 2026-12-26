@@ -1,10 +1,10 @@
 # Decisão de licenciamento
 
-**Decisão adotada em 20 de dezembro de 2026:** os materiais originais do BLACKSTAR-LINUX que são controlados pelo projeto serão disponibilizados sob a **GNU General Public License, versão 3 ou qualquer versão posterior** (identificador SPDX: GPL-3.0-or-later).
+**Decisão adotada em 20 de dezembro de 2026:** os materiais originais do BRASIL Linux que são controlados pelo projeto serão disponibilizados sob a **GNU General Public License, versão 3 ou qualquer versão posterior** (identificador SPDX: GPL-3.0-or-later).
 
 ## Escopo
 
-A licença em [LICENSE](LICENSE) aplica-se ao material original do projeto neste repositório — incluindo scripts, automação de build, workflows de CI, manifests e perfis, configurações e documentação produzidos para o BLACKSTAR-LINUX — salvo quando um arquivo trouxer uma licença ou aviso específico diferente.
+A licença em [LICENSE](LICENSE) aplica-se ao material original do projeto neste repositório — incluindo scripts, automação de build, workflows de CI, manifests e perfis, configurações e documentação produzidos para o BRASIL Linux — salvo quando um arquivo trouxer uma licença ou aviso específico diferente.
 
 A licença só pode ser aplicada a material cujos direitos autorais o projeto detenha ou para o qual os titulares tenham autorizado essa distribuição. Contribuições de terceiros não são automaticamente relicenciadas apenas por estarem neste repositório.
 
@@ -20,7 +20,7 @@ A ISO é uma coleção de componentes que podem manter licenças distintas. Cada
 
 ## Marcas
 
-Esta licença de copyright não concede, por si só, autorização para usar marcas, nomes comerciais, logotipos ou identidade visual do BLACKSTAR-LINUX.
+Esta licença de copyright não concede, por si só, autorização para usar marcas, nomes comerciais, logotipos ou identidade visual do BRASIL Linux.
 
 ## Identificador e texto
 

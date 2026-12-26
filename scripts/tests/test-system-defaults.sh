@@ -39,6 +39,11 @@ for debug_parameter in "earlycon=" "systemd.show_status=1" "loglevel=7"; do
     fi
 done
 
+grep -Fq '[[ "${ID:-}" == debian || " ${ID_LIKE:-} " == *" debian "* ]]' scripts/blackstar-test.sh ||
+    fail "O teste de hardware não reconhece corretamente distribuições derivadas de Debian."
+grep -Fq 'Base Debian: %s (%s)' scripts/blackstar-test.sh ||
+    fail "O teste de hardware não exibe a versão Debian da identidade BRASIL."
+
 grep -Fq 'chroot "$LIVE_ROOT" /usr/bin/systemctl --root=/ enable systemd-timesyncd.service' scripts/build-base-iso.sh ||
     fail "O build não usa o systemctl do snapshot em modo offline."
 grep -Fq 'LIVE_SYSTEMCTL="$LIVE_ROOT/usr/bin/systemctl"' scripts/build-base-iso.sh ||

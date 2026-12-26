@@ -1,10 +1,10 @@
-# Lenovo ThinkPad T495 — BLACKSTAR platform compatibility
+# Lenovo ThinkPad T495 — BRASIL platform compatibility
 
 ## Scope and status
 
 This document expands the T495 work beyond Dolby audio. It defines the expected Linux support surface, the hardware inventory required to select the correct drivers, and the acceptance tests for a future optional ThinkPad profile.
 
-**Current status: partial physical validation reported.** The user confirmed that BLACKSTAR booted on a physical ThinkPad T495; a Calamares installation and first boot of the installed system were also confirmed. A later report additionally confirms ISO boot on the T495, but its exact artifact, commit, checksum and firmware mode were not recorded. This does not complete the device compatibility matrix. The T495-specific Dolby work remains separate from the Machinist MR9A PRO/X99 profile.
+**Current status: partial physical validation reported.** The user confirmed that a pre-rebranding BLACKSTAR-LINUX build booted on a physical ThinkPad T495; a Calamares installation and first boot of that earlier installed system were also confirmed. These reports do not validate the newly rebranded BRASIL ISO. A later report additionally confirms ISO boot on the T495, but its exact artifact, commit, checksum and firmware mode were not recorded. This does not complete the device compatibility matrix. The T495-specific Dolby work remains separate from the Machinist MR9A PRO/X99 profile.
 
 Known from the supplied information:
 - Lenovo ThinkPad T495.
@@ -16,7 +16,7 @@ The T495 platform was sold with configuration choices. In particular, wireless, 
 
 ## Component compatibility and validation matrix
 
-The table describes the expected Linux driver path, not a pass result for BLACKSTAR.
+The table describes the expected Linux driver path, not a pass result for BRASIL.
 
 | Component | Expected Linux path / candidates | Required validation | Current status |
 |---|---|---|---|
@@ -27,7 +27,7 @@ The table describes the expected Linux driver path, not a pass result for BLACKS
 | Bluetooth | btusb plus matching firmware; often shares the WLAN module | Adapter identity, pairing, audio/HID and resume/reconnect | Variant unknown |
 | Wired Ethernet | Realtek RTL8111-family commonly uses r8169; confirm PCI ID | Link negotiation, DHCP, sustained transfer, suspend/resume | Conectividade cabeada básica informada pelo usuário; throughput e retomada não documentados |
 | Audio codec / speakers | snd_hda_intel with Realtek ALC257; PipeWire/WirePlumber | Internal speakers, headphone jack, mic, jack detection, mute keys, channel routing and no distortion | Reprodução básica de áudio informada no hardware; codec ALSA/PipeWire, microfone, jack e controles não documentados |
-| Dolby DAX3 tuning | Pinned DAX3-to-EasyEffects converter, diagnostic-only first; never run EasyEffects and a separate PipeWire filter-chain together | Review `music` dry-run, gain-rail warnings, headroom, clipping, CPU, latency, xruns, sink targeting and bypass; compare with Windows | Known upstream T495 report found audible distortion; no local conversion or BLACKSTAR hardware test yet |
+| Dolby DAX3 tuning | Pinned DAX3-to-EasyEffects converter, diagnostic-only first; never run EasyEffects and a separate PipeWire filter-chain together | Review `music` dry-run, gain-rail warnings, headroom, clipping, CPU, latency, xruns, sink targeting and bypass; compare with Windows | Known upstream T495 report found audible distortion; no local conversion or BRASIL hardware test yet |
 | Keyboard / Fn keys | ThinkPad ACPI and standard input/HID stack, subject to firmware | Every Fn hotkey, OSD, keyboard layout, mute/brightness/volume and special keys | Not tested |
 | TrackPoint | libinput / kernel input stack; model-specific quirks only if evidence requires them | Pointer movement, buttons, middle-button scrolling and acceleration | Not tested |
 | Touchpad | Kernel I2C-HID or PS/2/HID path according to actual device; libinput | Gestures, palm rejection, click zones, suspend/resume | Exact bus/device unknown |
@@ -53,7 +53,7 @@ bash scripts/blackstar-t495-audit.sh
 Or choose an explicit report path:
 
 ```bash
-bash scripts/blackstar-t495-audit.sh "$HOME/BLACKSTAR-T495-audit.txt"
+bash scripts/blackstar-t495-audit.sh "$HOME/BRASIL-T495-audit.txt"
 ```
 
 The script records model/BIOS identity (excluding serials), CPU/microcode, PCI and USB device IDs with driver bindings, wireless/Bluetooth inventory, ALSA codec/subsystem IDs, ThinkPad ACPI/input visibility, battery/backlight, thermal zones, firmware-directory presence and selected kernel warnings. It does not change settings, load drivers, install packages, run benchmarks, connect to a network, or upload the report. Some sections are omitted or marked unavailable when optional diagnostic tools are not installed. Review the output before sharing it; metadata can still reveal system details.
@@ -61,7 +61,7 @@ The script records model/BIOS identity (excluding serials), CPU/microcode, PCI a
 For fuller optional inventory, the following Debian tools may be installed temporarily if missing: `rfkill`, `iw`, `bluez`, `libinput-tools`, `mokutil`, and `linux-cpupower` (package availability may vary by Debian release). These are diagnostic aids, not a requirement to add all of them to the universal ISO.
 
 
-Collect a fresh report from the T495 running the target BLACKSTAR live system. Do not publish serial numbers, UUIDs, MAC addresses, WWAN identifiers, user names, or other unique identifiers.
+Collect a fresh report from the T495 running the target BRASIL live system. Do not publish serial numbers, UUIDs, MAC addresses, WWAN identifiers, user names, or other unique identifiers.
 
 Suggested read-only commands:
 
@@ -189,7 +189,7 @@ The Debian Trixie `power-profiles-daemon` 0.30 README says its AMD CPU power-sav
 
 The kernel 6.12 AMD P-State documentation says initialization requires the ACPI `_CPC` entry and describes support as applying to some Zen 2/Zen 3 processors. AMD identifies the Ryzen 7 PRO 3700U as Picasso. The published documentation does not establish that this exact T495 CPU/firmware combination exposes the required `_CPC` interface or a usable `platform_profile` provider. Therefore, do not assume that adding `amd_pstate=active` will work or is safe for this machine.
 
-A public Arch Linux forum report describes the same T495 + Ryzen 7 PRO 3700U combination and the same “Power profile: Not available” message, even with `power-profiles-daemon` installed and running; its `powerprofilesctl` output showed placeholder drivers. This is useful corroboration, not proof of the state of the BLACKSTAR installation or a confirmed fix.
+A public Arch Linux forum report describes the same T495 + Ryzen 7 PRO 3700U combination and the same “Power profile: Not available” message, even with `power-profiles-daemon` installed and running; its `powerprofilesctl` output showed placeholder drivers. This is useful corroboration, not proof of the state of the user's previously installed BLACKSTAR-LINUX system or a confirmed fix.
 
 References:
 - [Debian Trixie power-profiles-daemon 0.30 README](https://sources.debian.org/src/power-profiles-daemon/0.30-1.1/README.md)
@@ -295,7 +295,7 @@ The libfprint Synaptics driver supports the Prometheus MIS family including USB 
 
 Audit helper 1.1 checked for an `/iwlwifi` directory under `/lib/firmware`. This was an incorrect assumption for Debian Trixie amd64: Debian packages the Intel firmware files directly under `/usr/lib/firmware`, for example `iwlwifi-9260-th-b0-jf-b0-46.ucode`, rather than requiring an `/iwlwifi` directory. The helper's message `/lib/firmware/iwlwifi: absent` is therefore a **false negative**, not evidence of missing firmware.
 
-The same report shows the PCI device bound to `iwlwifi`, a Bluetooth USB device present, and no matching kernel firmware warning in the filtered warning excerpt. In addition, the BLACKSTAR live package manifest already includes `firmware-iwlwifi`. Do not install a different firmware source or copy vendor firmware manually based on this audit 1.1 message. Helper 1.4 checks the package state and the flat Debian Trixie `iwlwifi-9260*.ucode` filenames in `/usr/lib/firmware`.
+The same report shows the PCI device bound to `iwlwifi`, a Bluetooth USB device present, and no matching kernel firmware warning in the filtered warning excerpt. In addition, the BRASIL live package manifest already includes `firmware-iwlwifi`. Do not install a different firmware source or copy vendor firmware manually based on this audit 1.1 message. Helper 1.4 checks the package state and the flat Debian Trixie `iwlwifi-9260*.ucode` filenames in `/usr/lib/firmware`.
 
 The `amdgpu`, `rtw88` and `rtl_bt` directory checks found those directories present. Since the actual WLAN adapter is Intel, Realtek WLAN firmware is not a requirement for this particular unit, although it remains useful in the universal ISO for other hardware variants.
 
@@ -511,7 +511,7 @@ Remaining high-value physical tests, in priority order:
 
 No package, kernel, firmware, BIOS, GRUB, Secure Boot, TPM, fan policy or battery threshold was changed as part of this inventory. No new ISO is required for these documentation and audit-helper improvements.
 
-## BLACKSTAR design
+## BRASIL design
 
 Keep one distribution image and separate hardware profiles:
 
@@ -539,7 +539,7 @@ The T495 profile must be additive and reversible:
 - [ ] Record BIOS version and UEFI/Secure Boot state without changing them.
 
 ### Phase 2 — base operating system
-- [ ] Boot BLACKSTAR live media on the physical T495 in UEFI mode.
+- [ ] Boot BRASIL live media on the physical T495 in UEFI mode.
 - [ ] Confirm storage detection, live networking and package repository access.
 - [ ] Install to a disposable target or spare drive before any production installation.
 - [ ] Validate SDDM and Plasma Wayland; test X11 only if required by a demonstrated compatibility issue.
@@ -577,7 +577,7 @@ The first deliverable is a sanitized T495 inventory report. The second is a repr
 
 ## Atualização dos testes físicos reportados pelo usuário
 
-Os testes abaixo foram reportados pelo usuário após as seções anteriores deste documento. Eles atualizam os estados de validação que antes apareciam como "Not tested", "não documentado" ou "unknown". São testes físicos manuais no ThinkPad T495 com BLACKSTAR-LINUX instalado; não representam testes automatizados nem validação em todos os modelos T495.
+Os testes abaixo foram reportados pelo usuário após as seções anteriores deste documento. Eles atualizam os estados de validação que antes apareciam como "Not tested", "não documentado" ou "unknown". São testes físicos manuais no ThinkPad T495 com a instalação anterior, ainda denominada BLACKSTAR-LINUX; não representam testes automatizados nem validação em todos os modelos T495.
 
 | Componente / função | Resultado físico reportado |
 |---|---|
@@ -614,7 +614,7 @@ Nenhuma alteração de pacote, kernel, firmware, BIOS, GRUB, Secure Boot, TPM, p
 
 ## Validação da ação AMDGPU do Power Profiles Daemon — 25/12/2026
 
-O usuário realizou um teste manual no ThinkPad T495 instalado com BLACKSTAR-LINUX, usando o Power Profiles Daemon 0.30. A ação oficial `amdgpu_dpm` foi habilitada com `powerprofilesctl configure-action amdgpu_dpm --enable`. A ação passou a aparecer como `Enabled: True` em `powerprofilesctl list-actions`.
+O usuário realizou um teste manual no ThinkPad T495 instalado com a versão anterior, denominada BLACKSTAR-LINUX, usando o Power Profiles Daemon 0.30. A ação oficial `amdgpu_dpm` foi habilitada com `powerprofilesctl configure-action amdgpu_dpm --enable`. A ação passou a aparecer como `Enabled: True` em `powerprofilesctl list-actions`.
 
 O usuário então alternou os perfis e observou os seguintes valores em `/sys/class/drm/card0/device/power_dpm_force_performance_level`:
 

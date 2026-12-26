@@ -1,12 +1,12 @@
-# Relatar problemas no BLACKSTAR-LINUX
+# Relatar problemas no BRASIL Linux
 
 ## Aplicativo gráfico
 
-Na sessão KDE, abra **BLACKSTAR — Relatar um problema** no menu de aplicativos.
+Na sessão KDE, abra **BRASIL — Relatar um problema** no menu de aplicativos.
 
-O assistente pergunta o componente afetado, o aplicativo/pacote, o que aconteceu, os passos para reproduzir e o período aproximado do problema. Em seguida, cria um pacote `blackstar-bug-report-*.tar.gz` em:
+O assistente pergunta o componente afetado, o aplicativo/pacote, o que aconteceu, os passos para reproduzir e o período aproximado do problema. Em seguida, cria um pacote `brasil-bug-report-*.tar.gz` em:
 
-`~/.local/share/blackstar/bug-reports/`
+`~/.local/share/blackstar/bug-reports/` (caminho legado mantido para preservar compatibilidade com dados existentes)
 
 O pacote contém apenas uma lista limitada de dados de diagnóstico: identidade e versão Debian, versão do kernel, arquitetura, inventário de CPU/PCI/USB/armazenamento, versões de pacotes instalados, serviços systemd em falha, metadados de coredumps e mensagens warning/error do journal do sistema, kernel e sessão do usuário. A coleta de journal é limitada ao período selecionado e a 1.200 linhas por fonte. Se o journal global estiver protegido, o aplicativo oferece uma solicitação administrativa opcional para ler somente esses logs.
 
@@ -14,7 +14,7 @@ Não são coletados arquivos pessoais, histórico do navegador, conteúdo de dir
 
 ## Privacidade e envio
 
-Antes de gravar, o coletor passa o conteúdo pelo redator do BLACKSTAR. Ele mascara MAC, IPv4/IPv6, UUID, machine-id, hostname local quando identificável, caminhos de usuário e root, e-mail, SSID, credenciais em URLs, valores identificados como senha/token/chave/segredo/cookie/PSK e números de série. Os arquivos ficam com permissão `0600`, no diretório `0700`, e o pacote é compactado como tar.gz com limite de 20 MiB para facilitar o anexo no GitHub.
+Antes de gravar, o coletor passa o conteúdo pelo redator do BRASIL. Ele mascara MAC, IPv4/IPv6, UUID, machine-id, hostname local quando identificável, caminhos de usuário e root, e-mail, SSID, credenciais em URLs, valores identificados como senha/token/chave/segredo/cookie/PSK e números de série. Os arquivos ficam com permissão `0600`, no diretório `0700`, e o pacote é compactado como tar.gz com limite de 20 MiB para facilitar o anexo no GitHub.
 
 O aplicativo mostra o resumo, permite abrir a pasta para revisão e oferece abrir o formulário de bugs no GitHub, que possui um campo de upload para o pacote de diagnóstico. **Não existe envio automático.** Este canal é para defeitos funcionais não sensíveis; vulnerabilidades de segurança devem ser comunicadas em privado, nunca em uma issue pública. O usuário deve revisar o pacote, preencher os dados restantes e selecionar o `.tar.gz` no campo de upload da issue antes de publicar. Há também um campo opcional para captura de tela, selecionada manualmente. Como o repositório é público, issues e anexos publicados podem ser acessados por qualquer pessoa; não envie dados pessoais, notificações, credenciais nem telas privadas. Nunca compartilhe relatórios sem revisá-los.
 

@@ -1,4 +1,4 @@
-# Arquitetura do BLACKSTAR LINUX
+# Arquitetura do BRASIL Linux
 
 ## Estado da decisão
 

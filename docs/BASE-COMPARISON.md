@@ -2,7 +2,7 @@
 
 ## Objetivo
 
-Comparar bases candidatas para a primeira geração do BLACKSTAR LINUX. Esta análise é arquitetural, não um benchmark. Nenhuma distribuição é declarada mais rápida sem testes no mesmo hardware, software e cenário.
+Comparar bases candidatas para a primeira geração do BRASIL Linux. Esta análise é arquitetural, não um benchmark. Nenhuma distribuição é declarada mais rápida sem testes no mesmo hardware, software e cenário.
 
 ## Candidatas
 

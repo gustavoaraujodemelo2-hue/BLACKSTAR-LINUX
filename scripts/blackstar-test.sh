@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REDACTOR="$SCRIPT_DIR/blackstar-redact.py"
 VERSION="1.3"
 STAMP="$(date +%Y%m%d-%H%M%S)"
-REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-hardware-test-${STAMP}.txt}"
+REPORT="${1:-${HOME:-/tmp}/BRASIL-hardware-test-${STAMP}.txt}"
 REPORT_DIR="$(dirname "$REPORT")"
 mkdir -p "$REPORT_DIR"
 set -o noclobber
@@ -41,7 +41,7 @@ has() {
     command -v "$1" >/dev/null 2>&1
 }
 
-printf 'BLACKSTAR-LINUX - AUTOMATIC HARDWARE TEST\n'
+printf 'BRASIL Linux - AUTOMATIC HARDWARE TEST\n'
 printf 'Suite version: %s\nDate UTC: %s\n' "$VERSION" "$(date -u --iso-8601=seconds)"
 printf 'Report file: %s\n' "$(basename "$REPORT")"
 printf 'Privacy: MAC addresses, serial numbers and machine IDs are not collected.\n'
@@ -55,8 +55,17 @@ fi
 if [[ -r /etc/os-release ]]; then
     # shellcheck disable=SC1091
     . /etc/os-release
-    printf 'Sistema: %s\nVersão: %s\n' "${PRETTY_NAME:-unknown}" "${VERSION_ID:-unknown}"
-    [[ "${ID:-}" == debian ]] && pass "Sistema Debian detectado." || warn "Distribuição diferente de Debian."
+    printf 'Sistema: %s\n' "${PRETTY_NAME:-unknown}"
+    if [[ -n "${BRASIL_BASE_VERSION:-}" ]]; then
+        printf 'Base Debian: %s (%s)\n' "${BRASIL_BASE_VERSION}" "${BRASIL_BASE_CODENAME:-}"
+    elif [[ -n "${VERSION_ID:-}" ]]; then
+        printf 'Versão: %s\n' "${VERSION_ID}"
+    fi
+    if [[ "${ID:-}" == debian || " ${ID_LIKE:-} " == *" debian "* ]]; then
+        pass "Base Debian detectada."
+    else
+        warn "Distribuição diferente da família Debian."
+    fi
 else
     fail "Não foi possível identificar o sistema operacional."
 fi

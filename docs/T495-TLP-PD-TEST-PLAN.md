@@ -51,7 +51,7 @@ O Debian publica `tlp` e `tlp-pd` `1.10.2-2~bpo13+1` no Trixie Backports, e `tlp
 
 A coleta reduz a vantagem esperada de TLP-PD para este caso. Ele continua tecnicamente capaz de expor uma interface de perfis no KDE, mas o único controle de governor alternativo ao padrão `schedutil` é `performance`. Como o objetivo é resolver uma limitação de backend AMD de hardware, TLP-PD não é uma correção equivalente e não deve ser instalado no sistema diário somente para fazer o seletor desaparecer.
 
-**Decisão atual:** não instalar TLP/TLP-PD, não adicionar Trixie Backports à instalação diária e não modificar o perfil CPUFreq. Manter `acpi-cpufreq + schedutil` e o `power-profiles-daemon` existente. Só considerar teste TLP-PD em instalação separada se houver interesse em avaliar o conjunto de políticas de economia do TLP — não como solução presumida para AMD P-State ou como requisito do BLACKSTAR.
+**Decisão atual:** não instalar TLP/TLP-PD, não adicionar Trixie Backports à instalação diária e não modificar o perfil CPUFreq. Manter `acpi-cpufreq + schedutil` e o `power-profiles-daemon` existente. Só considerar teste TLP-PD em instalação separada se houver interesse em avaliar o conjunto de políticas de economia do TLP — não como solução presumida para AMD P-State ou como requisito do BRASIL.
 
 ## Pacotes do Debian
 
@@ -83,7 +83,7 @@ Por esse motivo:
 
 - Não instalar TLP ou TLP-PD no sistema instalado de uso diário do usuário para esta investigação.
 - Não instalar TLP-PD em paralelo com `power-profiles-daemon`.
-- Não adicionar TLP/TLP-PD aos manifestos da ISO universal do BLACKSTAR nesta etapa.
+- Não adicionar TLP/TLP-PD aos manifestos da ISO universal do BRASIL nesta etapa.
 - Não substituir o kernel, editar GRUB, forçar governor, ativar `amd_pstate=active`, alterar BIOS/UEFI ou configurar limites de bateria.
 - Testar apenas numa instalação descartável e separada, preferencialmente em SSD externo/USB de teste, após confirmar a lista de governadores.
 - Antes de adotar, verificar Wi-Fi, Bluetooth, USB, suspensão/retomada, alternância AC/bateria, autonomia, temperatura e desempenho; comparar nas mesmas condições e manter um caminho de retorno para o PPD original.
@@ -127,7 +127,7 @@ No ambiente separado:
 5. Rejeitar o teste se houver regressão térmica, de autonomia, rede, áudio, suspensão ou estabilidade.
 6. Ao terminar, desligar e voltar ao sistema original. Não copiar configurações de teste para a instalação de uso diário sem análise.
 
-Apenas após resultado físico documentado decidir se TLP-PD deve ser oferecido como opção específica de hardware. Não transformar este teste numa dependência universal do BLACKSTAR.
+Apenas após resultado físico documentado decidir se TLP-PD deve ser oferecido como opção específica de hardware. Não transformar este teste numa dependência universal do BRASIL.
 
 ## Referências
 

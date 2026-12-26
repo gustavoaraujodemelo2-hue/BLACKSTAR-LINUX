@@ -6,7 +6,7 @@ VERSION="1.4"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REDACTOR="$SCRIPT_DIR/blackstar-redact.py"
-REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-T495-audit-${STAMP}.txt}"
+REPORT="${1:-${HOME:-/tmp}/BRASIL-T495-audit-${STAMP}.txt}"
 
 # bluetoothctl may include the host name in its controller listing. Pass the
 # detected hostname to the privacy filter unless the caller supplied one.
@@ -49,7 +49,7 @@ value() {
         printf '%s: %s\n' "$label" "$(<"$file")"
     else printf '%s: unavailable\n' "$label"; fi
 }
-printf 'BLACKSTAR-LINUX ThinkPad T495 hardware inventory\n'
+printf 'BRASIL Linux ThinkPad T495 hardware inventory\n'
 printf 'Version: %s\nUTC: %s\n' "$VERSION" "$(date -u --iso-8601=seconds)"
 printf 'Report file: %s\nMode: read-only; no settings, drivers, firmware or services are changed.\n' "$(basename "$REPORT")"
 printf 'Privacy: no serial numbers, UUIDs, MAC/IP addresses, WWAN identifiers or user account names are intentionally collected.\n'
@@ -72,7 +72,13 @@ section "OPERATING SYSTEM AND CPU"
 printf 'Distribution: '
 if [[ -r /etc/os-release ]]; then
     . /etc/os-release
-    printf '%s (%s)\n' "${PRETTY_NAME:-unknown}" "${VERSION_ID:-unknown}"
+    printf '%s' "${PRETTY_NAME:-unknown}"
+    if [[ -n "${BRASIL_BASE_VERSION:-}" ]]; then
+        printf ' (base Debian %s, %s)' "${BRASIL_BASE_VERSION}" "${BRASIL_BASE_CODENAME:-}"
+    elif [[ -n "${VERSION_ID:-}" ]]; then
+        printf ' (%s)' "${VERSION_ID}"
+    fi
+    printf '\n'
 else echo "unknown"; fi
 printf 'Kernel: %s\nArchitecture: %s\n' "$(uname -r)" "$(uname -m)"
 if has lscpu; then

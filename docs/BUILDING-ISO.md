@@ -27,7 +27,7 @@ A linha é definida por `--bootappend-live` do live-build, que propaga os parâm
 3. Clique em **Run workflow** na branch `main`.
 4. Escolha `none` em **Perfil experimental do instalador** para gerar a ISO normal (padrão). Escolha `calamares` somente para gerar a imagem separada de protótipo.
 5. Aguarde o job de build e o teste de inicialização terminarem.
-6. Baixe o artefato correspondente. A opção `none` gera `blackstar-linux-base-amd64-experimental`; a opção `calamares` gera `blackstar-linux-calamares-installer-prototype-amd64`. Ambos contêm ISO, `SHA256SUMS`, logs, configuração live-build e proveniência.
+6. Baixe o artefato correspondente. A opção `none` gera `brasil-linux-base-amd64-experimental`; a opção `calamares` gera `brasil-linux-calamares-installer-prototype-amd64`. Ambos contêm ISO, `SHA256SUMS`, logs, configuração live-build e proveniência.
 
 O gatilho automático por push na `main` sempre usa o perfil `none`. O protótipo Calamares nunca é incluído por acidente na ISO normal.
 
@@ -44,7 +44,7 @@ O build gera `SHA256SUMS`, mas a conferência após baixar é manual.
 No Windows PowerShell, na pasta onde estão os dois arquivos:
 
 ```powershell
-(Get-FileHash .\blackstar-linux-base-amd64-experimental.iso -Algorithm SHA256).Hash
+(Get-FileHash .\brasil-linux-base-amd64-experimental.iso -Algorithm SHA256).Hash
 Get-Content .\SHA256SUMS
 ```
 
@@ -104,7 +104,7 @@ Referências oficiais:
 
 A imagem inclui Debian Live, live-boot/live-config, NetworkManager, utilitários básicos, firmware AMD, Mesa/RADV e KDE Plasma com SDDM, Wayland e Xorg.
 
-A ISO inclui `blackstar-test`, `blackstar-hw-audit` e `blackstar-mr9a-audit`, além do atalho **BLACKSTAR Hardware Test** no menu de aplicativos. Esses recursos devem ser executados e avaliados no computador físico; não são validados automaticamente pelo workflow. Os relatórios são auxiliares e devem ser revisados antes de compartilhar.
+A ISO inclui `blackstar-test`, `blackstar-hw-audit` e `blackstar-mr9a-audit`, além do atalho **BRASIL — Teste de hardware** no menu de aplicativos. Esses recursos devem ser executados e avaliados no computador físico; não são validados automaticamente pelo workflow. Os relatórios são auxiliares e devem ser revisados antes de compartilhar.
 
 ## O que ainda não está incluído ou validado
 

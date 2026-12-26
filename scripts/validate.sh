@@ -14,6 +14,11 @@ from pathlib import Path
 
 required = [
     "README.md",
+    "build/brasil-release/control",
+    "build/brasil-release/os-release",
+    "build/brasil-release/preinst",
+    "build/brasil-release/postrm",
+    "scripts/tests/test-brasil-release-package.sh",
     "ROADMAP.md",
     "docs/ARCHITECTURE.md",
     "docs/POWER-MANAGEMENT.md",
@@ -212,7 +217,7 @@ for installer_guard in (
     'INSTALLER_PROFILE="${BLACKSTAR_INSTALLER_PROFILE:-none}"',
     'WORK="$ROOT/.build-calamares-work"',
     'OUT="$ROOT/build-output-calamares"',
-    'blackstar-linux-calamares-installer-prototype-amd64.iso',
+    'brasil-linux-calamares-installer-prototype-amd64.iso',
     'installer-calamares.list.chroot',
     'calamares-install-debian.desktop',
     '--debian-installer false',
@@ -322,7 +327,7 @@ for forbidden_network in ("urllib.request", "requests.", "urlopen(", "http.clien
         raise SystemExit(f"Envio de rede direto não permitido no relator: {forbidden_network}")
 installer_launcher = Path("build/includes.chroot/usr/share/applications/calamares-install-debian.desktop").read_text()
 for launcher_guard in (
-    "Name=Instalar BLACKSTAR (protótipo)",
+    "Name=Instalar BRASIL Linux (protótipo)",
     "Exec=calamares-install-debian",
     "TryExec=calamares-install-debian",
     "GenericName=Instalador gráfico experimental",
@@ -381,9 +386,12 @@ for deb822_guard in (
     "URIs: https://cloudfront.debian.net/debian-security/",
     "Suites: trixie-security",
     "Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp",
-    "ID=debian",
-    "VERSION_ID=",
-    "VERSION_CODENAME=trixie",
+    "NAME=\"BRASIL Linux\"",
+    "ID=brasil",
+    "ID_LIKE=debian",
+    "BRASIL_BASE_ID=debian",
+    "BRASIL_BASE_VERSION=13",
+    "BRASIL_BASE_CODENAME=trixie",
     "debian.sources",
     'LIVE_ROOT="$WORK/chroot/chroot"',
     'LIVE_ROOT_APT="$LIVE_ROOT/etc/apt"',
@@ -417,6 +425,36 @@ for insecure in (
         raise SystemExit(f"Configuração APT/TLS insegura detectada: {insecure}")
 if "blackstar-amd.list.chroot" not in build_script:
     raise SystemExit("Manifesto de pacotes AMD não está integrado ao build.")
+release_metadata = Path("build/brasil-release/os-release").read_text()
+for release_guard in (
+    'NAME="BRASIL Linux"',
+    'PRETTY_NAME="BRASIL Linux (based on Debian GNU/Linux 13 Trixie)"',
+    "ID=brasil",
+    "ID_LIKE=debian",
+    "BRASIL_BASE_ID=debian",
+    "BRASIL_BASE_VERSION=13",
+    "BRASIL_BASE_CODENAME=trixie",
+):
+    if release_guard not in release_metadata:
+        raise SystemExit(f"Metadado de identidade BRASIL ausente: {release_guard}")
+if "VERSION_ID=" in release_metadata:
+    raise SystemExit("Não invente uma versão BRASIL enquanto a política de versões não estiver definida.")
+if 'BRASIL_RELEASE_PACKAGE_NAME="brasil-release_1.0.0_all.deb"' not in build_script:
+    raise SystemExit("O pacote brasil-release precisa ser gerado com versão e arquitetura determinísticas.")
+if 'config/packages.chroot/$BRASIL_RELEASE_PACKAGE_NAME' not in build_script:
+    raise SystemExit("O pacote de identidade BRASIL precisa ser instalado pelo live-build.")
+for diversion_guard in (
+    "--package brasil-release --quiet --add --rename",
+    "--divert /usr/lib/os-release.debian /usr/lib/os-release",
+):
+    if diversion_guard not in Path("build/brasil-release/preinst").read_text():
+        raise SystemExit(f"Diversion de os-release incompleta: {diversion_guard}")
+if "--package brasil-release --quiet --remove --rename" not in Path("build/brasil-release/postrm").read_text():
+    raise SystemExit("A remoção do pacote brasil-release deve restaurar a identidade Debian original.")
+if 'diversion_owner="$(dpkg-divert --root="$DPKG_ROOT" --listpackage /usr/lib/os-release)"' not in Path("build/brasil-release/preinst").read_text():
+    raise SystemExit("O preinst do brasil-release deve detectar diversions já registradas para ser idempotente em upgrades.")
+if "brasil-release)" not in Path("build/brasil-release/preinst").read_text():
+    raise SystemExit("O preinst do brasil-release deve aceitar a diversion já pertencente ao próprio pacote.")
 if 'rm -rf "$OUT/provenance/apt-sources-chroot"' not in build_script:
     raise SystemExit("A proveniência APT anterior precisa ser removida antes de copiar os sources atuais.")
 
@@ -558,9 +596,10 @@ for removed_iso_inspection in ("sbsigntool", "sbverify --list", "unsquashfs", "m
     if removed_iso_inspection in iso_workflow:
         raise SystemExit(f"Inspeção automatizada da ISO deveria ser manual: {removed_iso_inspection}")
 
-print("Validação estrutural, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE, auditorias e relator de bugs aprovados.")
+print("Validação estrutural, identidade BRASIL, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE, auditorias e relator de bugs aprovados.")
 PY
 
+bash scripts/tests/test-brasil-release-package.sh
 bash scripts/tests/test-privacy-redaction.sh
 bash scripts/tests/test-t495-audit-privacy.sh
 bash scripts/tests/test-t495-dolby-detect.sh
