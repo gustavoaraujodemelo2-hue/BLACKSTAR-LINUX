@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 077
 
-VERSION="1.1"
+VERSION="1.2"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REDACTOR="$SCRIPT_DIR/blackstar-redact.py"
@@ -69,7 +69,10 @@ printf 'Kernel: %s\nArchitecture: %s\n' "$(uname -r)" "$(uname -m)"
 if has lscpu; then
     lscpu | grep -E '^(Model name|Vendor ID|CPU\(s\)|Thread\(s\) per core|Core\(s\) per socket|Socket\(s\)|CPU max MHz|CPU min MHz):' || true
 else echo "lscpu not installed"; fi
-if [[ -r /proc/cpuinfo ]]; then grep -m1 -E '^(microcode|model name)[[:space:]]*:' /proc/cpuinfo || true; fi
+if [[ -r /proc/cpuinfo ]]; then
+    grep -m1 '^model name[[:space:]]*:' /proc/cpuinfo || true
+    grep -m1 '^microcode[[:space:]]*:' /proc/cpuinfo || echo "Microcode revision: unavailable in /proc/cpuinfo"
+fi
 
 section "PCI DEVICES AND DRIVER BINDINGS"
 if has lspci; then
@@ -77,7 +80,11 @@ if has lspci; then
 else echo "pciutils/lspci not installed"; fi
 
 section "USB DEVICES"
-if has lsusb; then lsusb 2>&1 || true; else echo "usbutils/lsusb not installed"; fi
+if has lsusb; then
+    lsusb 2>&1 || true
+    echo "-- USB topology and bound drivers --"
+    lsusb -t 2>&1 || true
+else echo "usbutils/lsusb not installed"; fi
 
 section "WIRELESS AND BLUETOOTH"
 if has rfkill; then rfkill list 2>&1 || true; else echo "rfkill not installed"; fi
@@ -100,7 +107,16 @@ if has aplay; then aplay -l 2>&1 || true; else echo "alsa-utils/aplay not instal
 if has pactl; then pactl info 2>&1 | grep -E '^(Server Name|Server Version|Default Sink|Default Source):' || true; else echo "pulseaudio-utils/pactl not installed"; fi
 
 section "INPUT AND THINKPAD PLATFORM"
-if has libinput; then libinput list-devices 2>&1 | grep -E '^(Device:|Kernel:|Group:|Capabilities:|  -)' || true; else echo "libinput CLI not installed"; fi
+if [[ -r /proc/bus/input/devices ]]; then
+    echo "-- Kernel input devices (names and handlers; physical paths omitted) --"
+    awk '
+        /^I: Bus=/ { if (seen) print ""; print; seen=1; next }
+        /^N: Name=/ { print; next }
+        /^H: Handlers=/ { print; next }
+        /^$/ { seen=0 }
+    ' /proc/bus/input/devices
+else echo "Kernel input-device inventory unavailable"; fi
+if has libinput; then libinput list-devices 2>&1 | grep -E '^(Device:|Kernel:|Group:|Capabilities:|  -)' || true; else echo "libinput CLI not installed; kernel input inventory above is used instead"; fi
 if [[ -d /sys/bus/platform/drivers/thinkpad_acpi ]]; then echo "thinkpad_acpi driver directory: present"; else echo "thinkpad_acpi driver directory: not present"; fi
 if [[ -d /sys/devices/platform/thinkpad_acpi ]]; then
     echo "thinkpad_acpi platform device: present"
@@ -114,7 +130,7 @@ section "BATTERY, BACKLIGHT AND POWER"
 for supply in /sys/class/power_supply/*; do
     [[ -e "$supply" ]] || continue
     printf '[%s]\n' "$(basename "$supply")"
-    for field in type status present capacity energy_now energy_full power_now voltage_now online; do
+    for field in type status present capacity energy_now energy_full energy_full_design charge_now charge_full charge_full_design cycle_count power_now voltage_now online; do
         file="$supply/$field"
         [[ -r "$file" ]] && printf '  %s: %s\n' "$field" "$(<"$file")"
     done
@@ -128,10 +144,32 @@ for backlight in /sys/class/backlight/*; do
     done
 done
 if has powerprofilesctl; then
-    printf 'Power profile: '
+    echo "-- power-profiles-daemon profile and backend listing --"
+    powerprofilesctl 2>&1 || true
+    printf 'Selected profile: '
     powerprofilesctl get 2>&1 || true
 fi
-if has cpupower; then cpupower frequency-info 2>&1 | grep -E 'driver:|current policy:|available cpufreq governors:|current CPU frequency:' || true; fi
+echo "-- CPUFreq policies --"
+for policy in /sys/devices/system/cpu/cpufreq/policy*; do
+    [[ -d "$policy" ]] || continue
+    printf '[%s]\n' "$(basename "$policy")"
+    for field in scaling_driver scaling_governor scaling_available_governors; do
+        [[ -r "$policy/$field" ]] && printf '  %s: %s\n' "$field" "$(<"$policy/$field")"
+    done
+done
+value "AMD P-State status" /sys/devices/system/cpu/amd_pstate/status
+
+section "DISPLAY CONNECTORS"
+display_found=0
+for connector in /sys/class/drm/card*-*/; do
+    [[ -r "$connector/status" ]] || continue
+    display_found=1
+    printf '[%s] status: %s\n' "$(basename "$connector")" "$(<"$connector/status")"
+    if [[ -r "$connector/modes" ]]; then
+        sed -n '1,8p' "$connector/modes" | sed 's/^/  mode: /'
+    fi
+done
+((display_found)) || echo "DRM connector status unavailable"
 
 section "THERMAL SENSORS"
 if has sensors; then sensors 2>&1 || true; else echo "lm-sensors/sensors not installed"; fi
@@ -148,13 +186,36 @@ echo "Fan control is not modified; firmware remains in control."
 section "STORAGE"
 if has lsblk; then lsblk -o NAME,TYPE,SIZE,ROTA,TRAN,FSTYPE 2>&1 || true; else echo "util-linux/lsblk not installed"; fi
 
-section "FIRMWARE AVAILABILITY"
-for firmware_dir in /lib/firmware/amdgpu /lib/firmware/iwlwifi /lib/firmware/rtw88 /lib/firmware/rtl_bt; do
+section "FIRMWARE AND DEVICE-SUPPORT PACKAGES"
+if has dpkg-query; then
+    for package in firmware-amd-graphics firmware-iwlwifi firmware-realtek amd64-microcode intel-microcode fprintd libfprint-2-2 fwupd libpam-fprintd; do
+        dpkg-query -W -f='\${Package} \${Version} \${db:Status-Abbrev}\n' "$package" 2>/dev/null ||
+            printf '%s: not installed or not known to dpkg\n' "$package"
+    done
+else echo "dpkg-query unavailable; package status omitted"; fi
+
+section "FIRMWARE FILES"
+for firmware_dir in /usr/lib/firmware/amdgpu /usr/lib/firmware/rtw88 /usr/lib/firmware/rtl_bt; do
     if [[ -d "$firmware_dir" ]]; then
         count="$(find "$firmware_dir" -maxdepth 1 -type f 2>/dev/null | wc -l)"
         printf '%s: present (%s top-level files)\n' "$firmware_dir" "$count"
     else printf '%s: absent\n' "$firmware_dir"; fi
 done
+
+# Debian Trixie ships Intel firmware files directly under /usr/lib/firmware,
+# not necessarily inside an /iwlwifi/ subdirectory.
+shopt -s nullglob
+IWLWIFI_9260_FILES=(
+    /usr/lib/firmware/iwlwifi-9260*.ucode
+    /usr/lib/firmware/intel/iwlwifi/iwlwifi-9260*.ucode
+)
+if (("\${#IWLWIFI_9260_FILES[@]}")); then
+    printf 'Intel Wireless-AC 9260 firmware files:'
+    printf ' %s' "\${IWLWIFI_9260_FILES[@]##*/}"
+    printf '\n'
+else
+    echo "Intel Wireless-AC 9260 firmware file: not found in current root filesystem"
+fi
 
 section "KERNEL DRIVER AND FIRMWARE WARNINGS"
 if has journalctl; then
