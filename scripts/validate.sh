@@ -20,7 +20,16 @@ required = [
     "build/brasil-wallpaper/postrm",
     "build/brasil-wallpaper/copyright",
     "build/brasil-wallpaper/wallpaper/metadata.json",
+    "build/brasil-wallpaper/wallpaper/contents/images/1920x1080.svg",
+    "build/brasil-wallpaper/wallpaper/contents/images/2560x1440.svg",
     "build/brasil-wallpaper/wallpaper/contents/images/3840x2160.svg",
+    "build/brasil-wallpaper/wallpaper/contents/images/7680x4320.svg",
+    "build/brasil-wallpaper/wallpaper/contents/images/3840x2400.svg",
+    "build/brasil-wallpaper/wallpaper/contents/images/3840x2560.svg",
+    "build/brasil-wallpaper/wallpaper/contents/images/3840x2880.svg",
+    "build/brasil-wallpaper/wallpaper/contents/images/5120x2160.svg",
+    "build/brasil-wallpaper/wallpaper/contents/images/7680x2160.svg",
+    "build/brasil-wallpaper/wallpaper/contents/images/2160x3840.svg",
     "docs/BRANDING.md",
     "scripts/tests/test-brasil-wallpaper-package.sh",
     "build/brasil-release/os-release",
@@ -455,10 +464,12 @@ if 'BRASIL_WALLPAPER_PACKAGE_NAME="brasil-wallpaper_1.0.0_all.deb"' not in wallp
     raise SystemExit("O pacote de papel de parede deve ser construído com versão e arquitetura determinísticas.")
 for wallpaper_path in (
     "usr/share/desktop-base/brasil-theme/wallpaper/metadata.json",
-    "usr/share/desktop-base/brasil-theme/wallpaper/contents/images/3840x2160.svg",
+    "usr/share/desktop-base/brasil-theme/wallpaper/contents/images",
 ):
     if wallpaper_path not in wallpaper_build:
         raise SystemExit(f"Arquivo do tema BRASIL não integrado ao pacote: {wallpaper_path}")
+if 'for wallpaper_svg in "$ROOT"/build/brasil-wallpaper/wallpaper/contents/images/*.svg; do' not in wallpaper_build:
+    raise SystemExit("O build deve instalar todas as variantes de proporção e resolução do wallpaper.")
 if "test-brasil-wallpaper-package.sh" not in Path("scripts/validate.sh").read_text() or "update-alternatives --auto" not in wallpaper_test:
     raise SystemExit("O ciclo de instalação, preferência manual e reversão do wallpaper deve ser testado.")
 for release_guard in (
