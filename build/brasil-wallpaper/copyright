@@ -4,12 +4,7 @@ Source: BRASIL Linux project artwork
 
 Files: *
 Copyright: 2026 BRASIL Linux Project
-License: CC-BY-4.0
- The original BRASIL Linux wallpaper composition and the embedded project
- mark are provided under the Creative Commons Attribution 4.0 International
- license.
- .
- You may share and adapt this material for any purpose, provided appropriate
- credit is given, a link to the license is supplied, and changes are indicated.
- .
- https://creativecommons.org/licenses/by/4.0/
+License: LicenseRef-BRASIL-Linux-Artwork
+ The wallpaper artwork is supplied by the BRASIL Linux project. This package
+ does not assert a separate public license grant for the artwork; redistribution
+ and modification remain subject to the rights and permissions of its owner.
