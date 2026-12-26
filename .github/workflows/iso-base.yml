@@ -37,6 +37,7 @@ on:
       - "scripts/blackstar-t495-audit.sh"
       - "scripts/blackstar-t495-power.py"
       - "scripts/tests/test-t495-power.py"
+      - "build/includes.chroot/etc/systemd/system/brasil-t495-amdgpu-dpm-default.service"
       - "build/includes.chroot/**"
       - "build/packages/base-live.list.chroot"
       - "build/packages/desktop.list.chroot"
