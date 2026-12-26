@@ -589,10 +589,12 @@ if "reuse_base_iso_run_id:" not in iso_workflow or "github.event.inputs.reuse_ba
     raise SystemExit("Manual recheck input is not wired to the build/validation job conditions.")
 if "blackstar-base-iso-${{ github.ref }}-${{ github.event.inputs.reuse_base_iso_run_id || 'build' }}" not in iso_workflow:
     raise SystemExit("Artifact rechecks must not cancel a normal ISO build through the concurrency group.")
-checksum_step = vm_job.find("      - name: Verify ISO checksum and reused artifact provenance\n")
+checksum_step = vm_job.find("      - name: Verify reused ISO checksum and artifact provenance\n")
 if checksum_step < reuse_download_step:
     raise SystemExit("The ISO checksum/provenance must be verified after downloading the artifact.")
 checksum_block = vm_job[checksum_step:]
+if "if: env.REUSE_BASE_ISO_RUN_ID != ''" not in checksum_block.split("      - name:", 1)[0]:
+    raise SystemExit("ISO checksum/provenance verification must run only when reusing an existing artifact.")
 for integrity_guard in (
     "sha256sum --check SHA256SUMS",
     'grep -Fxq "run_id=$REUSE_BASE_ISO_RUN_ID" provenance/source-revision.txt',
@@ -641,7 +643,7 @@ for boot_guard in (
 ):
     if boot_guard not in iso_workflow:
         raise SystemExit(f"Teste de inicialização BIOS/UEFI/Secure Boot ausente no workflow ISO: {boot_guard}")
-for removed_iso_inspection in ("sbsigntool", "sbverify --list", "unsquashfs", "mtools", "sha256sum --check"):
+for removed_iso_inspection in ("sbsigntool", "sbverify --list", "unsquashfs", "mtools"):
     if removed_iso_inspection in iso_workflow:
         raise SystemExit(f"Inspeção automatizada da ISO deveria ser manual: {removed_iso_inspection}")
 
