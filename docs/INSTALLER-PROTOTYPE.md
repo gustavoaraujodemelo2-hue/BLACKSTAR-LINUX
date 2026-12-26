@@ -222,3 +222,14 @@ Há, porém, duas decisões que precisam ficar explícitas nos testes e na polí
 A configuração atual é deliberadamente Debian-only: não inclui backports, e usa o chaveiro do arquivo Debian. Não alterar esse comportamento para adicionar repositórios externos sem uma decisão de produto, revisão de assinatura/proveniência e testes de atualização.
 
 **Status da revisão:** nenhum código foi modificado nesta rodada. O helper existente é mais cuidadoso que o helper Debian em transporte e escrita atômica, mas a limpeza ampla das fontes APT e a inclusão de `deb-src` devem ser validadas/documentadas antes de aprovar o instalador para uso geral.
+
+
+### Cobertura real do CI para o helper APT — revisão de 26/12/2026
+
+Correção de precisão em relação à observação anterior sobre testes: o repositório **já possui** `scripts/tests/test-installer-apt-sources.sh`, e `scripts/validate.sh` executa esse teste no workflow `Validate repository`. O teste usa um diretório temporário, simula a saída de `mount`, fornece um chaveiro fictício e executa o helper sem tocar no sistema hospedeiro. Ele verifica a criação de `debian.sources`, a remoção das fontes antigas, a presença dos endpoints HTTPS, suites Trixie, `Signed-By` e a ausência de backports. O mesmo teste chama `sh -n` no helper.
+
+Portanto, a execução #539 aprovada no commit `61456ff045976626103948294846b62c10bd85b0` inclui esse teste funcional simulado, além das demais validações do script. A limitação encontrada é mais específica: o workflow aplica `shfmt` somente aos arquivos `scripts/*.sh`, não ao helper em `build/installer/`. Isso não significa ausência de verificação sintática, pois o teste executa `sh -n`; significa apenas que o estilo do helper não é coberto pelo format-check.
+
+**Lacunas restantes do teste APT:** o cenário automatizado cobre o caminho de sucesso, mas não exercita explicitamente chaveiro ausente, alvo Calamares não localizado, erro ao criar/gravar o arquivo temporário, interrupção por sinal, nem preservação/recuperação após falha. Também confirma a limpeza das fontes existentes, mas não valida essa decisão em um alvo que contenha fontes de terceiros intencionalmente mantidas. Esses cenários devem ser adicionados antes de considerar o helper robusto para todas as situações; não são motivo para alterar agora a ISO padrão.
+
+**Conclusão:** o helper já tem teste isolado de sucesso e verificação de sintaxe no CI. A próxima melhoria adequada é ampliar testes negativos/recuperação e incluir o diretório `build/installer` na checagem de formatação, preferencialmente em uma alteração de CI separada e com execução aprovada própria. Não confundir a validação atual com teste real de instalação Calamares.
