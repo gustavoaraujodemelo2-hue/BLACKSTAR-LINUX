@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 077
 
-VERSION="1.4"
+VERSION="1.5"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REDACTOR="$SCRIPT_DIR/blackstar-redact.py"
