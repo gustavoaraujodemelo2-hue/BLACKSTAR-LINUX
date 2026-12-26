@@ -50,3 +50,5 @@ jobs:
         run: bash scripts/tests/test-installer-apt-sources.sh
       - name: Test local Calamares helper diversion on Debian Trixie
         run: bash scripts/tests/test-calamares-helper-diversion.sh
+      - name: Verify firmware packages resolve from Debian Trixie
+        run: bash scripts/tests/test-firmware-manifest.sh --apt-simulate
