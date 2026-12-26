@@ -2,7 +2,7 @@
 
 **Data da revisão:** 20 de dezembro de 2026  
 **Commit examinado:** `26c1d199ddced7343dd3b32a6101d4997da54037`  
-**Escopo:** árvore versionada do BLACKSTAR-LINUX no commit acima.
+**Escopo:** árvore versionada do BRASIL Linux no commit acima.
 
 ## Resultado executivo
 
@@ -27,7 +27,7 @@ Isso é uma observação sobre os avisos encontrados, não uma conclusão de que
 | Workflows | `.github/workflows/**` | Sem cabeçalhos de copyright/SPDX detectados; conferir ações externas e trechos adaptados. |
 | Build e pacotes | `build/**`, `Makefile` | Separar configuração original de nomes/listas e conteúdo proveniente de projetos terceiros. |
 | Documentação e templates | `README.md`, `docs/**`, `.github/**`, `ROADMAP.md`, `CHANGELOG.md` | Fazer revisão de autoria, citações, imagens e material adaptado; não atribuir titularidade por inferência. |
-| Licença | `LICENSE` | O texto padrão identifica a Free Software Foundation como titular do copyright do documento da licença; isso não a torna titular do código do BLACKSTAR-LINUX. |
+| Licença | `LICENSE` | O texto padrão identifica a Free Software Foundation como titular do copyright do documento da licença; isso não a torna titular do código do BRASIL Linux. |
 
 ## Titularidade: o que ainda precisa de confirmação
 
