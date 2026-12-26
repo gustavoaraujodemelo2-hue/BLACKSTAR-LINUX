@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-ROOT="$(cd "$(dirname "\${BASH_SOURCE[0]}")/../.." && pwd)"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 fail() {
@@ -19,7 +19,7 @@ trap 'rm -rf "$TEST_ROOT"' EXIT
 DPKG_ROOT="$TEST_ROOT/dpkg-root"
 
 HELPER="/usr/share/calamares/helpers/calamares-sources-final"
-DIVERTED="\${HELPER}.debian"
+DIVERTED="${HELPER}.debian"
 PACKAGE_NAME="blackstar-calamares-diversion-test"
 BLACKSTAR_HELPER="$TEST_ROOT/blackstar-calamares-sources-final"
 REMOVE_LOG="$TEST_ROOT/diversion-remove.log"
@@ -27,13 +27,13 @@ REMOVE_LOG="$TEST_ROOT/diversion-remove.log"
 create_test_package() {
     local version="$1"
     local helper_content="$2"
-    local package_dir="$TEST_ROOT/package-\${version}"
-    local package_file="$TEST_ROOT/\${PACKAGE_NAME}_\${version}_all.deb"
+    local package_dir="$TEST_ROOT/package-${version}"
+    local package_file="$TEST_ROOT/${PACKAGE_NAME}_${version}_all.deb"
 
     mkdir -p "$package_dir/DEBIAN" "$package_dir$(dirname "$HELPER")"
     cat >"$package_dir/DEBIAN/control" <<EOF
-Package: \${PACKAGE_NAME}
-Version: \${version}
+Package: ${PACKAGE_NAME}
+Version: ${version}
 Architecture: all
 Maintainer: BLACKSTAR Linux tests <tests@example.invalid>
 Description: Temporary package for the BLACKSTAR dpkg-divert test
