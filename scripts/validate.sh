@@ -7,7 +7,7 @@ cd "$ROOT"
 for script in scripts/*.sh scripts/tests/*.sh; do
     bash -n "$script"
 done
-python3 -m py_compile scripts/blackstar-redact.py scripts/blackstar-bug-report.py
+python3 -m py_compile scripts/blackstar-redact.py scripts/blackstar-bug-report.py scripts/blackstar-nvidia-gpu-report.py
 
 python3 - <<'PY'
 from pathlib import Path
@@ -29,6 +29,7 @@ required = [
     "docs/HARDWARE-OPTIMIZATION.md",
     "docs/NVIDIA-GRAPHICS-DRIVERS.md",
     "scripts/blackstar-test.sh",
+    "scripts/blackstar-nvidia-gpu-report.py",
     "scripts/blackstar-redact.py",
     "scripts/blackstar-bug-report.py",
     "scripts/tests/test-bug-report.sh",
@@ -62,6 +63,7 @@ required = [
     "scripts/tests/test-firmware-manifest.sh",
     "scripts/tests/test-discover-fwupd.sh",
     "scripts/tests/test-nvidia-driver-policy.sh",
+    "scripts/tests/test-nvidia-gpu-report.py",
     "docs/INSTALLER-PROTOTYPE.md",
     ".github/workflows/validate.yml",
     ".github/workflows/iso-base.yml",
@@ -139,6 +141,10 @@ for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
         raise SystemExit(f"Operação proibida encontrada na auditoria MR9A: {forbidden}")
 
 build_script = Path("scripts/build-base-iso.sh").read_text()
+if 'install -m 0644 "$ROOT/scripts/blackstar-nvidia-gpu-report.py" config/includes.chroot/usr/local/bin/blackstar-nvidia-gpu-report.py' not in build_script:
+    raise SystemExit("Relatório NVIDIA somente de leitura não está integrado à ISO.")
+if "blackstar-nvidia-gpu-report.py" not in Path("scripts/blackstar-test.sh").read_text():
+    raise SystemExit("Teste automático não chama o diagnóstico NVIDIA.")
 installer_apt_helper = Path("build/installer/calamares-sources-final").read_text()
 for apt_source_script in (build_script, installer_apt_helper):
     if "debian-archive-keyring.pgp" not in apt_source_script:
@@ -619,6 +625,7 @@ bash scripts/tests/test-qemu-diagnostic-readiness.sh
 bash scripts/tests/test-firmware-manifest.sh
 bash scripts/tests/test-discover-fwupd.sh
 bash scripts/tests/test-nvidia-driver-policy.sh
+python3 scripts/tests/test-nvidia-gpu-report.py
 python3 scripts/tests/test-qemu-screen-check.py
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
