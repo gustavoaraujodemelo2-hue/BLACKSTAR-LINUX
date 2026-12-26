@@ -14,9 +14,9 @@ O teste automatizado confirma somente que a sessão Plasma foi iniciada e que h�
 
 ## Referência histórica: ISO #24
 
-A ISO #24 foi construída a partir do commit `60cda1687886213794a3be08c144a40ca43e5891`. A execução [50822773262](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/50822773262) foi concluída com sucesso; o usuário também informou que instalou essa ISO e tudo funcionou normalmente em seu computador.
+A ISO #24 foi construída a partir do commit `60cda1687886213794a3be08c144a40ca43e5891`. A execução [50822773262](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/50822773262) foi concluída com sucesso; o usuário também informou que instalou essa ISO e tudo funcionou normalmente em seu computador.
 
-A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/pull/43) recuperou exatamente a árvore de arquivos da referência #24. Isso não significa que uma nova compilação já tenha sido novamente testada fisicamente.
+A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/pull/43) recuperou exatamente a árvore de arquivos da referência #24. Isso não significa que uma nova compilação já tenha sido novamente testada fisicamente.
 
 ## Matriz atual de validação
 
@@ -51,9 +51,9 @@ A restauração integrada em `main` pelo [PR #43](https://github.com/gustavoarau
 
 ## Registro da ISO Calamares — 23/12/2026
 
-- Workflow: [Build base ISO (experimental), execução #216](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650), disparo manual (`workflow_dispatch`), branch `main`, perfil `calamares`.
+- Workflow: [Build base ISO (experimental), execução #216](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51362310650), disparo manual (`workflow_dispatch`), branch `main`, perfil `calamares`.
 - Commit da imagem: `0f44d7d1cae90d1c3e0e01f0e3d7b842a728de7c`.
-- Build: concluído com sucesso; artefato [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51362310650/artifacts/17675627829), ID `17675627829`.
+- Build: concluído com sucesso; artefato [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51362310650/artifacts/17675627829), ID `17675627829`.
 - SHA-256 da ISO, registrado no log do build: `729a3d852e6dfc566d1313ede42a90e361b3831374fedd8418bedb96047d6648`.
 - Digest SHA-256 do ZIP do artefato no GitHub (não confundir com o hash da ISO): `785424a73626d5a29d6e2c0fcb4c4964375f10d9ffd05bacf0dd42f8c319ad06`.
 - Testes manuais reportados pelo usuário: geração da ISO, inicialização no computador real e instalação pelo Calamares — os três informados como bem-sucedidos.
@@ -69,11 +69,11 @@ O usuário confirmou que iniciou a ISO em dois computadores físicos: Lenovo Thi
 
 ## Candidata Calamares — execução #240 (24/12/2026)
 
-A execução manual [#240](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51682691831) gerou com sucesso uma ISO normal do perfil `calamares`, sem instrumentação QEMU (`qemu_diagnostic=false`).
+A execução manual [#240](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51682691831) gerou com sucesso uma ISO normal do perfil `calamares`, sem instrumentação QEMU (`qemu_diagnostic=false`).
 
 - Commit de origem: `53806b86e4ef3c1eed050026090586fe0776c15b`.
 - Proveniência do artefato: perfil `calamares`, `qemu_diagnostic=false`, run ID `51682691831`.
-- Artefato: [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51682691831/artifacts/17808666729), ID `17808666729`.
+- Artefato: [blackstar-linux-calamares-installer-prototype-amd64](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51682691831/artifacts/17808666729), ID `17808666729`.
 - SHA-256 da ISO, conferido entre o `SHA256SUMS` do build e o artefato de teste: `7445ccfcc9dfe921d21a2137da7068afa0cd30eb485b4e25b8c96418d48aec70`.
 - Digest SHA-256 do ZIP do artefato: `sha256:6edaacdb856cda5c300f8716531c8836ea59544039f7968c40f4daf049ad11b7`. Esse valor identifica o ZIP do GitHub Actions, não substitui o SHA-256 da ISO.
 - Os jobs de build e smoke test QEMU encerraram com sucesso. O build consumiu repositórios Debian Trixie oficiais, incluindo índices/pacotes de `trixie-security` via HTTPS, e concluiu a geração da ISO e do checksum.
@@ -96,12 +96,12 @@ A conferência local do SHA-256 após o download continua pendente de confirmaç
 
 ## Registro da ISO padrão #217 — 23/12/2026
 
-- Workflow: [Build base ISO (experimental), execução #217](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817), acionado pelo push em `main`, perfil `none`.
+- Workflow: [Build base ISO (experimental), execução #217](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51385036817), acionado pelo push em `main`, perfil `none`.
 - Commit-fonte: `1f3c7466b826c1aa7aff9f7c1bcfbc2c75d93c14`.
-- Build da ISO: concluído com sucesso; artefato [blackstar-linux-base-amd64-experimental](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817/artifacts/17685387503).
+- Build da ISO: concluído com sucesso; artefato [blackstar-linux-base-amd64-experimental](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51385036817/artifacts/17685387503).
 - SHA-256 da ISO, proveniente do `SHA256SUMS` gerado pelo build: `1d0fa6a9f7a105afb7e33044c2a75b2807bcb054f2992ca5a70760f5ab95d199`.
 - O digest SHA-256 do arquivo ZIP do artefato é diferente do hash da ISO: `sha256:22407c81ca911c4efb3018006fd1218a256b4205aea77ec1ed696c08588db36d`.
-- O teste QEMU terminou reprovado no gate de prontidão. O artefato [blackstar-linux-iso-boot-test](https://github.com/gustavoaraujodemelo2-hue/BLACKSTAR-LINUX/actions/runs/51385036817/artifacts/17686757751) contém `boot-outcomes.txt` com `INCONCLUSIVE_NO_READINESS_MARKER` nos três modos.
+- O teste QEMU terminou reprovado no gate de prontidão. O artefato [blackstar-linux-iso-boot-test](https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/actions/runs/51385036817/artifacts/17686757751) contém `boot-outcomes.txt` com `INCONCLUSIVE_NO_READINESS_MARKER` nos três modos.
 - Inspeção das imagens finais do artefato: BIOS mostra tela preta; UEFI mostra apenas o painel inferior/lançadores e relógio sobre fundo preto; UEFI Secure Boot mostra tela preta. OCR não identificou login ou marcador de ambiente gráfico. Os logs seriais UEFI e UEFI Secure Boot confirmam que o firmware iniciou a mídia e o EFI stub carregou o initrd; o log Secure Boot também informa Secure Boot habilitado. Não há marcador confiável de userspace.
 - Interpretação: o build da ISO padrão está aprovado; o smoke test QEMU não está aprovado. O resultado é inconclusivo quanto à prontidão do userspace, não prova isoladamente que todos os modos falharam. Esta execução usa o perfil `none` e não contém Calamares.
 - Esta ISO #217 não foi relatada pelo usuário como testada fisicamente; os resultados manuais do ThinkPad T495 referem-se à instalação Calamares #216 e não devem ser transferidos para a ISO #217.
