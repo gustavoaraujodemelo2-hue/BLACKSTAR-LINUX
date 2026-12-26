@@ -1,4 +1,4 @@
-name: Build base ISO (experimental)
+name: Build BRASIL Linux ISO (experimental)
 
 on:
   workflow_dispatch:
