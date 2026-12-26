@@ -5,7 +5,10 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 DOC="docs/NVIDIA-GRAPHICS-DRIVERS.md"
-[[ -s "$DOC" ]] || { echo "Política NVIDIA ausente." >&2; exit 1; }
+[[ -s "$DOC" ]] || {
+    echo "Política NVIDIA ausente." >&2
+    exit 1
+}
 
 for required in \
     "Nouveau" \
