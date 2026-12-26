@@ -12,7 +12,14 @@ Universal is the default and preserves kernel, scheduler, firmware and memory de
 The Xeon and RX 6600 remain supported by the generic amd64 build. Never compile distribution binaries with -march=native.
 
 ## Included tools
-Intel microcode, AMD graphics firmware, Mesa/Vulkan diagnostics, PCI and sensor tools, zram-tools, power-profiles-daemon, sysbench and the automatic hardware test suite. Intel microcode is loaded only on matching Intel CPUs. Debian package verification remains enabled.
+Intel microcode, AMD graphics firmware, Mesa/Vulkan diagnostics, PCI and sensor tools, zram-tools, power-profiles-daemon, sysbench and the automatic hardware test suite.
+
+## Firmware and proprietary compatibility
+
+The live image enables Debian's `non-free-firmware` component and includes redistributable firmware packages for AMD graphics, Intel graphics and wireless/audio devices, Realtek, Broadcom/Cypress, Qualcomm Atheros, MediaTek, Marvell, Bluetooth, Cirrus audio, and TI connectivity. The `firmware-linux` metapackage also brings in Debian's general kernel-firmware baseline. These firmware blobs are loaded only by matching kernel drivers; this does not replace the in-kernel drivers with proprietary kernel modules.
+
+The package set is validated against Debian Trixie in CI with APT simulation. Firmware redistribution follows the license terms of the Debian packages and archive. Hardware-specific vendor kernel modules such as NVIDIA's proprietary driver or Broadcom STA are not forced into the default live image: they require device detection and separate checks for kernel updates, DKMS, Secure Boot signing and recovery. A guided optional installation path can be added when a supported device actually requires one.
+ Intel microcode is loaded only on matching Intel CPUs. Debian package verification remains enabled.
 
 ## Automatic hardware test
 The live ISO installs `blackstar-test`, `blackstar-hw-audit` and `blackstar-mr9a-audit`, plus a KDE application-menu entry named **BRASIL — Teste de hardware**.
