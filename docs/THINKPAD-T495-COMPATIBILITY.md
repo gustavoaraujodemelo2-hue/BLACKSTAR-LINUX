@@ -548,10 +548,10 @@ The T495 profile must be additive and reversible:
 ### Phase 3 — devices and desktop
 - [ ] Validate Wi-Fi, Bluetooth and Ethernet separately.
 - [x] Validate touchpad gestures/scroll/click, TrackPoint movement/buttons/middle-button scroll, tested Fn hotkeys (volume/mute/brightness), brightness adjustment and OSD — user-reported physical tests passed.
-- [ ] Validate camera, microphone, headphone jack, speakers and mute controls.
+- [x] Validate camera, microphone and headphone jack — user-reported physical tests passed. Speaker and mute-control coverage remains unspecified.
 - [x] Validate internal panel brightness and OSD — user-reported physical test passed.
-- [ ] Validate HDMI and USB-C DisplayPort output.
-- [ ] Validate USB ports, SD reader and optional fingerprint/WWAN devices where present.
+- [x] Validate HDMI and USB-C basic operation — user-reported physical tests passed. Resolution/refresh-rate, hotplug and USB-C DisplayPort Alt Mode remain unspecified.
+- [x] Validate USB ports, microSD reader and fingerprint enrollment/verification — user-reported physical tests passed. Extended microSD read/write and WWAN remain untested.
 
 ### Phase 4 — power, thermals and reliability
 - [ ] Measure idle and light-load power on AC and battery using repeatable conditions.
@@ -599,14 +599,14 @@ Os testes abaixo foram reportados pelo usuário após as seções anteriores des
 
 ### Limites do que foi validado
 
-- A confirmação de HDMI e USB-C não especifica resolução, taxa de atualização, áudio HDMI, Power Delivery, dock ou DisplayPort Alt Mode; não anunciar esses detalhes como testados.
+- A confirmação de HDMI e USB-C não especifica resolução, taxa de atualização, Power Delivery, dock ou DisplayPort Alt Mode. O áudio pela saída HDMI foi confirmado separadamente pelo usuário.
 - A confirmação do microSD não especifica modelo/capacidade do cartão nem testes prolongados de leitura/escrita.
 - A suspensão/retomada foi confirmada com Wi-Fi e Bluetooth funcionais após acordar. Não há evidência de ciclos repetidos sob todas as condições de alimentação nem de que todos os dispositivos foram exercitados após cada ciclo.
-- A webcam e o microfone foram confirmados separadamente; não inferir validação de obturador/LED de privacidade, jack de fone ou todas as rotas PipeWire.
+- A webcam e o microfone foram confirmados separadamente; não inferir validação de obturador/LED de privacidade ou de todas as rotas PipeWire. O conector de fone de ouvido também foi confirmado, sem avaliação detalhada de qualidade.
 - Os resultados são específicos do equipamento testado e foram reportados pelo usuário. Não generalizar automaticamente para todas as variantes do ThinkPad T495.
 
 ### Atualização da prioridade de validação
 
-Os itens acima deixam de ser pendências para este equipamento e configuração. Permanecem como validações opcionais ou ainda não confirmadas: qualidade/resolução e hotplug de monitores externos, áudio HDMI, USB-C Power Delivery/docks, leitura e escrita prolongadas de cartões, conector de fone e rotas de áudio adicionais, ciclos repetidos de suspensão em AC e bateria, comportamento térmico sob carga sustentada e autonomia da bateria.
+Os itens acima deixam de ser pendências para este equipamento e configuração. Permanecem como validações opcionais ou ainda não confirmadas: qualidade/resolução e hotplug de monitores externos, USB-C Power Delivery/docks, leitura e escrita prolongadas de cartões, rotas de áudio adicionais, ciclos repetidos de suspensão em AC e bateria, comportamento térmico sob carga sustentada e autonomia da bateria.
 
 Nenhuma alteração de pacote, kernel, firmware, BIOS, GRUB, Secure Boot, TPM, política de energia ou conteúdo da ISO foi necessária para registrar estes resultados. Esta atualização é documental; não exige gerar uma nova ISO.
