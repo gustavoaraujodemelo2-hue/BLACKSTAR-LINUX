@@ -173,6 +173,8 @@ cat >"$SERVICE" <<'EOF'
 Description=BLACKSTAR QEMU diagnostic Plasma session readiness
 ConditionVirtualization=vm
 ConditionPathExists=/dev/ttyS0
+Wants=blackstar-qemu-diagnostics.service
+After=blackstar-qemu-diagnostics.service
 
 [Service]
 Type=oneshot
@@ -184,12 +186,14 @@ chmod 0644 "$SERVICE"
 
 cat >"$DIAGNOSTICS_SERVICE" <<'EOF'
 [Unit]
-Description=BLACKSTAR QEMU diagnostic snapshot independent of Plasma readiness
+Description=BLACKSTAR QEMU diagnostic snapshot before Plasma readiness
 ConditionVirtualization=vm
 ConditionPathExists=/dev/ttyS0
+ConditionPathExists=!/run/blackstar-qemu/plasma-session-ready
 
 [Service]
 Type=oneshot
+RemainAfterExit=yes
 ExecStart=/usr/local/libexec/blackstar-qemu-emit-plasma-session --snapshot-only
 TimeoutStartSec=45s
 EOF
@@ -202,7 +206,7 @@ ConditionVirtualization=vm
 ConditionPathExists=/dev/ttyS0
 
 [Timer]
-OnBootSec=270s
+OnBootSec=120s
 AccuracySec=1s
 Unit=blackstar-qemu-diagnostics.service
 

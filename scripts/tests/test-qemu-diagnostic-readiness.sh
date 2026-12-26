@@ -47,11 +47,15 @@ grep -Fq 'printf' "$EMITTER"
 grep -Fqx 'ConditionVirtualization=vm' "$SERVICE"
 grep -Fqx 'ConditionPathExists=/dev/ttyS0' "$SERVICE"
 grep -Fqx 'RemainAfterExit=yes' "$SERVICE"
+grep -Fqx 'Wants=blackstar-qemu-diagnostics.service' "$SERVICE"
+grep -Fqx 'After=blackstar-qemu-diagnostics.service' "$SERVICE"
 grep -Fqx 'ExecStart=/usr/local/libexec/blackstar-qemu-emit-plasma-session --session-ready' "$SERVICE"
 grep -Fqx 'ConditionVirtualization=vm' "$DIAGNOSTICS_SERVICE"
 grep -Fqx 'ConditionPathExists=/dev/ttyS0' "$DIAGNOSTICS_SERVICE"
+grep -Fqx 'ConditionPathExists=!/run/blackstar-qemu/plasma-session-ready' "$DIAGNOSTICS_SERVICE"
+grep -Fqx 'RemainAfterExit=yes' "$DIAGNOSTICS_SERVICE"
 grep -Fqx 'ExecStart=/usr/local/libexec/blackstar-qemu-emit-plasma-session --snapshot-only' "$DIAGNOSTICS_SERVICE"
-grep -Fqx 'OnBootSec=270s' "$DIAGNOSTICS_TIMER"
+grep -Fqx 'OnBootSec=120s' "$DIAGNOSTICS_TIMER"
 grep -Fqx 'AccuracySec=1s' "$DIAGNOSTICS_TIMER"
 grep -Fqx 'Unit=blackstar-qemu-diagnostics.service' "$DIAGNOSTICS_TIMER"
 grep -Fqx 'ConditionVirtualization=vm' "$DIAGNOSTICS_TIMER"
@@ -109,4 +113,14 @@ if bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$TARGET" >/dev/n
     exit 1
 fi
 
-echo "Teste de prontidão Plasma QEMU: unidades protegidas por virtualização/serial e no-op físico aprovados."
+# The snapshot job must be ordered before the ready marker to avoid interleaved
+# writes on /dev/ttyS0 when the timer and graphical session become ready together.
+SERVICE_WANTS_LINE="$(grep -nF 'Wants=blackstar-qemu-diagnostics.service' "$SERVICE" | cut -d: -f1)"
+SERVICE_AFTER_LINE="$(grep -nF 'After=blackstar-qemu-diagnostics.service' "$SERVICE" | cut -d: -f1)"
+SERVICE_EXEC_LINE="$(grep -nF 'ExecStart=/usr/local/libexec/blackstar-qemu-emit-plasma-session --session-ready' "$SERVICE" | cut -d: -f1)"
+if ((SERVICE_WANTS_LINE >= SERVICE_EXEC_LINE || SERVICE_AFTER_LINE >= SERVICE_EXEC_LINE)); then
+    echo "O serviço de prontidão precisa aguardar o snapshot serial antes de emitir o marcador." >&2
+    exit 1
+fi
+
+echo "Teste de prontidão Plasma QEMU: unidades VM-only, no-op físico e serialização dos snapshots aprovados."
