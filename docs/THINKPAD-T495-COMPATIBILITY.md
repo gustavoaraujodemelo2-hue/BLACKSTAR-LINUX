@@ -289,13 +289,13 @@ Preserve UEFI, Secure Boot and TPM. Do not disable security features as a driver
 | Fingerprint reader | Synaptics Prometheus MIS, USB `06cb:00bd` | USB enumeration only | Device detected; enrollment/verification and required firmware state are not yet confirmed. |
 | NVMe | SanDisk/WD PCIe NVMe, `15b7:5006` | `nvme` bound | Controller binding confirmed; no storage errors were reported by the filtered kernel-warning section. |
 
-The upstream libfprint supported-device list includes `06cb:00bd` under its Synaptics driver, but explicitly warns that its development-version list may differ from stable releases. Debian Trixie provides `libfprint-2-2` 1.94.9 and `fprintd`; actual enrollment and verification must still be tested on this sensor before advertising fingerprint support. Do not change PAM or require fingerprint authentication as part of the default installation.
+The libfprint Synaptics driver supports the Prometheus MIS family including USB ID `06cb:00bd`; the driver originated in libfprint 1.90.0 and Debian Trixie ships `libfprint-2-2` 1.94.9-1 with `fprintd` 1.94.5-2. This is a credible upstream-supported path for this exact sensor, not proof of successful operation on this laptop. Historical reports for T495/T490 systems note that the Prometheus reader may require the Synaptics Prometheus and Prometheus Configuration firmware from LVFS before enrollment works. Do not enable LVFS testing remotes, flash fingerprint firmware, replace libfprint, or change PAM based only on USB enumeration. First check the installed Debian packages and stable fwupd/LVFS device metadata; only then plan an optional enrollment/verification test with password fallback intact. Do not require fingerprint authentication as part of the default installation.
 
 ### Firmware audit correction
 
 Audit helper 1.1 checked for an `/iwlwifi` directory under `/lib/firmware`. This was an incorrect assumption for Debian Trixie amd64: Debian packages the Intel firmware files directly under `/usr/lib/firmware`, for example `iwlwifi-9260-th-b0-jf-b0-46.ucode`, rather than requiring an `/iwlwifi` directory. The helper's message `/lib/firmware/iwlwifi: absent` is therefore a **false negative**, not evidence of missing firmware.
 
-The same report shows the PCI device bound to `iwlwifi`, a Bluetooth USB device present, and no matching kernel firmware warning in the filtered warning excerpt. In addition, the BLACKSTAR live package manifest already includes `firmware-iwlwifi`. Do not install a different firmware source or copy vendor firmware manually based on this audit 1.1 message. Helper 1.2 now checks the package state and the flat Debian Trixie `iwlwifi-9260*.ucode` filenames in `/usr/lib/firmware`.
+The same report shows the PCI device bound to `iwlwifi`, a Bluetooth USB device present, and no matching kernel firmware warning in the filtered warning excerpt. In addition, the BLACKSTAR live package manifest already includes `firmware-iwlwifi`. Do not install a different firmware source or copy vendor firmware manually based on this audit 1.1 message. Helper 1.3 now checks the package state and the flat Debian Trixie `iwlwifi-9260*.ucode` filenames in `/usr/lib/firmware`.
 
 The `amdgpu`, `rtw88` and `rtl_bt` directory checks found those directories present. Since the actual WLAN adapter is Intel, Realtek WLAN firmware is not a requirement for this particular unit, although it remains useful in the universal ISO for other hardware variants.
 
@@ -305,9 +305,9 @@ The `amdgpu`, `rtw88` and `rtl_bt` directory checks found those directories pres
 - ThinkPad `hotkey_mask` and `hotkey_all_mask` sysfs attributes are readable.
 - AMDGPU backlight interface `amdgpu_bl0` is present, with maximum brightness value 255.
 - The audit helper 1.1 did not have `libinput` installed and did not collect `/proc/bus/input/devices`; touchpad and TrackPoint identity/driver therefore remain unverified in this report.
-- The camera and fingerprint reader are visible on USB, but the report does not establish their functional driver paths.
+- The camera and fingerprint reader are visible on USB, but audit v1.1 did not establish their functional driver paths. Audit v1.3 now lists `/sys/class/video4linux` capture nodes and their bound drivers where exposed.
 
-Helper 1.2 adds kernel input-device names/handlers (without physical paths), USB topology/driver bindings, DRM connector status/modes, and package-state collection so the next audit can close these gaps without installing diagnostic utilities.
+Helper 1.3 adds kernel input-device names/handlers (without physical paths), USB topology/driver bindings, camera/V4L2 nodes and drivers, DRM connector status/modes, and package-state collection so the next audit can close these gaps without installing diagnostic utilities.
 
 ### Battery, thermal and power interpretation
 
@@ -317,7 +317,7 @@ Helper 1.2 adds kernel input-device names/handlers (without physical paths), USB
 - CPU Tctl/edge readings were about 61–62 °C and both fan tachometers reported 2700 RPM at the time of collection. Workload, ambient temperature and thermal steady state were not recorded; these numbers alone do not establish overheating or a cooling fault.
 - The `amdgpu` sensor reported a GPU temperature of 0.0 °C, which should not be treated as a valid thermal measurement.
 - One sensor reported `pwm1: 128%`; do not interpret this as a verified fan percentage or attempt to control it. Firmware fan control remains untouched.
-- `powerprofilesctl get` returned `balanced`. This reports the selected profile label only; it does not contradict the earlier full `powerprofilesctl` report where both profiles used the `placeholder` backend. The helper 1.2 now captures the complete profile/backend listing and CPUFreq interfaces.
+- `powerprofilesctl get` returned `balanced`. This reports the selected profile label only; it does not contradict the earlier full `powerprofilesctl` report where both profiles used the `placeholder` backend. The helper 1.3 now captures the complete profile/backend listing and CPUFreq interfaces.
 
 The filtered kernel-warning section printed no matching lines. This is useful but limited: it is not a complete journal review and does not prove the absence of every kernel or device issue.
 
