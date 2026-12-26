@@ -46,7 +46,7 @@ mount_output() {
 run_helper() {
     local target="$1"
     CALAMARES_TEST_MOUNT_OUTPUT="$(mount_output "$target")" \
-        PATH="$FAKE_BIN:$PATH" sh "$HELPER"
+    PATH="$FAKE_BIN:$PATH" sh "$HELPER"
 }
 
 assert_original_sources_preserved() {
