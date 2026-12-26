@@ -2,7 +2,7 @@
 
 ## Goals
 
-BLACKSTAR uses the Linux kernel, systemd, UPower, Power Profiles Daemon (PPD), and KDE PowerDevil as the supported power-management stack. The distribution must expose controls only when the active kernel/firmware/daemon stack can actually implement them.
+BRASIL uses the Linux kernel, systemd, UPower, Power Profiles Daemon (PPD), and KDE PowerDevil as the supported power-management stack. The distribution must expose controls only when the active kernel/firmware/daemon stack can actually implement them.
 
 The Universal edition prioritizes predictable behavior on a broad range of amd64 laptops and desktops. A feature confirmed on one ThinkPad is not automatically enabled for every AMD or Intel system.
 
@@ -25,7 +25,7 @@ PPD 0.30 exposes optional actions including:
 - amdgpu_panel_power: uses the AMD panel power-savings interface on supported eDP displays; it can reduce color accuracy and is disabled by default upstream.
 - trickle_charge: device/platform-specific charging behavior, available only when supported.
 
-The upstream PPD 0.30 documentation explicitly describes amdgpu_dpm as not enabled by default and provides powerprofilesctl configure-action to opt in. BLACKSTAR preserves that conservative default in the Universal image. Do not enable the action globally just because an AMDGPU device exists: integrated and discrete GPUs, desktop and laptop use cases, firmware, workloads, and gaming expectations differ. Enabling the action can intentionally constrain GPU performance in power-saver mode.
+The upstream PPD 0.30 documentation explicitly describes amdgpu_dpm as not enabled by default and provides powerprofilesctl configure-action to opt in. BRASIL preserves that conservative default in the Universal image. Do not enable the action globally just because an AMDGPU device exists: integrated and discrete GPUs, desktop and laptop use cases, firmware, workloads, and gaming expectations differ. Enabling the action can intentionally constrain GPU performance in power-saver mode.
 
 Do not enable amdgpu_panel_power by default. Its interface was not found in the tested T495, and the upstream documentation warns about the image-quality trade-off. Do not add a kernel parameter to force or disable panel power savings without hardware-specific evidence.
 
@@ -57,7 +57,7 @@ On this same T495, the CPU uses acpi-cpufreq with schedutil and exposes the perf
 The staged design and security gates for a possible KDE CPUFreq diagnostics KCM are documented in [KDE CPU performance controls proposal](KDE-CPU-PERFORMANCE-CONTROLS.md). It is a proposal only; no governor selector or privileged helper is approved for implementation.
 
 
-Any future BLACKSTAR settings page or KDE integration must:
+Any future BRASIL settings page or KDE integration must:
 
 1. Read the live PPD D-Bus properties and supported action list; do not infer support from a marketing model name.
 2. Distinguish standard PPD profiles from per-device actions and CPUFreq governors.
