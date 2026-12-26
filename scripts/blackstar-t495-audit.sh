@@ -76,9 +76,9 @@ if [[ -r /etc/os-release ]]; then
     if [[ -n "${BRASIL_BASE_VERSION:-}" ]]; then
         printf ' (base Debian %s, %s)' "${BRASIL_BASE_VERSION}" "${BRASIL_BASE_CODENAME:-}"
     elif [[ -n "${VERSION_ID:-}" ]]; then
-    printf '\n'
+        printf ' (%s)' "${VERSION_ID}"
     fi
-    printf '\\n'
+    printf '\n'
 else echo "unknown"; fi
 printf 'Kernel: %s\nArchitecture: %s\n' "$(uname -r)" "$(uname -m)"
 if has lscpu; then
