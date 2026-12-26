@@ -45,6 +45,10 @@ Para a Radeon RX 6600, a direção inicial é:
 
 A versão final deve ser uma combinação validada de kernel, firmware e Mesa. Não assumir que a versão mais recente de um componente isolado oferece o melhor resultado. AMDGPU-PRO não será padrão sem requisito concreto e teste que justifique sua inclusão.
 
+## Gerenciamento de energia
+
+A política de perfis, ações AMDGPU, detecção de hardware, defaults conservadores e critérios para futuras integrações KDE está documentada em [docs/POWER-MANAGEMENT.md](POWER-MANAGEMENT.md). PowerDevil e Power Profiles Daemon permanecem a única pilha de perfis suportada; não adicionar gerenciadores concorrentes nem forçar governors ou parâmetros de kernel.
+
 ## Perfis de produto
 
 ### Universal
