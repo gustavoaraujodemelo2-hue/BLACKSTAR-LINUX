@@ -20,7 +20,7 @@ MODULES_RE = re.compile(r"^\s*Kernel modules:\s*(.+?)\s*$", re.MULTILINE)
 
 
 DEVICE_HEADER_RE = re.compile(
-    r"^(?:[0-9a-f]{4}:)?[0-9a-f]{2}:[0-9a-f]{2}\\.[0-7]\\s+",
+    r"^(?:[0-9a-f]{4}:)?[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]\s+",
     re.IGNORECASE,
 )
 
@@ -33,7 +33,7 @@ def parse_device_blocks(pci_output: str) -> list[str]:
     for line in pci_output.splitlines():
         if DEVICE_HEADER_RE.match(line):
             if current:
-                blocks.append("\\n".join(current))
+                blocks.append("\n".join(current))
             current = [line]
         elif line.strip() == "--":
             # grep -A may insert this between matching context groups.
@@ -42,7 +42,7 @@ def parse_device_blocks(pci_output: str) -> list[str]:
             current.append(line)
 
     if current:
-        blocks.append("\\n".join(current))
+        blocks.append("\n".join(current))
 
     return blocks
 
@@ -61,13 +61,10 @@ def parse_nvidia_devices(pci_output: str) -> list[dict[str, str]]:
             continue
 
         pci_ids = PCI_ID_RE.findall(header)
-        nvidia_id = next(
-            (
-                (vendor.lower(), device.lower())
-                for vendor, device in pci_ids
-                if vendor.lower() == "10de"
-            ),
-            None,
+        nvidia_id = (
+            (pci_ids[0][0].lower(), pci_ids[0][1].lower())
+            if pci_ids and pci_ids[0][0].lower() == "10de"
+            else None
         )
         if nvidia_id is None:
             continue
