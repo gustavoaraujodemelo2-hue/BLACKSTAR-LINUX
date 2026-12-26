@@ -437,6 +437,7 @@ for required_guard in (
     "blackstar-redact.py",
     'tee "/proc/$BASHPID/fd/$REPORT_FD"',
     'basename "$REPORT"',
+    'BLACKSTAR_REDACT_HOSTNAME',
 ):
     if required_guard not in t495_audit:
         raise SystemExit(f"Proteção de privacidade T495 ausente: {required_guard}")
