@@ -1,5 +1,8 @@
 # KDE Plasma desktop for the experimental live image
+# Keep the single graphical software center explicit instead of relying on
+# task-kde-desktop recommendations, so it is present in every BLACKSTAR ISO.
 task-kde-desktop
+plasma-discover
 sddm
 plasma-workspace
 plasma-desktop
