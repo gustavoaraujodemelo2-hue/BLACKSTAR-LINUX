@@ -49,7 +49,7 @@ value() {
         printf '%s: %s\n' "$label" "$(<"$file")"
     else printf '%s: unavailable\n' "$label"; fi
 }
-printf 'BLACKSTAR-LINUX ThinkPad T495 hardware inventory\n'
+printf 'BRASIL Linux ThinkPad T495 hardware inventory\n'
 printf 'Version: %s\nUTC: %s\n' "$VERSION" "$(date -u --iso-8601=seconds)"
 printf 'Report file: %s\nMode: read-only; no settings, drivers, firmware or services are changed.\n' "$(basename "$REPORT")"
 printf 'Privacy: no serial numbers, UUIDs, MAC/IP addresses, WWAN identifiers or user account names are intentionally collected.\n'
