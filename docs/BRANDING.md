@@ -41,6 +41,8 @@ segundo centro de programas.
 
 ## Licença da arte
 
-O material gráfico do pacote é distribuído sob CC BY 4.0. O restante do
-sistema, incluindo Debian, KDE, firmware, drivers e outros componentes,
-mantém suas próprias licenças.
+A arte é fornecida pelo projeto BRASIL Linux. O pacote não presume nem
+concede uma licença pública independente para a marca; os direitos e as
+autorizações de redistribuição/modificação devem ser definidos pelo titular.
+O restante do sistema, incluindo Debian, KDE, firmware, drivers e outros
+componentes, mantém suas próprias licenças.
