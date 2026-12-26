@@ -90,6 +90,51 @@ class NvidiaGpuReportTests(unittest.TestCase):
         self.assertIn("GPU NVIDIA 2:", report)
         self.assertEqual(report.count("RESULT: driver-active"), 2)
 
+    def test_adjacent_lspci_devices_without_blank_lines(self) -> None:
+        output = """0000:00:00.0 Host bridge [0600]: Intel Corporation Device [8086:1234]
+0000:00:02.0 VGA compatible controller [0300]: Intel Corporation UHD Graphics [8086:9bc8]
+        Kernel driver in use: i915
+        Kernel modules: i915
+0000:01:00.0 VGA compatible controller [0300]: NVIDIA Corporation TU104 [10de:1e87] (rev a1)
+        Subsystem: NVIDIA Corporation Device [10de:12ab]
+        Kernel driver in use: nouveau
+        Kernel modules: nouveau, nvidia
+0000:02:00.0 3D controller [0302]: NVIDIA Corporation GA104 [10de:2484] (rev a1)
+        Kernel driver in use: nvidia
+        Kernel modules: nvidia
+0000:03:00.0 Ethernet controller [0200]: Intel Corporation Device [8086:abcd]
+        Kernel driver in use: e1000e
+"""
+        devices = MODULE.parse_nvidia_devices(output)
+        self.assertEqual([device["pci_id"] for device in devices], ["10de:1e87", "10de:2484"])
+        self.assertEqual([device["driver"] for device in devices], ["nouveau", "nvidia"])
+        report = MODULE.render_report(output)
+        self.assertIn("GPU NVIDIA 1:", report)
+        self.assertIn("GPU NVIDIA 2:", report)
+        self.assertIn("Flavor do módulo: não inferido", report)
+
+    def test_grep_context_separator_does_not_break_device_parsing(self) -> None:
+        output = """0000:01:00.0 VGA compatible controller [0300]: NVIDIA Corporation TU104 [10de:1e87]
+        Kernel driver in use: nouveau
+--
+0000:02:00.0 3D controller [0302]: NVIDIA Corporation GA104 [10de:2484]
+        Kernel driver in use: nvidia
+"""
+        devices = MODULE.parse_nvidia_devices(output)
+        self.assertEqual(len(devices), 2)
+        self.assertEqual(devices[1]["driver"], "nvidia")
+
+    def test_pci_addresses_without_domain_are_supported(self) -> None:
+        output = """01:00.0 VGA compatible controller [0300]: NVIDIA Corporation TU104 [10de:1e87]
+        Kernel driver in use: nouveau
+02:00.0 3D controller [0302]: NVIDIA Corporation GA104 [10de:2484]
+        Kernel driver in use: nvidia
+"""
+        devices = MODULE.parse_nvidia_devices(output)
+        self.assertEqual(len(devices), 2)
+        self.assertEqual(devices[0]["pci_id"], "10de:1e87")
+        self.assertEqual(devices[1]["pci_id"], "10de:2484")
+
     def test_malformed_and_empty_output_are_safe(self) -> None:
         self.assertEqual(
             MODULE.render_report(""),
