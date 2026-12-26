@@ -84,43 +84,47 @@ PY
 TEST_ROOT="$TMP/root"
 DEBIAN_WALLPAPER="$TEST_ROOT/usr/share/desktop-base/ceratopsian-theme/wallpaper"
 BRASIL_WALLPAPER="$TEST_ROOT/usr/share/desktop-base/brasil-theme/wallpaper"
-mkdir -p "$DEBIAN_WALLPAPER" "$BRASIL_WALLPAPER" "$TEST_ROOT/usr/share/wallpapers"
+ALT_DIR="$TEST_ROOT/etc/alternatives"
+ALT_ADMIN_DIR="$TEST_ROOT/var/lib/dpkg/alternatives"
+mkdir -p "$DEBIAN_WALLPAPER" "$BRASIL_WALLPAPER" "$ALT_DIR" "$ALT_ADMIN_DIR" \
+    "$TEST_ROOT/usr/share/wallpapers"
 printf 'Debian wallpaper fixture\n' >"$DEBIAN_WALLPAPER/fixture"
 printf 'BRASIL wallpaper fixture\n' >"$BRASIL_WALLPAPER/fixture"
 
+alt() {
+    update-alternatives --admindir="$ALT_ADMIN_DIR" --altdir="$ALT_DIR" "$@"
+}
+
 # Model the alternative registered by Debian desktop-base before this package.
-update-alternatives --root="$TEST_ROOT" --install \
-    /usr/share/wallpapers/DebianTheme \
-    desktop-plasma5-wallpaper \
-    /usr/share/desktop-base/ceratopsian-theme/wallpaper 50
+alt --install "$TEST_ROOT/usr/share/wallpapers/DebianTheme" \
+    desktop-plasma5-wallpaper "$DEBIAN_WALLPAPER" 50
 
 # Configure registers BRASIL at priority 60 and makes it the automatic default.
 DPKG_ROOT="$TEST_ROOT" sh "$ROOT/build/brasil-wallpaper/postinst" configure
-CURRENT="$(update-alternatives --root="$TEST_ROOT" --query desktop-plasma5-wallpaper | sed -n 's/^Value: //p')"
-[[ "$CURRENT" == "/usr/share/desktop-base/brasil-theme/wallpaper" ]]
+CURRENT="$(alt --query desktop-plasma5-wallpaper | sed -n 's/^Value: //p')"
+[[ "$CURRENT" == "$BRASIL_WALLPAPER" ]]
 
 # No second wallpaper symlink is created, avoiding duplicate Plasma 6 entries.
 [[ ! -e "$TEST_ROOT/usr/share/wallpapers/BRASIL" ]]
 [[ ! -L "$TEST_ROOT/usr/share/wallpapers/BRASIL" ]]
 
 # A manually selected wallpaper must not be overridden by package configuration.
-update-alternatives --root="$TEST_ROOT" --set desktop-plasma5-wallpaper \
-    /usr/share/desktop-base/ceratopsian-theme/wallpaper
+alt --set desktop-plasma5-wallpaper "$DEBIAN_WALLPAPER"
 DPKG_ROOT="$TEST_ROOT" sh "$ROOT/build/brasil-wallpaper/postinst" configure
-CURRENT="$(update-alternatives --root="$TEST_ROOT" --query desktop-plasma5-wallpaper | sed -n 's/^Value: //p')"
-[[ "$CURRENT" == "/usr/share/desktop-base/ceratopsian-theme/wallpaper" ]]
+CURRENT="$(alt --query desktop-plasma5-wallpaper | sed -n 's/^Value: //p')"
+[[ "$CURRENT" == "$DEBIAN_WALLPAPER" ]]
 
 # Returning to automatic mode restores the higher-priority BRASIL default.
-update-alternatives --root="$TEST_ROOT" --auto desktop-plasma5-wallpaper
-CURRENT="$(update-alternatives --root="$TEST_ROOT" --query desktop-plasma5-wallpaper | sed -n 's/^Value: //p')"
-[[ "$CURRENT" == "/usr/share/desktop-base/brasil-theme/wallpaper" ]]
+alt --auto desktop-plasma5-wallpaper
+CURRENT="$(alt --query desktop-plasma5-wallpaper | sed -n 's/^Value: //p')"
+[[ "$CURRENT" == "$BRASIL_WALLPAPER" ]]
 
 # Removing the package removes only its alternative and restores Debian.
 DPKG_ROOT="$TEST_ROOT" sh "$ROOT/build/brasil-wallpaper/postrm" remove
-CURRENT="$(update-alternatives --root="$TEST_ROOT" --query desktop-plasma5-wallpaper | sed -n 's/^Value: //p')"
-[[ "$CURRENT" == "/usr/share/desktop-base/ceratopsian-theme/wallpaper" ]]
-if update-alternatives --root="$TEST_ROOT" --query desktop-plasma5-wallpaper |
-    grep -Fq '/usr/share/desktop-base/brasil-theme/wallpaper'; then
+CURRENT="$(alt --query desktop-plasma5-wallpaper | sed -n 's/^Value: //p')"
+[[ "$CURRENT" == "$DEBIAN_WALLPAPER" ]]
+if alt --query desktop-plasma5-wallpaper |
+    grep -Fq "$BRASIL_WALLPAPER"; then
     echo "A alternativa BRASIL permaneceu registrada após remoção." >&2
     exit 1
 fi
