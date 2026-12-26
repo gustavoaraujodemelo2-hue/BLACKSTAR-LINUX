@@ -92,7 +92,7 @@ printf 'Debian wallpaper fixture\n' >"$DEBIAN_WALLPAPER/fixture"
 printf 'BRASIL wallpaper fixture\n' >"$BRASIL_WALLPAPER/fixture"
 
 alt() {
-    update-alternatives --admindir="$ALT_ADMIN_DIR" --altdir="$ALT_DIR" "$@"
+    update-alternatives --admindir "$ALT_ADMIN_DIR" --altdir "$ALT_DIR" "$@"
 }
 
 # Model the alternative registered by Debian desktop-base before this package.
