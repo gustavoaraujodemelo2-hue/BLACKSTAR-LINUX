@@ -198,6 +198,8 @@ chmod 0644 "$DIAGNOSTICS_SERVICE"
 cat >"$DIAGNOSTICS_TIMER" <<'EOF'
 [Unit]
 Description=Capture BLACKSTAR QEMU guest diagnostics before the boot-test timeout
+ConditionVirtualization=vm
+ConditionPathExists=/dev/ttyS0
 
 [Timer]
 OnBootSec=270s
