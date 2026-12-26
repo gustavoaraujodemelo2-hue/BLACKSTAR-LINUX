@@ -1,7 +1,7 @@
 [Desktop Entry]
 Version=1.0
 Type=Application
-Name=BLACKSTAR Hardware Test
+Name=BRASIL — Teste de hardware
 Comment=Run automatic hardware diagnostics and create a report
 Exec=konsole -e /usr/local/bin/blackstar-test
 Icon=utilities-system-monitor
