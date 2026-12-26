@@ -362,7 +362,7 @@ for deb822_guard in (
     "Suites: trixie trixie-updates",
     "URIs: https://cloudfront.debian.net/debian-security/",
     "Suites: trixie-security",
-    "Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg",
+    "Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp",
     "ID=debian",
     "VERSION_ID=",
     "VERSION_CODENAME=trixie",
