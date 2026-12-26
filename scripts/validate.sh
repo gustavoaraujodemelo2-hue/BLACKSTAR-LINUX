@@ -46,6 +46,7 @@ required = [
     "build/includes.chroot/usr/share/applications/calamares-install-debian.desktop",
     "scripts/tests/test-installer-profile.sh",
     "scripts/tests/test-installer-apt-sources.sh",
+    "scripts/tests/test-calamares-helper-diversion.sh",
     "build/installer/calamares-sources-final",
     "scripts/tests/test-system-defaults.sh",
     "scripts/configure-qemu-diagnostic-bootloader.sh",
@@ -540,6 +541,7 @@ bash scripts/tests/test-bug-report.sh
 bash scripts/tests/test-installer-profile.sh
 bash scripts/tests/test-system-defaults.sh
 bash scripts/tests/test-installer-apt-sources.sh
+bash scripts/tests/test-calamares-helper-diversion.sh
 bash scripts/tests/test-qemu-diagnostic-readiness.sh
 python3 scripts/tests/test-qemu-screen-check.py
 bash scripts/blackstar-apply-profile.sh universal
