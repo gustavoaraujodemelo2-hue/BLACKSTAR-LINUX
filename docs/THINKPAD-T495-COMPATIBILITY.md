@@ -32,7 +32,7 @@ The table describes the expected Linux driver path, not a pass result for BLACKS
 | TrackPoint | libinput / kernel input stack; model-specific quirks only if evidence requires them | Pointer movement, buttons, middle-button scrolling and acceleration | Not tested |
 | Touchpad | Kernel I2C-HID or PS/2/HID path according to actual device; libinput | Gestures, palm rejection, click zones, suspend/resume | Exact bus/device unknown |
 | Webcam and microphones | UVC/V4L2 for USB camera; audio capture via ALSA/PipeWire | Camera enumeration, privacy shutter/indicator, image, microphone capture and conferencing | Not tested |
-| Fingerprint reader | USB device plus a supported libfprint driver, if sensor is supported | USB ID, libfprint enrollment, unlock policy and reliability | Optional sensor/ID unknown |
+| Fingerprint reader | Synaptics Prometheus (`06cb:00bd`) with the supported libfprint path | USB ID, enrollment, scan verification, optional login/unlock policy and reliability | Cadastro `right-index-finger` concluído e verificação `verify-match` reportados pelo usuário; login/desbloqueio via PAM ainda não testados |
 | SD card reader | Driver selected from PCI/USB ID; some configurations use Realtek readers | Card insertion/removal, read/write and suspend/resume | Device ID unknown |
 | USB-A / USB-C | xHCI and USB class drivers; USB-C/PD and DisplayPort Alt Mode depend on platform firmware and kernel | All ports, hotplug, charging negotiation, docks, DP display and data transfer | Teste básico de USB/pendrive informado; portas individuais, USB-C/PD e DP não documentados |
 | HDMI / DisplayPort | AMDGPU display engine; USB-C DP Alt Mode where supported | Resolution, audio, hotplug, multi-display and resume | Not tested |
@@ -422,7 +422,7 @@ The user supplied the output of `fwupdmgr get-devices` and `fwupdmgr get-updates
 
 This is a strong positive result: the configured fwupd metadata considers both the reader firmware and IOTA configuration current. Do not enable a testing remote, manually flash firmware or downgrade either component. No fingerprint firmware update is recommended now.
 
-The firmware result does not itself prove that libfprint can enroll or verify a finger on this installation. Debian Trixie already has `fprintd 1.94.5-2`, `libfprint-2-2 1:1.94.9-1` and `libpam-fprintd 1.94.5-2`; actual sensor operation remains the final functional check.
+The firmware result alone did not prove that libfprint could enroll or verify a finger on this installation. Debian Trixie already has `fprintd 1.94.5-2`, `libfprint-2-2 1:1.94.9-1` and `libpam-fprintd 1.94.5-2`; the user subsequently completed the functional enrollment and verification test documented below.
 
 Optional user-controlled functional test, only if fingerprint login is desired:
 
@@ -438,6 +438,16 @@ fprintd-verify -f right-index-finger
 ```
 
 Enrollment stores a biometric template locally (by default under `/var/lib/fprint/`). It is not a read-only diagnostic. Run it only when the user chooses to test fingerprint authentication, under the normal user account with a working desktop authorization agent; do not run it with `sudo` for the root account. Keep password login as fallback and do not alter PAM or make fingerprint a requirement. The Debian `fprintd` manual documents `fprintd-enroll`, `fprintd-list` and `fprintd-verify` and confirms enrollment/verification use the current account when no username is supplied.
+
+#### User-reported functional result
+
+The user ran the commands above on the installed T495 system and reported:
+
+- `fprintd-list` detected the Synaptics device and initially showed no enrolled fingers for the current account.
+- `fprintd-enroll -f right-index-finger` completed successfully with `enroll-completed`. One scan retry was requested during capture; subsequent stages passed and enrollment finished normally.
+- `fprintd-verify -f right-index-finger` returned `verify-match (done)` for the enrolled right index finger.
+
+This confirms successful sensor access, local enrollment and fingerprint matching through the installed `fprintd`/libfprint stack. It does **not** yet validate fingerprint authentication at the display manager, KDE lock screen or PAM login/unlock path. Those integrations remain optional and untested; password authentication must remain available. No PAM policy or login configuration was changed as part of this test.
 
 #### Other fwupd devices
 
@@ -464,7 +474,7 @@ Remaining high-value physical tests, in priority order:
 2. Verify Wi-Fi roaming and Bluetooth pairing/reconnect after suspend/resume.
 3. Verify webcam capture and microphone/headphone routing.
 4. Test USB-C power delivery and DisplayPort, HDMI and microSD reader if physically available.
-5. Test fingerprint enrollment and verification only as an optional feature; retain password fallback.
+5. Fingerprint enrollment and scan verification have passed; display-manager/KDE unlock and PAM login integration remain optional, untested, and must retain password fallback.
 6. Record suspend/resume results on AC and battery, including all network/audio/input devices after wake.
 7. Repeat battery and thermal measurements under recorded idle and sustained-load conditions before changing any power policy.
 
