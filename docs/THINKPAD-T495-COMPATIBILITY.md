@@ -441,13 +441,34 @@ Enrollment stores a biometric template locally (by default under `/var/lib/fprin
 
 #### User-reported functional result
 
-The user ran the commands above on the installed T495 system and reported:
+The user ran the following tests on the installed T495 system:
 
 - `fprintd-list` detected the Synaptics device and initially showed no enrolled fingers for the current account.
 - `fprintd-enroll -f right-index-finger` completed successfully with `enroll-completed`. One scan retry was requested during capture; subsequent stages passed and enrollment finished normally.
 - `fprintd-verify -f right-index-finger` returned `verify-match (done)` for the enrolled right index finger.
 
-This confirms successful sensor access, local enrollment and fingerprint matching through the installed `fprintd`/libfprint stack. It does **not** yet validate fingerprint authentication at the display manager, KDE lock screen or PAM login/unlock path. Those integrations remain optional and untested; password authentication must remain available. No PAM policy or login configuration was changed as part of this test.
+This confirms sensor access, local enrollment and fingerprint matching through the installed `fprintd`/libfprint stack.
+
+#### User-provided PAM inspection — 25/12/2026
+
+The user supplied read-only inspection results from the installed T495:
+
+- `/usr/share/pam-configs/fprintd` exists but declares `Default: no`.
+- `/etc/pam.d/common-auth` contains the `pam_unix.so` password path and does not contain `pam_fprintd.so`.
+- `/etc/pam.d/sddm` includes `common-auth`.
+- The KDE package provides separate PAM service definitions under `/usr/lib/pam.d/kde` and `/usr/lib/pam.d/kde-fingerprint`.
+- The `kde` service includes `common-auth`; the `kde-fingerprint` service invokes `pam_fprintd.so` independently.
+- Installed versions reported by the user include `libkscreenlocker6 6.3.5-1`, `plasma-workspace 4:6.3.6-2`, `sddm 0.21.0+git20250502.4fe234b-2`, `fprintd 1.94.5-2`, and `libpam-fprintd 1.94.5-2`.
+
+The Debian Trixie KScreenLocker 6.3.5 source confirms that the greeter creates an interactive password authenticator using the `kde` PAM service and separate non-interactive fingerprint and smartcard authenticators using `kde-fingerprint` and `kde-smartcard`. The package's greeter build defaults the password service to `kde` and fingerprint service to `kde-fingerprint`. Its fallback greeter displays the fingerprint prompt when the fingerprint authenticator is available. This design permits fingerprint unlock while preserving the separate password path; it does not require enabling the global `fprintd` profile in `common-auth`.
+
+**Decision:** do not run `pam-auth-update --enable fprintd`, do not edit PAM files, and do not change SDDM or `sudo` authentication. The KDE lock-screen path is already supplied by the installed package and its dedicated PAM service. A real lock-screen fingerprint test remains pending. SDDM login and `sudo` fingerprint authentication are not enabled or validated and are outside this test. Keep password authentication available at all times.
+
+References:
+- [Debian Trixie — KScreenLocker 6.3.5 greeter build defaults](https://sources.debian.org/src/kscreenlocker/6.3.5-1/greeter/CMakeLists.txt/)
+- [Debian Trixie — KScreenLocker 6.3.5 greeter authenticator initialization](https://sources.debian.org/src/kscreenlocker/6.3.5-1/greeter/greeterapp.cpp/)
+- [Debian Trixie — KScreenLocker fallback greeter](https://sources.debian.org/src/kscreenlocker/6.3.5-1/greeter/fallbacktheme/Greeter.qml)
+- [Debian Trixie — KScreenLocker PAM service files](https://sources.debian.org/src/kscreenlocker/6.3.5-1/debian/pam.d/)
 
 #### Other fwupd devices
 
