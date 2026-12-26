@@ -2,9 +2,24 @@
 
 ## Papel de parede padrão do KDE Plasma
 
-O pacote `brasil-wallpaper` fornece a arte oficial 16:9 em SVG, com resolução
-nominal de 3840 × 2160. A imagem contém a marca BRASIL Linux enviada pelo
-projeto e uma composição nas cores verde, amarelo e azul.
+O pacote `brasil-wallpaper` fornece variantes SVG identificadas pela resolução
+e proporção, seguindo o formato de pacote de imagem do KDE Plasma. O seletor
+do Plasma pode escolher a variante mais adequada à resolução de cada tela,
+sem esticar o logotipo nem depender de recorte genérico.
+
+Variantes incluídas:
+- 16:9: 1920 × 1080, 2560 × 1440, 3840 × 2160 e 7680 × 4320;
+- 16:10: 3840 × 2400;
+- 3:2: 3840 × 2560;
+- 4:3: 3840 × 2880;
+- ultrawide 21:9: 5120 × 2160;
+- super ultrawide 32:9: 7680 × 2160;
+- retrato 9:16: 2160 × 3840.
+
+Cada variante mantém o emblema e as inscrições centralizados, com fundo
+vetorial adaptado à proporção. Novas resoluções podem ser acrescentadas
+seguindo o padrão de nome `<largura>x<altura>.svg` em
+`contents/images/`.
 
 A integração usa o mecanismo do Debian Trixie, não uma configuração paralela
 do Plasma:
