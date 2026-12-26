@@ -610,3 +610,29 @@ Os testes abaixo foram reportados pelo usuário após as seções anteriores des
 Os itens acima deixam de ser pendências para este equipamento e configuração. Permanecem como validações opcionais ou ainda não confirmadas: qualidade/resolução e hotplug de monitores externos, USB-C Power Delivery/docks, testes prolongados de integridade do microSD, rotas de áudio adicionais, comportamento térmico sob carga sustentada e autonomia da bateria.
 
 Nenhuma alteração de pacote, kernel, firmware, BIOS, GRUB, Secure Boot, TPM, política de energia ou conteúdo da ISO foi necessária para registrar estes resultados. Esta atualização é documental; não exige gerar uma nova ISO.
+
+
+## Validação da ação AMDGPU do Power Profiles Daemon — 25/12/2026
+
+O usuário realizou um teste manual no ThinkPad T495 instalado com BLACKSTAR-LINUX, usando o Power Profiles Daemon 0.30. A ação oficial `amdgpu_dpm` foi habilitada com `powerprofilesctl configure-action amdgpu_dpm --enable`. A ação passou a aparecer como `Enabled: True` em `powerprofilesctl list-actions`.
+
+O usuário então alternou os perfis e observou os seguintes valores em `/sys/class/drm/card0/device/power_dpm_force_performance_level`:
+
+| Etapa | Perfil PPD | Valor DPM observado |
+|---|---|---|
+| Antes do teste | balanced | `auto` |
+| Após selecionar `power-saver` | power-saver | `low` |
+| Após restaurar `balanced` | balanced | `auto` |
+
+O comando final `powerprofilesctl get` confirmou `balanced`. Isso valida, neste equipamento e nesta instalação, que a ação `amdgpu_dpm` do PPD altera o controle DPM da GPU AMDGPU de `auto` para `low` no perfil de economia e restaura `auto` ao retornar ao perfil equilibrado.
+
+### Limites e decisão
+
+- É um teste manual reportado pelo usuário, não um teste automatizado ou resultado de CI.
+- A validação confirma a aplicação do controle DPM; não mede economia real de energia, temperatura, desempenho, estabilidade sob carga ou autonomia.
+- Os perfis do PPD continuam mostrando `PlatformDriver: placeholder`. A ação AMDGPU funciona independentemente de existir um backend de perfil de plataforma para a CPU.
+- O sistema expõe `acpi-cpufreq` com `schedutil` e `performance`; isso não foi alterado por este teste.
+- A ação `amdgpu_panel_power` permanece desabilitada. A interface `panel_power_savings` não foi encontrada na inspeção fornecida; não habilitar nem anunciar economia de painel como suportada.
+- Não foram alteradas frequências manualmente, parâmetros de kernel, BIOS, firmware, GRUB, Secure Boot, TPM ou serviços. O perfil foi restaurado para `balanced`.
+
+**Decisão para a distribuição:** manter a ação oficial `amdgpu_dpm` como candidata à habilitação condicional pelo Power Profiles Daemon em hardware AMDGPU compatível. Antes de adotá-la como padrão universal, validar a detecção de hardware e comportamento em outras GPUs AMD, bem como confirmar a compatibilidade com a versão do PPD empacotada no Debian alvo. Não criar um serviço concorrente nem escrever diretamente em sysfs quando o PPD já oferece a integração.
