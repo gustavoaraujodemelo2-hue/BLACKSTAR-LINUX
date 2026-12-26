@@ -4,7 +4,7 @@ Architecture: all
 Maintainer: BRASIL Linux Project <noreply@github.com>
 Section: admin
 Priority: optional
-Depends: power-profiles-daemon (>= 0.30), python3, plasma-workspace, systemd
+Depends: power-profiles-daemon (>= 0.30), python3, plasma-workspace, kdialog, systemd
 Description: ThinkPad T495 Radeon dynamic power integration for BRASIL Linux
  Installs an optional KDE control and a one-time first-boot service for the
  Lenovo ThinkPad T495 with Radeon Vega 10 (PCI 1002:15d8).
