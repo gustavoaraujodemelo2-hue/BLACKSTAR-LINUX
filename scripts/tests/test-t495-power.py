@@ -109,6 +109,25 @@ class T495DefaultPolicyTests(unittest.TestCase):
                 ["configure-action", "amdgpu_dpm", "--enable"],
             )
 
+    def test_live_session_does_not_apply_or_create_persistent_marker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sysfs = self.make_supported_sysfs(root / "sys")
+            state_dir = root / "state"
+            live_marker = root / "run/live/medium"
+            live_marker.parent.mkdir(parents=True)
+            live_marker.touch()
+            runner = Mock()
+            result = MODULE.enable_default_if_eligible(
+                sysfs,
+                state_dir,
+                runner=runner,
+                live_marker=live_marker,
+            )
+            self.assertEqual(result, "live-session")
+            self.assertFalse(state_dir.exists())
+            runner.assert_not_called()
+
     def test_unsupported_model_is_unchanged(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
