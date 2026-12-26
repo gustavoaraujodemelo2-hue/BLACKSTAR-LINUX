@@ -100,3 +100,29 @@ Fontes consultadas:
 - Debian Trixie, pacote e versão: https://packages.debian.org/trixie/calamares-settings-debian
 - Código-fonte Debian, configuração e módulos: https://browse.dgit.debian.org/calamares-settings-debian.git/commit/?h=archive%2Fdebian%2F14.0.2-1&id=438cb1938e7b831b2e2c9dd24384ff30dfbea8db
 - Calamares, recomendações de configuração: https://calamares.codeberg.page/docs/deploy-configuration/
+
+
+## Decisão de arquitetura — pacote de configurações da distribuição (26/12/2026)
+
+A auditoria dos arquivos do pacote Debian Trixie `calamares-settings-debian` 13.0.13-1 confirmou que ele instala arquivos próprios em `/etc/calamares`, incluindo `settings.conf`, configurações de módulos e branding. Portanto, não se deve copiar arquivos BLACKSTAR diretamente sobre esses caminhos enquanto o pacote Debian continuar instalado: isso criaria disputa de propriedade no `dpkg` e poderia causar sobrescritas em atualizações.
+
+O manual do Calamares documenta a opção `-c/--config`, mas a descreve como opção para testes. A documentação de implantação recomenda configurações da distribuição instaladas no caminho de configuração do sistema. Assim, não usar `calamares -c` como atalho de produção nem editar os arquivos do pacote Debian em `/etc`.
+
+### Direção técnica escolhida para investigação
+
+- Criar um pacote binário próprio `blackstar-calamares-settings`, seguindo o modelo de pacote de configurações de distribuição descrito pelo próprio Debian.
+- O pacote deverá declarar corretamente a relação de substituição com `calamares-settings-debian` (incluindo `Provides: calamares-settings` e relações `Conflicts/Replaces` somente após revisão da migração), para que o APT/dpkg nunca mantenha dois pacotes donos dos mesmos caminhos.
+- Basear os arquivos e scripts necessários na versão Debian Trixie efetivamente utilizada, preservando os ajustes essenciais de EFI, montagem, instalação de pacotes, fontes APT e remoção de componentes live. Não copiar cegamente a configuração inteira: revisar módulo por módulo e registrar a origem/licença de cada arquivo.
+- O pacote próprio deverá fornecer `/etc/calamares/settings.conf`, configurações de módulos e branding BLACKSTAR. O helper APT específico da distribuição deve ser integrado de forma declarativa pelo pacote, eliminando a necessidade de substituir arquivos de `/usr/share` por comandos improvisados durante o build.
+- Manter a integração fora da ISO padrão enquanto o perfil Calamares continuar experimental.
+
+### Requisitos antes de implementar
+
+1. Extrair e auditar o conteúdo exato do pacote binário Trixie 13.0.13-1 e do código-fonte correspondente, incluindo `debian/control`, arquivos de instalação, scripts auxiliares, unidades e regras de manutenção.
+2. Comparar todos os caminhos instalados e dependências com o protótipo atual; documentar explicitamente quais componentes Debian serão mantidos, adaptados ou substituídos.
+3. Testar instalação, atualização e remoção do pacote em uma raiz Debian Trixie descartável, verificando `dpkg -S`, `dpkg --audit`, `apt -f install` e ausência de arquivos órfãos ou conflitos.
+4. Validar o fluxo Calamares em VM/disco virtual descartável antes de qualquer teste físico; depois repetir em SSD dedicado, nunca no disco diário do T495.
+5. Só habilitar `prompt-install: true` após confirmar que o diálogo aparece no ponto correto, identifica claramente o destino e não é confundido com a página de resumo. Testar também falhas, cancelamento e recuperação.
+6. Não habilitar instalação lado a lado com Windows, criptografia ou particionamento manual até que esses fluxos tenham testes dedicados.
+
+**Decisão:** esta etapa é uma definição de arquitetura e plano de embalagem, não uma implementação do instalador. Nenhum pacote, helper, configuração de boot ou conteúdo da ISO foi alterado. A ISO padrão continua intacta; nenhuma rebuild é necessária.
