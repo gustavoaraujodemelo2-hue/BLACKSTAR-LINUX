@@ -73,6 +73,68 @@ class T495DetectionTests(unittest.TestCase):
                 MODULE.find_supported_gpu(root)
 
 
+class T495DefaultPolicyTests(unittest.TestCase):
+    def make_supported_sysfs(self, root: Path) -> Path:
+        dmi = root / "class/dmi/id"
+        dmi.mkdir(parents=True)
+        (dmi / "sys_vendor").write_text("LENOVO")
+        (dmi / "product_name").write_text("20NKS35T00")
+        pci = root / "bus/pci/devices/0000:06:00.0"
+        pci.mkdir(parents=True)
+        (pci / "vendor").write_text("0x1002")
+        (pci / "device").write_text("0x15d8")
+        (pci / "power_dpm_force_performance_level").write_text("auto")
+        driver = root / "bus/pci/drivers/amdgpu"
+        driver.mkdir(parents=True)
+        (pci / "driver").symlink_to(driver)
+        return root
+
+    def test_first_boot_enables_action_only_for_matching_t495(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sysfs = self.make_supported_sysfs(root / "sys")
+            state_dir = root / "var/lib/brasil-linux"
+            outputs = [
+                subprocess.CompletedProcess(["powerprofilesctl"], 0, "Action: amdgpu_dpm\nEnabled: False\n", ""),
+                subprocess.CompletedProcess(["powerprofilesctl"], 0, "", ""),
+                subprocess.CompletedProcess(["powerprofilesctl"], 0, "Action: amdgpu_dpm\nEnabled: True\n", ""),
+            ]
+            runner = Mock(side_effect=outputs)
+            with patch.object(MODULE.shutil, "which", return_value="/usr/bin/powerprofilesctl"):
+                result = MODULE.enable_default_if_eligible(sysfs, state_dir, runner=runner)
+            self.assertEqual(result, "enabled:20NKS35T00")
+            self.assertTrue((state_dir / "t495-amdgpu-dpm-default-applied").is_file())
+            self.assertEqual(
+                runner.call_args_list[1].args[0][1:],
+                ["configure-action", "amdgpu_dpm", "--enable"],
+            )
+
+    def test_unsupported_model_is_unchanged(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sysfs = root / "sys"
+            dmi = sysfs / "class/dmi/id"
+            dmi.mkdir(parents=True)
+            (dmi / "sys_vendor").write_text("LENOVO")
+            (dmi / "product_name").write_text("20L5S0AB00")
+            runner = Mock()
+            result = MODULE.enable_default_if_eligible(sysfs, root / "state", runner=runner)
+            self.assertEqual(result, "unsupported")
+            runner.assert_not_called()
+
+    def test_existing_marker_preserves_later_user_preference(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sysfs = self.make_supported_sysfs(root / "sys")
+            state_dir = root / "state"
+            state_dir.mkdir()
+            (state_dir / "t495-amdgpu-dpm-default-applied").touch()
+            runner = Mock()
+            result = MODULE.enable_default_if_eligible(sysfs, state_dir, runner=runner)
+            self.assertEqual(result, "already-applied")
+            runner.assert_not_called()
+
+
 class PPDActionTests(unittest.TestCase):
     def test_parses_enabled_action(self):
         output = "Action: amdgpu_panel_power\nEnabled: False\n\nAction: amdgpu_dpm\nEnabled: True\n"
