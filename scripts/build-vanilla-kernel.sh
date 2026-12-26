@@ -121,11 +121,9 @@ xz -cd "$WORK_ROOT/$SOURCE_ARCHIVE" |
         >"$WORK_ROOT/kernel-source-signature.status" \
         2>"$WORK_ROOT/kernel-source-signature.log"
 
-VERIFIED_PRIMARY_FINGERPRINT="$(
-    awk '$1 == "[GNUPG:]" && $2 == "VALIDSIG" { print toupper($NF); exit }' \
-        "$WORK_ROOT/kernel-source-signature.status"
-)"
-if [[ "$VERIFIED_PRIMARY_FINGERPRINT" != "$EXPECTED_GREG_FINGERPRINT" ]]; then
+if ! awk -v expected="$EXPECTED_GREG_FINGERPRINT" \
+    '$1 == "[GNUPG:]" && $2 == "VALIDSIG" { for (i = 3; i <= NF; i++) if (toupper($i) == expected) found = 1 } END { exit !found }' \
+    "$WORK_ROOT/kernel-source-signature.status"; then
     echo "A assinatura do tarball não foi validada com a chave esperada." >&2
     cat "$WORK_ROOT/kernel-source-signature.log" >&2
     exit 1
@@ -164,9 +162,13 @@ openssl pkey \
     -in "$SOURCE_DIR/certs/signing_key.pem" \
     -passin env:KBUILD_SIGN_PIN \
     -out "$WORK_ROOT/kernel-signing.key"
-openssl x509 \
-    -in "$SOURCE_DIR/certs/signing_key.pem" \
-    -out "$WORK_ROOT/kernel-signing.crt"
+awk '
+    /-----BEGIN CERTIFICATE-----/ { in_certificate = 1 }
+    in_certificate { print }
+    /-----END CERTIFICATE-----/ && in_certificate { exit }
+' "$SOURCE_DIR/certs/signing_key.pem" >"$WORK_ROOT/kernel-signing.crt"
+test -s "$WORK_ROOT/kernel-signing.crt"
+openssl x509 -in "$WORK_ROOT/kernel-signing.crt" -noout -subject
 openssl x509 \
     -in "$WORK_ROOT/kernel-signing.crt" \
     -outform DER \
