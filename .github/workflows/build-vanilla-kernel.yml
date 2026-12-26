@@ -23,6 +23,13 @@ jobs:
     container: debian:trixie
     timeout-minutes: 330
     steps:
+      - name: Install container prerequisites for checkout
+        shell: sh
+        run: |
+          set -eu
+          apt-get update
+          apt-get install -y --no-install-recommends bash ca-certificates git
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
