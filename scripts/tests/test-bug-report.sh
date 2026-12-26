@@ -148,4 +148,4 @@ fi
 
 echo "KDE dialog flow, GitHub issue URL prefill and manual review flow passed."
 
-echo "BLACKSTAR bug reporter archive and privacy test passed."
+echo "BRASIL bug reporter archive and privacy test passed."
