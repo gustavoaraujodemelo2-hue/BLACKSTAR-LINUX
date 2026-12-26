@@ -362,6 +362,18 @@ Before enrollment, use only these read-only fwupd queries:
 `fwupdmgr get-devices` and `fwupdmgr get-updates`.
 Do not run `refresh`, `update`, `install`, `local-install`, `switch-branch`, or enable a testing remote as part of this diagnosis. Inspect the listed device/firmware versions and available releases first. The Debian fwupdmgr manual identifies `get-devices` and `get-updates` as queries, while `refresh` downloads remote metadata and `update/install` deploy firmware.
 
+Next read-only commands for the user (no `sudo` required):
+
+```bash
+echo "=== fwupd: dispositivos detectados ==="
+fwupdmgr get-devices
+
+echo "=== fwupd: atualizações disponíveis no metadata já configurado ==="
+fwupdmgr get-updates
+```
+
+These queries only display device and available-release information. If the command shows no device or no update, that is a result to investigate—not a reason to enable an LVFS testing remote automatically. Review and redact serial numbers before sharing the output. Do not execute any deployment or metadata-changing command during this check.
+
 Only after reviewing the installed Prometheus firmware and available signed LVFS release should an optional update be considered. If a firmware update is ever warranted, document the exact current/target versions, release notes, power/AC conditions and rollback limitations first. Do not change PAM or make fingerprint authentication mandatory. Password login must remain available.
 
 #### Battery capacity and thermals
