@@ -655,13 +655,13 @@ com `PlatformDriver: placeholder` e o driver de frequência permanece
 `acpi-cpufreq` + `schedutil`. Não anunciar isso como correção do seletor
 de perfis da CPU nem como uma medição comprovada de autonomia.
 
-A instalação em um ThinkPad T495 compatível ativa a ação uma única vez no
-primeiro boot, por meio de um serviço systemd específico do modelo. O serviço
-confirma fabricante, família 20NJ/20NK, GPU PCI `1002:15d8`, driver `amdgpu`
-e existência do controle DPM antes de agir. Ele usa o comando oficial
-`powerprofilesctl configure-action amdgpu_dpm --enable` e grava um marcador
-para não reativar a ação em cada boot. Assim, uma desativação manual posterior
-não é sobrescrita. Em hardware diferente, o serviço termina sem mudanças.
+O pacote Debian `brasil-t495-power` é incluído na ISO e permanece instalado
+no sistema instalado a partir dela. No primeiro boot de um ThinkPad T495
+compatível, um serviço systemd confirma fabricante, família 20NJ/20NK, GPU
+PCI `1002:15d8`, driver `amdgpu` e existência do controle DPM. Só então usa
+o comando oficial `powerprofilesctl configure-action amdgpu_dpm --enable`.
+O serviço grava um marcador de aplicação única; desativação manual posterior
+não é sobrescrita. Em outros computadores, o serviço termina sem mudanças.
 
 Com a ação habilitada, o padrão é:
 - **Equilibrado:** Radeon DPM `auto` (gerenciamento dinâmico normal).
@@ -684,13 +684,17 @@ da Radeon (ThinkPad T495)**. Ele:
   `/var/lib/power-profiles-daemon/state.ini`, permitindo reverter a opção
   pela mesma interface.
 
-A ação permanece **opt-in**. Não é aplicada silenciosamente no primeiro boot
-nem em outros modelos. O usuário mantém o controle; quando ativada, o PPD
-aplica a ação conforme a seleção de perfil, e não um serviço concorrente.
+No T495 compatível, a ação passa a ser **ativa por padrão** uma única vez.
+O usuário continua no controle: pode desativá-la pelo utilitário gráfico,
+e essa decisão será respeitada nos boots seguintes. Em outros modelos não
+há ativação nem alteração de perfil.
 
 O utilitário também pode ser consultado sem interface por
-`blackstar-t495-power --status`. A auditoria T495 passa a registrar o estado
-da ação e o valor DPM atual apenas como leitura.
+`/usr/libexec/brasil-t495-power --status`. A auditoria T495 passa a registrar
+o estado da ação e o valor DPM atual apenas como leitura. O pacote inclui
+dependências explícitas do Debian, o serviço systemd e a entrada KDE; seus
+scripts de instalação/remoção registram e retiram o serviço pelo mecanismo
+`deb-systemd-helper`.
 
 Referências oficiais:
 - Debian Trixie — [Power Profiles Daemon 0.30 README](https://sources.debian.org/src/power-profiles-daemon/0.30-1.1/README.md).
