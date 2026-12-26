@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/blackstar-t495-power.py"
@@ -92,15 +92,17 @@ class PPDActionTests(unittest.TestCase):
             subprocess.CompletedProcess(["powerprofilesctl", "list-actions"], 0, "Action: amdgpu_dpm\nEnabled: True\n", ""),
         ]
         runner = Mock(side_effect=outputs)
-        self.assertTrue(MODULE.configure_action(True, runner=runner))
+        with patch.object(MODULE.shutil, "which", return_value="/usr/bin/powerprofilesctl"):
+            self.assertTrue(MODULE.configure_action(True, runner=runner))
         self.assertEqual(runner.call_count, 2)
         self.assertEqual(runner.call_args_list[0].args[0][1:], ["configure-action", "amdgpu_dpm", "--enable"])
         self.assertTrue(runner.call_args_list[0].kwargs["check"] is False)
 
     def test_command_failure_does_not_claim_success(self):
         runner = Mock(return_value=subprocess.CompletedProcess(["powerprofilesctl"], 1, "", "denied"))
-        with self.assertRaises(MODULE.SupportError):
-            MODULE.run_powerprofilesctl(["configure-action", "amdgpu_dpm", "--enable"], runner=runner)
+        with patch.object(MODULE.shutil, "which", return_value="/usr/bin/powerprofilesctl"):
+            with self.assertRaisesRegex(MODULE.SupportError, "denied"):
+                MODULE.run_powerprofilesctl(["configure-action", "amdgpu_dpm", "--enable"], runner=runner)
 
 
 if __name__ == "__main__":
