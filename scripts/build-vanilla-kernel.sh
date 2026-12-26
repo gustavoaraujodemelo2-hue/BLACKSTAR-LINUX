@@ -20,13 +20,10 @@ if [[ ! -r "$KERNEL_MOK_SIGNING_PEM_FILE" ]]; then
     exit 1
 fi
 
-for command_name in apt-get apt-cache curl gpg xz tar make gcc dpkg-deb \
-    openssl sbsign sbverify modinfo sha256sum; do
-    command -v "$command_name" >/dev/null 2>&1 || {
-        echo "Dependência ausente: $command_name" >&2
-        exit 1
-    }
-done
+command -v apt-get >/dev/null 2>&1 || {
+    echo "Dependência ausente: apt-get" >&2
+    exit 1
+}
 
 rm -rf "$WORK_ROOT" "$ARTIFACT_DIR"
 mkdir -p "$WORK_ROOT" "$ARTIFACT_DIR"
@@ -78,6 +75,15 @@ apt-get install -y --no-install-recommends \
     sbsigntool \
     xz-utils \
     zstd
+
+echo "== Verificando as dependências instaladas =="
+for command_name in apt-get apt-cache curl gpg xz tar make gcc dpkg-deb \
+    openssl sbsign sbverify modinfo sha256sum; do
+    command -v "$command_name" >/dev/null 2>&1 || {
+        echo "Dependência ausente após a instalação: $command_name" >&2
+        exit 1
+    }
+done
 
 echo "== Obtendo a configuração de referência do kernel Debian Trixie =="
 apt-get install --download-only -y --no-install-recommends linux-image-amd64
