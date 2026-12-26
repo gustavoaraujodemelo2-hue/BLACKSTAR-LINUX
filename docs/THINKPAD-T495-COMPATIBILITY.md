@@ -492,8 +492,16 @@ References:
 
 The inventory provides good evidence that the core Linux drivers are binding to the T495 hardware without custom vendor drivers: `amdgpu`, `iwlwifi`, `r8169`, `snd_hda_intel`, `snd_pci_acp3x`, `xhci_hcd`, `nvme` and `thinkpad_acpi`. Continue using the Debian kernel and firmware packages already selected; do not add model-specific kernel parameters, out-of-tree drivers or competing power managers without a reproducible hardware failure.
 
+Physical input/display controls confirmed by the user on the installed T495:
+- Touchpad: pointer movement, click, two-finger scrolling and gestures — passed.
+- TrackPoint: pointer movement, buttons and middle-button scrolling — passed.
+- Fn hotkeys: volume, mute and display-brightness controls — passed.
+- Display brightness adjustment and on-screen indicator (OSD) — passed.
+
+These are user-reported physical tests; no automated hardware test is implied.
+
 Remaining high-value physical tests, in priority order:
-1. Verify touchpad, TrackPoint, keyboard hotkeys, brightness control and display connectors.
+1. Verify external display connectors (HDMI and USB-C DisplayPort), where available.
 2. Verify Wi-Fi roaming and Bluetooth pairing/reconnect after suspend/resume.
 3. Verify webcam capture and microphone/headphone routing.
 4. Test USB-C power delivery and DisplayPort, HDMI and microSD reader if physically available.
@@ -539,9 +547,10 @@ The T495 profile must be additive and reversible:
 
 ### Phase 3 — devices and desktop
 - [ ] Validate Wi-Fi, Bluetooth and Ethernet separately.
-- [ ] Validate keyboard, every Fn key, TrackPoint, touchpad and OSD.
+- [x] Validate touchpad gestures/scroll/click, TrackPoint movement/buttons/middle-button scroll, tested Fn hotkeys (volume/mute/brightness), brightness adjustment and OSD — user-reported physical tests passed.
 - [ ] Validate camera, microphone, headphone jack, speakers and mute controls.
-- [ ] Validate internal panel brightness, HDMI and USB-C display output.
+- [x] Validate internal panel brightness and OSD — user-reported physical test passed.
+- [ ] Validate HDMI and USB-C DisplayPort output.
 - [ ] Validate USB ports, SD reader and optional fingerprint/WWAN devices where present.
 
 ### Phase 4 — power, thermals and reliability
