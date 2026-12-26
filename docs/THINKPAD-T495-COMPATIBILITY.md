@@ -256,6 +256,86 @@ The same user report showed APT candidates only from `trixie/main`: TLP `1.8.0-1
 
 **Revised decision:** keep `acpi-cpufreq + schedutil` and the existing PPD on the daily installation. Do not add Backports or install TLP/TLP-PD just to make the KDE selector available. TLP-PD can expose the KDE D-Bus profile interface, but with only two CPUFreq governors it cannot provide three distinct CPU governor states, and it does not enable CPPC, AMD P-State or AMD EPP. Consider it only in a separate test installation if evaluating TLP's broader battery/device policies is independently worthwhile. Detailed evidence and the conditional test procedure are in [T495 TLP-PD test plan](T495-TLP-PD-TEST-PLAN.md).
 
+## Physical T495 inventory supplied by the user — 26/12/2026
+
+The user ran audit helper version 1.1 on the installed Debian 13 Trixie system. This is a user-supplied report, not an independently collected CI artifact. The report is useful for identifying device IDs and loaded drivers; enumeration/binding alone does not prove that every feature passed an interactive test.
+
+### Platform and security
+
+- DMI product/board identifier: `20NKS35T00`.
+- BIOS reported: `R12ET66W (1.36)`, release date shown by DMI as `05/05/2026`.
+- Boot mode: UEFI.
+- Secure Boot: enabled.
+- TPM: `tpm0` exposed.
+- OS: Debian GNU/Linux 13 (Trixie), x86_64.
+- Kernel: `6.12.122+deb13-amd64`.
+- CPU: AMD Ryzen 7 PRO 3700U with Radeon Vega Mobile Graphics, 4 cores / 8 threads.
+
+Preserve UEFI, Secure Boot and TPM. Do not disable security features as a driver workaround. The microcode revision was not captured by audit helper 1.1 because its combined grep stopped after the first matching `model name` line; helper 1.2 separates the model and microcode queries.
+
+### PCI and USB devices identified
+
+| Component | Detected device | Driver / current evidence | Status |
+|---|---|---|---|
+| Integrated GPU | AMD Picasso/Raven 2, `1002:15d8` | `amdgpu` bound | Driver binding confirmed; user previously reported video playback. Display outputs and suspend/resume still need testing. |
+| Wi-Fi | Intel Wireless-AC 9260, `8086:2526`, subsystem `8086:0014` | `iwlwifi` bound | Driver binding confirmed; earlier connected Wi-Fi was reported. Roaming and reconnect after resume still need testing. |
+| Bluetooth | Intel AC 9260 Bluetooth adapter, USB `8087:0025` | USB device enumerated | Enumeration confirmed; pairing and reconnect not yet validated in this report. |
+| Ethernet | Realtek RTL8111/8168, `10ec:8168`, Lenovo subsystem `17aa:5125` (two PCI functions/devices listed) | `r8169` bound to both entries | Driver binding confirmed; user previously reported basic wired Ethernet. Keep the standard in-kernel driver. |
+| USB controllers | AMD Raven USB 3.1 `1022:15e0` / `1022:15e1` | `xhci_hcd` bound | Controller binding confirmed; user previously reported basic USB/flash-drive operation. USB-C, PD and DP Alt Mode need separate tests. |
+| Internal audio codec | Realtek ALC257, `10ec:0257`, subsystem `17aa:5125` | `snd_hda_intel`; PipeWire 1.4.2 with PulseAudio compatibility | Exact codec/subsystem confirmed; user previously reported basic audio. Microphone, headphone jack and mute keys remain to be validated. |
+| AMD audio coprocessor | AMD ACP3x, `1022:15e2` | `snd_pci_acp3x` bound | Binding confirmed; do not add alternate SOF/ACP modules without a reproducible issue. |
+| HDMI/DP audio | AMD Raven HDMI/DP audio, `1002:15de` | `snd_hda_intel` bound | Controller present; external display audio still needs testing. |
+| Webcam | IMC Networks camera, USB `13d3:5415` | USB enumeration only | Device detected; `uvcvideo` binding and actual camera capture were not captured. |
+| Fingerprint reader | Synaptics Prometheus MIS, USB `06cb:00bd` | USB enumeration only | Device detected; enrollment/verification and required firmware state are not yet confirmed. |
+| NVMe | SanDisk/WD PCIe NVMe, `15b7:5006` | `nvme` bound | Controller binding confirmed; no storage errors were reported by the filtered kernel-warning section. |
+
+The upstream libfprint supported-device list includes `06cb:00bd` under its Synaptics driver, but explicitly warns that its development-version list may differ from stable releases. Debian Trixie provides `libfprint-2-2` 1.94.9 and `fprintd`; actual enrollment and verification must still be tested on this sensor before advertising fingerprint support. Do not change PAM or require fingerprint authentication as part of the default installation.
+
+### Firmware audit correction
+
+Audit helper 1.1 checked for an `/iwlwifi` directory under `/lib/firmware`. This was an incorrect assumption for Debian Trixie amd64: Debian packages the Intel firmware files directly under `/usr/lib/firmware`, for example `iwlwifi-9260-th-b0-jf-b0-46.ucode`, rather than requiring an `/iwlwifi` directory. The helper's message `/lib/firmware/iwlwifi: absent` is therefore a **false negative**, not evidence of missing firmware.
+
+The same report shows the PCI device bound to `iwlwifi`, a Bluetooth USB device present, and no matching kernel firmware warning in the filtered warning excerpt. In addition, the BLACKSTAR live package manifest already includes `firmware-iwlwifi`. Do not install a different firmware source or copy vendor firmware manually based on this audit 1.1 message. Helper 1.2 now checks the package state and the flat Debian Trixie `iwlwifi-9260*.ucode` filenames in `/usr/lib/firmware`.
+
+The `amdgpu`, `rtw88` and `rtl_bt` directory checks found those directories present. Since the actual WLAN adapter is Intel, Realtek WLAN firmware is not a requirement for this particular unit, although it remains useful in the universal ISO for other hardware variants.
+
+### Input devices and platform controls
+
+- `thinkpad_acpi` platform driver directory and device are present.
+- ThinkPad `hotkey_mask` and `hotkey_all_mask` sysfs attributes are readable.
+- AMDGPU backlight interface `amdgpu_bl0` is present, with maximum brightness value 255.
+- The audit helper 1.1 did not have `libinput` installed and did not collect `/proc/bus/input/devices`; touchpad and TrackPoint identity/driver therefore remain unverified in this report.
+- The camera and fingerprint reader are visible on USB, but the report does not establish their functional driver paths.
+
+Helper 1.2 adds kernel input-device names/handlers (without physical paths), USB topology/driver bindings, DRM connector status/modes, and package-state collection so the next audit can close these gaps without installing diagnostic utilities.
+
+### Battery, thermal and power interpretation
+
+- AC adapter reported online; battery was charging.
+- The battery reported `capacity: 99`, which is its **state of charge**, not battery health. Energy now/full were reported, but design capacity/cycle count were not collected, so this report cannot calculate wear.
+- The sampled battery power was about 3.92 W while charging. It is a point-in-time reading, not an idle-power measurement.
+- CPU Tctl/edge readings were about 61–62 °C and both fan tachometers reported 2700 RPM at the time of collection. Workload, ambient temperature and thermal steady state were not recorded; these numbers alone do not establish overheating or a cooling fault.
+- The `amdgpu` sensor reported a GPU temperature of 0.0 °C, which should not be treated as a valid thermal measurement.
+- One sensor reported `pwm1: 128%`; do not interpret this as a verified fan percentage or attempt to control it. Firmware fan control remains untouched.
+- `powerprofilesctl get` returned `balanced`. This reports the selected profile label only; it does not contradict the earlier full `powerprofilesctl` report where both profiles used the `placeholder` backend. The helper 1.2 now captures the complete profile/backend listing and CPUFreq interfaces.
+
+The filtered kernel-warning section printed no matching lines. This is useful but limited: it is not a complete journal review and does not prove the absence of every kernel or device issue.
+
+### Resulting compatibility priorities
+
+The inventory provides good evidence that the core Linux drivers are binding to the T495 hardware without custom vendor drivers: `amdgpu`, `iwlwifi`, `r8169`, `snd_hda_intel`, `snd_pci_acp3x`, `xhci_hcd`, `nvme` and `thinkpad_acpi`. Continue using the Debian kernel and firmware packages already selected; do not add model-specific kernel parameters, out-of-tree drivers or competing power managers without a reproducible hardware failure.
+
+Remaining high-value physical tests, in priority order:
+1. Verify touchpad, TrackPoint, keyboard hotkeys, brightness control and display connectors.
+2. Verify Wi-Fi roaming and Bluetooth pairing/reconnect after suspend/resume.
+3. Verify webcam capture and microphone/headphone routing.
+4. Test USB-C power delivery and DisplayPort, HDMI and microSD reader if physically available.
+5. Test fingerprint enrollment and verification only as an optional feature; retain password fallback.
+6. Record suspend/resume results on AC and battery, including all network/audio/input devices after wake.
+7. Repeat battery and thermal measurements under recorded idle and sustained-load conditions before changing any power policy.
+
+No package, kernel, firmware, BIOS, GRUB, Secure Boot, TPM, fan policy or battery threshold was changed as part of this inventory. No new ISO is required for these documentation and audit-helper improvements.
+
 ## BLACKSTAR design
 
 Keep one distribution image and separate hardware profiles:
