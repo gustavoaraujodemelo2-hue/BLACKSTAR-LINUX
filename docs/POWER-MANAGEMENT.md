@@ -54,6 +54,9 @@ On this same T495, the CPU uses acpi-cpufreq with schedutil and exposes the perf
 
 ## Future hardware-aware UI requirements
 
+The staged design and security gates for a possible KDE CPUFreq diagnostics KCM are documented in [KDE CPU performance controls proposal](KDE-CPU-PERFORMANCE-CONTROLS.md). It is a proposal only; no governor selector or privileged helper is approved for implementation.
+
+
 Any future BLACKSTAR settings page or KDE integration must:
 
 1. Read the live PPD D-Bus properties and supported action list; do not infer support from a marketing model name.
