@@ -16,6 +16,7 @@ required = [
     "README.md",
     "ROADMAP.md",
     "docs/ARCHITECTURE.md",
+    "docs/POWER-MANAGEMENT.md",
     "docs/BUILDING.md",
     "docs/SECURITY.md",
     "docs/CHECKLISTS.md",
