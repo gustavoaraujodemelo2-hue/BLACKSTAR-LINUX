@@ -45,7 +45,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: blackstar-base-iso-${{ github.ref }}
+  group: blackstar-base-iso-${{ github.ref }}-${{ github.event.inputs.reuse_base_iso_run_id || 'build' }}
   cancel-in-progress: true
 
 jobs:
@@ -246,6 +246,21 @@ jobs:
           repository: ${{ github.repository }}
           run-id: ${{ env.REUSE_BASE_ISO_RUN_ID }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify ISO checksum and reused artifact provenance
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          cd build-output
+          test -s SHA256SUMS
+          sha256sum --check SHA256SUMS
+          test -s provenance/source-revision.txt
+          if [[ -n "$REUSE_BASE_ISO_RUN_ID" ]]; then
+            grep -Fxq "run_id=$REUSE_BASE_ISO_RUN_ID" provenance/source-revision.txt
+            grep -Fxq 'installer_profile=none' provenance/source-revision.txt
+            grep -Fxq 'qemu_diagnostic=false' provenance/source-revision.txt
+            echo "Existing ISO provenance matches run $REUSE_BASE_ISO_RUN_ID."
+          fi
 
       - name: Install only QEMU boot-test dependencies
         run: |
