@@ -83,3 +83,20 @@ Antes de qualquer adoção final, revisar:
 - criptografia, somente em etapa posterior e com novos testes dedicados.
 
 Não habilitar instalação lado a lado com Windows nem criptografia para distribuição pública antes dos testes dedicados. Só depois de todos os itens aprovados escolheremos entre Calamares, Debian Installer ou outra alternativa. A ISO padrão e o boot existente ficam preservados até essa decisão.
+
+## Auditoria adicional da configuração Debian Calamares — 26/12/2026
+
+A inspeção da configuração publicada pelo pacote Debian Trixie `calamares-settings-debian` (13.0.13-1) confirmou:
+
+- O módulo `sources-final` é um módulo de execução cuja definição chama `/usr/share/calamares/helpers/calamares-sources-final`. Portanto, a substituição local desse helper na imagem live é executada pelo Calamares durante a instalação e escreve no chroot de destino identificado pelo ponto de montagem `/proc`. A implementação BLACKSTAR em `build/installer/calamares-sources-final` é coerente com esse fluxo; não é necessário copiar esse helper para o sistema instalado como se ele fosse um serviço pós-instalação.
+- A configuração Debian inclui as etapas `partition`, `summary`, `unpackfs`, `bootloader`, `packages`, `sources-final` e `finished`. O pacote instala também o wrapper `calamares-install-debian` e os módulos/helpers usados por essas etapas.
+- A configuração Debian padrão define explicitamente `prompt-install: false`. A documentação do Calamares descreve essa opção como o diálogo “Are you sure?” antes da fase de execução, em pontos sem retorno. Assim, a presença da página `summary` não deve ser confundida com essa confirmação adicional.
+- O pacote Debian mantém branding e textos de Debian. O branding BLACKSTAR e as configurações próprias ainda precisam ser implementados em uma configuração de distribuição separada.
+
+**Decisão de segurança:** não promover esta configuração diretamente para instalação geral. Antes disso, criar e revisar uma configuração BLACKSTAR própria em `/etc/calamares`, seguindo a recomendação do projeto Calamares de manter a configuração da distribuição separada do próprio instalador. Nessa configuração, avaliar e testar `prompt-install: true`, textos claros sobre o disco selecionado e a irreversibilidade do particionamento, além de navegação/cancelamento durante a execução. Não alterar a configuração Debian em produção por substituição improvisada de arquivos.
+
+Fontes consultadas:
+- Debian Trixie, lista de arquivos do pacote: https://packages.debian.org/trixie/all/calamares-settings-debian/filelist
+- Debian Trixie, pacote e versão: https://packages.debian.org/trixie/calamares-settings-debian
+- Código-fonte Debian, configuração e módulos: https://browse.dgit.debian.org/calamares-settings-debian.git/commit/?h=archive%2Fdebian%2F14.0.2-1&id=438cb1938e7b831b2e2c9dd24384ff30dfbea8db
+- Calamares, recomendações de configuração: https://calamares.codeberg.page/docs/deploy-configuration/
