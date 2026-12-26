@@ -28,7 +28,7 @@ while IFS= read -r line; do
     [[ -n "$line" ]] || continue
     [[ "$line" =~ ^[[:space:]]*# ]] && continue
     packages+=("${line%%[[:space:]]*}")
-done < "$MANIFEST"
+done <"$MANIFEST"
 
 for package in "${required[@]}"; do
     found=false
