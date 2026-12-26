@@ -32,6 +32,7 @@
 - Usar contents: read por padrão; conceder escrita somente a jobs que realmente publiquem releases.
 - Preservar logs e proveniência dos artefatos.
 - Não armazenar credenciais de assinatura em logs ou artefatos.
+- O workflow do kernel vanilla 6.18 só pode ser executado manualmente na main; não roda em pull_request. A chave privada MOK fica exclusivamente nos GitHub Actions Secrets KERNEL_MOK_SIGNING_PEM e KERNEL_MOK_PASSPHRASE, nunca no Git, logs ou artefatos. O workflow baixa o tarball oficial do kernel.org, valida a assinatura PGP com o fingerprint completo fixado de Greg Kroah-Hartman, assina a imagem EFI com sbsign e os módulos com CONFIG_MODULE_SIG_ALL. O certificado público DER é publicado para inscrição MOK no equipamento de destino. Os pacotes .deb gerados não são pacotes binários assinados pela Debian nem um repositório APT; a assinatura Secure Boot cobre a imagem EFI e os módulos, e SHA256SUMS cobre os arquivos distribuídos.
 - O único teste funcional automatizado da ISO é a inicialização QEMU em BIOS, UEFI e UEFI Secure Boot, usando OVMF, chaves provisionadas, SMM e pflash protegido. Não há mais inspeção automatizada de SquashFS, pacotes ou assinaturas EFI isoladas. A aprovação do boot demonstra inicialização virtual com a configuração indicada; não comprova que Secure Boot esteja habilitado em todo firmware físico.
 
 ## Sistema instalado

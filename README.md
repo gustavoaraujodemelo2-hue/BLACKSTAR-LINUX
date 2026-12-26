@@ -50,6 +50,7 @@ Intel Xeon E5-2640 v4, AMD Radeon RX 6600 8 GB e 16 GB DDR4. Esse hardware orien
 - [Relatar bugs e revisar relatórios de diagnóstico](docs/BUG-REPORTING.md)
 - [Construção da ISO](docs/BUILDING-ISO.md)
 - [Construção (detalhes e critérios)](docs/BUILDING.md)
+- [Construção e assinatura do kernel vanilla 6.18 LTS](docs/VANILLA-KERNEL-BUILD.md)
 - [Segurança](docs/SECURITY.md)
 - [Auditoria de copyright e licenciamento](docs/COPYRIGHT-AND-LICENSE-AUDIT.md)
 - [Otimização](docs/OPTIMIZATION.md)
