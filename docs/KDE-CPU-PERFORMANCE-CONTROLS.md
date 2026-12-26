@@ -1,7 +1,7 @@
 # KDE CPU performance controls — technical proposal
 
 **Status:** proposal only; no implementation approved.
-**Target:** optional BLACKSTAR integration for KDE Plasma 6 on Debian 13.
+**Target:** optional BRASIL integration for KDE Plasma 6 on Debian 13.
 **Scope:** documentation. This proposal does not change packages, services, kernel parameters, CPUFreq settings, PPD configuration, or ISO contents.
 
 ## 1. Problem statement
@@ -19,7 +19,7 @@ This is not evidence that CPU frequency scaling is broken. The kernel's `schedut
 - Do not label CPUFreq governors as PPD profiles, platform profiles, AMD P-State modes, or vendor thermal modes.
 - Do not create a second battery/power settings center.
 
-If a separate BLACKSTAR page is eventually justified, it should be a narrowly scoped **CPU performance diagnostics** KCM in System Settings, not another general power manager. The first deliverable should be read-only and may be omitted entirely if it cannot provide meaningful information beyond existing KDE tools.
+If a separate BRASIL page is eventually justified, it should be a narrowly scoped **CPU performance diagnostics** KCM in System Settings, not another general power manager. The first deliverable should be read-only and may be omitted entirely if it cannot provide meaningful information beyond existing KDE tools.
 
 ## 3. Proposed staged scope
 
