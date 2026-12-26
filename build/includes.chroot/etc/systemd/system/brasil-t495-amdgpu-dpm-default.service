@@ -1,0 +1,14 @@
+[Unit]
+Description=Apply BRASIL Linux default Radeon power policy on supported ThinkPad T495
+Documentation=https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/blob/main/docs/THINKPAD-T495-COMPATIBILITY.md
+Wants=power-profiles-daemon.service
+After=power-profiles-daemon.service
+ConditionPathExists=!/var/lib/brasil-linux/t495-amdgpu-dpm-default-applied
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/blackstar-t495-power --enable-default-if-eligible
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
