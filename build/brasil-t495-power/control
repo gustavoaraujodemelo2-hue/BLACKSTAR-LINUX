@@ -1,0 +1,14 @@
+Package: brasil-t495-power
+Version: 1.0.0
+Architecture: all
+Maintainer: BRASIL Linux Project <noreply@github.com>
+Section: admin
+Priority: optional
+Depends: power-profiles-daemon (>= 0.30), python3, plasma-workspace, systemd
+Description: ThinkPad T495 Radeon dynamic power integration for BRASIL Linux
+ Installs an optional KDE control and a one-time first-boot service for the
+ Lenovo ThinkPad T495 with Radeon Vega 10 (PCI 1002:15d8).
+ The service enables the official power-profiles-daemon amdgpu_dpm action
+ only on the matching hardware. Balanced uses AMDGPU automatic DPM; the
+ Power Saver profile may request the low DPM state. Other hardware is
+ detected and left unchanged.
