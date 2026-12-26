@@ -43,6 +43,7 @@ Or open the application menu and select **BRASIL — Teste de hardware**. The su
     blackstar-test /path/to/report.txt
 
 The non-destructive quick suite checks boot mode, OS/kernel, CPU, RAM, PCI/GPU driver, OpenGL/Vulkan availability, ALSA/PipeWire visibility, NetworkManager and basic network/DNS connectivity, USB, storage, sensors, systemd failed units, journal error count, and short CPU/memory sysbench runs.
+For NVIDIA display controllers, the report also prints the exact PCI ID and active kernel driver. It does not infer the open/proprietary module flavor from the `nvidia` module name or recommend an installation automatically.
 
 It does not change system settings, write to storage devices, run prolonged stress tests, or automatically suspend/reboot the machine. It cannot prove audio output quality, physical GPU performance, game performance, long-term stability, or suspend/resume. Some checks are reported as warnings when hardware, a graphical session, sensors, or network access is unavailable; warnings are not automatically hardware failures.
 
