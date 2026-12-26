@@ -18,22 +18,22 @@ case "$INSTALLER_PROFILE:$QEMU_DIAGNOSTIC" in
 none:false)
     WORK="$ROOT/.build-base-work"
     OUT="$ROOT/build-output"
-    ISO_NAME="blackstar-linux-base-amd64-experimental.iso"
+    ISO_NAME="brasil-linux-base-amd64-experimental.iso"
     ;;
 calamares:false)
     WORK="$ROOT/.build-calamares-work"
     OUT="$ROOT/build-output-calamares"
-    ISO_NAME="blackstar-linux-calamares-installer-prototype-amd64.iso"
+    ISO_NAME="brasil-linux-calamares-installer-prototype-amd64.iso"
     ;;
 none:true)
     WORK="$ROOT/.build-qemu-diagnostic-work"
     OUT="$ROOT/build-output-qemu-diagnostic"
-    ISO_NAME="blackstar-linux-qemu-diagnostic-amd64.iso"
+    ISO_NAME="brasil-linux-qemu-diagnostic-amd64.iso"
     ;;
 calamares:true)
     WORK="$ROOT/.build-calamares-qemu-diagnostic-work"
     OUT="$ROOT/build-output-calamares-qemu-diagnostic"
-    ISO_NAME="blackstar-linux-calamares-qemu-diagnostic-amd64.iso"
+    ISO_NAME="brasil-linux-calamares-qemu-diagnostic-amd64.iso"
     ;;
 *)
     echo "Perfil de instalador inválido: $INSTALLER_PROFILE (opções: none, calamares)." >&2
@@ -50,7 +50,7 @@ if [[ "$EUID" -ne 0 ]]; then
     exit 1
 fi
 
-for cmd in lb xorriso debootstrap sha256sum chroot dpkg-query; do
+for cmd in lb xorriso debootstrap sha256sum chroot dpkg-query dpkg-deb; do
     command -v "$cmd" >/dev/null || {
         echo "Dependência ausente: $cmd" >&2
         exit 1
@@ -84,8 +84,8 @@ lb config noauto --ignore-system-defaults \
     --mirror-binary-security "https://cloudfront.debian.net/debian-security/" \
     --checksums sha256 \
     --firmware-chroot true \
-    --iso-application "BLACKSTAR LINUX" \
-    --iso-volume "BLACKSTAR_LINUX" \
+    --iso-application "BRASIL Linux" \
+    --iso-volume "BRASIL_LINUX" \
     --bootappend-live "$LIVE_BOOT_APPEND"
 
 if [[ "$QEMU_DIAGNOSTIC" == "true" ]]; then
@@ -112,6 +112,16 @@ install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-bu
 install -m 0755 "$ROOT/scripts/blackstar-mr9a-audit.sh" config/includes.chroot/usr/local/bin/blackstar-mr9a-audit
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop" config/includes.chroot/usr/share/applications/blackstar-mr9a-audit.desktop
 install -m 0644 "$ROOT/build/includes.chroot/usr/share/applications/blackstar-test.desktop" config/includes.chroot/usr/share/applications/blackstar-test.desktop
+
+echo "Preparando o pacote de identidade da distribuição BRASIL..."
+BRASIL_RELEASE_PACKAGE_DIR="$WORK/brasil-release-package"
+BRASIL_RELEASE_PACKAGE_NAME="brasil-release_1.0.0_all.deb"
+mkdir -p "$BRASIL_RELEASE_PACKAGE_DIR/DEBIAN" "$BRASIL_RELEASE_PACKAGE_DIR/usr/lib" config/packages.chroot
+install -m 0644 "$ROOT/build/brasil-release/control" "$BRASIL_RELEASE_PACKAGE_DIR/DEBIAN/control"
+install -m 0755 "$ROOT/build/brasil-release/preinst" "$BRASIL_RELEASE_PACKAGE_DIR/DEBIAN/preinst"
+install -m 0755 "$ROOT/build/brasil-release/postrm" "$BRASIL_RELEASE_PACKAGE_DIR/DEBIAN/postrm"
+install -m 0644 "$ROOT/build/brasil-release/os-release" "$BRASIL_RELEASE_PACKAGE_DIR/usr/lib/os-release"
+dpkg-deb --build --root-owner-group "$BRASIL_RELEASE_PACKAGE_DIR" "config/packages.chroot/$BRASIL_RELEASE_PACKAGE_NAME" >/dev/null
 
 echo "Validando configuração persistida do live-build..."
 grep -Eq '^LB_SECURITY="true"$' config/chroot || {
@@ -179,6 +189,25 @@ LIVE_DEBIAN_VERSION_FILE="$LIVE_ROOT/etc/debian_version"
 LIVE_TIMESYNCD_WANTS="$LIVE_ROOT/etc/systemd/system/sysinit.target.wants/systemd-timesyncd.service"
 LIVE_SYSTEMCTL="$LIVE_ROOT/usr/bin/systemctl"
 
+echo "Verificando a identidade BRASIL Linux e a preservação do arquivo Debian..."
+BRASIL_RELEASE_STATUS="$(chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Status}' brasil-release 2>/dev/null || true)"
+if [[ "$BRASIL_RELEASE_STATUS" != "install ok installed" ]] ||
+    [[ ! -L "$LIVE_ROOT/etc/os-release" ]] ||
+    [[ "$(readlink "$LIVE_ROOT/etc/os-release")" != "../usr/lib/os-release" ]] ||
+    [[ ! -s "$LIVE_ROOT/usr/lib/os-release.debian" ]] ||
+    ! grep -Fqx 'NAME="BRASIL Linux"' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'ID=brasil' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'ID_LIKE=debian' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'BRASIL_BASE_ID=debian' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'BRASIL_BASE_VERSION=13' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'BRASIL_BASE_CODENAME=trixie' "$LIVE_OS_RELEASE" ||
+    ! chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --list /usr/lib/os-release | grep -Fq 'diversion of /usr/lib/os-release to /usr/lib/os-release.debian by brasil-release'; then
+    echo "ERRO: a identidade BRASIL não foi instalada com a diversion Debian esperada." >&2
+    cat "$LIVE_OS_RELEASE" 2>/dev/null || true
+    chroot "$LIVE_ROOT" /usr/bin/dpkg-divert --list /usr/lib/os-release 2>/dev/null || true
+    exit 1
+fi
+
 echo "Instalando verificador de prontidão Plasma (inativo em hardware físico)..."
 bash "$ROOT/scripts/configure-qemu-diagnostic-readiness.sh" "$LIVE_ROOT"
 
@@ -244,13 +273,15 @@ Signed-By: /usr/share/keyrings/debian-archive-keyring.pgp
 EOF
 chmod 0644 "$LIVE_APT_SOURCES_DIR/debian.sources"
 
-echo "Verificando identidade Debian e fontes APT no snapshot que será usado na ISO..."
+echo "Verificando identidade BRASIL e fontes APT no snapshot que será usado na ISO..."
 if [[ ! -s "$LIVE_OS_RELEASE" ]] ||
-    ! grep -Fqx 'ID=debian' "$LIVE_OS_RELEASE" ||
-    ! grep -Fqx 'VERSION_ID="13"' "$LIVE_OS_RELEASE" ||
-    ! grep -Fqx 'VERSION_CODENAME=trixie' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'ID=brasil' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'ID_LIKE=debian' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'BRASIL_BASE_ID=debian' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'BRASIL_BASE_VERSION=13' "$LIVE_OS_RELEASE" ||
+    ! grep -Fqx 'BRASIL_BASE_CODENAME=trixie' "$LIVE_OS_RELEASE" ||
     [[ ! -s "$LIVE_DEBIAN_VERSION_FILE" ]]; then
-    echo "ERRO: o snapshot não corresponde ao Debian 13 Trixie esperado." >&2
+    echo "ERRO: o snapshot não corresponde ao BRASIL Linux baseado em Debian 13 Trixie." >&2
     cat "$LIVE_OS_RELEASE" 2>/dev/null || true
     cat "$LIVE_DEBIAN_VERSION_FILE" 2>/dev/null || true
     exit 1
@@ -286,12 +317,16 @@ echo "Registrando proveniência e inventário exato de pacotes do snapshot live.
     printf 'architecture='
     dpkg --print-architecture
     printf 'debian_version=%s\n' "$DEBIAN_VERSION"
-    printf 'debian_id='
+    printf 'os_id='
     sed -n 's/^ID=//p' "$LIVE_OS_RELEASE"
-    printf 'debian_version_id='
-    sed -n 's/^VERSION_ID=//p' "$LIVE_OS_RELEASE"
-    printf 'debian_codename='
-    sed -n 's/^VERSION_CODENAME=//p' "$LIVE_OS_RELEASE"
+    printf 'os_id_like='
+    sed -n 's/^ID_LIKE=//p' "$LIVE_OS_RELEASE"
+    printf 'debian_base_id='
+    sed -n 's/^BRASIL_BASE_ID=//p' "$LIVE_OS_RELEASE"
+    printf 'debian_base_version='
+    sed -n 's/^BRASIL_BASE_VERSION=//p' "$LIVE_OS_RELEASE"
+    printf 'debian_base_codename='
+    sed -n 's/^BRASIL_BASE_CODENAME=//p' "$LIVE_OS_RELEASE"
     printf 'base-files_version='
     chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Version}\n' base-files
     printf 'live_build='
