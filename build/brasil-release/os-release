@@ -1,0 +1,11 @@
+NAME="BRASIL Linux"
+PRETTY_NAME="BRASIL Linux (based on Debian GNU/Linux 13 Trixie)"
+ID=brasil
+ID_LIKE=debian
+BRASIL_BASE_ID=debian
+BRASIL_BASE_VERSION=13
+BRASIL_BASE_CODENAME=trixie
+HOME_URL="https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX"
+DOCUMENTATION_URL="https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX"
+SUPPORT_URL="https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/issues"
+BUG_REPORT_URL="https://github.com/gustavoaraujodemelo2-hue/BRASIL-LINUX/issues"
