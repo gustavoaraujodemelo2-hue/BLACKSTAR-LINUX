@@ -194,7 +194,7 @@ echo "Aplicando a identidade BRASIL aos metadados da mídia live..."
 sh "$ROOT/scripts/configure-brasil-live-os-release.sh" "$LIVE_ROOT"
 
 echo "Verificando a identidade BRASIL Linux e a preservação do arquivo Debian..."
-BRASIL_RELEASE_STATUS="$(chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='\${Status}' brasil-release 2>/dev/null || true)"
+BRASIL_RELEASE_STATUS="$(chroot "$LIVE_ROOT" /usr/bin/dpkg-query -W -f='${Status}' brasil-release 2>/dev/null || true)"
 LIVE_BUILD_ID="$(sed -n 's/^BUILD_ID=//p' "$LIVE_OS_RELEASE")"
 if [[ "$BRASIL_RELEASE_STATUS" != "install ok installed" ]] ||
     [[ ! -s "$LIVE_VENDOR_OS_RELEASE" ]] ||
