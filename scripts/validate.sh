@@ -7,7 +7,7 @@ cd "$ROOT"
 for script in scripts/*.sh scripts/tests/*.sh; do
     bash -n "$script"
 done
-python3 -m py_compile scripts/blackstar-redact.py scripts/blackstar-bug-report.py scripts/blackstar-nvidia-gpu-report.py
+python3 -m py_compile scripts/blackstar-redact.py scripts/blackstar-bug-report.py scripts/blackstar-nvidia-gpu-report.py scripts/blackstar-t495-power.py
 
 python3 - <<'PY'
 from pathlib import Path
@@ -56,8 +56,17 @@ required = [
     "scripts/tests/test-privacy-redaction.sh",
     "scripts/blackstar-t495-audit.sh",
     "scripts/blackstar-t495-dolby-detect.sh",
+    "scripts/blackstar-t495-power.py",
     "scripts/tests/test-t495-audit-privacy.sh",
     "scripts/tests/test-t495-dolby-detect.sh",
+    "scripts/tests/test-t495-power.py",
+    "build/brasil-t495-power/control",
+    "build/brasil-t495-power/postinst",
+    "build/brasil-t495-power/prerm",
+    "build/brasil-t495-power/postrm",
+    "build/brasil-t495-power/systemd/brasil-t495-amdgpu-dpm-default.service",
+    "build/brasil-t495-power/desktop/blackstar-t495-power.desktop",
+    "scripts/tests/test-t495-power-package.sh",
     "docs/THINKPAD-T495-COMPATIBILITY.md",
     "docs/THINKPAD-T495-DOLBY-AUDIO.md",
     "scripts/blackstar-mr9a-audit.sh",
@@ -535,6 +544,61 @@ for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-b
             raise SystemExit(f"Action não fixada por SHA completo em {workflow_path}: {line.strip()}")
 
 t495_audit = Path("scripts/blackstar-t495-audit.sh").read_text()
+t495_power = Path("scripts/blackstar-t495-power.py").read_text()
+t495_power_desktop = Path("build/brasil-t495-power/desktop/blackstar-t495-power.desktop").read_text()
+for power_guard in (
+    'TARGET_PRODUCT = re.compile(r"^20N[JK]"',
+    'GPU_VENDOR = "0x1002"',
+    'GPU_DEVICE = "0x15d8"',
+    'driver != "amdgpu"',
+    '["list-actions"]',
+    '["configure-action", PPD_ACTION, verb]',
+    'Path("/sys")',
+):
+    if power_guard not in t495_power:
+        raise SystemExit(f"Detecção/controle AMDGPU DPM do T495 incompleto: {power_guard}")
+for forbidden_write in (".write_text(", "os.open(", "Path('/sys"):
+    if forbidden_write in t495_power:
+        raise SystemExit(f"O utilitário T495 não deve escrever diretamente no sysfs: {forbidden_write}")
+if "Exec=/usr/libexec/brasil-t495-power" not in t495_power_desktop:
+    raise SystemExit("Atalho KDE de energia AMDGPU do T495 não está integrado corretamente.")
+t495_power_service = Path("build/brasil-t495-power/systemd/brasil-t495-amdgpu-dpm-default.service").read_text()
+for service_guard in (
+    "Wants=power-profiles-daemon.service",
+    "After=power-profiles-daemon.service",
+    "ConditionPathExists=!/var/lib/brasil-linux/t495-amdgpu-dpm-default-applied",
+    "ExecStart=/usr/libexec/brasil-t495-power --enable-default-if-eligible",
+    "WantedBy=multi-user.target",
+):
+    if service_guard not in t495_power_service:
+        raise SystemExit(f"Serviço do padrão de energia T495 incompleto: {service_guard}")
+for firstboot_guard in (
+    'def enable_default_if_eligible(',
+    'marker = state_dir / "t495-amdgpu-dpm-default-applied"',
+    'configure_action(True, runner=runner)',
+    'result == "unsupported"',
+    'result == "already-applied"',
+    'live_marker: Path = Path("/run/live/medium")',
+    'if live_marker.exists():',
+    'return "live-session"',
+):
+    if firstboot_guard not in t495_power:
+        raise SystemExit(f"Aplicação única do padrão Radeon T495 ausente: {firstboot_guard}")
+if 'BRASIL_T495_POWER_PACKAGE_NAME="brasil-t495-power_1.0.0_all.deb"' not in build_script:
+    raise SystemExit("Pacote Debian de energia AMDGPU do T495 não é construído.")
+for t495_package_guard in (
+    '"$ROOT/build/brasil-t495-power/control"',
+    '"$ROOT/build/brasil-t495-power/postinst"',
+    '"$ROOT/build/brasil-t495-power/prerm"',
+    '"$ROOT/build/brasil-t495-power/postrm"',
+    '"$ROOT/scripts/blackstar-t495-power.py"',
+    '"$ROOT/build/brasil-t495-power/systemd/brasil-t495-amdgpu-dpm-default.service"',
+    '"$ROOT/build/brasil-t495-power/desktop/blackstar-t495-power.desktop"',
+    '"config/packages.chroot/$BRASIL_T495_POWER_PACKAGE_NAME"',
+):
+    if t495_package_guard not in build_script:
+        raise SystemExit(f"Pacote T495 não inclui componente obrigatório: {t495_package_guard}")
+
 for required_guard in (
     "umask 077",
     "set -o noclobber",
@@ -703,6 +767,8 @@ bash scripts/tests/test-firmware-manifest.sh
 bash scripts/tests/test-discover-fwupd.sh
 bash scripts/tests/test-nvidia-driver-policy.sh
 python3 scripts/tests/test-nvidia-gpu-report.py
+python3 scripts/tests/test-t495-power.py
+bash scripts/tests/test-t495-power-package.sh
 python3 scripts/tests/test-qemu-screen-check.py
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance

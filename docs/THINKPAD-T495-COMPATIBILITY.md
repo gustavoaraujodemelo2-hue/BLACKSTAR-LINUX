@@ -636,3 +636,74 @@ O comando final `powerprofilesctl get` confirmou `balanced`. Isso valida, neste 
 - Não foram alteradas frequências manualmente, parâmetros de kernel, BIOS, firmware, GRUB, Secure Boot, TPM ou serviços. O perfil foi restaurado para `balanced`.
 
 **Decisão para a distribuição:** manter a ação oficial `amdgpu_dpm` como candidata à habilitação condicional pelo Power Profiles Daemon em hardware AMDGPU compatível. Antes de adotá-la como padrão universal, validar a detecção de hardware e comportamento em outras GPUs AMD, bem como confirmar a compatibilidade com a versão do PPD empacotada no Debian alvo. Não criar um serviço concorrente nem escrever diretamente em sysfs quando o PPD já oferece a integração.
+
+
+## Controle padrão de energia da Radeon — ThinkPad T495
+
+O relatório físico fornecido pelo usuário em 25/12/2026 validou, neste T495
+(Ryzen 7 PRO 3700U, Radeon Vega 10, PCI `1002:15d8`), a ação oficial
+`amdgpu_dpm` do Power Profiles Daemon 0.30:
+
+| Perfil PPD | `power_dpm_force_performance_level` observado |
+|---|---|
+| Equilibrado | `auto` |
+| Economia de energia | `low` |
+| Equilibrado novamente | `auto` |
+
+Essa ação controla a GPU AMDGPU, não o CPUFreq. Os perfis da CPU continuam
+com `PlatformDriver: placeholder` e o driver de frequência permanece
+`acpi-cpufreq` + `schedutil`. Não anunciar isso como correção do seletor
+de perfis da CPU nem como uma medição comprovada de autonomia.
+
+O pacote Debian `brasil-t495-power` é incluído na ISO e permanece instalado
+no sistema instalado a partir dela. A sessão live é detectada por
+`/run/live/medium` e não recebe a alteração: assim, a primeira ativação
+acontece no sistema já instalado. No primeiro boot de um ThinkPad T495
+compatível, um serviço systemd confirma fabricante, família 20NJ/20NK, GPU
+PCI `1002:15d8`, driver `amdgpu` e existência do controle DPM. Só então usa
+o comando oficial `powerprofilesctl configure-action amdgpu_dpm --enable`.
+O serviço grava um marcador de aplicação única; desativação manual posterior
+não é sobrescrita. Em outros computadores, o serviço termina sem mudanças.
+
+Com a ação habilitada, o padrão é:
+- **Equilibrado:** Radeon DPM `auto` (gerenciamento dinâmico normal).
+- **Economia de energia:** Radeon DPM `low` (estado reduzido, conforme o teste
+  físico já reportado).
+
+A instalação inclui também o utilitário gráfico **BRASIL — Economia de energia
+da Radeon (ThinkPad T495)**. Ele:
+
+- só oferece a alteração quando identifica Lenovo tipo 20NJ/20NK, a Radeon
+  Picasso/Raven 2 `1002:15d8`, o driver `amdgpu` e o controle DPM no sysfs;
+- consulta se a ação `amdgpu_dpm` está disponível e se já está ativada;
+- permite habilitar ou desabilitar a ação pela API oficial
+  `powerprofilesctl configure-action`, com confirmação gráfica;
+- oferece reversão manual; a configuração escolhida depois da primeira
+  aplicação não é substituída automaticamente;
+- não usa `sudo`, não escreve diretamente no sysfs, não troca o perfil atual,
+  não altera governadores, BIOS, kernel, GRUB, firmware ou serviços;
+- mantém a escolha gravada pelo próprio Power Profiles Daemon em
+  `/var/lib/power-profiles-daemon/state.ini`, permitindo reverter a opção
+  pela mesma interface.
+
+No T495 compatível, a ação passa a ser **ativa por padrão** uma única vez.
+O usuário continua no controle: pode desativá-la pelo utilitário gráfico,
+e essa decisão será respeitada nos boots seguintes. Em outros modelos não
+há ativação nem alteração de perfil.
+
+O utilitário também pode ser consultado sem interface por
+`/usr/libexec/brasil-t495-power --status`. A auditoria T495 passa a registrar
+o estado da ação e o valor DPM atual apenas como leitura. O pacote inclui
+dependências explícitas do Debian, o serviço systemd e a entrada KDE; seus
+scripts de instalação/remoção registram e retiram o serviço pelo mecanismo
+`deb-systemd-helper`.
+
+Referências oficiais:
+- Debian Trixie — [Power Profiles Daemon 0.30 README](https://sources.debian.org/src/power-profiles-daemon/0.30-1.1/README.md).
+- Debian Trixie — [fonte do powerprofilesctl](https://sources.debian.org/src/power-profiles-daemon/0.30-1.1/src/powerprofilesctl).
+- Debian Trixie — [persistência e aplicação das ações no daemon](https://sources.debian.org/src/power-profiles-daemon/0.30-1.1/src/power-profiles-daemon.c).
+- Linux kernel — [controle DPM da AMDGPU](https://www.kernel.org/doc/html/latest/gpu/amdgpu/thermal.html#power-dpm-force-performance-level).
+
+A funcionalidade deve ser validada novamente na nova ISO e, depois, no T495
+físico. A medição de economia real, temperatura e desempenho sustentado
+permanece pendente.
