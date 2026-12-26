@@ -8,7 +8,7 @@ ALT_ADMIN_DIR="${DPKG_ROOT}/var/lib/dpkg/alternatives"
 
 case "$1" in
     configure)
-        update-alternatives \
+        DPKG_ROOT= update-alternatives \
             --admindir "$ALT_ADMIN_DIR" \
             --altdir "$ALT_DIR" \
             --install "${DPKG_ROOT}/usr/share/wallpapers/DebianTheme" \
