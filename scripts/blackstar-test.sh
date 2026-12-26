@@ -90,7 +90,7 @@ fi
 section "GRAPHICS / PCI"
 GPU_INFO=""
 if has lspci; then
-    GPU_INFO="$(lspci -nnk 2>/dev/null | awk 'BEGIN { RS=""; ORS="\n\n" } /VGA compatible controller|3D controller|Display controller/ { print }' || true)"
+    GPU_INFO="$(lspci -nnk 2>/dev/null | grep -A6 -Ei 'VGA compatible controller|3D controller|Display controller' || true)"
     if [[ -n "$GPU_INFO" ]]; then
         printf '%s\n' "$GPU_INFO"
         pass "Controlador(es) gráfico(s) detectado(s) no barramento PCI."

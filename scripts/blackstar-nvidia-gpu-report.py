@@ -19,11 +19,39 @@ DRIVER_RE = re.compile(r"^\s*Kernel driver in use:\s*(\S+)\s*$", re.MULTILINE)
 MODULES_RE = re.compile(r"^\s*Kernel modules:\s*(.+?)\s*$", re.MULTILINE)
 
 
+DEVICE_HEADER_RE = re.compile(
+    r"^(?:[0-9a-f]{4}:)?[0-9a-f]{2}:[0-9a-f]{2}\.[0-7]\s+",
+    re.IGNORECASE,
+)
+
+
+def parse_device_blocks(pci_output: str) -> list[str]:
+    """Split lspci output by PCI BDF headers, not by optional blank lines."""
+    blocks: list[str] = []
+    current: list[str] = []
+
+    for line in pci_output.splitlines():
+        if DEVICE_HEADER_RE.match(line):
+            if current:
+                blocks.append("\n".join(current))
+            current = [line]
+        elif line.strip() == "--":
+            # grep -A may insert this between matching context groups.
+            continue
+        elif current:
+            current.append(line)
+
+    if current:
+        blocks.append("\n".join(current))
+
+    return blocks
+
+
 def parse_nvidia_devices(pci_output: str) -> list[dict[str, str]]:
     """Return NVIDIA display controllers found in lspci -nnk text."""
     devices: list[dict[str, str]] = []
 
-    for block in re.split(r"\n\s*(?:--\s*)?\n", pci_output.strip()):
+    for block in parse_device_blocks(pci_output):
         lines = block.splitlines()
         if not lines:
             continue
@@ -33,9 +61,10 @@ def parse_nvidia_devices(pci_output: str) -> list[dict[str, str]]:
             continue
 
         pci_ids = PCI_ID_RE.findall(header)
-        nvidia_id = next(
-            ((vendor.lower(), device.lower()) for vendor, device in pci_ids if vendor.lower() == "10de"),
-            None,
+        nvidia_id = (
+            (pci_ids[0][0].lower(), pci_ids[0][1].lower())
+            if pci_ids and pci_ids[0][0].lower() == "10de"
+            else None
         )
         if nvidia_id is None:
             continue
