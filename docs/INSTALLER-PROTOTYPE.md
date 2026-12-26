@@ -142,7 +142,7 @@ A lista oficial de arquivos do binário Trixie 13.0.13-1 permite separar os comp
 | Documentação/licenças | `/usr/share/doc/calamares-settings-debian/*` | Manter avisos, atribuições e licenças de qualquer material reutilizado. |
 | Lintian | `/usr/share/lintian/overrides/calamares-settings-debian` | Não copiar o override com nome Debian; criar somente se houver justificativa para o pacote BLACKSTAR. |
 
-A página oficial do pacote informa dependências de execução como `calamares`, `cryptsetup`, `dconf-gsettings-backend` (ou `gsettings-backend`), `keyutils`, `libglib2.0-bin`, `pkexec`, módulos QML Qt Quick e `rsync`. A lista final de dependências do pacote BLACKSTAR deverá ser derivada dos módulos e helpers que ele efetivamente mantiver, não copiada sem análise.
+O `debian/control` da versão 13.0.13-1 declara como dependências `calamares`, `rsync`, `cryptsetup`, `libglib2.0-bin`, `keyutils`, `pkexec`, `qml-module-qtquick-window2`, `qml-module-qtquick2` e `${misc:Depends}`. Embora o índice de pacotes liste também backends GSettings entre os pacotes relacionados, eles não aparecem no campo `Depends` desse controle; não os adicionar automaticamente. A lista final de dependências do pacote BLACKSTAR deverá ser derivada dos módulos e helpers que ele efetivamente mantiver, não copiada sem análise.
 
 O controle de empacotamento Debian da versão 13.0.13-1 declara `Provides: calamares-settings`. Isso é uma pista útil para a relação de substituição, mas **não basta**: o pacote BLACKSTAR ainda precisará definir e testar cuidadosamente `Conflicts` e `Replaces`, scripts de migração e a remoção/upgrade. A presença de `debian/preinst` e `debian/postrm` no pacote-fonte reforça que o comportamento de transição precisa ser lido antes de projetar o pacote substituto.
 
