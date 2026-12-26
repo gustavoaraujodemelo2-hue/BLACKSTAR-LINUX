@@ -24,7 +24,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends shfmt
       - name: Check shell formatting
-        run: find scripts -type f -name "*.sh" -print0 | xargs -0 shfmt -d -i 4
+        run: |
+          find scripts -type f -name "*.sh" -print0 | xargs -0 shfmt -d -i 4
+          shfmt -d -i 4 -ln posix build/installer/calamares-sources-final
       - name: Check GitHub Actions and Dependabot YAML formatting
         run: npx --yes prettier@3.5.3 --check ".github/workflows/*.yml" ".github/dependabot.yml"
       - name: Validate shell syntax, profiles and project structure
