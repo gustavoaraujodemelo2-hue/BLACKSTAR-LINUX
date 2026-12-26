@@ -128,6 +128,12 @@ for forbidden in ("sensors-detect", "modprobe", "setpci", "devmem", "wrmsr"):
         raise SystemExit(f"Operação proibida encontrada na auditoria MR9A: {forbidden}")
 
 build_script = Path("scripts/build-base-iso.sh").read_text()
+installer_apt_helper = Path("build/installer/calamares-sources-final").read_text()
+for apt_source_script in (build_script, installer_apt_helper):
+    if "debian-archive-keyring.pgp" not in apt_source_script:
+        raise SystemExit("As fontes APT devem usar o caminho canônico debian-archive-keyring.pgp.")
+    if "debian-archive-keyring.gpg" in apt_source_script:
+        raise SystemExit("O caminho de compatibilidade debian-archive-keyring.gpg não deve ser usado.")
 if 'LIVE_BOOT_APPEND="boot=live components"' not in build_script:
     raise SystemExit("O perfil de produção deve manter somente boot=live components.")
 for debug_parameter in ("earlycon=", "systemd.show_status=1", "loglevel=7"):
