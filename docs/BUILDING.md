@@ -1,4 +1,4 @@
-# Construção do BLACKSTAR LINUX
+# Construção do BRASIL Linux
 
 ## Estado atual
 
@@ -12,8 +12,8 @@ O script-base usa Debian 13 Trixie (Stable), solicita o repositório oficial de 
 2. Selecione **Build base ISO (experimental)**.
 3. Execute **Run workflow** na branch `main`.
 4. Inspecione o log completo, especialmente configuração de fontes APT, atualização de índices e etapa de geração da ISO.
-5. Baixe o artefato `blackstar-linux-base-amd64-experimental` apenas se o job concluir.
-6. Baixe também `SHA256SUMS` e confira o hash localmente. No Windows PowerShell: `(Get-FileHash .\blackstar-linux-base-amd64-experimental.iso -Algorithm SHA256).Hash`. Compare o resultado com o valor de `SHA256SUMS`.
+5. Baixe o artefato `brasil-linux-base-amd64-experimental` apenas se o job concluir.
+6. Baixe também `SHA256SUMS` e confira o hash localmente. No Windows PowerShell: `(Get-FileHash .\brasil-linux-base-amd64-experimental.iso -Algorithm SHA256).Hash`. Compare o resultado com o valor de `SHA256SUMS`.
 7. Inicie a ISO no seu computador e execute o checklist físico de `docs/TESTING.md`.
 8. Registre o link da execução, commit, SHA-256, hardware, resultado e evidências em `docs/VALIDATION-MATRIX.md`.
 
