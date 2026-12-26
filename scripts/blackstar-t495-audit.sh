@@ -195,6 +195,34 @@ for policy in /sys/devices/system/cpu/cpufreq/policy*; do
 done
 value "AMD P-State status" /sys/devices/system/cpu/amd_pstate/status
 
+section "AMD GPU POWER ACTION (READ-ONLY)"
+if has powerprofilesctl; then
+    echo "-- Power Profiles Daemon amdgpu_dpm action --"
+    powerprofilesctl list-actions 2>&1 | awk '
+        /Action: amdgpu_dpm/ { show = 1 }
+        show { print }
+        show && /^$/ { exit }
+    ' || true
+else
+    echo "powerprofilesctl unavailable; AMDGPU DPM action state not queried."
+fi
+t495_gpu_dpm_found=0
+for pci_device in /sys/bus/pci/devices/*; do
+    [[ -r "$pci_device/vendor" && -r "$pci_device/device" ]] || continue
+    [[ "$(<"$pci_device/vendor")" == "0x1002" ]] || continue
+    [[ "$(<"$pci_device/device")" == "0x15d8" ]] || continue
+    driver_path="$(readlink -f "$pci_device/driver" 2>/dev/null || true)"
+    [[ "$(basename "$driver_path")" == "amdgpu" ]] || continue
+    dpm_control="$pci_device/power_dpm_force_performance_level"
+    if [[ -r "$dpm_control" ]]; then
+        printf 'Radeon Vega 10 DPM state: %s\n' "$(<"$dpm_control")"
+        t495_gpu_dpm_found=1
+    fi
+done
+if ((t495_gpu_dpm_found == 0)); then
+    echo "Radeon Vega 10 DPM control unavailable; no change attempted."
+fi
+
 section "DISPLAY CONNECTORS"
 display_found=0
 for connector in /sys/class/drm/card*-*/; do
