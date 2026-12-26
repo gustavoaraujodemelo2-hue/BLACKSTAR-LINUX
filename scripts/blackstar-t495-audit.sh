@@ -2,11 +2,20 @@
 set -Eeuo pipefail
 umask 077
 
-VERSION="1.3"
+VERSION="1.4"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REDACTOR="$SCRIPT_DIR/blackstar-redact.py"
 REPORT="${1:-${HOME:-/tmp}/BLACKSTAR-T495-audit-${STAMP}.txt}"
+
+# bluetoothctl may include the host name in its controller listing. Pass the
+# detected hostname to the privacy filter unless the caller supplied one.
+if command -v hostname >/dev/null 2>&1; then
+    detected_hostname="$(hostname 2>/dev/null || true)"
+    if [[ -n "$detected_hostname" && -z "${BLACKSTAR_REDACT_HOSTNAME:-}" ]]; then
+        export BLACKSTAR_REDACT_HOSTNAME="$detected_hostname"
+    fi
+fi
 
 if ! command -v python3 >/dev/null 2>&1 || [[ ! -r "$REDACTOR" ]]; then
     echo "Required privacy redactor or Python runtime is unavailable." >&2
