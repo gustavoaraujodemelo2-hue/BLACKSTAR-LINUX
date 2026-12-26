@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
+umask 077
 
 KERNEL_VERSION="${1:-6.18.71}"
 EXPECTED_GREG_FINGERPRINT="647F28654894E3BD457199BE38DBBDC86092693E"
@@ -32,6 +33,15 @@ mkdir -p "$WORK_ROOT" "$ARTIFACT_DIR"
 chmod 700 "$WORK_ROOT"
 export KBUILD_SIGN_PIN="$KERNEL_MOK_PASSPHRASE"
 export DEBIAN_FRONTEND=noninteractive
+
+cleanup_signing_material() {
+    rm -f "$WORK_ROOT/kernel-signing.key" "$WORK_ROOT/kernel-signing.crt"
+    if [[ -n "${SOURCE_DIR:-}" ]]; then
+        rm -f "$SOURCE_DIR/certs/signing_key.pem"
+    fi
+    unset KBUILD_SIGN_PIN KERNEL_MOK_PASSPHRASE
+}
+trap cleanup_signing_material EXIT
 
 SOURCE_BASE="https://cdn.kernel.org/pub/linux/kernel/v6.x"
 SOURCE_ARCHIVE="linux-${KERNEL_VERSION}.tar.xz"
@@ -142,6 +152,13 @@ fi
 
 echo "== Preparando a chave de assinatura MOK =="
 install -m 600 "$KERNEL_MOK_SIGNING_PEM_FILE" "$SOURCE_DIR/certs/signing_key.pem"
+awk '
+    /-----BEGIN CERTIFICATE-----/ { in_certificate = 1 }
+    in_certificate { print }
+    /-----END CERTIFICATE-----/ && in_certificate { exit }
+' "$SOURCE_DIR/certs/signing_key.pem" >"$WORK_ROOT/kernel-signing.crt"
+test -s "$WORK_ROOT/kernel-signing.crt"
+
 openssl pkey \
     -in "$SOURCE_DIR/certs/signing_key.pem" \
     -passin env:KBUILD_SIGN_PIN \
@@ -151,7 +168,7 @@ openssl pkey \
     -passin env:KBUILD_SIGN_PIN \
     -pubout -out "$WORK_ROOT/public-from-private.pem"
 openssl x509 \
-    -in "$SOURCE_DIR/certs/signing_key.pem" \
+    -in "$WORK_ROOT/kernel-signing.crt" \
     -pubkey -noout -out "$WORK_ROOT/public-from-certificate.pem"
 if ! cmp -s "$WORK_ROOT/public-from-private.pem" "$WORK_ROOT/public-from-certificate.pem"; then
     echo "A chave privada não corresponde ao certificado MOK." >&2
@@ -162,13 +179,9 @@ openssl pkey \
     -in "$SOURCE_DIR/certs/signing_key.pem" \
     -passin env:KBUILD_SIGN_PIN \
     -out "$WORK_ROOT/kernel-signing.key"
-awk '
-    /-----BEGIN CERTIFICATE-----/ { in_certificate = 1 }
-    in_certificate { print }
-    /-----END CERTIFICATE-----/ && in_certificate { exit }
-' "$SOURCE_DIR/certs/signing_key.pem" >"$WORK_ROOT/kernel-signing.crt"
-test -s "$WORK_ROOT/kernel-signing.crt"
-openssl x509 -in "$WORK_ROOT/kernel-signing.crt" -noout -subject
+openssl x509 \
+    -in "$WORK_ROOT/kernel-signing.crt" \
+    -noout -subject
 openssl x509 \
     -in "$WORK_ROOT/kernel-signing.crt" \
     -outform DER \
@@ -233,7 +246,7 @@ echo "== Assinando a imagem EFI do kernel =="
 IMAGE_STAGE="$WORK_ROOT/image-package"
 rm -rf "$IMAGE_STAGE"
 mkdir -p "$IMAGE_STAGE"
-dpkg-deb --extract "$IMAGE_PACKAGE" "$IMAGE_STAGE"
+dpkg-deb --raw-extract "$IMAGE_PACKAGE" "$IMAGE_STAGE"
 KERNEL_IMAGE="$IMAGE_STAGE/boot/vmlinuz-${KERNEL_RELEASE}"
 if [[ ! -f "$KERNEL_IMAGE" ]]; then
     echo "Imagem de kernel não encontrada em $KERNEL_IMAGE." >&2
@@ -248,6 +261,7 @@ sbsign \
 install -m "$(stat -c '%a' "$KERNEL_IMAGE")" \
     "$WORK_ROOT/vmlinuz-${KERNEL_RELEASE}.signed" "$KERNEL_IMAGE"
 sbverify --cert "$WORK_ROOT/kernel-signing.crt" "$KERNEL_IMAGE"
+sbverify --list "$KERNEL_IMAGE"
 
 echo "== Verificando assinatura de todos os módulos do pacote =="
 MODULE_ROOT="$IMAGE_STAGE/lib/modules/${KERNEL_RELEASE}"
@@ -345,6 +359,3 @@ dpkg-deb -f "$ARTIFACT_DIR"/linux-image-"${KERNEL_RELEASE}"_*.deb Package Versio
 sha256sum "$ARTIFACT_DIR"/SHA256SUMS
 find "$ARTIFACT_DIR" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
 
-rm -f "$WORK_ROOT/kernel-signing.key" "$WORK_ROOT/kernel-signing.crt" \
-    "$SOURCE_DIR/certs/signing_key.pem"
-unset KBUILD_SIGN_PIN KERNEL_MOK_PASSPHRASE
