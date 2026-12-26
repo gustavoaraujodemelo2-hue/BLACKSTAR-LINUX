@@ -4,9 +4,9 @@
 
 Na sessão KDE, abra **BRASIL — Relatar um problema** no menu de aplicativos.
 
-O assistente pergunta o componente afetado, o aplicativo/pacote, o que aconteceu, os passos para reproduzir e o período aproximado do problema. Em seguida, cria um pacote `blackstar-bug-report-*.tar.gz` em:
+O assistente pergunta o componente afetado, o aplicativo/pacote, o que aconteceu, os passos para reproduzir e o período aproximado do problema. Em seguida, cria um pacote `brasil-bug-report-*.tar.gz` em:
 
-`~/.local/share/blackstar/bug-reports/`
+`~/.local/share/blackstar/bug-reports/` (caminho legado mantido para preservar compatibilidade com dados existentes)
 
 O pacote contém apenas uma lista limitada de dados de diagnóstico: identidade e versão Debian, versão do kernel, arquitetura, inventário de CPU/PCI/USB/armazenamento, versões de pacotes instalados, serviços systemd em falha, metadados de coredumps e mensagens warning/error do journal do sistema, kernel e sessão do usuário. A coleta de journal é limitada ao período selecionado e a 1.200 linhas por fonte. Se o journal global estiver protegido, o aplicativo oferece uma solicitação administrativa opcional para ler somente esses logs.
 
