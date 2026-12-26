@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 077
 
-VERSION="1.4"
+VERSION="1.5"
 STAMP="$(date -u +%Y%m%d-%H%M%S)"
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 REDACTOR="$SCRIPT_DIR/blackstar-redact.py"
@@ -185,15 +185,12 @@ if has powerprofilesctl; then
     printf 'Selected profile: '
     powerprofilesctl get 2>&1 || true
 fi
-echo "-- CPUFreq policies --"
-for policy in /sys/devices/system/cpu/cpufreq/policy*; do
-    [[ -d "$policy" ]] || continue
-    printf '[%s]\n' "$(basename "$policy")"
-    for field in scaling_driver scaling_governor scaling_available_governors; do
-        [[ -r "$policy/$field" ]] && printf '  %s: %s\n' "$field" "$(<"$policy/$field")"
-    done
-done
-value "AMD P-State status" /sys/devices/system/cpu/amd_pstate/status
+echo "-- CPUFreq, boost and platform controls (read-only) --"
+if has python3 && [[ -r "$SCRIPT_DIR/blackstar-t495-cpufreq-report.py" ]]; then
+    python3 "$SCRIPT_DIR/blackstar-t495-cpufreq-report.py" || echo "CPUFreq diagnostic helper failed; no settings were changed."
+else
+    echo "CPUFreq diagnostic helper unavailable; policy limits and boost state were not queried."
+fi
 
 section "AMD GPU POWER ACTION (READ-ONLY)"
 if has powerprofilesctl; then

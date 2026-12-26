@@ -53,6 +53,39 @@ A coleta reduz a vantagem esperada de TLP-PD para este caso. Ele continua tecnic
 
 **Decisão atual:** não instalar TLP/TLP-PD, não adicionar Trixie Backports à instalação diária e não modificar o perfil CPUFreq. Manter `acpi-cpufreq + schedutil` e o `power-profiles-daemon` existente. Só considerar teste TLP-PD em instalação separada se houver interesse em avaliar o conjunto de políticas de economia do TLP — não como solução presumida para AMD P-State ou como requisito do BRASIL.
 
+## Nova coleta CPPC/ACPI — ThinkPad T495 (26/12/2026)
+
+O usuário coletou as flags da CPU e extraiu as tabelas ACPI diretamente do ThinkPad T495:
+
+- CPU: Ryzen 7 PRO 3700U, Family 23 / Model 24 / Stepping 1 em decimal (Family `17h` / Model `18h`).
+- A flag `hw_pstate` aparece em `/proc/cpuinfo`.
+- A flag `cppc` não apareceu em `/proc/cpuinfo`; isoladamente, isso não prova ausência de CPPC.
+- `acpidump -o` gerou um dump de aproximadamente 775 KiB.
+- `acpixtract -a` extraiu a DSDT e nove SSDTs, incluindo uma SSDT identificada pelo fornecedor `AMD`.
+- O usuário desassemblou a DSDT e as nove SSDTs. A busca por `_CPC` nas fontes ASL geradas não encontrou o objeto.
+- O sistema não expõe `/sys/devices/system/cpu/amd_pstate/status` nem a interface ACPI `platform_profile`.
+
+A presença de `hw_pstate` não equivale a CPPC. O código upstream do AMD P-State contém uma restrição explícita para Family 17h com modelo inferior a `30h`; o Model `18h` do Ryzen 7 PRO 3700U está dentro dessa faixa. A ausência de `_CPC` no conjunto DSDT/SSDT exportado é uma segunda barreira para a implementação CPPC por ACPI compartilhada. **Não remover a proteção de família/modelo nem forçar a inicialização do AMD P-State.**
+
+Esta evidência sustenta manter o AMD P-State fora do escopo de uma modificação específica para o T495 com a BIOS atualmente testada. Ela não demonstra que CPUFreq esteja quebrado: o driver em uso continua sendo `acpi-cpufreq` com `schedutil`.
+
+## Diagnóstico adicional de CPUFreq (somente leitura)
+
+Foi adicionado `scripts/blackstar-t495-cpufreq-report.py` ao fluxo de auditoria. Ele consulta por política CPUFreq:
+
+- CPUs relacionadas/afetadas;
+- driver e governor ativos;
+- lista de governors disponíveis;
+- frequências mínima/máxima do hardware e limites mínimo/máximo da política;
+- frequência corrente reportada pelo kernel, com aviso de que não é necessariamente o clock físico instantâneo;
+- limite informado pelo firmware, quando exposto;
+- preferências de energia/desempenho, quando disponíveis;
+- interface global de permissão de boost, estado AMD P-State e perfil ACPI, quando expostos.
+
+O utilitário é somente de leitura, não usa `sudo`, não altera governors, limites, boost, BIOS, GRUB ou serviços, e não presume que atributos ausentes estejam desativados. A permissão de boost em `/sys/devices/system/cpu/cpufreq/boost` não prova que o hardware esteja usando boost naquele momento.
+
+A próxima decisão sobre qualquer política de CPU deve aguardar a coleta desses valores reais. Não definir frequência máxima, desativar boost, escolher `performance` ou substituir o PPD com base apenas no nome do processador ou em exemplos de outras máquinas.
+
 ## Pacotes do Debian
 
 - Trixie Stable: o pacote TLP está na série 1.8.0; não há `tlp-pd` publicado no Trixie Stable.
@@ -92,28 +125,13 @@ Se a avaliação não for claramente vantajosa ou introduzir regressões, manter
 
 ## Próxima coleta — somente leitura
 
-Executar no ThinkPad T495 instalado, sem `sudo`. A coleta não altera serviços, governadores ou arquivos:
+Depois de obter a branch atualizada do repositório BRASIL Linux, execute no ThinkPad T495 instalado, sem `sudo`:
 
 ```bash
-echo "=== CPUFreq: driver, governador atual e governadores disponíveis ==="
-for p in /sys/devices/system/cpu/cpufreq/policy*; do
-    [ -d "$p" ] || continue
-    echo "--- $p ---"
-    for f in scaling_driver scaling_governor scaling_available_governors; do
-        if [ -r "$p/$f" ]; then
-            printf '%s: ' "$f"
-            cat "$p/$f"
-        else
-            printf '%s: indisponível\n' "$f"
-        fi
-    done
-done
-
-echo "=== Versões candidatas nos repositórios configurados ==="
-apt-cache policy tlp tlp-pd power-profiles-daemon
+python3 scripts/blackstar-t495-cpufreq-report.py
 ```
 
-Compartilhar a saída, removendo identificadores privados caso apareçam. Esta é a próxima etapa necessária; não executar ainda comandos de instalação.
+O relatório apresenta os limites e os controles que o kernel realmente expõe em cada política CPUFreq. A coleta não altera serviços, governors, limites, boost ou arquivos. Compartilhar a saída para decidir se existe algum controle adicional utilizável no T495. Não executar comandos de instalação nem aplicar limites manualmente nesta etapa.
 
 ## Teste isolado planejado — não executar no sistema diário
 

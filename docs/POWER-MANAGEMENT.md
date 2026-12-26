@@ -43,6 +43,11 @@ This is a successful manual test report for that T495 installation. It verifies 
 
 On this same T495, the CPU uses acpi-cpufreq with schedutil and exposes the performance governor. The ACPI platform_profile interface is absent and PPD reports placeholder for its platform driver. The AMDGPU action therefore provides a real GPU power-saving behavior; it does not fix or replace the missing CPU/platform profile backend.
 
+
+A later read-only hardware investigation on the same T495 found the CPU hw_pstate flag but no cppc flag, no _CPC object in the exported DSDT/SSDT ASL sources, no amd_pstate/status sysfs interface, and no ACPI platform_profile interface. The CPU is Family 17h, Model 18h; the upstream AMD P-State driver explicitly excludes Family 17h models below 30h. This is not evidence that CPUFreq is broken. Keep acpi-cpufreq + schedutil; do not remove the AMD P-State model guard or force amd_pstate=active.
+
+The read-only diagnostic scripts/blackstar-t495-cpufreq-report.py reports CPUFreq policy limits, governors, boost permission, firmware limits and optional platform attributes. It distinguishes an absent sysfs attribute from a disabled control and warns that scaling_cur_freq is not necessarily the instantaneous hardware clock. It makes no changes and does not require root. Use its output before considering any CPU power-policy change.
+
 ## Universal defaults
 
 - Keep PPD and PowerDevil as the single supported desktop profile stack.

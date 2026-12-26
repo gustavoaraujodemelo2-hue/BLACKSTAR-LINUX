@@ -7,7 +7,7 @@ cd "$ROOT"
 for script in scripts/*.sh scripts/tests/*.sh; do
     bash -n "$script"
 done
-python3 -m py_compile scripts/blackstar-redact.py scripts/blackstar-bug-report.py scripts/blackstar-nvidia-gpu-report.py scripts/blackstar-t495-power.py
+python3 -m py_compile scripts/blackstar-redact.py scripts/blackstar-bug-report.py scripts/blackstar-nvidia-gpu-report.py scripts/blackstar-t495-power.py scripts/blackstar-t495-cpufreq-report.py
 
 python3 - <<'PY'
 from pathlib import Path
@@ -57,6 +57,8 @@ required = [
     "scripts/blackstar-t495-audit.sh",
     "scripts/blackstar-t495-dolby-detect.sh",
     "scripts/blackstar-t495-power.py",
+    "scripts/blackstar-t495-cpufreq-report.py",
+    "scripts/tests/test-t495-cpufreq-report.py",
     "scripts/tests/test-t495-audit-privacy.sh",
     "scripts/tests/test-t495-dolby-detect.sh",
     "scripts/tests/test-t495-power.py",
@@ -544,8 +546,26 @@ for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-b
             raise SystemExit(f"Action não fixada por SHA completo em {workflow_path}: {line.strip()}")
 
 t495_audit = Path("scripts/blackstar-t495-audit.sh").read_text()
+t495_cpu_report = Path("scripts/blackstar-t495-cpufreq-report.py").read_text()
 t495_power = Path("scripts/blackstar-t495-power.py").read_text()
 t495_power_desktop = Path("build/brasil-t495-power/desktop/blackstar-t495-power.desktop").read_text()
+if "blackstar-t495-cpufreq-report.py" not in t495_audit:
+    raise SystemExit("Auditoria T495 não chama o diagnóstico CPUFreq somente de leitura.")
+for cpu_report_guard in (
+    'def render_report(sysfs_root: Path = Path("/sys"))',
+    '"devices/system/cpu/cpufreq/boost"',
+    '"devices/system/cpu/amd_pstate/status"',
+    '"firmware/acpi/platform_profile"',
+    '"scaling_max_freq"',
+    '"scaling_cur_freq"',
+    "not guaranteed to equal the instantaneous hardware clock",
+):
+    if cpu_report_guard not in t495_cpu_report:
+        raise SystemExit(f"Diagnóstico CPUFreq T495 incompleto: {cpu_report_guard}")
+for forbidden_cpu_write in (".write_text(", "os.open(", "subprocess.run(", "subprocess.Popen("):
+    if forbidden_cpu_write in t495_cpu_report:
+        raise SystemExit(f"Diagnóstico CPUFreq deve ser somente leitura: {forbidden_cpu_write}")
+
 for power_guard in (
     'TARGET_PRODUCT = re.compile(r"^20N[JK]"',
     'GPU_VENDOR = "0x1002"',
@@ -768,6 +788,7 @@ bash scripts/tests/test-discover-fwupd.sh
 bash scripts/tests/test-nvidia-driver-policy.sh
 python3 scripts/tests/test-nvidia-gpu-report.py
 python3 scripts/tests/test-t495-power.py
+python3 scripts/tests/test-t495-cpufreq-report.py
 bash scripts/tests/test-t495-power-package.sh
 python3 scripts/tests/test-qemu-screen-check.py
 bash scripts/blackstar-apply-profile.sh universal
