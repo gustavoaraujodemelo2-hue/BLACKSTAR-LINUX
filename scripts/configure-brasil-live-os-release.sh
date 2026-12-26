@@ -39,10 +39,10 @@ if [ "$IMAGE_ID" != "live" ]; then
     exit 1
 fi
 case "$BUILD_ID" in
-    '' | *[!A-Za-z0-9._+-]*)
-        echo "ERRO: BUILD_ID ausente ou inválido na mídia live." >&2
-        exit 1
-        ;;
+'' | *[!A-Za-z0-9._+-]*)
+    echo "ERRO: BUILD_ID ausente ou inválido na mídia live." >&2
+    exit 1
+    ;;
 esac
 
 # Debian live-build creates a regular /etc/os-release for the read-only live
