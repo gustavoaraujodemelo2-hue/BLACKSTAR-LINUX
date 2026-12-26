@@ -5,8 +5,21 @@ DPKG_ROOT="${DPKG_ROOT:-/}"
 
 case "$1" in
     install | upgrade)
-        dpkg-divert --root="$DPKG_ROOT" --package brasil-release --quiet --add --rename \
-            --divert /usr/lib/os-release.debian /usr/lib/os-release
+        diversion_owner="$(dpkg-divert --root="$DPKG_ROOT" --listpackage /usr/lib/os-release)"
+        case "$diversion_owner" in
+            brasil-release)
+                # The diversion is already registered by this package. Do not
+                # try to rename the active BRASIL file over the Debian backup.
+                ;;
+            "")
+                dpkg-divert --root="$DPKG_ROOT" --package brasil-release --quiet --add --rename \
+                    --divert /usr/lib/os-release.debian /usr/lib/os-release
+                ;;
+            *)
+                echo "brasil-release: /usr/lib/os-release is already diverted by $diversion_owner." >&2
+                exit 1
+                ;;
+        esac
         ;;
 esac
 
