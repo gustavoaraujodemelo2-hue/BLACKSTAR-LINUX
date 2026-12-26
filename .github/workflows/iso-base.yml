@@ -24,6 +24,7 @@ on:
       - "scripts/configure-qemu-diagnostic-bootloader.sh"
       - "scripts/configure-qemu-diagnostic-readiness.sh"
       - "scripts/blackstar-test.sh"
+      - "scripts/blackstar-nvidia-gpu-report.py"
       - "scripts/blackstar-redact.py"
       - "scripts/blackstar-bug-report.py"
       - "scripts/blackstar-mr9a-audit.sh"
