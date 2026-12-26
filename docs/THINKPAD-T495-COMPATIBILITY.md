@@ -271,7 +271,7 @@ The user ran audit helper version 1.1 on the installed Debian 13 Trixie system. 
 - Kernel: `6.12.122+deb13-amd64`.
 - CPU: AMD Ryzen 7 PRO 3700U with Radeon Vega Mobile Graphics, 4 cores / 8 threads.
 
-Preserve UEFI, Secure Boot and TPM. Do not disable security features as a driver workaround. The microcode revision was not captured by audit helper 1.1 because its combined grep stopped after the first matching `model name` line; helper 1.2 separates the model and microcode queries.
+Preserve UEFI, Secure Boot and TPM. Do not disable security features as a driver workaround. The microcode revision was not captured by audit helper 1.1 because its combined grep stopped after the first matching `model name` line; helper 1.3 separates the model and microcode queries.
 
 ### PCI and USB devices identified
 
