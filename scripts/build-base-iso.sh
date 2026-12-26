@@ -137,8 +137,14 @@ install -m 0644 "$ROOT/build/brasil-wallpaper/copyright" \
     "$BRASIL_WALLPAPER_PACKAGE_DIR/usr/share/doc/brasil-wallpaper/copyright"
 install -m 0644 "$ROOT/build/brasil-wallpaper/wallpaper/metadata.json" \
     "$BRASIL_WALLPAPER_PACKAGE_DIR/usr/share/desktop-base/brasil-theme/wallpaper/metadata.json"
-install -m 0644 "$ROOT/build/brasil-wallpaper/wallpaper/contents/images/3840x2160.svg" \
-    "$BRASIL_WALLPAPER_PACKAGE_DIR/usr/share/desktop-base/brasil-theme/wallpaper/contents/images/3840x2160.svg"
+for wallpaper_svg in "$ROOT"/build/brasil-wallpaper/wallpaper/contents/images/*.svg; do
+    [[ -f "$wallpaper_svg" ]] || {
+        echo "ERRO: nenhuma variante SVG do wallpaper BRASIL foi encontrada." >&2
+        exit 1
+    }
+    install -m 0644 "$wallpaper_svg" \
+        "$BRASIL_WALLPAPER_PACKAGE_DIR/usr/share/desktop-base/brasil-theme/wallpaper/contents/images/$(basename "$wallpaper_svg")"
+done
 dpkg-deb --build --root-owner-group "$BRASIL_WALLPAPER_PACKAGE_DIR" \
     "config/packages.chroot/$BRASIL_WALLPAPER_PACKAGE_NAME" >/dev/null
 
