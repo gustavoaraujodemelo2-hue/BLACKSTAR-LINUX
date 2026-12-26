@@ -589,7 +589,7 @@ if "reuse_base_iso_run_id:" not in iso_workflow or "github.event.inputs.reuse_ba
     raise SystemExit("Manual recheck input is not wired to the build/validation job conditions.")
 if "blackstar-base-iso-${{ github.ref }}-${{ github.event.inputs.reuse_base_iso_run_id || 'build' }}" not in iso_workflow:
     raise SystemExit("Artifact rechecks must not cancel a normal ISO build through the concurrency group.")
-checksum_step = vm_job.find("      - name: Verify ISO checksum and reused artifact provenance\\n")
+checksum_step = vm_job.find("      - name: Verify ISO checksum and reused artifact provenance\n")
 if checksum_step < reuse_download_step:
     raise SystemExit("The ISO checksum/provenance must be verified after downloading the artifact.")
 checksum_block = vm_job[checksum_step:]
