@@ -540,6 +540,8 @@ if 'if [[ "$BLACKSTAR_QEMU_DIAGNOSTIC" != "true" || "$mode" != "bios" ]]; then' 
     raise SystemExit("A seleção por OCR deve cobrir UEFI e BIOS normal; BIOS diagnóstico mantém timeout ISOLINUX.")
 if "BLACKSTAR_QEMU_PLASMA_SESSION_READY" not in iso_workflow:
     raise SystemExit("Readiness QEMU diagnóstico precisa do marcador de sessão Plasma via serial.")
+if "visible" not in iso_workflow or "--minimum-visible-ratio 0.01" not in iso_workflow:
+    raise SystemExit("A verificação de conteúdo VGA não pode ser relaxada.")
 if "The standard production ISO is intentionally uninstrumented" in iso_workflow or "observational only" in iso_workflow:
     raise SystemExit("Nenhum boot QEMU sem marcador pode ser tratado como aprovação observacional.")
 if "exit 0" in iso_workflow[iso_workflow.find("INCONCLUSIVE_NO_READINESS_MARKER"):iso_workflow.find("      - name: Upload boot-test logs")]:
@@ -564,9 +566,27 @@ if "boot_test bios" not in diagnostic_boot or "boot_test uefi-secure" not in dia
 
 checkout_step = vm_job.find("      - name: Checkout QEMU validation source\n")
 preflight_step = vm_job.find("      - name: Verify QEMU screen checker is available\n")
+reuse_validation_step = vm_job.find("      - name: Validate optional existing ISO run selection\n")
 download_step = vm_job.find("      - name: Download ISO artifact from build job\n")
-if min(checkout_step, preflight_step, download_step) < 0 or not checkout_step < preflight_step < download_step:
-    raise SystemExit("QEMU validation source must be checked out and its screen checker verified before the ISO artifact is downloaded.")
+reuse_download_step = vm_job.find("      - name: Download previously built base ISO without rebuilding\n")
+if min(checkout_step, preflight_step, reuse_validation_step, download_step, reuse_download_step) < 0 or not checkout_step < preflight_step < reuse_validation_step < download_step < reuse_download_step:
+    raise SystemExit("QEMU validation must verify its checkout, validate the optional run ID, then download exactly one ISO artifact.")
+if "if: env.REUSE_BASE_ISO_RUN_ID == ''" not in vm_job[download_step:reuse_download_step]:
+    raise SystemExit("The normal same-run ISO download must be skipped when reusing an existing artifact.")
+reuse_download_block = vm_job[reuse_download_step:]
+for reuse_guard in (
+    "if: env.REUSE_BASE_ISO_RUN_ID != ''",
+    "name: brasil-linux-base-amd64-experimental",
+    "repository: ${{ github.repository }}",
+    "run-id: ${{ env.REUSE_BASE_ISO_RUN_ID }}",
+    "github-token: ${{ secrets.GITHUB_TOKEN }}",
+):
+    if reuse_guard not in reuse_download_block:
+        raise SystemExit(f"Existing ISO artifact reuse is incomplete: {reuse_guard}")
+if "REUSE_BASE_ISO_RUN_ID:" not in vm_job or "actions: read" not in iso_workflow:
+    raise SystemExit("Existing ISO reuse requires a workflow input and read-only Actions permission.")
+if "reuse_base_iso_run_id:" not in iso_workflow or "github.event.inputs.reuse_base_iso_run_id" not in iso_workflow:
+    raise SystemExit("Manual recheck input is not wired to the build/validation job conditions.")
 if "uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1" not in vm_job[checkout_step:preflight_step]:
     raise SystemExit("QEMU validation checkout must use the repository-pinned actions/checkout SHA.")
 if "persist-credentials: false" not in vm_job[checkout_step:preflight_step]:
@@ -585,6 +605,8 @@ for qemu_screen_guard in (
     "qemu-screen-check.py",
     "PLASMA_SESSION_MARKER_NO_VISIBLE_VGA",
     "PLASMA_SESSION_REACHED_SERIAL_VISIBLE_VGA",
+    "for i in $(seq 1 48); do",
+    "sendkey shift",
 ):
     if qemu_screen_guard not in iso_workflow:
         raise SystemExit(f"QEMU visible-screen/timeout guard missing: {qemu_screen_guard}")
