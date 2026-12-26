@@ -55,19 +55,12 @@ svg_text = svg_path.read_text()
 root = ET.fromstring(svg_text)
 if root.attrib.get("viewBox") != "0 0 3840 2160":
     raise SystemExit("O wallpaper deve manter a proporção 16:9 em 4K.")
-if "BRASIL Linux" not in svg_text:
+if "BRASIL Linux" not in svg_text or "SISTEMA OPERACIONAL LIVRE" not in svg_text:
     raise SystemExit("A descrição/identidade do wallpaper está ausente.")
-
-image = next((node for node in root.iter() if node.tag.endswith("image")), None)
-if image is None:
-    raise SystemExit("A marca original não está incorporada ao wallpaper.")
-href = image.attrib.get("{http://www.w3.org/1999/xlink}href", "")
-match = re.fullmatch(r"data:image/jpeg;base64,([A-Za-z0-9+/=]+)", href)
-if not match:
-    raise SystemExit("A marca precisa estar incorporada em formato JPEG independente de rede.")
-logo = base64.b64decode(match.group(1), validate=True)
-if len(logo) < 10000 or not logo.startswith(b"\xff\xd8"):
-    raise SystemExit("Dados incorporados da marca inválidos.")
+if not any(node.attrib.get("id") == "brasil-linux-mark" for node in root.iter()):
+    raise SystemExit("O emblema vetorial BRASIL Linux está ausente.")
+if not any(node.tag.endswith("path") and "C" in node.attrib.get("d", "") for node in root.iter()):
+    raise SystemExit("O desenho vetorial do pinguim está ausente.")
 PY
 
 TEST_ROOT="$TMP/root"
