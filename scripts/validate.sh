@@ -58,6 +58,7 @@ required = [
     "scripts/configure-qemu-diagnostic-bootloader.sh",
     "scripts/configure-qemu-diagnostic-readiness.sh",
     "scripts/tests/test-qemu-diagnostic-readiness.sh",
+    "scripts/tests/test-firmware-manifest.sh",
     "docs/INSTALLER-PROTOTYPE.md",
     ".github/workflows/validate.yml",
     ".github/workflows/iso-base.yml",
@@ -599,7 +600,7 @@ for removed_iso_inspection in ("sbsigntool", "sbverify --list", "unsquashfs", "m
     if removed_iso_inspection in iso_workflow:
         raise SystemExit(f"Inspeção automatizada da ISO deveria ser manual: {removed_iso_inspection}")
 
-print("Validação estrutural, identidade BRASIL, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware AMD/rede, KDE, auditorias e relator de bugs aprovados.")
+print("Validação estrutural, identidade BRASIL, privacidade, mirrors HTTPS, APT estrito, Actions fixadas, firmware multi-vendor, KDE, auditorias e relator de bugs aprovados.")
 PY
 
 bash scripts/tests/test-brasil-release-package.sh
@@ -612,6 +613,7 @@ bash scripts/tests/test-system-defaults.sh
 bash scripts/tests/test-installer-apt-sources.sh
 bash scripts/tests/test-calamares-helper-diversion.sh
 bash scripts/tests/test-qemu-diagnostic-readiness.sh
+bash scripts/tests/test-firmware-manifest.sh
 python3 scripts/tests/test-qemu-screen-check.py
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
