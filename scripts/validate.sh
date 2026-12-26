@@ -27,6 +27,7 @@ required = [
     "docs/SECURITY.md",
     "docs/CHECKLISTS.md",
     "docs/HARDWARE-OPTIMIZATION.md",
+    "docs/NVIDIA-GRAPHICS-DRIVERS.md",
     "scripts/blackstar-test.sh",
     "scripts/blackstar-redact.py",
     "scripts/blackstar-bug-report.py",
@@ -60,6 +61,7 @@ required = [
     "scripts/tests/test-qemu-diagnostic-readiness.sh",
     "scripts/tests/test-firmware-manifest.sh",
     "scripts/tests/test-discover-fwupd.sh",
+    "scripts/tests/test-nvidia-driver-policy.sh",
     "docs/INSTALLER-PROTOTYPE.md",
     ".github/workflows/validate.yml",
     ".github/workflows/iso-base.yml",
@@ -616,6 +618,7 @@ bash scripts/tests/test-calamares-helper-diversion.sh
 bash scripts/tests/test-qemu-diagnostic-readiness.sh
 bash scripts/tests/test-firmware-manifest.sh
 bash scripts/tests/test-discover-fwupd.sh
+bash scripts/tests/test-nvidia-driver-policy.sh
 python3 scripts/tests/test-qemu-screen-check.py
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
