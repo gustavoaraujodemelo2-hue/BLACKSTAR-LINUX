@@ -31,7 +31,9 @@ A linha é definida por `--bootappend-live` do live-build, que propaga os parâm
 
 O gatilho automático por push na `main` sempre usa o perfil `none`. O protótipo Calamares nunca é incluído por acidente na ISO normal.
 
-O CI foi deliberadamente reduzido a **um único teste funcional da ISO**: iniciar em QEMU até alcançar userspace/login nos modos BIOS, UEFI e UEFI Secure Boot. O teste usa firmware OVMF, chaves Microsoft provisionadas e Q35/SMM na modalidade Secure Boot. Ele verifica somente a capacidade básica de inicialização virtual; não comprova sessão Plasma funcional nem compatibilidade com o firmware/hardware do seu computador.
+O CI mantém **um único smoke test funcional recorrente da ISO**: inicializar a mídia padrão em UEFI/QEMU e exigir o marcador `BLACKSTAR_QEMU_PLASMA_SESSION_READY`, emitido somente depois que o Plasma estiver ativo e registrado no D-Bus; também exige uma captura VGA não vazia. Um bootloader visível, uma tela capturada sem marcador ou um resultado inconclusivo nunca são aceitos como sucesso.
+
+A instrumentação de prontidão é incorporada ao sistema live, mas só atua dentro de uma máquina virtual com `/dev/ttyS0`: usa `ConditionVirtualization=vm`, verifica `systemd-detect-virt --vm` e a presença do dispositivo serial. Em computadores físicos, o helper oculto encerra imediatamente sem coletar dados nem alterar a sessão. O boot padrão continua sem parâmetros serial/de depuração. BIOS e UEFI Secure Boot permanecem disponíveis como matriz adicional somente em execuções manuais de diagnóstico, quando alterações de bootloader/firmware justificarem o custo. QEMU confirma a sessão virtual, não compatibilidade com firmware ou periféricos do computador físico.
 
 Não são mais executados automaticamente testes de conteúdo SquashFS, lista de pacotes KDE/firmware, atalhos, estrutura El Torito, assinaturas EFI isoladas, rede, sessão gráfica ou dispositivos. Faça essas verificações no seu computador usando [TESTING.md](TESTING.md) e registre os resultados em [VALIDATION-MATRIX.md](VALIDATION-MATRIX.md).
 
