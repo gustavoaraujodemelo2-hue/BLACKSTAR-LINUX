@@ -7,7 +7,7 @@ cd "$ROOT"
 for script in scripts/*.sh scripts/tests/*.sh; do
     bash -n "$script"
 done
-python3 -m py_compile scripts/blackstar-redact.py scripts/blackstar-bug-report.py scripts/blackstar-nvidia-gpu-report.py
+python3 -m py_compile scripts/blackstar-redact.py scripts/blackstar-bug-report.py scripts/blackstar-nvidia-gpu-report.py scripts/blackstar-t495-power.py
 
 python3 - <<'PY'
 from pathlib import Path
@@ -56,8 +56,11 @@ required = [
     "scripts/tests/test-privacy-redaction.sh",
     "scripts/blackstar-t495-audit.sh",
     "scripts/blackstar-t495-dolby-detect.sh",
+    "scripts/blackstar-t495-power.py",
     "scripts/tests/test-t495-audit-privacy.sh",
     "scripts/tests/test-t495-dolby-detect.sh",
+    "scripts/tests/test-t495-power.py",
+    "build/includes.chroot/usr/share/applications/blackstar-t495-power.desktop",
     "docs/THINKPAD-T495-COMPATIBILITY.md",
     "docs/THINKPAD-T495-DOLBY-AUDIO.md",
     "scripts/blackstar-mr9a-audit.sh",
@@ -535,6 +538,28 @@ for workflow_path in (".github/workflows/validate.yml", ".github/workflows/iso-b
             raise SystemExit(f"Action não fixada por SHA completo em {workflow_path}: {line.strip()}")
 
 t495_audit = Path("scripts/blackstar-t495-audit.sh").read_text()
+t495_power = Path("scripts/blackstar-t495-power.py").read_text()
+t495_power_desktop = Path("build/includes.chroot/usr/share/applications/blackstar-t495-power.desktop").read_text()
+for power_guard in (
+    'TARGET_PRODUCT = re.compile(r"^20N[JK]"',
+    'GPU_VENDOR = "0x1002"',
+    'GPU_DEVICE = "0x15d8"',
+    'driver != "amdgpu"',
+    '["list-actions"]',
+    '["configure-action", PPD_ACTION, verb]',
+    'Path("/sys")',
+):
+    if power_guard not in t495_power:
+        raise SystemExit(f"Detecção/controle AMDGPU DPM do T495 incompleto: {power_guard}")
+for forbidden_write in (".write_text(", "os.open(", "Path('/sys"):
+    if forbidden_write in t495_power:
+        raise SystemExit(f"O utilitário T495 não deve escrever diretamente no sysfs: {forbidden_write}")
+if "Exec=/usr/local/bin/blackstar-t495-power" not in t495_power_desktop:
+    raise SystemExit("Atalho KDE de energia AMDGPU do T495 não está integrado corretamente.")
+if 'blackstar-t495-power.py" config/includes.chroot/usr/local/bin/blackstar-t495-power' not in build_script:
+    raise SystemExit("Utilitário gráfico de energia AMDGPU do T495 não está integrado à ISO.")
+if "blackstar-t495-power.desktop" not in build_script:
+    raise SystemExit("Atalho KDE para a opção AMDGPU DPM do T495 ausente do build.")
 for required_guard in (
     "umask 077",
     "set -o noclobber",
@@ -703,6 +728,7 @@ bash scripts/tests/test-firmware-manifest.sh
 bash scripts/tests/test-discover-fwupd.sh
 bash scripts/tests/test-nvidia-driver-policy.sh
 python3 scripts/tests/test-nvidia-gpu-report.py
+python3 scripts/tests/test-t495-power.py
 python3 scripts/tests/test-qemu-screen-check.py
 bash scripts/blackstar-apply-profile.sh universal
 bash scripts/blackstar-apply-profile.sh performance
